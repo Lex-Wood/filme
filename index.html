@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 16:45</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 18:50, Prime-Schnittstelle</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -563,10 +563,41 @@ async function dbxInit(){
   }catch(e){dbxMsg(e.message)}
   return;
  }
- if(dbxStore().refreshToken)dbxSyncNow().catch(e=>dbxMsg('Dropbox: '+e.message));
+ if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>dbxMsg('Dropbox: '+e.message));
 }
 
-saveLocal();render();dbxInit();
+// Prime-Video-Schnittstelle: Die taegliche Prime-Pruefung verlinkt jeden neuen
+// Film als https://lex-wood.github.io/filme/?prime=1&titel=...&jahr=...&laufzeit=1:40
+// Gespeichert werden weiterhin nur die vier Felder; der Link traegt keine
+// zusaetzlichen Daten in die Datenbank ein. Erst nach dem Dropbox-Abgleich
+// auswerten, damit ein aelterer lokaler Stand nichts ueberschreibt.
+function primeImport(){
+ const p=new URLSearchParams(location.search);
+ if(p.get('prime')!=='1')return;
+ const title=(p.get('titel')||'').trim(),year=+p.get('jahr')||null;
+ const runtime=parseR(p.get('laufzeit')||'');
+ history.replaceState(null,'',location.pathname); // Neuladen loest nichts erneut aus
+ if(!title||!year)return;
+ const d=dup(title,year,null);
+ if(d){
+  if(d.status==='verfuegbar'){tab='verfuegbar';localStorage.setItem('filme-tab',tab);render();
+   alert(`„${title}“ (${year}) steht bereits in „Verfügbar“.`);return}
+  if(confirm(`„${title}“ (${year}) steht in „${KAT[d.status]}“. Nach „Verfügbar“ verschieben?`)){
+   d.status='verfuegbar';if(!d.runtime&&runtime)d.runtime=runtime;
+   tab='verfuegbar';localStorage.setItem('filme-tab',tab);save();render();
+  }
+  return;
+ }
+ // Neuer Film: Dialog vorausgefuellt oeffnen, Lex bestaetigt mit „Speichern“
+ // und kann vorher noch korrigieren (z. B. A+ setzen).
+ openDlg(null);
+ $('fTitle').value=title;$('fYearIn').value=year;
+ $('fRuntimeIn').value=runtime?fmtR(runtime):'';
+ $('fStatus').value='verfuegbar';$('fA').checked=false;
+ $('dlgTitle').textContent='Prime-Film übernehmen';
+}
+
+saveLocal();render();dbxInit().then(primeImport).catch(primeImport);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
