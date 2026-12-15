@@ -83,9 +83,8 @@ summary{cursor:pointer;font-weight:600}
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
 <option value="justwatch">JustWatch</option>
-<option value="moviecollection">Movie Collection</option>
 <option value="imdb">IMDb</option>
-<option value="chooser">App auswählen (System)</option>
+<option value="chooser">Text kopieren/teilen</option>
 </select></details>
 <details open><summary>Dropbox-Synchronisation</summary>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
@@ -136,8 +135,7 @@ const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title
 function detail(f){
  const q=encodeURIComponent(f.title+' '+(f.year||''));
  const urls={justwatch:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title),
-  imdb:'https://www.imdb.com/find/?q='+q,
-  moviecollection:'https://www.google.com/search?q='+q+'+Movie+Collection'};
+  imdb:'https://www.imdb.com/find/?q='+q};
  if(db.detailApp==='chooser'&&navigator.share){navigator.share({title:f.title,text:f.title+' ('+f.year+')'}).catch(()=>{});return}
  window.open(urls[db.detailApp]||urls.justwatch,'_blank','noopener');
 }
