@@ -31,7 +31,8 @@ td.aktion{text-align:right}
 .icon{width:34px;height:34px;padding:0;font-size:17px;line-height:1;vertical-align:middle}
 .move{color:#fff;font-weight:700}
 .move.wunsch{background:var(--rot)}.move.verfuegbar{background:var(--gelb);color:#422006}.move.gesehen{background:var(--gruen)}
-.aplus{width:20px;height:20px;accent-color:#fbbf24;vertical-align:middle}
+.aplus{width:20px;height:20px;accent-color:#fbbf24;vertical-align:middle;display:block;margin:auto}
+th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
 .fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto}
@@ -157,10 +158,10 @@ function render(){
  list.sort($('sort').value==='year'
    ?(a,b)=>(byYear(a,b)*(asc?1:-1))||byTitle(a,b)
    :(a,b)=>(byTitle(a,b)*(asc?1:-1))||byYear(a,b));
- $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th>A+</th><th></th></tr>`+
+ $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr>`+
   list.map(f=>`<tr>
    <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
-   <td><input type="checkbox" class="aplus" data-aplus="${f.id}" ${f.aplus?'checked':''} title="A+"></td>
+   <td class="aplusC"><input type="checkbox" class="aplus" data-aplus="${f.id}" ${f.aplus?'checked':''} title="A+"></td>
    <td class="aktion">
     <button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>
     ${Object.keys(KAT).filter(k=>k!==f.status).map(k=>
