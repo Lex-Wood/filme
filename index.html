@@ -81,7 +81,7 @@ summary{cursor:pointer;font-weight:600}
 <h2 id="dlgTitle" style="margin-top:0">Film</h2>
 <label>Filmtitel *</label><input id="fTitle" required>
 <div class="bar"><button type="button" id="lookup">🔎 Jahr/Laufzeit online suchen</button><span class="note" id="lookupMsg"></span></div>
-<div class="bar" id="lookupAlt" hidden><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle"><span style="font-weight:700"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Suche</button></div>
+<div class="bar" id="lookupAlt" hidden><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div>
 <div class="grid2">
 <div><label>Jahr *</label><input id="fYearIn" type="number" min="1900" max="2100" required></div>
 <div><label>Laufzeit (z. B. 1:45)</label><input id="fRuntimeIn" placeholder="1:45" pattern="[0-9]+:[0-5][0-9]"></div>
@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 21:20</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 21:25</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
