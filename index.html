@@ -38,14 +38,14 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
 #posterDlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
 @media (max-width:640px) and (orientation:portrait){
- table,tr,td{display:block}
+ table{display:block}
  table tr:first-child{display:none}
- tr{border-bottom:1px solid var(--line);padding:6px 8px}
- td{border-bottom:none;padding:2px 4px;display:inline-block;vertical-align:middle}
- td.titel{display:block;width:auto;font-weight:600;font-size:16px;padding-bottom:4px;white-space:normal;overflow-wrap:anywhere}
- td.aktion{float:right}
- td:nth-child(2){width:56px;box-sizing:border-box}
- td:nth-child(3){width:50px;box-sizing:border-box}
+ tr{display:grid;grid-template-columns:56px 50px 40px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:6px 8px}
+ td{display:block;border-bottom:none;padding:2px 4px}
+ td.titel{grid-column:1/-1;width:auto;font-weight:600;font-size:16px;padding-bottom:4px;white-space:normal;overflow-wrap:anywhere}
+ td.aktion{grid-column:1/-1;text-align:right;padding-top:4px}
+ td.aplusC{text-align:left}
+ .aplus{margin:0}
 }
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
 .fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
