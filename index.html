@@ -134,7 +134,7 @@ const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title
 
 function detail(f){
  const q=encodeURIComponent(f.title+' '+(f.year||''));
- const urls={justwatch:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title),
+ const urls={justwatch:'https://www.justwatch.com/at/Suche?q='+q,
   imdb:'https://www.imdb.com/find/?q='+q};
  if(db.detailApp==='chooser'&&navigator.share){navigator.share({title:f.title,text:f.title+' ('+f.year+')'}).catch(()=>{});return}
  window.open(urls[db.detailApp]||urls.justwatch,'_blank','noopener');
