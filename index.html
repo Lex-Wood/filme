@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 14:30</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 14:45</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -160,6 +160,7 @@ async function lookupImdb(f){
   const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt'));
   const score=x=>{const h=x.h;let s=-x.i;
    if(+f.year&&h.y===+f.year)s+=100;
+   else if(+f.year&&h.y)s-=Math.min(Math.abs(h.y-+f.year),20)*3;
    if(norm(h.l)===norm(f.title))s+=40;
    else if(norm(h.l).includes(norm(f.title))||norm(f.title).includes(norm(h.l)))s+=10;
    if(['movie','tvMovie','short'].includes(h.qid))s+=5;
@@ -167,8 +168,15 @@ async function lookupImdb(f){
    return s};
   hits.sort((a,b)=>score(b)-score(a));
   const hit=hits.length?hits[0].h:null;
-  // Nur übernehmen, wenn Jahr oder exakter Titel übereinstimmt (kein falscher Film).
-  if(hit&&((+f.year&&hit.y===+f.year)||norm(hit.l)===norm(f.title)))
+  // Kein falscher Film: Bei bekanntem Jahr muss das Trefferjahr stimmen
+  // (Abweichung 1 Jahr nur bei exaktem Titel oder gemeinsamem Titelwort,
+  // z. B. Cyst 2021/2020, Fear the Viper / Inherit the Viper).
+  // Ein gleichnamiger alter Film (Auge um Auge 1992 statt 2026) wird abgelehnt.
+  const words=t=>norm(t).split(' ').filter(w=>w.length>=4);
+  const shared=hit&&words(f.title).some(w=>words(hit.l).includes(w));
+  const yearOk=hit&&+f.year&&hit.y&&(hit.y===+f.year||
+   (Math.abs(hit.y-+f.year)<=1&&(norm(hit.l)===norm(f.title)||shared)));
+  if(hit&&(+f.year?yearOk:norm(hit.l)===norm(f.title)))
    return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null};
  }catch(e){}finally{clearTimeout(timer)}
  return null;
@@ -201,11 +209,10 @@ async function showPoster(f){
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
-function detail(f){
- const q=encodeURIComponent(f.title+' '+(f.year||''));
- const urls={justwatch:'https://www.justwatch.com/at/Suche?q='+q,
-  imdb:'https://www.imdb.com/find/?q='+q};
- window.open(urls[db.detailApp]||urls.justwatch,'_blank','noopener');
+async function detail(f){
+ const w=window.open('about:blank','_blank');
+ const info=await lookupFilm(f);
+ if(w)w.location.href=info.url;else window.open(info.url,'_blank','noopener');
 }
 
 function render(){
@@ -270,7 +277,7 @@ $('form').addEventListener('submit',e=>{
  const f={id:editId||('f'+Date.now()),title,year,runtime:parseR($('fRuntimeIn').value),
           aplus:$('fA').checked,status:$('fStatus').value};
  if(editId)db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
- tab=f.status;save();$('dlg').close();render();
+ tab=f.status;localStorage.setItem('filme-tab',tab);save();$('dlg').close();render();
 });
 $('lookup').onclick=async()=>{
  const t=$('fTitle').value.trim();if(!t)return;$('lookupMsg').textContent='Suche …';
