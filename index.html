@@ -33,6 +33,17 @@ td.aktion{text-align:right}
 .move.wunsch{background:var(--rot)}.move.verfuegbar{background:var(--gelb);color:#422006}.move.gesehen{background:var(--gruen)}
 .aplus{width:20px;height:20px;accent-color:#fbbf24;vertical-align:middle;display:block;margin:auto}
 th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
+
+.icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
+#posterDlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
+@media (max-width:640px) and (orientation:portrait){
+ table,tr,td{display:block}
+ table tr:first-child{display:none}
+ tr{border-bottom:1px solid var(--line);padding:6px 8px}
+ td{border-bottom:none;padding:2px 4px;display:inline-block;vertical-align:middle}
+ td.titel{display:block;width:auto;font-weight:600;font-size:16px;padding-bottom:4px}
+ td.aktion{float:right}
+}
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
 .fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto}
@@ -84,7 +95,6 @@ summary{cursor:pointer;font-weight:600}
 <select id="detailApp" style="width:100%">
 <option value="justwatch">JustWatch</option>
 <option value="imdb">IMDb</option>
-<option value="chooser">Text kopieren/teilen</option>
 </select></details>
 <details open><summary>Dropbox-Synchronisation</summary>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
@@ -103,6 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <div class="bar"><button id="settingsClose" class="primary">Fertig</button></div>
 </dialog>
 
+<dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
 const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
@@ -132,11 +143,40 @@ const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title)===normT(title)&&+f.year===+year);
 
+async function lookupFilm(f){
+ const q=encodeURIComponent(f.title+' '+(f.year||''));
+ try{
+  if(db.detailApp==='imdb'){
+   const r=await fetch('https://v3.sg.media-imdb.com/suggestion/'+encodeURIComponent(f.title[0].toLowerCase())+'/'+encodeURIComponent(f.title.toLowerCase())+'.json');
+   const j=await r.json();const hit=(j.d||[]).find(x=>x.y===+f.year&&x.id&&x.id.startsWith('tt'))||(j.d||[]).find(x=>x.id&&x.id.startsWith('tt'));
+   if(hit)return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null};
+  }else{
+   const query='query{popularTitles(country:AT,first:10,filter:{searchQuery:'+JSON.stringify(f.title)+'}){edges{node{content(country:AT,language:"de"){title originalReleaseYear fullPath posterUrl}}}}}';
+   const r=await fetch('https://apis.justwatch.com/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+   const j=await r.json();const nodes=(j.data?.popularTitles?.edges||[]).map(e=>e.node.content);
+   const hit=nodes.find(c=>c.originalReleaseYear===+f.year)||nodes[0];
+   if(hit)return{url:'https://www.justwatch.com'+hit.fullPath,poster:hit.posterUrl?'https://images.justwatch.com'+hit.posterUrl.replace('{profile}','s592').replace('{format}','jpg'):null};
+  }
+ }catch(e){}
+ return{url:db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+q:'https://www.justwatch.com/at/Suche?q='+q,poster:null};
+}
+async function shareFilm(f){
+ const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
+ if(navigator.share){try{await navigator.share({title:text,text,url:info.url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+' '+info.url);alert('Text und Link kopiert:\n'+text+'\n'+info.url)}catch(e){prompt('Text und Link kopieren:',text+' '+info.url)}
+}
+async function showPoster(f){
+ $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
+ $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
+ $('posterDlg').showModal();
+ const info=await lookupFilm(f);
+ $('posterBody').innerHTML=info.poster?'<img src="'+info.poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
+}
+
 function detail(f){
  const q=encodeURIComponent(f.title+' '+(f.year||''));
  const urls={justwatch:'https://www.justwatch.com/at/Suche?q='+q,
   imdb:'https://www.imdb.com/find/?q='+q};
- if(db.detailApp==='chooser'&&navigator.share){navigator.share({title:f.title,text:f.title+' ('+f.year+')'}).catch(()=>{});return}
  window.open(urls[db.detailApp]||urls.justwatch,'_blank','noopener');
 }
 
@@ -166,12 +206,16 @@ function render(){
     <button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>
     ${Object.keys(KAT).filter(k=>k!==f.status).map(k=>
      `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'←':'→'}</button>`).join(' ')}
+    <button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM5 12a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm9 0a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm-2 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg></button>
+    <button class="icon" data-share="${f.id}" title="Teilen" aria-label="Teilen"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>
     <button class="icon" data-edit="${f.id}" title="Bearbeiten" aria-label="Bearbeiten">✎</button>
    </td></tr>`).join('')+'</table>'
   :'<div class="empty">Keine Filme hier.</div>';
  document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const[id,st]=b.dataset.move.split('|');
   db.films.find(f=>f.id===id).status=st;save();render()});
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openDlg(db.films.find(f=>f.id===b.dataset.edit)));
+ document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareFilm(db.films.find(f=>f.id===b.dataset.share)));
+ document.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>showPoster(db.films.find(f=>f.id===b.dataset.poster)));
  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.detail)));
  document.querySelectorAll('[data-aplus]').forEach(c=>c.onchange=()=>{db.films.find(f=>f.id===c.dataset.aplus).aplus=c.checked;save();render()});
 }
