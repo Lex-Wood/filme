@@ -52,10 +52,6 @@ summary{cursor:pointer;font-weight:600}
 <div class="bar">
 <input type="search" id="q" placeholder="Nach Filmtitel suchen">
 <select id="fYear" title="Filter Jahr"><option value="">Jahr: alle</option></select>
-<select id="fRuntime" title="Filter Laufzeit">
-<option value="">Laufzeit: alle</option><option value="90">bis 1:30</option><option value="120">bis 2:00</option>
-<option value="150">bis 2:30</option><option value="151">über 2:30</option></select>
-<select id="fAplus" title="Filter A+"><option value="">A+: egal</option><option value="1">nur A+</option><option value="0">ohne A+</option></select>
 <select id="sort" title="Sortierung">
 <option value="title">Sortieren: Filmtitel</option><option value="year">Sortieren: Jahr</option></select>
 <button id="dir" title="Aufsteigend/absteigend">↑</button>
@@ -152,12 +148,11 @@ function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  const curY=$('fYear').value;
  $('fYear').innerHTML='<option value="">Jahr: alle</option>'+years.map(y=>`<option ${String(y)===curY?'selected':''}>${y}</option>`).join('');
- const q=$('q').value.toLowerCase(),fy=$('fYear').value,fr=$('fRuntime').value,fa=$('fAplus').value;
+ const q=$('q').value.toLowerCase(),fy=$('fYear').value;
  let list=db.films.filter(f=>f.status===tab)
   .filter(f=>!q||f.title.toLowerCase().includes(q))
   .filter(f=>!fy||String(f.year)===fy)
-  .filter(f=>!fr||(fr==='151'?(f.runtime||0)>150:(f.runtime||9999)<=+fr))
-  .filter(f=>fa===''||String(f.aplus?1:0)===fa);
+  ;
  const byTitle=(a,b)=>a.title.localeCompare(b.title,'de'), byYear=(a,b)=>(a.year||0)-(b.year||0);
  list.sort($('sort').value==='year'
    ?(a,b)=>(byYear(a,b)*(asc?1:-1))||byTitle(a,b)
@@ -169,7 +164,7 @@ function render(){
    <td class="aktion">
     <button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>
     ${Object.keys(KAT).filter(k=>k!==f.status).map(k=>
-     `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">→</button>`).join(' ')}
+     `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'←':'→'}</button>`).join(' ')}
     <button class="icon" data-edit="${f.id}" title="Bearbeiten" aria-label="Bearbeiten">✎</button>
    </td></tr>`).join('')+'</table>'
   :'<div class="empty">Keine Filme hier.</div>';
@@ -179,7 +174,7 @@ function render(){
  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.detail)));
  document.querySelectorAll('[data-aplus]').forEach(c=>c.onchange=()=>{db.films.find(f=>f.id===c.dataset.aplus).aplus=c.checked;save();render()});
 }
-['q','fYear','fRuntime','fAplus','sort'].forEach(id=>$(id).addEventListener('input',render));
+['q','fYear','sort'].forEach(id=>$(id).addEventListener('input',render));
 $('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
 
 function openDlg(f){
