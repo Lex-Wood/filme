@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 15:00</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 15:05</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -106,22 +106,15 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxSync">Jetzt synchronisieren</button>
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
-<details open><summary>Import / Export</summary>
-<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann <b>filme.json</b> exportieren und auf dem anderen Gerät importieren. Excel-Import (.xlsx/.csv) braucht die Spalten <b>Filmtitel, Jahr, Laufzeit, A+, Kategorie</b> (Kategorie/A+ dürfen fehlen; Laufzeit als 1:45 oder Minuten). Doppelte Filme (gleicher Titel + gleiches Jahr) werden beim Import übersprungen.</p>
+<details open><summary>Import / Export / Sicherung</summary>
+<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann <b>filme.json</b> exportieren und auf dem anderen Gerät importieren. Für eine Sicherung für den Notfall (Handy verloren, neues Handy, kein Dropbox-/GitHub-Zugang) Daten und Programm herunterladen und an zwei Orten aufbewahren, z. B. PC und USB-Stick. Wiederherstellung: Programm-ZIP entpacken und Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden. Excel-Import (.xlsx/.csv) braucht die Spalten <b>Filmtitel, Jahr, Laufzeit, A+, Kategorie</b> (Kategorie/A+ dürfen fehlen; Laufzeit als 1:45 oder Minuten). Doppelte Filme (gleicher Titel + gleiches Jahr) werden beim Import übersprungen.</p>
 <div class="bar">
-<button id="exportBtn">⬇ filme.json exportieren</button>
+<button id="exportBtn">⬇ Daten exportieren / sichern (filme.json)</button>
+<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">⬇ Programm sichern (ZIP)</button></a>
 <button id="exportCsvBtn">⬇ Excel-Datei (.csv) exportieren</button>
 <button id="importBtn">⬆ Datei importieren</button>
 <input type="file" id="file" accept=".json,.csv,.xlsx,.xls" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<details open><summary>Sicherung</summary>
-<p class="note">Für den Notfall (Handy verloren, neues Handy, kein Dropbox-/GitHub-Zugang): Daten und Programm als Dateien herunterladen und an zwei Orten aufbewahren, z. B. PC und USB-Stick. Wiederherstellung: Programm-ZIP entpacken und die Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann in der App unter Import/Export die gesicherte filme.json importieren oder Dropbox neu verbinden.</p>
-<div class="bar">
-<button id="backupDataBtn">⬇ Daten sichern (filme.json)</button>
-<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">⬇ Programm sichern (ZIP)</button></a>
-</div>
-<p class="note" id="backupMsg"></p>
-</details>
 <div class="bar"><button id="settingsClose" class="primary">Fertig</button></div>
 </dialog>
 
@@ -306,7 +299,6 @@ $('detailApp').onchange=()=>{db.detailApp=$('detailApp').value;save()};
 function download(name,content,type){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$('backupDataBtn').onclick=()=>{const d=new Date().toISOString().slice(0,10);download('filme-sicherung-'+d+'.json',JSON.stringify(db,null,2),'application/json');$('backupMsg').textContent='Datensicherung heruntergeladen.'};
 $('exportBtn').onclick=()=>{download('filme.json',JSON.stringify(db,null,2),'application/json');
  $('ioMsg').textContent='filme.json heruntergeladen – in Dropbox legen.'};
 $('exportCsvBtn').onclick=()=>{
