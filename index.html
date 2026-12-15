@@ -282,7 +282,7 @@ $('file').onchange=async e=>{
    Vor dem Veröffentlichen: eigenen Dropbox-App-Key eintragen.
    Dropbox App Console: Scoped access, App folder, Berechtigungen
    files.content.read + files.content.write, Redirect URI = diese Seitenadresse. */
-const DROPBOX_APP_KEY=''; // <-- App-Key hier eintragen
+const DROPBOX_APP_KEY='84mpjxjgi92o44a';
 const DBX_PATH='/filme.json';
 const dbxMsg=t=>{const el=$('dbxStatus');if(el)el.textContent=t};
 const dbxStore=()=>{try{return JSON.parse(localStorage.getItem('filme-dropbox'))||{}}catch(e){return{}}};
