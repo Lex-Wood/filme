@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 16:30, Migrationsschutz</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 16:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -286,10 +286,24 @@ $('lookup').onclick=async()=>{
  const t=$('fTitle').value.trim();if(!t){$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return}
  $('lookupMsg').textContent='Suche …';
  try{
-  const r=await fetch('https://itunes.apple.com/search?entity=movie&country=AT&limit=25&term='+encodeURIComponent(t));
-  const j=await r.json();const res=j.results||[];
   const curY=parseInt($('fYearIn').value)||null;
-  const m=(curY&&res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-curY)<=1))||res[0];
+  let m=null;
+  for(const land of ['AT','US']){
+   const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(t));
+   const j=await r.json();const res=j.results||[];
+   m=(curY&&res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-curY)<=1))||res[0];
+   if(m)break;
+  }
+  if(!m){ // Apple-Katalog kennt viele Filme nicht: Wikidata als Ersatz
+   const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(t)+'&language=de&format=json&origin=*');
+   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
+   if(ids.length){const r2=await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels&languages=de|en&format=json&origin=*');
+    const j2=await r2.json();
+    for(const id of ids){const e=j2.entities[id],c=e?.claims||{};
+     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
+     const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
+     if(yr&&(!curY||Math.abs(+yr-curY)<=1)){m={trackName:e.labels?.de?.value||e.labels?.en?.value||t,releaseDate:yr+'-01-01',trackTimeMillis:dur?Math.abs(+dur)*60000:null};break}}}
+  }
   if(!m){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen.';return}
   const foundY=m.releaseDate?m.releaseDate.slice(0,4):'';
   const foundR=m.trackTimeMillis?fmtR(Math.round(m.trackTimeMillis/60000)):'';
