@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 16:20</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 16:30, Migrationsschutz</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -113,6 +113,8 @@ summary{cursor:pointer;font-weight:600}
 <a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">⬇ Programm sichern (ZIP)</button></a>
 <button id="exportCsvBtn">⬇ Excel-Datei (.csv) exportieren</button>
 <button id="importBtn">⬆ Datei importieren</button>
+<button id="runtimeBtn">🔎 Fehlende Laufzeiten online suchen</button>
+<button id="runtimeCancel" style="color:#f87171" hidden>Suche abbrechen</button>
 <input type="file" id="file" accept=".json,.csv,.xlsx,.xls" hidden>
 </div><div class="note" id="ioMsg"></div></details>
 <div class="bar"><button id="settingsClose" class="primary">Fertig</button></div>
@@ -284,7 +286,7 @@ $('lookup').onclick=async()=>{
  const t=$('fTitle').value.trim();if(!t){$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return}
  $('lookupMsg').textContent='Suche …';
  try{
-  const r=await fetch('https://itunes.apple.com/search?media=movie&country=AT&limit=25&term='+encodeURIComponent(t));
+  const r=await fetch('https://itunes.apple.com/search?entity=movie&country=AT&limit=25&term='+encodeURIComponent(t));
   const j=await r.json();const res=j.results||[];
   const curY=parseInt($('fYearIn').value)||null;
   const m=(curY&&res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-curY)<=1))||res[0];
@@ -300,7 +302,7 @@ $('lookup').onclick=async()=>{
   if(foundY)$('fYearIn').value=foundY;
   if(foundR)$('fRuntimeIn').value=foundR;
   $('lookupMsg').textContent='Gefunden: '+m.trackName+' – bitte prüfen.';
- }catch(e){$('lookupMsg').textContent='Online-Suche nicht möglich (Internet?).'}
+ }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
 };
 
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';$('settings').showModal()};
@@ -334,6 +336,67 @@ function normFilm(o){
   runtime:(()=>{const v=g('runtime','laufzeit','dauer');const n=parseFloat(String(v).replace(',','.'));return (typeof v==='number'&&v>0&&v<1)?Math.round(v*1440):parseR(v)})(),status:st,
   aplus:/^(1|true|ja|x|✓)$/i.test(String(g('aplus','a+','a plus')).trim())};
 }
+let runtimeCancel=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function runtimeHit(f,results){
+ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const words=s=>norm(s).split(' ').filter(w=>w.length>=4&&!['the','der','die','das','und','ein','eine'].includes(w));
+ const ft=norm(f.title),fw=words(f.title);
+ let best=null,bestScore=-1;
+ for(const x of results||[]){
+  if(!x.trackTimeMillis||!x.releaseDate)continue;
+  const yd=Math.abs(new Date(x.releaseDate).getFullYear()-f.year);
+  if(yd>1)continue;
+  const xt=norm(x.trackName),xw=words(x.trackName);
+  const exact=xt===ft,contains=xt.includes(ft)||ft.includes(xt);
+  const shared=fw.filter(w=>xw.includes(w)).length;
+  // Kein falscher Film: Nur Jahr allein reicht nicht, der Titel muss passen.
+  if(!(exact||contains||shared>=1))continue;
+  if(yd===1&&!(exact||shared>=1))continue;
+  const score=(exact?100:contains?60:shared*20)-yd*10;
+  if(score>bestScore){best=x;bestScore=score}
+ }
+ return best;
+}
+async function sucheLaufzeiten(ohne){
+ // Apple erlaubt nur ca. 20 Suchanfragen pro Minute. Deshalb gedrosselt
+ // suchen, jeden Fund sofort lokal speichern und regelmaessig nach Dropbox
+ // sichern, damit ein Abbruch (App geschlossen, Handy gesperrt) nichts
+ // bereits Gefundenes verliert. Fortsetzen geht ueber denselben Button.
+ runtimeCancel=false;$('runtimeCancel').hidden=false;$('runtimeBtn').disabled=true;
+ let gefunden=0,bearbeitet=0;const zeiten=[];
+ try{
+  for(const f of ohne){
+   if(runtimeCancel)break;
+   let versuch=0;
+   while(true){
+    const jetzt=Date.now();
+    while(zeiten.length&&jetzt-zeiten[0]>60000)zeiten.shift();
+    if(zeiten.length>=18)await sleep(61000-(jetzt-zeiten[0]));
+    if(runtimeCancel)break;
+    zeiten.push(Date.now());
+    try{
+     const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(f.title)+'&country=AT&entity=movie&limit=25');
+     if((r.status===403||r.status===429)&&versuch<2){
+      versuch++;$('ioMsg').textContent='Apple drosselt die Suche – Pause von einer Minute, dann geht es automatisch weiter … ('+bearbeitet+' von '+ohne.length+')';
+      await sleep(65000);continue;
+     }
+     if(r.ok){const j=await r.json();const hit=runtimeHit(f,j.results);
+      if(hit){f.runtime=Math.round(hit.trackTimeMillis/60000);gefunden++;saveLocal()}}
+    }catch(e){}
+    break;
+   }
+   bearbeitet++;
+   if(bearbeitet%25===0)save();
+   $('ioMsg').textContent='Laufzeiten werden gesucht … '+bearbeitet+' von '+ohne.length+' ('+gefunden+' gefunden). App bitte offen lassen.';
+  }
+ }finally{
+  $('runtimeCancel').hidden=true;$('runtimeBtn').disabled=false;
+  save();render();
+ }
+ return{gefunden,bearbeitet,abgebrochen:runtimeCancel};
+}
+const laufzeitDauer=n=>n<=18?'weniger als eine Minute':'etwa '+Math.ceil(n/18)+' Minuten';
 async function importRows(rows){
  let added=0,skipped=0;const neu=[];
  rows.map(normFilm).filter(Boolean).forEach(f=>{
@@ -341,19 +404,19 @@ async function importRows(rows){
  save();render();
  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.');
  const ohne=neu.filter(f=>!f.runtime);
- if(ohne.length&&confirm(ohne.length+' importierte Filme haben keine Laufzeit. Laufzeiten jetzt online suchen? Das kann bei vielen Filmen mehrere Minuten dauern.')){
-  let gefunden=0;
-  for(let i=0;i<ohne.length;i+=5){
-   await Promise.all(ohne.slice(i,i+5).map(async f=>{
-    try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(f.title)+'&country=AT&entity=movie&limit=25');
-     const j=await r.json();const hit=(j.results||[]).find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1);
-     if(hit&&hit.trackTimeMillis){f.runtime=Math.round(hit.trackTimeMillis/60000);gefunden++}}catch(e){}}));
-   $('ioMsg').textContent='Laufzeiten werden gesucht … '+Math.min(i+5,ohne.length)+' von '+ohne.length;
-  }
-  save();render();
-  $('ioMsg').textContent=added+' Filme importiert, '+gefunden+' von '+ohne.length+' fehlenden Laufzeiten gefunden.';
+ if(ohne.length&&confirm(ohne.length+' importierte Filme haben keine Laufzeit. Laufzeiten jetzt online suchen?\n\nApple erlaubt nur ca. 20 Suchanfragen pro Minute, das dauert deshalb '+laufzeitDauer(ohne.length)+'. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.')){
+  const erg=await sucheLaufzeiten(ohne);
+  $('ioMsg').textContent=added+' Filme importiert, '+erg.gefunden+' von '+ohne.length+' fehlenden Laufzeiten gefunden'+(erg.abgebrochen?' (Suche abgebrochen – mit „Fehlende Laufzeiten online suchen“ fortsetzbar).':'.');
  }
 }
+$('runtimeCancel').onclick=()=>{runtimeCancel=true;$('ioMsg').textContent='Suche wird abgebrochen …'};
+$('runtimeBtn').onclick=async()=>{
+ const ohne=db.films.filter(f=>!f.runtime);
+ if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits eine Laufzeit.';return}
+ if(!confirm(ohne.length+' Filme haben keine Laufzeit. Jetzt online suchen?\n\nApple erlaubt nur ca. 20 Suchanfragen pro Minute, das dauert deshalb '+laufzeitDauer(ohne.length)+'. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
+ const erg=await sucheLaufzeiten(ohne);
+ $('ioMsg').textContent=erg.gefunden+' von '+ohne.length+' fehlenden Laufzeiten gefunden'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar).':'.');
+};
 function parseCSV(text){
  const delim=(text.split('\n')[0].match(/;/g)||[]).length>=(text.split('\n')[0].match(/,/g)||[]).length?';':',';
  const rows=[];let row=[],cell='',q=false;
