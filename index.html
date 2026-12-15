@@ -74,12 +74,14 @@ summary{cursor:pointer;font-weight:600}
 </div>
 <div id="list"></div>
 </main>
+<dialog id="importDlg" style="max-width:min(720px,94vw)"><h2 style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 
 <dialog id="dlg"><form id="form">
 <h2 id="dlgTitle" style="margin-top:0">Film</h2>
 <label>Filmtitel *</label><input id="fTitle" required>
 <div class="bar"><button type="button" id="lookup">🔎 Jahr/Laufzeit online suchen</button><span class="note" id="lookupMsg"></span></div>
+<div class="bar" id="lookupAlt" hidden><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle"><span style="font-weight:700"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Suche</button></div>
 <div class="grid2">
 <div><label>Jahr *</label><input id="fYearIn" type="number" min="1900" max="2100" required></div>
 <div><label>Laufzeit (z. B. 1:45)</label><input id="fRuntimeIn" placeholder="1:45" pattern="[0-9]+:[0-5][0-9]"></div>
@@ -93,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 20:45</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 21:15</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -269,7 +271,7 @@ $('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
 
 function openDlg(f){
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
- $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
+ $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('lookupAlt').hidden=true;$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
  $('fRuntimeIn').value=f?.runtime?fmtR(f.runtime):'';
  $('fStatus').value=f?.status||tab;$('fA').checked=!!f?.aplus;
@@ -289,66 +291,77 @@ $('form').addEventListener('submit',e=>{
  if(editId)db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
  tab=f.status;localStorage.setItem('filme-tab',tab);save();$('dlg').close();render();
 });
+
+const mkSlug=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Gemeinsame Suchkette: Jede Stufe liefert alle Informationen, die sie hat
+// (Jahr UND Laufzeit); Fehlendes wird aus den folgenden Stufen ergaenzt.
+async function sucheFilmDaten(title,year){
+ const out={found:false,name:title,year:null,runtime:null};
+ const take=(name,y,r)=>{out.found=true;if(name)out.name=name;if(y&&!out.year)out.year=+y;if(r&&!out.runtime)out.runtime=+r};
+ const done=()=>out.year&&out.runtime;
+ for(const land of ['AT','US']){if(done())break;
+  try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
+   const j=await r.json();const res=j.results||[];
+   const hit=runtimeHit({title,year:year||out.year||0},res)||(!year&&!out.year?res[0]:null);
+   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}catch(e){}}
+ if(!done()){try{
+  const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&format=json&origin=*');
+  const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
+  if(ids.length){const r2=await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels&languages=de|en&format=json&origin=*');
+   const j2=await r2.json();
+   for(const id of ids){const e=j2.entities[id],c=e?.claims||{};
+    const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
+    const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
+    if(yr&&(!(year||out.year)||Math.abs(+yr-(year||out.year))<=1)){take(e.labels?.de?.value||e.labels?.en?.value,yr,dur?Math.abs(+dur):null);break}}}}catch(e){}}
+ if(!done()){const info=await lookupImdb({title,year:year||out.year});
+  if(info){take(info.title,info.year,null);
+   if(!out.runtime)try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country=US&limit=25&term='+encodeURIComponent(info.title));
+    const j=await r.json();const hit=(j.results||[]).find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
+    if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}catch(e){}}}
+ if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
+  for(const slug of [...new Set([mkSlug(title),mkSlug(out.name)])]){if(done())break;
+   try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
+    if(!r.ok)continue;const html=await r.text();
+    const mm=html.match(/>(\d{2,3})min</);const ym=html.match(/"originalReleaseYear":(\d{4})/)||html.match(/\((\d{4})\)/);
+    if(mm||ym)take(null,ym?ym[1]:null,mm?+mm[1]:null)}catch(e){}}}
+ if(!done()){for(const lang of ['de','en']){if(done())break;
+  try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
+   const j=await r.json();const hit=(j.query?.search||[])[0];if(!hit)continue;
+   const r2=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&explaintext=1&rvprop=content&rvslots=main&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*');
+   const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
+   const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
+   const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i)||txt.match(/\b((?:19|20)\d{2})\b/);
+   const dur=txt.match(/(?:Laufzeit|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
+   if(yr||dur)take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
+ return out;
+}
+
 $('lookup').onclick=async()=>{
  const t=$('fTitle').value.trim();if(!t){$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return}
- $('lookupMsg').textContent='Suche …';
+ $('lookupMsg').textContent='Suche …';$('lookupAlt').hidden=true;
  try{
   const curY=parseInt($('fYearIn').value)||null;
-  let m=null;
-  for(const land of ['AT','US']){
-   const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(t));
-   const j=await r.json();const res=j.results||[];
-   m=(curY&&res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-curY)<=1))||res[0];
-   if(m)break;
-  }
-  if(!m){ // Apple-Katalog kennt viele Filme nicht: Wikidata als Ersatz
-   const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(t)+'&language=de&format=json&origin=*');
-   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
-   if(ids.length){const r2=await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels&languages=de|en&format=json&origin=*');
-    const j2=await r2.json();
-    for(const id of ids){const e=j2.entities[id],c=e?.claims||{};
-     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
-     const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
-     if(yr&&(!curY||Math.abs(+yr-curY)<=1)){m={trackName:e.labels?.de?.value||e.labels?.en?.value||t,releaseDate:yr+'-01-01',trackTimeMillis:dur?Math.abs(+dur)*60000:null};break}}}
-  }
-  if(!m){const info=await lookupImdb({title:t,year:curY});
-   if(info){m={trackName:info.title,releaseDate:info.year?info.year+'-01-01':'',trackTimeMillis:null};
-    // Laufzeit zum Originaltitel bei Apple/Wikidata nachsuchen
-    try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country=US&limit=25&term='+encodeURIComponent(info.title));
-     const j=await r.json();const hit=(j.results||[]).find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
-     if(hit&&hit.trackTimeMillis)m.trackTimeMillis=hit.trackTimeMillis}catch(e){}}}
-  if(m&&!m.trackTimeMillis){ // Laufzeit notfalls von der JustWatch-Seite lesen
-   try{const mkSlug=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    for(const slug of [...new Set([mkSlug(t),mkSlug(m.trackName||t)])]){
-     const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
-     if(!r.ok)continue;const html=await r.text();
-     const mm=html.match(/>(\d{2,3})min</);
-     if(mm){m.trackTimeMillis=+mm[1]*60000;break}}}catch(e){}}
-  if(!m){ // Letzte Stufe: Wikipedia (de/en) – Jahr aus Artikel, Laufzeit aus Infobox
-   for(const lang of ['de','en']){
-    try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(t+' Film')+'&format=json&origin=*');
-     const j=await r.json();const hit=(j.query?.search||[])[0];if(!hit)continue;
-     const r2=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&explaintext=1&rvprop=content&rvslots=main&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*');
-     const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
-     const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
-     const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i)||txt.match(/\b((?:19|20)\d{2})\b/);
-     const dur=txt.match(/(?:Laufzeit|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
-     if(yr){m={trackName:hit.title,releaseDate:yr[1]+'-01-01',trackTimeMillis:dur?+dur[1]*60000:null};break}}catch(e){}
-   }}
-  if(!m){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen.';return}
-  const foundY=m.releaseDate?m.releaseDate.slice(0,4):'';
-  const foundR=m.trackTimeMillis?fmtR(Math.round(m.trackTimeMillis/60000)):'';
+  const m=await sucheFilmDaten(t,curY);
+  if(!m.found){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
+   $('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche';
+   $('lookupAlt').hidden=false;return}
+  const foundY=m.year?String(m.year):'',foundR=m.runtime?fmtR(m.runtime):'';
   const oldY=$('fYearIn').value.trim(),oldR=$('fRuntimeIn').value.trim();
   const diff=[];
   if(foundY&&oldY&&foundY!==oldY)diff.push('Jahr: '+oldY+' → '+foundY);
-  if(foundR&&oldR&&foundR!==oldR)diff.push('Laufzeit: '+oldR+' → '+foundR);
-  if(diff.length&&!confirm('Gefunden: '+m.trackName+'\n\nAbweichende Werte ersetzen?\n'+diff.join('\n')+'\n\nAbbrechen = alte Werte behalten.')){
+  if(foundR&&oldR&&foundR!==foundR)diff.push('Laufzeit: '+oldR+' → '+foundR);
+  if(diff.length&&!confirm('Gefunden: '+m.name+'\n\nAbweichende Werte ersetzen?\n'+diff.join('\n')+'\n\nAbbrechen = alte Werte behalten.')){
    $('lookupMsg').textContent='Alte Werte behalten.';return}
   if(foundY)$('fYearIn').value=foundY;
   if(foundR)$('fRuntimeIn').value=foundR;
-  $('lookupMsg').textContent='Gefunden: '+m.trackName+' – bitte prüfen.';
+  $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+' – bitte prüfen.';
  }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
 };
+$('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
+ window.open(db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+encodeURIComponent(t+' '+y)
+  :'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(t+' '+y),'_blank','noopener')};
+$('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
+ window.open('https://www.google.com/search?q='+encodeURIComponent(t+' '+y+' Film Laufzeit'),'_blank','noopener')};
 
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';$('settings').showModal()};
 $('settingsClose').onclick=()=>$('settings').close();
@@ -374,7 +387,7 @@ function normFilm(o){
   if(key&&o[key]!==''&&o[key]!=null)return o[key]}return ''};
  const title=String(g('title','filmtitel','titel','film','name')||'').trim();
  const year=parseInt(g('year','jahr'))||null;
- if(!title||!year)return null;
+ if(!title)return null;
  let st=String(g('status','kategorie','rubrik')||'').trim().toLowerCase();
  st=(st==='1'||st.includes('wunsch'))?'wunsch':(st==='2'||st.includes('verf'))?'verfuegbar':'gesehen';
  return{id:'f'+Date.now()+Math.random().toString(36).slice(2,7),title,year,
@@ -442,17 +455,43 @@ async function sucheLaufzeiten(ohne){
  return{gefunden,bearbeitet,abgebrochen:runtimeCancel};
 }
 const laufzeitDauer=n=>n<=18?'weniger als eine Minute':'etwa '+Math.ceil(n/18)+' Minuten';
+function importErgebnis(neu,added,skipped,status){
+ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const zeile=f=>'<tr><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+(f.aplus?'✓':'')+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+ const abschnitt=(icon,titel,liste)=>liste.length?'<h3>'+icon+' '+titel+' ('+liste.length+')</h3><div style="overflow-x:auto"><table><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th>A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
+ const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
+ $('importBody').innerHTML='<p>'+added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen':'')+'.</p>'
+  +abschnitt('🔴','Nicht online gefunden',rot)
+  +abschnitt('🟡','Gefunden, aber Jahr oder Laufzeit fehlt',gelb)
+  +abschnitt('🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
+ $('importDlg').showModal();
+ document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
+ document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);$('importDlg').close();openDlg(f)});
+}
+$('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
  let added=0,skipped=0;const neu=[];
  rows.map(normFilm).filter(Boolean).forEach(f=>{
-  if(dup(f.title,f.year,null))skipped++;else{db.films.push(f);neu.push(f);added++}});
+  if(f.year&&dup(f.title,f.year,null))skipped++;else{db.films.push(f);neu.push(f);added++}});
  save();render();
  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.');
- const ohne=neu.filter(f=>!f.runtime);
- if(ohne.length&&confirm(ohne.length+' importierte Filme haben keine Laufzeit. Laufzeiten jetzt online suchen?\n\nApple erlaubt nur ca. 20 Suchanfragen pro Minute, das dauert deshalb '+laufzeitDauer(ohne.length)+'. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.')){
-  const erg=await sucheLaufzeiten(ohne);
-  $('ioMsg').textContent=added+' Filme importiert, '+erg.gefunden+' von '+ohne.length+' fehlenden Laufzeiten gefunden'+(erg.abgebrochen?' (Suche abgebrochen – mit „Fehlende Laufzeiten online suchen“ fortsetzbar).':'.');
- }
+ const status=new Map();
+ const ohne=neu.filter(f=>!f.year||!f.runtime);
+ neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'gruen'));
+ if(ohne.length&&confirm(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nDas kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert.')){
+  runtimeCancel=false;$('runtimeCancel').hidden=false;
+  let bearbeitet=0;
+  for(const f of ohne){
+   if(runtimeCancel)break;
+   const m=await sucheFilmDaten(f.title,f.year);
+   if(m.found){if(!f.year&&m.year)f.year=m.year;if(!f.runtime&&m.runtime)f.runtime=m.runtime}
+   status.set(f.id,!m.found?'rot':(f.year&&f.runtime?'gruen':'gelb'));
+   bearbeitet++;saveLocal();
+   $('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+'. App bitte offen lassen.';
+  }
+  $('runtimeCancel').hidden=true;save();render();
+ }else ohne.forEach(f=>status.set(f.id,'gelb'));
+ importErgebnis(neu,added,skipped,status);
 }
 $('runtimeCancel').onclick=()=>{runtimeCancel=true;$('ioMsg').textContent='Suche wird abgebrochen …'};
 $('runtimeBtn').onclick=async()=>{
