@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 20:35</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 20:40</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -317,6 +317,13 @@ $('lookup').onclick=async()=>{
     try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country=US&limit=25&term='+encodeURIComponent(info.title));
      const j=await r.json();const hit=(j.results||[]).find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
      if(hit&&hit.trackTimeMillis)m.trackTimeMillis=hit.trackTimeMillis}catch(e){}}}
+  if(m&&!m.trackTimeMillis){ // Laufzeit notfalls von der JustWatch-Seite lesen
+   try{const mkSlug=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    for(const slug of [...new Set([mkSlug(t),mkSlug(m.trackName||t)])]){
+     const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
+     if(!r.ok)continue;const html=await r.text();
+     const mm=html.match(/>(\d{2,3})min</);
+     if(mm){m.trackTimeMillis=+mm[1]*60000;break}}}catch(e){}}
   if(!m){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen.';return}
   const foundY=m.releaseDate?m.releaseDate.slice(0,4):'';
   const foundR=m.trackTimeMillis?fmtR(Math.round(m.trackTimeMillis/60000)):'';
