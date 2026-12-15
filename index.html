@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 16:15</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 16:20</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -281,13 +281,24 @@ $('form').addEventListener('submit',e=>{
  tab=f.status;localStorage.setItem('filme-tab',tab);save();$('dlg').close();render();
 });
 $('lookup').onclick=async()=>{
- const t=$('fTitle').value.trim();if(!t)return;$('lookupMsg').textContent='Suche …';
+ const t=$('fTitle').value.trim();if(!t){$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return}
+ $('lookupMsg').textContent='Suche …';
  try{
-  const r=await fetch('https://itunes.apple.com/search?media=movie&country=AT&limit=5&term='+encodeURIComponent(t));
-  const j=await r.json();const m=(j.results||[])[0];
+  const r=await fetch('https://itunes.apple.com/search?media=movie&country=AT&limit=25&term='+encodeURIComponent(t));
+  const j=await r.json();const res=j.results||[];
+  const curY=parseInt($('fYearIn').value)||null;
+  const m=(curY&&res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-curY)<=1))||res[0];
   if(!m){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen.';return}
-  if(m.releaseDate)$('fYearIn').value=m.releaseDate.slice(0,4);
-  if(m.trackTimeMillis)$('fRuntimeIn').value=fmtR(Math.round(m.trackTimeMillis/60000));
+  const foundY=m.releaseDate?m.releaseDate.slice(0,4):'';
+  const foundR=m.trackTimeMillis?fmtR(Math.round(m.trackTimeMillis/60000)):'';
+  const oldY=$('fYearIn').value.trim(),oldR=$('fRuntimeIn').value.trim();
+  const diff=[];
+  if(foundY&&oldY&&foundY!==oldY)diff.push('Jahr: '+oldY+' → '+foundY);
+  if(foundR&&oldR&&foundR!==oldR)diff.push('Laufzeit: '+oldR+' → '+foundR);
+  if(diff.length&&!confirm('Gefunden: '+m.trackName+'\n\nAbweichende Werte ersetzen?\n'+diff.join('\n')+'\n\nAbbrechen = alte Werte behalten.')){
+   $('lookupMsg').textContent='Alte Werte behalten.';return}
+  if(foundY)$('fYearIn').value=foundY;
+  if(foundR)$('fRuntimeIn').value=foundR;
   $('lookupMsg').textContent='Gefunden: '+m.trackName+' – bitte prüfen.';
  }catch(e){$('lookupMsg').textContent='Online-Suche nicht möglich (Internet?).'}
 };
