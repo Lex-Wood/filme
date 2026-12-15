@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 18:50, Prime-Schnittstelle</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 20:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -180,7 +180,7 @@ async function lookupImdb(f){
   const yearOk=hit&&+f.year&&hit.y&&(hit.y===+f.year||
    (Math.abs(hit.y-+f.year)<=1&&(norm(hit.l)===norm(f.title)||shared)));
   if(hit&&(+f.year?yearOk:norm(hit.l)===norm(f.title)))
-   return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null};
+   return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null,title:hit.l,year:hit.y};
  }catch(e){}finally{clearTimeout(timer)}
  return null;
 }
@@ -191,8 +191,15 @@ async function lookupFilm(f){
   if(info)return info;
   return{url:'https://www.imdb.com/find/?q='+q,poster:null};
  }
- const slug=f.title.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null};
+ const mkSlug=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const slugs=[mkSlug(f.title)];
+ const info=await lookupImdb(f);
+ if(info&&info.title&&mkSlug(info.title)!==slugs[0])slugs.push(mkSlug(info.title));
+ for(const slug of slugs){
+  try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug,{method:'HEAD'});
+   if(r.ok)return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null}}catch(e){}
+ }
+ return{url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||'')),poster:null};
 }
 async function shareFilm(f){
  const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
@@ -304,6 +311,12 @@ $('lookup').onclick=async()=>{
      const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
      if(yr&&(!curY||Math.abs(+yr-curY)<=1)){m={trackName:e.labels?.de?.value||e.labels?.en?.value||t,releaseDate:yr+'-01-01',trackTimeMillis:dur?Math.abs(+dur)*60000:null};break}}}
   }
+  if(!m){const info=await lookupImdb({title:t,year:curY});
+   if(info){m={trackName:info.title,releaseDate:info.year?info.year+'-01-01':'',trackTimeMillis:null};
+    // Laufzeit zum Originaltitel bei Apple/Wikidata nachsuchen
+    try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country=US&limit=25&term='+encodeURIComponent(info.title));
+     const j=await r.json();const hit=(j.results||[]).find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
+     if(hit&&hit.trackTimeMillis)m.trackTimeMillis=hit.trackTimeMillis}catch(e){}}}
   if(!m){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen.';return}
   const foundY=m.releaseDate?m.releaseDate.slice(0,4):'';
   const foundR=m.trackTimeMillis?fmtR(Math.round(m.trackTimeMillis/60000)):'';
