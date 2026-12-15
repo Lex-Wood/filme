@@ -147,27 +147,41 @@ const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title)===normT(title)&&+f.year===+year);
 
+async function lookupImdb(f){
+ // IMDb und JustWatch lassen direkte Abfragen von fremden Webseiten nicht zu (CORS).
+ // Die IMDb-Suche läuft deshalb über den kostenlosen CORS-Proxy cors.dev;
+ // übermittelt wird nur der Filmtitel, gespeichert wird nichts.
+ const inner='https://v3.sg.media-imdb.com/suggestion/'+encodeURIComponent((f.title[0]||'a').toLowerCase())+'/'+encodeURIComponent(f.title.toLowerCase())+'.json';
+ const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),10000);
+ try{
+  const r=await fetch('https://proxy.cors.dev/'+inner,{signal:ctrl.signal});
+  const j=await r.json();
+  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt'));
+  const score=x=>{const h=x.h;let s=-x.i;
+   if(+f.year&&h.y===+f.year)s+=100;
+   if(norm(h.l)===norm(f.title))s+=40;
+   else if(norm(h.l).includes(norm(f.title))||norm(f.title).includes(norm(h.l)))s+=10;
+   if(['movie','tvMovie','short'].includes(h.qid))s+=5;
+   if(h.i&&h.i.imageUrl)s+=2;
+   return s};
+  hits.sort((a,b)=>score(b)-score(a));
+  const hit=hits.length?hits[0].h:null;
+  // Nur übernehmen, wenn Jahr oder exakter Titel übereinstimmt (kein falscher Film).
+  if(hit&&((+f.year&&hit.y===+f.year)||norm(hit.l)===norm(f.title)))
+   return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null};
+ }catch(e){}finally{clearTimeout(timer)}
+ return null;
+}
 async function lookupFilm(f){
  const q=encodeURIComponent(f.title+' '+(f.year||''));
- const slug=f.title.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- let poster=null;
- try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(f.title)+'&country=AT&entity=movie&limit=25');
-  const j=await r.json();const res=j.results||[];
-  const hit=res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1)||res[0];
-  if(hit&&hit.artworkUrl100)poster=hit.artworkUrl100.replace('100x100','600x600');
- }catch(e){}
  if(db.detailApp==='imdb'){
-  try{const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(f.title)+'&language=de&format=json&origin=*');
-   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
-   if(ids.length){const r2=await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims&format=json&origin=*');
-    const j2=await r2.json();
-    for(const id of ids){const c=j2.entities[id]?.claims||{};const imdb=c.P345?.[0]?.mainsnak?.datavalue?.value;
-     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
-     if(imdb&&(!yr||Math.abs(+yr-f.year)<=1))return{url:'https://www.imdb.com/title/'+imdb+'/',poster}}}
-  }catch(e){}
-  return{url:'https://www.imdb.com/find/?q='+q,poster};
+  const info=await lookupImdb(f);
+  if(info)return info;
+  return{url:'https://www.imdb.com/find/?q='+q,poster:null};
  }
- return{url:'https://www.justwatch.com/at/Film/'+slug,poster};
+ // JustWatch: direkter Link ist von fremden Seiten nicht abfragbar, Suche mit Titel+Jahr.
+ return{url:'https://www.justwatch.com/at/Suche?q='+q,poster:null};
 }
 async function shareFilm(f){
  const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
@@ -178,8 +192,9 @@ async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  $('posterDlg').showModal();
- const info=await lookupFilm(f);
- $('posterBody').innerHTML=info.poster?'<img src="'+info.poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
+ const info=await lookupImdb(f);
+ const poster=info?info.poster:null;
+ $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
 function detail(f){
