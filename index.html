@@ -141,9 +141,6 @@ function detail(f){
 }
 
 function render(){
- $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>
-  `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${db.films.filter(f=>f.status===k).length} Filme</small></button>`).join('');
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  const curY=$('fYear').value;
  $('fYear').innerHTML='<option value="">Jahr: alle</option>'+years.map(y=>`<option ${String(y)===curY?'selected':''}>${y}</option>`).join('');
@@ -156,6 +153,11 @@ function render(){
  list.sort($('sort').value==='year'
    ?(a,b)=>(byYear(a,b)*(asc?1:-1))||byTitle(a,b)
    :(a,b)=>(byTitle(a,b)*(asc?1:-1))||byYear(a,b));
+ const gefiltert=q||fy;
+ $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
+  const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} Filmen`:`${gesamt} Filme`;
+  return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
  $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr>`+
   list.map(f=>`<tr>
    <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
