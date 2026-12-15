@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filme</title>
+<meta name="theme-color" content="#111827">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--line:#334155;--rot:#dc2626;--gelb:#eab308;--gruen:#16a34a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{max-width:980px;margin:auto;padding:16px 16px 4px;display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:24px;flex:1}
+main{max-width:980px;margin:auto;padding:8px 12px 90px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.tab{border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px 4px;font-size:15px;font-weight:700;cursor:pointer;opacity:.45}
+.tab small{display:block;font-weight:400;font-size:12px}
+.tab.wunsch{background:var(--rot)}.tab.verfuegbar{background:var(--gelb);color:#422006}.tab.gesehen{background:var(--gruen)}
+.tab.active{opacity:1;outline:2px solid #fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+input,select{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font-size:15px}
+input[type=search]{flex:1;min-width:140px}
+button{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer}
+button.primary{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;white-space:nowrap}
+th{color:var(--muted);font-size:13px}
+td.titel{white-space:normal;width:100%}
+td.aktion{text-align:right}
+.icon{width:34px;height:34px;padding:0;font-size:17px;line-height:1;vertical-align:middle}
+.move{color:#fff;font-weight:700}
+.move.wunsch{background:var(--rot)}.move.verfuegbar{background:var(--gelb);color:#422006}.move.gesehen{background:var(--gruen)}
+.aplus{width:20px;height:20px;accent-color:#fbbf24;vertical-align:middle}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+form label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
+form input,form select{width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{color:var(--muted);font-size:13px;line-height:1.5}
+.err{color:#f87171;font-weight:600;min-height:20px}
+details{margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Filme</h1><button id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
+<main>
+<div class="tabs" id="tabs"></div>
+<div class="bar">
+<input type="search" id="q" placeholder="Nach Filmtitel suchen">
+<select id="fYear" title="Filter Jahr"><option value="">Jahr: alle</option></select>
+<select id="fRuntime" title="Filter Laufzeit">
+<option value="">Laufzeit: alle</option><option value="90">bis 1:30</option><option value="120">bis 2:00</option>
+<option value="150">bis 2:30</option><option value="151">über 2:30</option></select>
+<select id="fAplus" title="Filter A+"><option value="">A+: egal</option><option value="1">nur A+</option><option value="0">ohne A+</option></select>
+<select id="sort" title="Sortierung">
+<option value="title">Sortieren: Filmtitel</option><option value="year">Sortieren: Jahr</option></select>
+<button id="dir" title="Aufsteigend/absteigend">↑</button>
+</div>
+<div id="list"></div>
+</main>
+<button class="fab primary" id="addBtn">＋ Film</button>
+
+<dialog id="dlg"><form id="form">
+<h2 id="dlgTitle" style="margin-top:0">Film</h2>
+<label>Filmtitel *</label><input id="fTitle" required>
+<div class="bar"><button type="button" id="lookup">🔎 Jahr/Laufzeit online suchen</button><span class="note" id="lookupMsg"></span></div>
+<div class="grid2">
+<div><label>Jahr *</label><input id="fYearIn" type="number" min="1900" max="2100" required></div>
+<div><label>Laufzeit (z. B. 1:45)</label><input id="fRuntimeIn" placeholder="1:45" pattern="[0-9]+:[0-5][0-9]"></div>
+</div>
+<label>Kategorie</label>
+<select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
+<label style="color:#fbbf24;font-weight:700"><input type="checkbox" id="fA" style="width:auto"> A+</label>
+<div class="err" id="formErr"></div>
+<div class="bar"><button class="primary" type="submit">Speichern</button>
+<button type="button" id="cancelBtn">Abbrechen</button>
+<button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
+</form></dialog>
+
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2>
+<details open><summary>Detailanzeige</summary>
+<p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
+<select id="detailApp" style="width:100%">
+<option value="justwatch">JustWatch</option>
+<option value="moviecollection">Movie Collection</option>
+<option value="imdb">IMDb</option>
+<option value="chooser">App auswählen (System)</option>
+</select></details>
+<details open><summary>Dropbox-Synchronisation</summary>
+<p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
+<div class="bar"><button id="dbxConnect">Mit Dropbox verbinden</button>
+<button id="dbxSync">Jetzt synchronisieren</button>
+<button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
+</details>
+<details open><summary>Import / Export</summary>
+<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann <b>filme.json</b> exportieren und auf dem anderen Gerät importieren. Excel-Import (.xlsx/.csv) braucht die Spalten <b>Filmtitel, Jahr, Laufzeit, A+, Kategorie</b> (Kategorie/A+ dürfen fehlen; Laufzeit als 1:45 oder Minuten). Doppelte Filme (gleicher Titel + gleiches Jahr) werden beim Import übersprungen.</p>
+<div class="bar">
+<button id="exportBtn">⬇ filme.json exportieren</button>
+<button id="exportCsvBtn">⬇ Excel-Datei (.csv) exportieren</button>
+<button id="importBtn">⬆ Datei importieren</button>
+<input type="file" id="file" accept=".json,.csv,.xlsx,.xls" hidden>
+</div><div class="note" id="ioMsg"></div></details>
+<div class="bar"><button id="settingsClose" class="primary">Fertig</button></div>
+</dialog>
+
+<script>
+const KEY='filme-v2', OLDKEY='meine-filme-v1';
+const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
+let tab='verfuegbar', asc=true, editId=null;
+const seed=[
+['Hallow Road',2025,80],['Die letzten Krieger',2017,117],['Red Sonja',2025,111],['Black Lotus',2023,93],
+['Fear the Night',2023,92],['Chase - Nichts hält ihn auf',2022,95],['Fist of the Warrior',2024,111]
+].map((f,i)=>({id:'seed'+i,title:f[0],year:f[1],runtime:f[2],aplus:false,status:'verfuegbar'}));
+let db;
+try{
+ db=JSON.parse(localStorage.getItem(KEY));
+ if(!db){ // alte Version übernehmen, nur die vier Felder behalten
+  const old=JSON.parse(localStorage.getItem(OLDKEY));
+  db=old&&old.films?{films:old.films.map(f=>({id:f.id,title:f.title,year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:'justwatch'}
+                   :{films:seed,detailApp:'justwatch'};
+ }
+}catch(e){db={films:seed,detailApp:'justwatch'}}
+const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(db));
+let dbxTimer=null;
+const save=()=>{db.updatedAt=Date.now();saveLocal();
+ clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg('Dropbox-Speichern fehlgeschlagen: '+e.message)),800)};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
+const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
+ const n=parseInt(s);return n>0?n:null};
+const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
+const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title)===normT(title)&&+f.year===+year);
+
+function detail(f){
+ const q=encodeURIComponent(f.title+' '+(f.year||''));
+ const urls={justwatch:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title),
+  imdb:'https://www.imdb.com/find/?q='+q,
+  moviecollection:'https://www.google.com/search?q='+q+'+Movie+Collection'};
+ if(db.detailApp==='chooser'&&navigator.share){navigator.share({title:f.title,text:f.title+' ('+f.year+')'}).catch(()=>{});return}
+ window.open(urls[db.detailApp]||urls.justwatch,'_blank','noopener');
+}
+
+function render(){
+ $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>
+  `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${db.films.filter(f=>f.status===k).length} Filme</small></button>`).join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+ const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
+ const curY=$('fYear').value;
+ $('fYear').innerHTML='<option value="">Jahr: alle</option>'+years.map(y=>`<option ${String(y)===curY?'selected':''}>${y}</option>`).join('');
+ const q=$('q').value.toLowerCase(),fy=$('fYear').value,fr=$('fRuntime').value,fa=$('fAplus').value;
+ let list=db.films.filter(f=>f.status===tab)
+  .filter(f=>!q||f.title.toLowerCase().includes(q))
+  .filter(f=>!fy||String(f.year)===fy)
+  .filter(f=>!fr||(fr==='151'?(f.runtime||0)>150:(f.runtime||9999)<=+fr))
+  .filter(f=>fa===''||String(f.aplus?1:0)===fa);
+ const byTitle=(a,b)=>a.title.localeCompare(b.title,'de'), byYear=(a,b)=>(a.year||0)-(b.year||0);
+ list.sort($('sort').value==='year'
+   ?(a,b)=>(byYear(a,b)*(asc?1:-1))||byTitle(a,b)
+   :(a,b)=>(byTitle(a,b)*(asc?1:-1))||byYear(a,b));
+ $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th>A+</th><th></th></tr>`+
+  list.map(f=>`<tr>
+   <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
+   <td><input type="checkbox" class="aplus" data-aplus="${f.id}" ${f.aplus?'checked':''} title="A+"></td>
+   <td class="aktion">
+    <button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>
+    ${Object.keys(KAT).filter(k=>k!==f.status).map(k=>
+     `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">→</button>`).join(' ')}
+    <button class="icon" data-edit="${f.id}" title="Bearbeiten" aria-label="Bearbeiten">✎</button>
+   </td></tr>`).join('')+'</table>'
+  :'<div class="empty">Keine Filme hier.</div>';
+ document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const[id,st]=b.dataset.move.split('|');
+  db.films.find(f=>f.id===id).status=st;save();render()});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openDlg(db.films.find(f=>f.id===b.dataset.edit)));
+ document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.detail)));
+ document.querySelectorAll('[data-aplus]').forEach(c=>c.onchange=()=>{db.films.find(f=>f.id===c.dataset.aplus).aplus=c.checked;save();render()});
+}
+['q','fYear','fRuntime','fAplus','sort'].forEach(id=>$(id).addEventListener('input',render));
+$('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
+
+function openDlg(f){
+ editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
+ $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
+ $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
+ $('fRuntimeIn').value=f?.runtime?fmtR(f.runtime):'';
+ $('fStatus').value=f?.status||tab;$('fA').checked=!!f?.aplus;
+ $('dlg').showModal();
+}
+$('addBtn').onclick=()=>openDlg(null);
+$('cancelBtn').onclick=()=>$('dlg').close();
+$('delBtn').onclick=()=>{if(confirm('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);save();$('dlg').close();render()}};
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const title=$('fTitle').value.trim(),year=+$('fYearIn').value||null;
+ if(!title||!year){$('formErr').textContent='Filmtitel und Jahr sind Pflichtfelder.';return}
+ const d=dup(title,year,editId);
+ if(d){$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[d.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
+ const f={id:editId||('f'+Date.now()),title,year,runtime:parseR($('fRuntimeIn').value),
+          aplus:$('fA').checked,status:$('fStatus').value};
+ if(editId)db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
+ tab=f.status;save();$('dlg').close();render();
+});
+$('lookup').onclick=async()=>{
+ const t=$('fTitle').value.trim();if(!t)return;$('lookupMsg').textContent='Suche …';
+ try{
+  const r=await fetch('https://itunes.apple.com/search?media=movie&country=AT&limit=5&term='+encodeURIComponent(t));
+  const j=await r.json();const m=(j.results||[])[0];
+  if(!m){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen.';return}
+  if(m.releaseDate)$('fYearIn').value=m.releaseDate.slice(0,4);
+  if(m.trackTimeMillis)$('fRuntimeIn').value=fmtR(Math.round(m.trackTimeMillis/60000));
+  $('lookupMsg').textContent='Gefunden: '+m.trackName+' – bitte prüfen.';
+ }catch(e){$('lookupMsg').textContent='Online-Suche nicht möglich (Internet?).'}
+};
+
+$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';$('settings').showModal()};
+$('settingsClose').onclick=()=>$('settings').close();
+$('detailApp').onchange=()=>{db.detailApp=$('detailApp').value;save()};
+
+function download(name,content,type){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('exportBtn').onclick=()=>{download('filme.json',JSON.stringify(db,null,2),'application/json');
+ $('ioMsg').textContent='filme.json heruntergeladen – in Dropbox legen.'};
+$('exportCsvBtn').onclick=()=>{
+ const rows=[['Filmtitel','Jahr','Laufzeit','A+','Kategorie'],
+  ...db.films.map(f=>[f.title,f.year||'',fmtR(f.runtime),f.aplus?'ja':'',KAT[f.status]])];
+ const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
+$('importBtn').onclick=()=>$('file').click();
+
+function normFilm(o){
+ const g=(...ks)=>{for(const k of ks){const key=Object.keys(o).find(x=>x.toLowerCase().trim()===k);
+  if(key&&o[key]!==''&&o[key]!=null)return o[key]}return ''};
+ const title=String(g('title','filmtitel','titel','film','name')||'').trim();
+ const year=parseInt(g('year','jahr'))||null;
+ if(!title||!year)return null;
+ let st=String(g('status','kategorie','rubrik')||'wunsch').toLowerCase();
+ st=st.includes('geseh')?'gesehen':st.includes('verf')?'verfuegbar':'wunsch';
+ return{id:'f'+Date.now()+Math.random().toString(36).slice(2,7),title,year,
+  runtime:parseR(g('runtime','laufzeit','dauer')),status:st,
+  aplus:/^(1|true|ja|x|✓)$/i.test(String(g('aplus','a+','a plus')).trim())};
+}
+function importRows(rows){
+ let added=0,skipped=0;
+ rows.map(normFilm).filter(Boolean).forEach(f=>{
+  if(dup(f.title,f.year,null))skipped++;else{db.films.push(f);added++}});
+ save();render();
+ $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.');
+}
+function parseCSV(text){
+ const delim=(text.split('\n')[0].match(/;/g)||[]).length>=(text.split('\n')[0].match(/,/g)||[]).length?';':',';
+ const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
+  else if(c==='"')q=true;else if(c===delim){row.push(cell);cell=''}
+  else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(c!=='\r')cell+=c}
+ row.push(cell);rows.push(row);
+ const head=rows.shift().map(h=>h.trim());
+ return rows.filter(r=>r.some(c=>c.trim())).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
+}
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(/\.json$/i.test(file.name)){const j=JSON.parse(await file.text());
+   if(j.films){db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
+     year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:j.detailApp||db.detailApp};
+    save();render();$('ioMsg').textContent=db.films.length+' Filme aus filme.json geladen.'}
+   else importRows(Array.isArray(j)?j:[j]);
+  }else if(/\.csv$/i.test(file.name)){importRows(parseCSV(await file.text()))}
+  else{
+   if(!window.XLSX){await new Promise((res,rej)=>{const s=document.createElement('script');
+    s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
+   const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];
+   importRows(XLSX.utils.sheet_to_json(ws,{defval:''}));
+  }
+ }catch(err){$('ioMsg').textContent='Import fehlgeschlagen: '+err.message}
+ e.target.value='';
+};
+/* ---- Dropbox-Synchronisation (PKCE, kein App-Secret im Browser) ----
+   Vor dem Veröffentlichen: eigenen Dropbox-App-Key eintragen.
+   Dropbox App Console: Scoped access, App folder, Berechtigungen
+   files.content.read + files.content.write, Redirect URI = diese Seitenadresse. */
+const DROPBOX_APP_KEY=''; // <-- App-Key hier eintragen
+const DBX_PATH='/filme.json';
+const dbxMsg=t=>{const el=$('dbxStatus');if(el)el.textContent=t};
+const dbxStore=()=>{try{return JSON.parse(localStorage.getItem('filme-dropbox'))||{}}catch(e){return{}}};
+const dbxSet=o=>localStorage.setItem('filme-dropbox',JSON.stringify(o));
+let dbxRev=null, dbxBusy=false;
+const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function dbxConnect(){
+ if(!DROPBOX_APP_KEY){dbxMsg('Dropbox-App-Key fehlt noch in der App – bitte Muse Bescheid geben.');return}
+ const verifier=b64url(crypto.getRandomValues(new Uint8Array(48)));
+ sessionStorage.setItem('filme-dbx-verifier',verifier);
+ const challenge=b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+ const p=new URLSearchParams({client_id:DROPBOX_APP_KEY,response_type:'code',
+  redirect_uri:location.origin+location.pathname,token_access_type:'offline',
+  scope:'files.content.read files.content.write',
+  code_challenge:challenge,code_challenge_method:'S256'});
+ location.href='https://www.dropbox.com/oauth2/authorize?'+p;
+}
+async function dbxToken(params){
+ const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:new URLSearchParams({client_id:DROPBOX_APP_KEY,...params})});
+ if(!r.ok)throw new Error('Dropbox-Anmeldung fehlgeschlagen ('+r.status+')');
+ return r.json();
+}
+async function dbxAccess(){
+ const t=dbxStore();
+ if(t.accessToken&&t.expiresAt>Date.now()+60000)return t.accessToken;
+ if(!t.refreshToken)return null;
+ const j=await dbxToken({grant_type:'refresh_token',refresh_token:t.refreshToken});
+ dbxSet({...t,accessToken:j.access_token,expiresAt:Date.now()+(j.expires_in||14400)*1000});
+ return j.access_token;
+}
+async function dbxDownload(){
+ const at=await dbxAccess();if(!at)return null;
+ const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',
+  headers:{Authorization:'Bearer '+at,'Dropbox-API-Arg':JSON.stringify({path:DBX_PATH})}});
+ if(r.status===409)return{missing:true};
+ if(!r.ok)throw new Error('Dropbox-Laden fehlgeschlagen ('+r.status+')');
+ const meta=JSON.parse(r.headers.get('Dropbox-API-Result')||'{}');
+ return{data:await r.json(),rev:meta.rev};
+}
+async function dbxUpload(force){
+ const at=await dbxAccess();if(!at||dbxBusy&&!force)return;
+ dbxBusy=true;
+ try{
+  const mode=dbxRev&&!force?{'.tag':'update',update:dbxRev}:'overwrite';
+  const r=await fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',
+   headers:{Authorization:'Bearer '+at,'Content-Type':'application/octet-stream',
+    'Dropbox-API-Arg':JSON.stringify({path:DBX_PATH,mode,mute:true})},
+   body:JSON.stringify(db,null,2)});
+  if(r.status===409){ // anderes Gerät war schneller: laden, zusammenführen, erneut speichern
+   const remote=await dbxDownload();
+   if(remote&&remote.data){dbxRev=remote.rev;mergeRemote(remote.data)}
+   dbxBusy=false;return dbxUpload(true);
+  }
+  if(!r.ok)throw new Error('Dropbox-Speichern fehlgeschlagen ('+r.status+')');
+  dbxRev=(await r.json()).rev;
+  dbxMsg('Mit Dropbox verbunden. Zuletzt synchronisiert: '+new Date().toLocaleTimeString('de-AT'));
+ }finally{dbxBusy=false}
+}
+function mergeRemote(remote){
+ const key=f=>normT(f.title)+'|'+f.year;
+ const map=new Map((remote.films||[]).map(f=>[key(f),f]));
+ db.films.forEach(f=>{if(!map.has(key(f)))map.set(key(f),f)});
+ db={films:[...map.values()],detailApp:remote.detailApp||db.detailApp,updatedAt:Date.now()};
+ saveLocal();render();
+}
+async function dbxSyncNow(){
+ const remote=await dbxDownload();
+ if(!remote){dbxMsg('Nicht mit Dropbox verbunden.');return}
+ if(remote.missing){await dbxUpload(true);return}
+ dbxRev=remote.rev;
+ if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
+  db={films:remote.data.films||[],detailApp:remote.data.detailApp||'justwatch',updatedAt:remote.data.updatedAt||0};
+  saveLocal();render();
+  dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
+ }else await dbxUpload();
+}
+async function dbxInit(){
+ $('dbxConnect').onclick=()=>dbxConnect().catch(e=>dbxMsg(e.message));
+ $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>dbxMsg(e.message));
+ $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.')};
+ const code=new URLSearchParams(location.search).get('code');
+ if(code){
+  history.replaceState(null,'',location.pathname);
+  try{
+   const j=await dbxToken({grant_type:'authorization_code',code,
+    redirect_uri:location.origin+location.pathname,
+    code_verifier:sessionStorage.getItem('filme-dbx-verifier')||''});
+   dbxSet({refreshToken:j.refresh_token,accessToken:j.access_token,
+    expiresAt:Date.now()+(j.expires_in||14400)*1000});
+   await dbxSyncNow();
+  }catch(e){dbxMsg(e.message)}
+  return;
+ }
+ if(dbxStore().refreshToken)dbxSyncNow().catch(e=>dbxMsg('Dropbox: '+e.message));
+}
+
+saveLocal();render();dbxInit();
+</script>
+</body>
+</html>
