@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 14:30</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -121,7 +121,7 @@ summary{cursor:pointer;font-weight:600}
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
 const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
-let tab='verfuegbar', asc=true, editId=null;
+let tab=localStorage.getItem('filme-tab')||'verfuegbar', asc=true, editId=null;
 const seed=[
 ['Hallow Road',2025,80],['Die letzten Krieger',2017,117],['Red Sonja',2025,111],['Black Lotus',2023,93],
 ['Fear the Night',2023,92],['Chase - Nichts hält ihn auf',2022,95],['Fist of the Warrior',2024,111]
@@ -180,8 +180,8 @@ async function lookupFilm(f){
   if(info)return info;
   return{url:'https://www.imdb.com/find/?q='+q,poster:null};
  }
- // JustWatch: direkter Link ist von fremden Seiten nicht abfragbar, Suche mit Titel+Jahr.
- return{url:'https://www.justwatch.com/at/Suche?q='+q,poster:null};
+ const slug=f.title.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null};
 }
 async function shareFilm(f){
  const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
@@ -193,7 +193,11 @@ async function showPoster(f){
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  $('posterDlg').showModal();
  const info=await lookupImdb(f);
- const poster=info?info.poster:null;
+ let poster=info?info.poster:null;
+ if(!poster){try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(f.title)+'&country=AT&entity=movie&limit=25');
+  const j=await r.json();const res=j.results||[];
+  const hit=res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1)||res[0];
+  if(hit&&hit.artworkUrl100)poster=hit.artworkUrl100.replace('100x100','600x600')}catch(e){}}
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
@@ -221,7 +225,7 @@ function render(){
  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} Filmen`:`${gesamt} Filme`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem('filme-tab',tab);render()});
  $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr>`+
   list.map(f=>`<tr>
    <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
