@@ -173,8 +173,15 @@ async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  $('posterDlg').showModal();
- const info=await lookupFilm(f);
- $('posterBody').innerHTML=info.poster?'<img src="'+info.poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
+ let poster=null;
+ try{const query='query{popularTitles(country:AT,first:10,filter:{searchQuery:'+JSON.stringify(f.title)+'}){edges{node{content(country:AT,language:"de"){title originalReleaseYear posterUrl}}}}}';
+  const r=await fetch('https://apis.justwatch.com/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+  const j=await r.json();const nodes=(j.data?.popularTitles?.edges||[]).map(e=>e.node.content);
+  const hit=nodes.find(c=>c.originalReleaseYear===+f.year)||nodes[0];
+  if(hit&&hit.posterUrl)poster='https://images.justwatch.com'+hit.posterUrl.replace('{profile}','s592').replace('{format}','jpg');
+ }catch(e){}
+ if(!poster){const info=await lookupFilm(f);poster=info.poster}
+ $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
 function detail(f){
