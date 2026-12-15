@@ -93,7 +93,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 20:40</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 15.12.2026 – 20:45</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -324,6 +324,17 @@ $('lookup').onclick=async()=>{
      if(!r.ok)continue;const html=await r.text();
      const mm=html.match(/>(\d{2,3})min</);
      if(mm){m.trackTimeMillis=+mm[1]*60000;break}}}catch(e){}}
+  if(!m){ // Letzte Stufe: Wikipedia (de/en) – Jahr aus Artikel, Laufzeit aus Infobox
+   for(const lang of ['de','en']){
+    try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(t+' Film')+'&format=json&origin=*');
+     const j=await r.json();const hit=(j.query?.search||[])[0];if(!hit)continue;
+     const r2=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&explaintext=1&rvprop=content&rvslots=main&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*');
+     const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
+     const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
+     const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i)||txt.match(/\b((?:19|20)\d{2})\b/);
+     const dur=txt.match(/(?:Laufzeit|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
+     if(yr){m={trackName:hit.title,releaseDate:yr[1]+'-01-01',trackTimeMillis:dur?+dur[1]*60000:null};break}}catch(e){}
+   }}
   if(!m){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen.';return}
   const foundY=m.releaseDate?m.releaseDate.slice(0,4):'';
   const foundR=m.trackTimeMillis?fmtR(Math.round(m.trackTimeMillis/60000)):'';
