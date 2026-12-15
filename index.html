@@ -149,20 +149,25 @@ const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title
 
 async function lookupFilm(f){
  const q=encodeURIComponent(f.title+' '+(f.year||''));
- try{
-  if(db.detailApp==='imdb'){
-   const r=await fetch('https://v3.sg.media-imdb.com/suggestion/'+encodeURIComponent(f.title[0].toLowerCase())+'/'+encodeURIComponent(f.title.toLowerCase())+'.json');
-   const j=await r.json();const hit=(j.d||[]).find(x=>x.y===+f.year&&x.id&&x.id.startsWith('tt'))||(j.d||[]).find(x=>x.id&&x.id.startsWith('tt'));
-   if(hit)return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null};
-  }else{
-   const query='query{popularTitles(country:AT,first:10,filter:{searchQuery:'+JSON.stringify(f.title)+'}){edges{node{content(country:AT,language:"de"){title originalReleaseYear fullPath posterUrl}}}}}';
-   const r=await fetch('https://apis.justwatch.com/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
-   const j=await r.json();const nodes=(j.data?.popularTitles?.edges||[]).map(e=>e.node.content);
-   const hit=nodes.find(c=>c.originalReleaseYear===+f.year)||nodes[0];
-   if(hit)return{url:'https://www.justwatch.com'+hit.fullPath,poster:hit.posterUrl?'https://images.justwatch.com'+hit.posterUrl.replace('{profile}','s592').replace('{format}','jpg'):null};
-  }
+ const slug=f.title.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ let poster=null;
+ try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(f.title)+'&country=AT&entity=movie&limit=25');
+  const j=await r.json();const res=j.results||[];
+  const hit=res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1)||res[0];
+  if(hit&&hit.artworkUrl100)poster=hit.artworkUrl100.replace('100x100','600x600');
  }catch(e){}
- return{url:db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+q:'https://www.justwatch.com/at/Suche?q='+q,poster:null};
+ if(db.detailApp==='imdb'){
+  try{const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(f.title)+'&language=de&format=json&origin=*');
+   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
+   if(ids.length){const r2=await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims&format=json&origin=*');
+    const j2=await r2.json();
+    for(const id of ids){const c=j2.entities[id]?.claims||{};const imdb=c.P345?.[0]?.mainsnak?.datavalue?.value;
+     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
+     if(imdb&&(!yr||Math.abs(+yr-f.year)<=1))return{url:'https://www.imdb.com/title/'+imdb+'/',poster}}}
+  }catch(e){}
+  return{url:'https://www.imdb.com/find/?q='+q,poster};
+ }
+ return{url:'https://www.justwatch.com/at/Film/'+slug,poster};
 }
 async function shareFilm(f){
  const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
@@ -173,15 +178,8 @@ async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  $('posterDlg').showModal();
- let poster=null;
- try{const query='query{popularTitles(country:AT,first:10,filter:{searchQuery:'+JSON.stringify(f.title)+'}){edges{node{content(country:AT,language:"de"){title originalReleaseYear posterUrl}}}}}';
-  const r=await fetch('https://apis.justwatch.com/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
-  const j=await r.json();const nodes=(j.data?.popularTitles?.edges||[]).map(e=>e.node.content);
-  const hit=nodes.find(c=>c.originalReleaseYear===+f.year)||nodes[0];
-  if(hit&&hit.posterUrl)poster='https://images.justwatch.com'+hit.posterUrl.replace('{profile}','s592').replace('{format}','jpg');
- }catch(e){}
- if(!poster){const info=await lookupFilm(f);poster=info.poster}
- $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
+ const info=await lookupFilm(f);
+ $('posterBody').innerHTML=info.poster?'<img src="'+info.poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
 function detail(f){
