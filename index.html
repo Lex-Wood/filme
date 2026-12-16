@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:35</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:40</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -423,32 +423,20 @@ function runtimeHit(f,results){
  return best;
 }
 async function sucheLaufzeiten(ohne){
- // Apple erlaubt nur ca. 20 Suchanfragen pro Minute. Deshalb gedrosselt
- // suchen, jeden Fund sofort lokal speichern und regelmaessig nach Dropbox
- // sichern, damit ein Abbruch (App geschlossen, Handy gesperrt) nichts
- // bereits Gefundenes verliert. Fortsetzen geht ueber denselben Button.
+ // Nutzt dieselbe zentrale Suchkette wie Aendern-Dialog und Import
+ // (sucheFilmDaten). Jeden Fund sofort lokal speichern und regelmaessig
+ // nach Dropbox sichern, damit ein Abbruch nichts Gefundenes verliert.
  runtimeCancel=false;$('runtimeCancel').hidden=false;$('runtimeBtn').disabled=true;
- let gefunden=0,bearbeitet=0;const zeiten=[];
+ let gefunden=0,bearbeitet=0;
  try{
   for(const f of ohne){
    if(runtimeCancel)break;
-   let versuch=0;
-   while(true){
-    const jetzt=Date.now();
-    while(zeiten.length&&jetzt-zeiten[0]>60000)zeiten.shift();
-    if(zeiten.length>=18)await sleep(61000-(jetzt-zeiten[0]));
-    if(runtimeCancel)break;
-    zeiten.push(Date.now());
-    try{
-     const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(f.title)+'&country=AT&entity=movie&limit=25');
-     if((r.status===403||r.status===429)&&versuch<2){
-      versuch++;$('ioMsg').textContent='Apple drosselt die Suche – Pause von einer Minute, dann geht es automatisch weiter … ('+bearbeitet+' von '+ohne.length+')';
-      await sleep(65000);continue;
-     }
-     if(r.ok){const j=await r.json();const hit=runtimeHit(f,j.results);
-      if(hit){f.runtime=Math.round(hit.trackTimeMillis/60000);gefunden++;saveLocal()}}
-    }catch(e){}
-    break;
+   const m=await sucheFilmDaten(f.title,f.year);
+   if(m.found&&(m.runtime||m.year)){
+    if(!f.runtime&&m.runtime)f.runtime=m.runtime;
+    if(!f.year&&m.year)f.year=m.year;
+    if(f.runtime)gefunden++;
+    saveLocal();
    }
    bearbeitet++;
    if(bearbeitet%25===0)save();
