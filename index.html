@@ -98,7 +98,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:18</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:40</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -900,6 +900,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
  zeigeDialog('importDlg');
  $('importDlg').scrollTop=scroll||0;
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
+ document.querySelectorAll('[data-imp-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>x.id===c.dataset.impAplus);if(f){f.aplus=c.checked;save();render()}});
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
   // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
@@ -949,6 +950,14 @@ $('runtimeBtn').onclick=async()=>{
  const liste=ohne.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
  ergebnisPopup(liste,kopf,erg.status,'Such-Ergebnis');
 };
+// Datei als Text lesen: Erst UTF-8 streng pruefen, sonst Windows-1252
+// (Excel speichert CSV in Deutschland/Oesterreich meist so, Umlaute
+// wuerden sonst als Ersatzzeichen importiert).
+async function dateiText(file){
+ const buf=await file.arrayBuffer();
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}
+ catch(e){return new TextDecoder('windows-1252').decode(buf)}
+}
 function parseCSV(text){
  const delim=(text.split('\n')[0].match(/;/g)||[]).length>=(text.split('\n')[0].match(/,/g)||[]).length?';':',';
  const rows=[];let row=[],cell='',q=false;
@@ -963,7 +972,7 @@ function parseCSV(text){
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  try{
-  if(/\.json$/i.test(file.name)){const j=JSON.parse(await file.text());
+  if(/\.json$/i.test(file.name)){const j=JSON.parse(await dateiText(file));
    if(Array.isArray(j.films)){
     if(db.films.length&&!await frage('Wiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
@@ -971,7 +980,7 @@ $('file').onchange=async e=>{
      year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
      save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
    else await importRows(Array.isArray(j)?j:[j]);
-  }else if(/\.csv$/i.test(file.name)){await importRows(parseCSV(await file.text()))}
+  }else if(/\.csv$/i.test(file.name)){await importRows(parseCSV(await dateiText(file)))}
   else if(!/\.xlsx?$/i.test(file.name)){await meldung('Diese Datei kann nicht importiert werden. Bitte eine Excel-Datei (.xlsx), eine CSV-Datei (.csv) oder eine Sicherungsdatei (.json) auswählen.')}
   else{
    if(!window.XLSX){await new Promise((res,rej)=>{const s=document.createElement('script');
