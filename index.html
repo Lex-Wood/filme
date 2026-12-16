@@ -41,15 +41,18 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 .ergebnis td:first-child{white-space:normal;overflow-wrap:anywhere}
 #posterDlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
 @media (max-width:640px) and (orientation:portrait){
- table,tbody{display:block;width:100%}
- table tr:first-child{display:none}
- tr{display:grid;width:100%;box-sizing:border-box;grid-template-columns:56px 50px 40px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:6px 8px}
- td{display:block;border-bottom:none;padding:2px 4px}
- td.titel{grid-column:1/-1;width:auto;font-weight:600;font-size:16px;padding-bottom:4px;white-space:normal;overflow-wrap:anywhere}
- td.aktion{grid-column:4;grid-row:2;justify-self:end;display:flex;justify-content:flex-end;gap:3px;padding:0;white-space:nowrap}
- .icon{width:30px;height:30px;flex:none}
- td.aplusC{text-align:left}
- .aplus{margin:0}
+ /* Nur die Filmliste wird zweizeilig; die Ergebnis-Tabelle im Popup
+    behaelt ihre Spalten (sonst waeren Ueberschriften weg und die
+    Spalten ins Listen-Raster gequetscht). */
+ #list table,#list tbody{display:block;width:100%}
+ #list table tr:first-child{display:none}
+ #list tr{display:grid;width:100%;box-sizing:border-box;grid-template-columns:56px 50px 40px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:6px 8px}
+ #list td{display:block;border-bottom:none;padding:2px 4px}
+ #list td.titel{grid-column:1/-1;width:auto;font-weight:600;font-size:16px;padding-bottom:4px;white-space:normal;overflow-wrap:anywhere}
+ #list td.aktion{grid-column:4;grid-row:2;justify-self:end;display:flex;justify-content:flex-end;gap:3px;padding:0;white-space:nowrap}
+ #list .icon{width:30px;height:30px;flex:none}
+ #list td.aplusC{text-align:left}
+ #list .aplus{margin:0}
 }
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
 .fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -98,7 +101,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:40</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:55</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -165,6 +168,9 @@ const save=()=>{db.updatedAt=Date.now();saveLocal();
  clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg('Dropbox-Speichern fehlgeschlagen: '+e.message)),800)};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// A+ wird im ganzen Programm als Checkbox dargestellt (Filmliste UND
+// Ergebnis-Popup); x ist nur die Schreibweise in Excel/CSV-Dateien.
+const aplusCheckbox=(f,attr)=>'<input type="checkbox" class="aplus" '+attr+'="'+f.id+'" '+(f.aplus?'checked':'')+' title="A+">';
 const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
 const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
  const n=parseInt(s);return n>0?n:null};
@@ -532,7 +538,7 @@ function render(){
  $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr>`+
   list.map(f=>`<tr>
    <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
-   <td class="aplusC"><input type="checkbox" class="aplus" data-aplus="${f.id}" ${f.aplus?'checked':''} title="A+"></td>
+   <td class="aplusC">${aplusCheckbox(f,'data-aplus')}</td>
    <td class="aktion">
     <button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>
     ${Object.keys(KAT).filter(k=>k!==f.status).map(k=>
@@ -888,9 +894,8 @@ const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+sk
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
 // nicht verliert). Nur Titel und Kopfzeile unterscheiden sich.
 function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
- const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
- const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+aplusText(f)+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
- const abschnitt=(icon,t,liste)=>liste.length?'<h3>'+icon+' '+t+' ('+liste.length+')</h3><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th>A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
+ const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+ const abschnitt=(icon,t,liste)=>liste.length?'<h3>'+icon+' '+t+' ('+liste.length+')</h3><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'
