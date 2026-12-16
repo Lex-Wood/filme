@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:55</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:05</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -369,10 +369,11 @@ async function sucheFilmDaten(title,year){
  const done=()=>out.year&&out.runtime&&(!year||Math.abs(out.year-year)<=1);
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land);
-   let hit=runtimeHit({title,year:year||out.year||0},res);
-   if(!hit&&!year&&!out.year){const exact=res.filter(x=>normTitle(x.trackName)===normTitle(title));
+   let hit=null;
+   if(!year&&!out.year){const exact=res.filter(x=>normTitle(x.trackName)===normTitle(title));
     const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
     if(exactYears.size>1)out.ambiguous=true;else hit=exact[0]||null}
+   else hit=runtimeHit({title,year:year||out.year||0},res);
    if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}
  if(!done()){try{
   const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&format=json&origin=*');
@@ -393,7 +394,7 @@ async function sucheFilmDaten(title,year){
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
    else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}}catch(e){}}
- if(!done()){const info=await lookupImdb({title,year:year||out.year},out);
+ if(!done()){const info=await lookupImdb({title,year:year||null},out);
   if(info){take(info.title,info.year,null);
    if(!out.runtime){const res=await appleSuche(info.title,'US');
     const hit=runtimeHit({title:info.title,year:info.year},res);
