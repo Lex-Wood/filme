@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:30</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -157,12 +157,19 @@ async function appleSuche(title,land){
 }
 // Moegliche JustWatch-Adressen eines Films: aus Titel, Originaltitel und
 // der JustWatch-Suchseite (z. B. Chase-2022 statt geratenem Titel-Slug).
-async function justwatchSlugs(title,altTitle){
- const slugs=[...new Set([mkSlug(title),altTitle?mkSlug(altTitle):null].filter(Boolean))];
+// JustWatch haengt bei gleichnamigen Filmen oft das Jahr an die Adresse
+// (z. B. fist-of-the-warrior-2024), deshalb diese Form bei bekanntem Jahr
+// gleich mit pruefen. Suchtreffer erst entdoppeln (jede Adresse steht im
+// HTML mehrfach) und erst dann begrenzen, sonst verdraengen Wiederholungen
+// des ersten Treffers den gesuchten Film.
+async function justwatchSlugs(title,altTitle,year){
+ const base=[mkSlug(title),altTitle?mkSlug(altTitle):null].filter(Boolean);
+ const slugs=[...new Set([...base,...(year?base.map(s=>s+'-'+year):[])])];
  try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title));
-  if(r.ok){const html=await r.text();const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1]);
-   const first=title.toLowerCase().split(/[^a-z0-9]+/)[0];
-   found.filter(x=>x.toLowerCase().startsWith(first)).slice(0,3).forEach(x=>{if(!slugs.includes(x.toLowerCase()))slugs.push(x)})}}catch(e){}
+  if(r.ok){const html=await r.text();const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1].toLowerCase());
+   const first=mkSlug(title).split('-')[0];
+   [...new Set(found)].filter(x=>first&&x.startsWith(first)).slice(0,5)
+    .forEach(x=>{if(!slugs.includes(x))slugs.push(x)})}}catch(e){}
  return slugs;
 }
 
@@ -172,7 +179,9 @@ async function justwatchSeite(slug){
   if(!r.ok)return null;const html=await r.text();
   const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/);
   if(!ym)return null;
-  const mm=html.match(/>(\d{2,3})min</);
+  // Laufzeit nur ab dem Titelblock suchen, nicht irgendwo in der Seite
+  // (Empfehlungen anderer Filme stehen ebenfalls im HTML).
+  const mm=html.slice(ym.index).match(/>(\d{2,3})min</);
   return{year:+ym[1],runtime:mm?+mm[1]:null}}catch(e){return null}
 }
 
@@ -223,7 +232,7 @@ async function lookupFilm(f){
   return{url:'https://www.imdb.com/find/?q='+q,poster:null};
  }
  const info=await lookupImdb(f);
- const slugs=await justwatchSlugs(f.title,info?info.title:null);
+ const slugs=await justwatchSlugs(f.title,info?info.title:null,f.year||(info?info.year:null));
  for(const slug of slugs){
   const seite=await justwatchSeite(slug);
   if(seite&&(!f.year||Math.abs(seite.year-+f.year)<=1))return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null};
@@ -354,7 +363,7 @@ async function sucheFilmDaten(title,year){
     const hit=runtimeHit({title:info.title,year:info.year},res);
     if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
-  const slugs=await justwatchSlugs(title,out.name);const cand=[];
+  const slugs=await justwatchSlugs(title,out.name,year||out.year);const cand=[];
   for(const slug of slugs){
    const seite=await justwatchSeite(slug);if(!seite)continue;
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1)continue;cand.push({yr:seite.year,mm:seite.runtime})}
