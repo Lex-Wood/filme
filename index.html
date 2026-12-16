@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 11:15</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 12:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -701,7 +701,7 @@ $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
  $('ioMsg').textContent=name+' heruntergeladen – an einem sicheren Ort aufbewahren.'};
 $('exportCsvBtn').onclick=()=>{
  const rows=[['Filmtitel','Jahr','Laufzeit','A+','Kategorie'],
-  ...db.films.map(f=>[f.title,f.year||'',fmtR(f.runtime),f.aplus?'ja':'',KAT[f.status]])];
+  ...db.films.map(f=>[f.title,f.year||'',fmtR(f.runtime),f.aplus?'x':'',KAT[f.status]])];
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
