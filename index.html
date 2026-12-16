@@ -85,7 +85,7 @@ summary{cursor:pointer;font-weight:600}
 </div>
 <div id="list"></div>
 </main>
-<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button></div></dialog>
+<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre/Laufzeiten online suchen</button></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 
 <dialog id="dlg"><form id="form">
@@ -106,7 +106,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:55</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 17:00</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -241,7 +241,7 @@ async function appleSuche(title,land){
   // Filme blieben gelb/rot. Deshalb zentral takten und einmal
   // wiederholen, wenn Apple trotzdem drosselt.
   const lauf=async versuch=>{
-   const warte=Math.max(0,appleZuletzt+3200-Date.now());
+   const warte=Math.max(0,appleZuletzt+1200-Date.now());
    if(warte)await new Promise(r=>setTimeout(r,warte));
    appleZuletzt=Date.now();
    try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
@@ -962,6 +962,17 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
   +abschnitt('🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
  zeigeDialog('importDlg');
  $('importDlg').scrollTop=scroll||0;
+ // Nicht alles gruen: Suche direkt aus dem Ergebnis erneut starten,
+ // statt erst in die Einstellungen wechseln zu muessen.
+ const offen=[...rot,...gelb].map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
+ $('ergebnisSuche').hidden=!offen.length;
+ $('ergebnisSuche').onclick=async()=>{
+  $('importDlg').close();
+  const erg=await ergaenzeOnline(offen,null);
+  erg.status.forEach((v,k)=>status.set(k,v));
+  const liste=neu.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
+  ergebnisPopup(liste,kopf,status,titel||'Import-Ergebnis',0,null,importKopf);
+ };
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
  document.querySelectorAll('[data-imp-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>x.id===c.dataset.impAplus);if(f){f.aplus=c.checked;save();render()}});
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);
@@ -982,7 +993,7 @@ async function importRows(rows){
  const status=new Map();
  const ohne=neu.filter(f=>!f.year||!f.runtime);
  neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'gruen'));
- if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nDas kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert.')){
+ if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nOK = jetzt suchen (grob 2-5 Sekunden pro Film, bei 3000 Filmen also mehrere Stunden). Abbrechen = erst importieren und spaeter ueber den Button im Import-Ergebnis oder in den Einstellungen suchen. Gefundenes wird laufend gespeichert, Abbrechen und Fortsetzen ist jederzeit moeglich.')){
   // Dieselbe zentrale Ergaenzung wie der Button in den Einstellungen;
   // importierte Eintraege ohne Jahr, deren gefundenes Jahr einen schon
   // vorhandenen Film doppelt, zaehlen als doppelt uebersprungen.
