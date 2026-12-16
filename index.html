@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:45</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:40</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -499,7 +499,8 @@ $('lookup').onclick=async()=>{
   let m=await sucheFilmDaten(t,curY);
   if(m.ambiguous&&m.kandidaten&&m.kandidaten.length>1){
    const wahl=await auswahl(m.kandidaten);
-   if(wahl)m=await sucheFilmDaten(t,wahl.year);
+   if(!wahl){$('lookupMsg').textContent='Auswahl abgebrochen – keine Änderung.';lookupAltText();$('lookupAlt').hidden=false;return}
+   m=await sucheFilmDaten(t,wahl.year);
   }
   if(!m.found){$('lookupMsg').textContent=m.ambiguous?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut suchen, oder selbst suchen:':'Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
    lookupAltText();
