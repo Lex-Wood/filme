@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:00</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:05</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -166,7 +166,7 @@ async function justwatchSlugs(title,altTitle){
  return slugs;
 }
 
-async function lookupImdb(f){
+async function lookupImdb(f,signal){
  // IMDb und JustWatch lassen direkte Abfragen von fremden Webseiten nicht zu (CORS).
  // Die IMDb-Suche läuft deshalb über den kostenlosen CORS-Proxy cors.dev;
  // übermittelt wird nur der Filmtitel, gespeichert wird nichts.
@@ -187,6 +187,11 @@ async function lookupImdb(f){
    return s};
   hits.sort((a,b)=>score(b)-score(a));
   const hit=hits.length?hits[0].h:null;
+  // Ohne bekanntes Jahr nicht raten: Gibt es mehrere exakt gleichnamige
+  // Filme mit verschiedenen Jahren (z. B. Black Lotus 2011/2019/2023),
+  // ist der Treffer mehrdeutig und wird nicht uebernommen.
+  if(!+f.year){const exactYears=new Set(hits.filter(x=>norm(x.h.l)===norm(f.title)&&x.h.y).map(x=>x.h.y));
+   if(exactYears.size>1){if(signal)signal.ambiguous=true;return null}}
   // Kein falscher Film: Bei bekanntem Jahr muss das Trefferjahr stimmen
   // (Abweichung 1 Jahr nur bei exaktem Titel oder gemeinsamem Titelwort,
   // z. B. Cyst 2021/2020, Fear the Viper / Inherit the Viper).
@@ -306,43 +311,58 @@ $('form').addEventListener('submit',e=>{
 // Gemeinsame Suchkette: Jede Stufe liefert alle Informationen, die sie hat
 // (Jahr UND Laufzeit); Fehlendes wird aus den folgenden Stufen ergaenzt.
 async function sucheFilmDaten(title,year){
- const out={found:false,name:title,year:null,runtime:null};
+ const out={found:false,name:title,year:null,runtime:null,ambiguous:false};
  const take=(name,y,r)=>{out.found=true;if(name)out.name=name;if(y&&!out.year&&+y>=1900&&+y<=new Date().getFullYear()+1)out.year=+y;if(r&&!out.runtime&&+r>=1&&+r<=600)out.runtime=+r};
  const done=()=>out.year&&out.runtime;
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land);
-   const hit=runtimeHit({title,year:year||out.year||0},res)||(!year&&!out.year?res.find(x=>normTitle(x.trackName)===normTitle(title)):null);
+   let hit=runtimeHit({title,year:year||out.year||0},res);
+   if(!hit&&!year&&!out.year){const exact=res.filter(x=>normTitle(x.trackName)===normTitle(title));
+    const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
+    if(exactYears.size>1)out.ambiguous=true;else hit=exact[0]||null}
    if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}
  if(!done()){try{
   const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&format=json&origin=*');
   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
-  if(ids.length){const r2=await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels&languages=de|en&format=json&origin=*');
+  if(ids.length){const r2=await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels|aliases&languages=de|en&format=json&origin=*');
    const j2=await r2.json();
+   const cand=[];
    for(const id of ids){const e=j2.entities[id],c=e?.claims||{};
+    const names=[e.labels?.de?.value,e.labels?.en?.value,...(e.aliases?.de||[]).map(a=>a.value),...(e.aliases?.en||[]).map(a=>a.value)].filter(Boolean);
+    if(!names.some(n=>normTitle(n)===normTitle(title)||normTitle(n).includes(normTitle(title))||normTitle(title).includes(normTitle(n))))continue;
     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
     const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
-    if(yr&&(!(year||out.year)||Math.abs(+yr-(year||out.year))<=1)){take(e.labels?.de?.value||e.labels?.en?.value,yr,dur?Math.abs(+dur):null);break}}}}catch(e){}}
- if(!done()){const info=await lookupImdb({title,year:year||out.year});
+    if(yr&&(!(year||out.year)||Math.abs(+yr-(year||out.year))<=1))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,dur})}
+   const candYears=new Set(cand.map(x=>+x.yr));
+   if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
+   else if(cand.length)take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}catch(e){}}
+ if(!done()){const info=await lookupImdb({title,year:year||out.year},out);
   if(info){take(info.title,info.year,null);
    if(!out.runtime){const res=await appleSuche(info.title,'US');
-    const hit=res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
+    const hit=runtimeHit({title:info.title,year:info.year},res);
     if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
-  const slugs=await justwatchSlugs(title,out.name);
-  for(const slug of slugs){if(done())break;
+  const slugs=await justwatchSlugs(title,out.name);const cand=[];
+  for(const slug of slugs){
    try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
     if(!r.ok)continue;const html=await r.text();
     const mm=html.match(/>(\d{2,3})min</);const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/)||slug.match(/-(\d{4})$/);
-    const knownY=year||out.year;if(knownY&&ym&&Math.abs(+ym[1]-knownY)>1)continue;if(mm||ym)take(null,ym?ym[1]:null,mm?+mm[1]:null)}catch(e){}}}
+    const knownY=year||out.year;if(knownY&&ym&&Math.abs(+ym[1]-knownY)>1)continue;if(mm||ym)cand.push({yr:ym?+ym[1]:null,mm:mm?+mm[1]:null})}catch(e){}}
+  const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
+  if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
+  else if(cand.length)take(null,cand[0].yr,cand[0].mm)}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
-   const j=await r.json();const hit=(j.query?.search||[]).find(h=>!/^(List of|Liste)/i.test(h.title)&&(normTitle(h.title).includes(normTitle(title))||normTitle(title).includes(normTitle(h.title))));if(!hit)continue;
+   const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&normTitle(h.title.replace(/\s*\(.*\)\s*$/,''))===normTitle(title));
+   if(!(year||out.year)&&hits.length>1){out.ambiguous=true;continue}
+   const hit=hits.find(h=>{const py=h.title.match(/\((\d{4})/);return !(year||out.year)||!py||Math.abs(+py[1]-(year||out.year))<=1});if(!hit)continue;
    const r2=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&explaintext=1&rvprop=content&rvslots=main&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*');
    const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
    const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
    const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i);
    const dur=txt.match(/(?:Laufzeit|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
-   if(yr||dur)take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
+   const knownY=year||out.year;
+   if((yr||dur)&&(!knownY||!yr||Math.abs(+yr[1]-knownY)<=1))take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
  return out;
 }
 
@@ -352,7 +372,7 @@ $('lookup').onclick=async()=>{
  try{
   const curY=parseInt($('fYearIn').value)||null;
   const m=await sucheFilmDaten(t,curY);
-  if(!m.found){$('lookupMsg').textContent='Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
+  if(!m.found){$('lookupMsg').textContent=m.ambiguous?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut suchen, oder selbst suchen:':'Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
    $('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche';
    $('lookupAlt').hidden=false;return}
   const foundY=m.year?String(m.year):'',foundR=m.runtime?fmtR(m.runtime):'';
@@ -364,7 +384,7 @@ $('lookup').onclick=async()=>{
    $('lookupMsg').textContent='Alte Werte behalten.';return}
   if(foundY)$('fYearIn').value=foundY;
   if(foundR)$('fRuntimeIn').value=foundR;
-  $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+' – bitte prüfen.';
+  $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+(m.ambiguous&&!(foundY&&foundR)?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
   if(!(foundY&&foundR)){$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche';$('lookupAlt').hidden=false}
  }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
 };
