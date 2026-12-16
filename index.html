@@ -75,7 +75,7 @@ summary{cursor:pointer;font-weight:600}
 </div>
 <div id="list"></div>
 </main>
-<dialog id="importDlg" style="max-width:min(720px,94vw)"><h2 style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button></div></dialog>
+<dialog id="importDlg" style="max-width:min(720px,94vw)"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 
 <dialog id="dlg"><form id="form">
@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 14:50</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:05</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -564,13 +564,23 @@ function openDlg(f){
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{
- if(!importRueckkehr)return;
- const r=importRueckkehr;importRueckkehr=null;
- // Werte und Status frisch aus dem Bestand: bearbeitete Filme mit
- // Jahr+Laufzeit werden gruen, geloeschte fallen aus der Liste.
+ if(!ergebnisRueckkehr)return;
+ const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
+ // Werte und Status frisch aus dem Bestand: geloeschte Filme fallen
+ // aus der Liste. Nur der bearbeitete Film wird neu eingestuft, und
+ // zwar in beide Richtungen: Jahr+Laufzeit vorhanden = gruen, nach
+ // einer Aenderung unvollstaendig (z. B. Laufzeit geloescht oder nur
+ // Jahr von Hand eingetragen) = gelb. Abbrechen ohne Aenderung
+ // laesst die bisherige Einstufung (rot/gelb/gruen) unveraendert.
  const neu=r.neu.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
- neu.forEach(f=>{if(f.year&&f.runtime)r.status.set(f.id,'gruen')});
- importErgebnis(neu,r.added-(r.neu.length-neu.length),r.skipped,r.status);
+ const bearbeitet=neu.find(f=>f.id===r.editId);
+ if(bearbeitet){
+  const geaendert=['title','year','runtime','aplus','status'].some(k=>bearbeitet[k]!==r.vorher[k]);
+  if(bearbeitet.year&&bearbeitet.runtime)r.status.set(bearbeitet.id,'gruen');
+  else if(geaendert)r.status.set(bearbeitet.id,'gelb');
+ }
+ const kopf=r.importKopf?importKopfText(r.importKopf.added-(r.neu.length-neu.length),r.importKopf.skipped):r.kopf;
+ ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf);
 });
 $('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);save();$('dlg').close();render()}};
 $('form').addEventListener('submit',e=>{
@@ -868,23 +878,32 @@ async function ergaenzeOnline(ohne,importIds){
  }
  return{status,duplikate,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
 }
-let importRueckkehr=null;
-function importErgebnis(neu,added,skipped,status){
+let ergebnisRueckkehr=null;
+const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen':'')+'.';
+// Zentrales Ergebnis-Popup fuer Import UND "Fehlende Jahre/Laufzeiten
+// online suchen": gleiche Ampel-Abschnitte, gleiche Buttons, gleiche
+// Rueckkehr nach dem Bearbeiten (inkl. Scroll-Position und Markierung
+// des bearbeiteten Films, damit man bei langen Listen die Stelle
+// nicht verliert). Nur Titel und Kopfzeile unterscheiden sich.
+function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
- const zeile=f=>'<tr><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+aplusText(f)+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
- const abschnitt=(icon,titel,liste)=>liste.length?'<h3>'+icon+' '+titel+' ('+liste.length+')</h3><div style="overflow-x:auto"><table><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th>A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
+ const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+aplusText(f)+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+ const abschnitt=(icon,t,liste)=>liste.length?'<h3>'+icon+' '+t+' ('+liste.length+')</h3><div style="overflow-x:auto"><table><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th>A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
- $('importBody').innerHTML='<p>'+added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen':'')+'.</p>'
+ $('importDlgTitle').textContent=titel||'Import-Ergebnis';
+ $('importBody').innerHTML='<p>'+kopf+'</p>'
   +abschnitt('🔴','Nicht online gefunden',rot)
-  +abschnitt('🟡','Gefunden, aber Jahr oder Laufzeit fehlt',gelb)
+  +abschnitt('🟡','Jahr oder Laufzeit fehlt',gelb)
   +abschnitt('🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
  zeigeDialog('importDlg');
+ $('importDlg').scrollTop=scroll||0;
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
-  // Import-Ergebnis zurueck, damit die naechsten Filme gleich
-  // abgearbeitet werden koennen.
-  importRueckkehr={neu,added,skipped,status};
+  // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
+  // werden koennen; Scroll-Position und Ausgangswerte merken.
+  ergebnisRueckkehr={neu,kopf,status,titel:titel||'Import-Ergebnis',importKopf,
+   scroll:$('importDlg').scrollTop,editId:f.id,vorher:{...f}};
   $('importDlg').close();openDlg(f)});
 }
 $('importClose').onclick=()=>$('importDlg').close();
@@ -909,7 +928,7 @@ async function importRows(rows){
   }
   $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.')+(erg.abgebrochen?' Online-Suche abgebrochen – fehlende Jahre/Laufzeiten jederzeit über den Button in den Einstellungen fortsetzbar.':'');
  }else ohne.forEach(f=>status.set(f.id,'gelb'));
- importErgebnis(neu,added,skipped,status);
+ ergebnisPopup(neu,importKopfText(added,skipped),status,'Import-Ergebnis',0,null,{added,skipped});
 }
 $('runtimeCancel').onclick=()=>{runtimeCancel=true;$('ioMsg').textContent='Suche wird abgebrochen …'};
 $('runtimeBtn').onclick=async()=>{
@@ -920,7 +939,13 @@ $('runtimeBtn').onclick=async()=>{
  if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits Jahr und Laufzeit.';return}
  if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
  const erg=await ergaenzeOnline(ohne,null);
- $('ioMsg').textContent=erg.ergaenzt+' von '+ohne.length+' Filmen ergänzt'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar).':'.');
+ const kopf=erg.ergaenzt+' von '+ohne.length+' Filmen ergänzt'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar)':'')+'.';
+ $('ioMsg').textContent=kopf;
+ // Gleiches zentrales Ergebnis-Popup wie beim Import, damit rote/
+ // gelbe Filme gleich der Reihe nach bearbeitet werden koennen,
+ // statt sie anschliessend in der Liste suchen zu muessen.
+ const liste=ohne.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
+ ergebnisPopup(liste,kopf,erg.status,'Such-Ergebnis');
 };
 function parseCSV(text){
  const delim=(text.split('\n')[0].match(/;/g)||[]).length>=(text.split('\n')[0].match(/,/g)||[]).length?';':',';
