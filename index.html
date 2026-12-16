@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:40</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 14:05</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -858,16 +858,20 @@ async function importRows(rows){
  neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'gruen'));
  if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nDas kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert.')){
   runtimeCancel=false;$('runtimeCancel').hidden=false;
-  let bearbeitet=0;
-  for(const f of ohne){
-   if(runtimeCancel)break;
-   const m=await sucheFilmDaten(f.title,f.year);
-   const geraten=m.ambiguous&&!f.year;
-   if(m.found&&!geraten&&jahrPasst(m.year,f.year)){if(!f.year&&m.year)f.year=m.year;if(!f.runtime&&m.runtime)f.runtime=m.runtime}
-   status.set(f.id,(!m.found||geraten)?(geraten?'gelb':'rot'):(f.year&&f.runtime?'gruen':'gelb'));
-   bearbeitet++;saveLocal();
-   $('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+'. App bitte offen lassen.';
-  }
+  // Drei Filme parallel wie bei "Fehlende Laufzeiten online suchen",
+  // damit sich die Netz-Wartezeiten bei grossem Import nicht summieren.
+  let bearbeitet=0,naechster=0;
+  const arbeiter=async()=>{
+   while(naechster<ohne.length&&!runtimeCancel){
+    const f=ohne[naechster++];
+    const m=await sucheFilmDaten(f.title,f.year);
+    const geraten=m.ambiguous&&!f.year;
+    if(m.found&&!geraten&&jahrPasst(m.year,f.year)){if(!f.year&&m.year)f.year=m.year;if(!f.runtime&&m.runtime)f.runtime=m.runtime}
+    status.set(f.id,(!m.found||geraten)?(geraten?'gelb':'rot'):(f.year&&f.runtime?'gruen':'gelb'));
+    bearbeitet++;saveLocal();
+    $('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+'. App bitte offen lassen.';
+   }};
+  await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
   $('runtimeCancel').hidden=true;save();render();
  }else ohne.forEach(f=>status.set(f.id,'gelb'));
  importErgebnis(neu,added,skipped,status);
