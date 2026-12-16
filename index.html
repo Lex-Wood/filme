@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:25</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:30</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -319,7 +319,12 @@ async function sucheFilmDaten(title,year){
     const j=await r.json();const hit=(j.results||[]).find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
     if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}catch(e){}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
-  for(const slug of [...new Set([mkSlug(title),mkSlug(out.name)])]){if(done())break;
+  const slugs=[...new Set([mkSlug(title),mkSlug(out.name)])];
+  try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title));
+   if(r.ok){const html=await r.text();const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1]);
+    const first=title.toLowerCase().split(/[^a-z0-9]+/)[0];
+    found.filter(x=>x.toLowerCase().startsWith(first)).slice(0,3).forEach(x=>{if(!slugs.includes(x.toLowerCase()))slugs.push(x)})}}catch(e){}
+  for(const slug of slugs){if(done())break;
    try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
     if(!r.ok)continue;const html=await r.text();
     const mm=html.match(/>(\d{2,3})min</);const ym=html.match(/"originalReleaseYear":(\d{4})/)||html.match(/\((\d{4})\)/);
