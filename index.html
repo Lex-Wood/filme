@@ -101,7 +101,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:12</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:20</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -1008,6 +1008,13 @@ const dbxMsg=t=>{const el=$('dbxStatus');if(el)el.textContent=t};
 // Dropbox-Verbindung immer erwuenscht - fehlt sie (oder schlaegt die
 // Synchronisation fehl), warnt die Ueberschrift rot daneben.
 let dbxFehler=false;
+// Zentral: Jeder Dropbox-Fehler (Laden, Speichern, Token-Erneuerung,
+// Verbinden, offline) setzt die Warnung, jeder Erfolg loescht sie -
+// egal ueber welchen Weg (automatisches Speichern nach jeder Aenderung,
+// "Jetzt synchronisieren", App-Start). So kann kein Pfad die Warnung
+// vergessen.
+const dbxFehlerMelden=()=>{dbxFehler=true;dbxWarnung()};
+const dbxErfolgMelden=()=>{dbxFehler=false;dbxWarnung()};
 const dbxWarnung=()=>{
  const sichern=localStorage.getItem('filme-dropbox-sichern')==='1';
  const verbunden=!!dbxStore().refreshToken&&!dbxFehler;
@@ -1045,32 +1052,48 @@ async function dbxAccess(){
  return j.access_token;
 }
 async function dbxDownload(){
- const at=await dbxAccess();if(!at)return null;
- const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',
-  headers:{Authorization:'Bearer '+at,'Dropbox-API-Arg':JSON.stringify({path:DBX_PATH})}});
- if(r.status===409)return{missing:true};
- if(!r.ok)throw new Error('Dropbox-Laden fehlgeschlagen ('+r.status+')');
- const meta=JSON.parse(r.headers.get('Dropbox-API-Result')||'{}');
- return{data:await r.json(),rev:meta.rev};
-}
-async function dbxUpload(force){
- const at=await dbxAccess();if(!at||dbxBusy&&!force)return;
- dbxBusy=true;
  try{
-  const mode=dbxRev&&!force?{'.tag':'update',update:dbxRev}:'overwrite';
-  const r=await fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',
-   headers:{Authorization:'Bearer '+at,'Content-Type':'application/octet-stream',
-    'Dropbox-API-Arg':JSON.stringify({path:DBX_PATH,mode,mute:true})},
-   body:JSON.stringify(db,null,2)});
-  if(r.status===409){ // anderes Gerät war schneller: laden, zusammenführen, erneut speichern
-   const remote=await dbxDownload();
-   if(remote&&remote.data){dbxRev=remote.rev;mergeRemote(remote.data)}
-   dbxBusy=false;return dbxUpload(true);
+  const at=await dbxAccess();if(!at){dbxWarnung();return null}
+  const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',
+   headers:{Authorization:'Bearer '+at,'Dropbox-API-Arg':JSON.stringify({path:DBX_PATH})}});
+  if(r.status===409){dbxErfolgMelden();return{missing:true}}
+  if(!r.ok)throw new Error('Dropbox-Laden fehlgeschlagen ('+r.status+')');
+  const meta=JSON.parse(r.headers.get('Dropbox-API-Result')||'{}');
+  const data=await r.json();dbxErfolgMelden();
+  return{data,rev:meta.rev};
+ }catch(e){dbxFehlerMelden();throw e}
+}
+let dbxPending=false;
+async function dbxUpload(force){
+ // Laeuft schon ein Upload (z. B. grosse Import-Suche speichert laufend),
+ // wird der neue Stand vorgemerkt statt verworfen und danach gespeichert.
+ if(dbxBusy&&!force){dbxPending=true;return}
+ dbxBusy=true;
+ let fehler=null;
+ try{
+  const at=await dbxAccess();
+  if(!at){dbxWarnung();return}
+  let modusForce=force;
+  while(true){
+   const mode=dbxRev&&!modusForce?{'.tag':'update',update:dbxRev}:'overwrite';
+   const r=await fetch('https://content.dropboxapi.com/2/files/upload',{method:'POST',
+    headers:{Authorization:'Bearer '+at,'Content-Type':'application/octet-stream',
+     'Dropbox-API-Arg':JSON.stringify({path:DBX_PATH,mode,mute:true})},
+    body:JSON.stringify(db,null,2)});
+   if(r.status===409){ // anderes Geraet war schneller: laden, zusammenfuehren, erneut speichern
+    const remote=await dbxDownload();
+    if(remote&&remote.data){dbxRev=remote.rev;mergeRemote(remote.data)}
+    modusForce=true;continue;
+   }
+   if(!r.ok)throw new Error('Dropbox-Speichern fehlgeschlagen ('+r.status+')');
+   dbxRev=(await r.json()).rev;
+   break;
   }
-  if(!r.ok)throw new Error('Dropbox-Speichern fehlgeschlagen ('+r.status+')');
-  dbxRev=(await r.json()).rev;
-  dbxFehler=false;dbxWarnung();dbxMsg('Mit Dropbox verbunden. Zuletzt synchronisiert: '+new Date().toLocaleTimeString('de-AT'));
- }finally{dbxBusy=false}
+  dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Zuletzt synchronisiert: '+new Date().toLocaleTimeString('de-AT'));
+ }catch(e){fehler=e;dbxFehlerMelden()}
+ dbxBusy=false;
+ if(dbxPending){dbxPending=false;await dbxUpload().catch(()=>{})}
+ if(fehler)throw fehler;
 }
 function mergeRemote(remote){
  const key=f=>normT(f.title)+'|'+f.year;
@@ -1081,21 +1104,26 @@ function mergeRemote(remote){
 }
 async function dbxSyncNow(){
  const remote=await dbxDownload();
- if(!remote){dbxMsg('Nicht mit Dropbox verbunden.');return}
+ if(!remote){dbxWarnung();dbxMsg('Nicht mit Dropbox verbunden.');return}
  if(remote.missing){await dbxUpload(true);return}
  dbxRev=remote.rev;
  if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
   db={films:remote.data.films||[],detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
   saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
-  dbxFehler=false;dbxWarnung();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
+  dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
 }
 async function dbxInit(){
- $('dbxConnect').onclick=()=>dbxConnect().catch(e=>dbxMsg(e.message));
- $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>{dbxFehler=true;dbxWarnung();dbxMsg(e.message)});
- $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
+ $('dbxConnect').onclick=()=>dbxConnect().catch(e=>{dbxFehlerMelden();dbxMsg(e.message)});
+ $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(e.message)});
+ $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxPending=false;dbxFehler=false;dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
  $('dbxSichern').onchange=e=>{localStorage.setItem('filme-dropbox-sichern',e.target.checked?'1':'0');dbxWarnung()};
  dbxWarnung();
+ // Verbindung bricht waehrend der Benutzung ab / kommt zurueck:
+ // Warnung sofort zeigen bzw. automatisch neu synchronisieren,
+ // statt erst beim naechsten Speichern oder App-Start.
+ window.addEventListener('offline',()=>{if(dbxStore().refreshToken)dbxFehlerMelden()});
+ window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().catch(e=>dbxMsg('Dropbox: '+e.message))});
  const code=new URLSearchParams(location.search).get('code');
  if(code){
   history.replaceState(null,'',location.pathname);
@@ -1106,10 +1134,10 @@ async function dbxInit(){
    dbxSet({refreshToken:j.refresh_token,accessToken:j.access_token,
     expiresAt:Date.now()+(j.expires_in||14400)*1000});
    await dbxSyncNow();
-  }catch(e){dbxFehler=true;dbxWarnung();dbxMsg(e.message)}
+  }catch(e){dbxFehlerMelden();dbxMsg(e.message)}
   return;
  }
- if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>{dbxFehler=true;dbxWarnung();dbxMsg('Dropbox: '+e.message)});
+ if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg('Dropbox: '+e.message)});
 }
 
 // Generische Datenuebernahme: Ein externer Link kann einen Film an die App
