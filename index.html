@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:35</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:45</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -453,15 +453,18 @@ async function sucheFilmDaten(title,year){
     const hit=runtimeHit({title:info.title,year:info.year},res);
     if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
-  const slugs=await justwatchSlugs(title,out.name,year||out.year);const cand=[];
+  const slugs=await justwatchSlugs(title,out.name,year);const cand=[];
   const exactSlugs=[mkSlug(title),mkSlug(out.name)].filter(Boolean);
   for(const slug of slugs){
    const seite=await justwatchSeite(slug);if(!seite)continue;
     const exact=exactSlugs.includes(slug.replace(/-\d{4}$/,''));
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)continue;
-    cand.push({yr:seite.year,mm:seite.runtime,exact})}
+    cand.push({yr:seite.year,mm:seite.runtime,exact,slug})}
   const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
-  if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
+  if(!year&&(candYears.size>1||(out.year&&cand.some(x=>x.exact&&x.yr!==out.year)))){out.ambiguous=true;
+   const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,runtime:x.mm,url:'https://www.justwatch.com/at/Film/'+x.slug}));
+   if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,runtime:out.runtime,url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title+' '+out.year)});
+   out.kandidaten=liste}
   else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,cand[0].yr,cand[0].mm)}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
