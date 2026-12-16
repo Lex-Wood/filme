@@ -73,6 +73,7 @@ summary{cursor:pointer;font-weight:600}
 .ioBar{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .ioBar button{width:100%;text-align:left}
 .ioPfeil{font-size:1.35em;font-weight:900;vertical-align:-.08em}
+.ioIcon{display:inline-block;width:28px;text-align:center;flex:none}
 .ioExport{color:#38bdf8}.ioImport{color:#4ade80}
 </style>
 </head>
@@ -110,7 +111,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 21:10</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 21:25</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -127,11 +128,11 @@ summary{cursor:pointer;font-weight:600}
 <details open><summary>Import / Export / Sicherung</summary>
 <details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
-<button id="exportBtn"><span class="ioPfeil ioExport">⬇</span> Datei exportieren: Datensicherung (.json)</button>
-<button id="exportCsvBtn"><span class="ioPfeil ioExport">⬇</span> Datei exportieren: Excel (.csv)</button>
-<button id="importBtn"><span class="ioPfeil ioImport">⬆</span> Datei importieren (.json/.csv/.xlsx)</button>
-<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">💾 Programm sichern (.zip)</button></a>
-<button id="runtimeBtn">🔎 Fehlende Jahre/Laufzeiten online suchen</button>
+<button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span> Datei exportieren: Datensicherung (.json)</button>
+<button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span> Datei exportieren: Excel (.csv)</button>
+<button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span> Datei importieren (.json/.csv/.xlsx)</button>
+<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button"><span class="ioIcon">💾</span> Programm sichern (.zip)</button></a>
+<button id="runtimeBtn"><span class="ioIcon">🔎</span> Fehlende Jahre/Laufzeiten online suchen</button>
 <button id="runtimeCancel" class="abbrechen" hidden>Suche abbrechen</button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
@@ -203,14 +204,16 @@ const normTitle=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g
 // vorher bei der JustWatch-Stufe.
 const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
 const titelGleich=(a,b)=>!!a&&!!b&&ohneArtikel(a)===ohneArtikel(b);
-const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
-const titelPasst=(a,b)=>titelGleich(a,b)||
- (!!a&&!!b&&titelKern(a)===titelKern(b)&&
-  (titelKern(a)===ohneArtikel(a)||titelKern(b)===ohneArtikel(b)));
 // Unterschiedliche Zahlen im Titel (Fortsetzung/Teil) sind ein anderer
-// Film, auch wenn alle uebrigen Woerter gleich sind.
+// Film, auch wenn alle uebrigen Woerter gleich sind - auch im Untertitel:
+// "John Wick: Chapter 4" oder "Film: Teil 2" ist nicht "John Wick"/"Film".
+// Deshalb zentral in titelPasst pruefen, nicht nur bei IMDb.
 const titelZahlen=t=>normTitle(t).split(' ').filter(w=>/^\d+$/.test(w)).join(' ');
 const zahlenPasst=(a,b)=>titelZahlen(a)===titelZahlen(b);
+const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
+const titelPasst=(a,b)=>titelGleich(a,b)||
+ (!!a&&!!b&&zahlenPasst(a,b)&&titelKern(a)===titelKern(b)&&
+  (titelKern(a)===ohneArtikel(a)||titelKern(b)===ohneArtikel(b)));
 // Zentrale Jahres-Toleranz: Premiere/Release koennen um 1 Jahr abweichen,
 // mehr Abstand heisst gleichnamiger anderer Film. Ueberall dort anwenden,
 // wo ein Online-Ergebnis ohne Rueckfrage auf einen gespeicherten Film
@@ -632,7 +635,11 @@ async function showPoster(f){
  if(!poster){for(const [titel,land] of [[f.title,'AT'],[id.name,'US'],[f.title,'US'],[id.name,'AT']]){
   if(poster)break;
   const res=await appleSuche(titel,land);
-  const cand=res.filter(x=>x.artworkUrl100&&x.releaseDate&&titelPasst(x.trackName,titel)&&
+  // Untertitel-Variante ("Avatar: The Way of Water" zu "Avatar") nur mit
+  // bekanntem Jahr als Plakat nehmen, sonst koennte es die Fortsetzung
+  // sein; ohne Jahr zaehlt nur der exakte Titel wie in allen anderen Stufen.
+  const cand=res.filter(x=>x.artworkUrl100&&x.releaseDate&&
+   ((id.year||f.year)?titelPasst(x.trackName,titel):titelGleich(x.trackName,titel))&&
    jahrPasst(new Date(x.releaseDate).getFullYear(),id.year||f.year));
   cand.sort((a,b)=>((titelGleich(b.trackName,titel))-(titelGleich(a.trackName,titel)))||
    ((id.year||f.year)?Math.abs(new Date(a.releaseDate).getFullYear()-(id.year||f.year))-Math.abs(new Date(b.releaseDate).getFullYear()-(id.year||f.year)):0));
@@ -811,8 +818,9 @@ async function sucheFilmDaten(title,year){
     const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
     // Exakt gleichnamige Filme auch bei groesserem Jahresabstand als
     // Kandidaten behalten (Sortierung unten nimmt den naechstliegenden);
-    // nur enthaltende Titel muessen im Jahr stimmen (+-1).
-    if(yr&&(exact||!(year||out.year)||Math.abs(+yr-(year||out.year))<=1))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,dur,exact,id})}
+    // Untertitel-Varianten nur mit bekanntem Jahr (+-1), sonst koennte
+    // eine Fortsetzung ("Avatar: The Way of Water") als "Avatar" gelten.
+    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,dur,exact,id})}
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1){out.ambiguous=true;
     addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,
