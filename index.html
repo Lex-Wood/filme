@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 08:00</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 09:15</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -175,8 +175,11 @@ async function justwatchSlugs(title,altTitle,year){
  const slugs=[...new Set([...base,...(year?base.map(s=>s+'-'+year):[])])];
  try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title));
   if(r.ok){const html=await r.text();const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1].toLowerCase());
-   const first=mkSlug(title).split('-')[0];
-   [...new Set(found)].filter(x=>first&&x.startsWith(first)).slice(0,5)
+   // Kein Filter auf das erste Titelwort: Die echte Adresse kann ganz
+   // anders heissen (Die letzten Krieger = Legenda-o-Kolovrate). Ob ein
+   // Kandidat wirklich der Film ist, pruefen die Aufrufer ueber Jahr
+   // und Seitentitel.
+   [...new Set(found)].slice(0,8)
     .forEach(x=>{if(!slugs.includes(x))slugs.push(x)})}}catch(e){}
  return slugs;
 }
@@ -190,7 +193,10 @@ async function justwatchSeite(slug){
   // Laufzeit nur ab dem Titelblock suchen, nicht irgendwo in der Seite
   // (Empfehlungen anderer Filme stehen ebenfalls im HTML).
   const mm=html.slice(ym.index).match(/>(\d{2,3})min</);
-  return{year:+ym[1],runtime:mm?+mm[1]:null}}catch(e){return null}
+  const og=html.match(/property="og:image" content="([^"]+)"/);
+  const ot=html.match(/property="og:title" content="([^"]+)"/);
+  return{year:+ym[1],runtime:mm?+mm[1]:null,poster:og?og[1]:null,
+   titel:ot?ot[1].replace(/ - Film:.*$/,''):null}}catch(e){return null}
 }
 
 
@@ -285,7 +291,13 @@ async function lookupImdb(f,signal){
    if(h.i&&h.i.imageUrl)s+=0.25;
    return s};
   hits.sort((a,b)=>score(b)-score(a));
-  const hit=hits.length?hits[0].h:null;
+  let hit=hits.length?hits[0].h:null;
+  // Aka-Suche: Steht ein gleichnamiger Film aus einem anderen Jahr oben
+  // (Fist of the Warrior 2007), ist der Treffer mit exakt passendem Jahr
+  // der gesuchte Film unter seinem Originaltitel (Striking Rescue 2024).
+  if(signal&&signal.aka&&+f.year&&hit&&hit.y!==+f.year){
+   const akaHit=hits.filter(x=>x.h.y===+f.year).sort((a,b)=>a.i-b.i)[0];
+   if(akaHit)hit=akaHit.h}
   // Ohne bekanntes Jahr nicht raten: Gibt es mehrere exakt gleichnamige
   // Filme mit verschiedenen Jahren (z. B. Black Lotus 2011/2019/2023),
   // ist der Treffer mehrdeutig und wird nicht uebernommen.
@@ -298,31 +310,60 @@ async function lookupImdb(f,signal){
   const words=t=>norm(t).split(' ').filter(w=>w.length>=4);
   const shared=hit&&words(f.title).some(w=>words(hit.l).includes(w));
   const yearOk=hit&&+f.year&&hit.y&&(Math.abs(hit.y-+f.year)<=1&&(norm(hit.l)===norm(f.title)||shared)||
-   (signal&&norm(hit.l)===norm(f.title)));
+   (signal&&!signal.aka&&norm(hit.l)===norm(f.title))||
+   // Aka-Suche (zentrale Identifikation): IMDb kennt deutsche Titel oft
+   // nur als Alternativtitel des Originals (Die letzten Krieger = Furious).
+   // Der erste Treffer mit exakt passendem Jahr ist dann dieser Film.
+   (signal&&signal.aka&&hit.y===+f.year));
   if(hit&&(+f.year?yearOk:norm(hit.l)===norm(f.title)))
    return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null,title:hit.l,year:hit.y};
  }catch(e){}finally{clearTimeout(timer)}
  return null;
 }
+// Zentrale Film-Identifikation fuer Detail (+), Teilen und Filmplakat:
+// Dieselbe Suchkette wie "Jahr/Laufzeit online suchen" (sucheFilmDaten),
+// damit jede Funktion denselben Film findet - auch wenn er nur unter
+// seinem Originaltitel bekannt ist (z. B. "Die letzten Krieger" =
+// "Furious" 2017, den IMDb/Apple unter dem deutschen Titel nicht kennen).
+// Ergebnis je Titel+Jahr fuer die Sitzung merken, damit +/Teilen/Plakat
+// nicht jedes Mal die ganze Kette erneut laufen lassen.
+const identCache=new Map();
+async function identifiziereFilm(f){
+ const key=normTitle(f.title)+'|'+(f.year||'');
+ if(!identCache.has(key))identCache.set(key,(async()=>{
+  const m=await sucheFilmDaten(f.title,f.year||null);
+  let name=m.name||f.title,imdb=null;
+  // Kette kann Jahr/Laufzeit schon vor der IMDb-Stufe gefunden haben,
+  // ohne den Originaltitel zu kennen. Den dann noch per Aka-Suche holen,
+  // damit Detail/Plakat denselben Film treffen wie die Kette.
+  if(normTitle(name)===normTitle(f.title)&&(m.year||f.year)){
+   const aka=await lookupImdb({title:f.title,year:m.year||f.year},{aka:true});
+   if(aka&&aka.title){name=aka.title;imdb=aka}}
+  return{name,year:m.year||f.year||null,runtime:m.runtime||null,found:m.found,imdb};
+ })());
+ return identCache.get(key);
+}
 async function lookupFilm(f){
  const q=encodeURIComponent(f.title+' '+(f.year||''));
+ const id=await identifiziereFilm(f);
  if(db.detailApp==='imdb'){
-  const info=await lookupImdb(f);
+  const info=id.imdb||await lookupImdb({title:id.name,year:id.year})||await lookupImdb(f);
   if(info)return info;
   return{url:'https://www.imdb.com/find/?q='+q,poster:null};
  }
- const info=await lookupImdb(f);
- const slugs=await justwatchSlugs(f.title,info?info.title:null,f.year||(info?info.year:null));
+ const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
  const cand=[];
  for(const slug of slugs){
   const seite=await justwatchSeite(slug);if(!seite)continue;
   const stripped=slug.replace(/-\d{4}$/,'');
-  const exact=stripped===mkSlug(f.title)||(info&&stripped===mkSlug(info.title));
-  if(!f.year||Math.abs(seite.year-+f.year)<=1)cand.push({slug,year:seite.year,exact});
+  const exact=stripped===mkSlug(f.title)||stripped===mkSlug(id.name)||
+   (seite.titel&&(normTitle(seite.titel)===normTitle(f.title)||normTitle(seite.titel)===normTitle(id.name)));
+  const zielJahr=id.year||f.year;
+  if(exact&&(!zielJahr||Math.abs(seite.year-zielJahr)<=1))cand.push({slug,year:seite.year,exact,poster:seite.poster});
  }
  if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||
-   (f.year?Math.abs(a.year-+f.year)-Math.abs(b.year-+f.year):0));
-  return{url:'https://www.justwatch.com/at/Film/'+cand[0].slug,poster:null}}
+   ((id.year||f.year)?Math.abs(a.year-(id.year||f.year))-Math.abs(b.year-(id.year||f.year)):0));
+  return{url:'https://www.justwatch.com/at/Film/'+cand[0].slug,poster:cand[0].poster||null}}
  return{url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||'')),poster:null};
 }
 async function shareFilm(f){
@@ -334,16 +375,27 @@ async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  zeigeDialog('posterDlg');
- const info=await lookupImdb(f);
- let poster=info?info.poster:null;
- if(!poster){const res=await appleSuche(f.title,'AT');
+ // Plakat-Suche so breit wie moeglich, immer ueber die zentrale
+ // Identifikation: IMDb (Originaltitel), Apple AT/US (deutscher und
+ // Originaltitel), zuletzt das Plakat der JustWatch-Filmseite.
+ const id=await identifiziereFilm(f);
+ let poster=null;
+ const info=id.imdb||await lookupImdb({title:id.name,year:id.year})||await lookupImdb(f);
+ if(info)poster=info.poster;
+ if(!poster){for(const [titel,land] of [[f.title,'AT'],[id.name,'US'],[f.title,'US'],[id.name,'AT']]){
+  if(poster)break;
+  const res=await appleSuche(titel,land);
   const cand=res.filter(x=>x.artworkUrl100&&x.releaseDate&&
-   (normTitle(x.trackName)===normTitle(f.title)||
-    (Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1&&normTitle(x.trackName).includes(normTitle(f.title)))));
-  cand.sort((a,b)=>((normTitle(b.trackName)===normTitle(f.title))-(normTitle(a.trackName)===normTitle(f.title)))||
-   Math.abs(new Date(a.releaseDate).getFullYear()-f.year)-Math.abs(new Date(b.releaseDate).getFullYear()-f.year));
-  const hit=cand[0];
-  if(hit)poster=hit.artworkUrl100.replace('100x100','600x600')}
+   (normTitle(x.trackName)===normTitle(titel)||
+    ((id.year||f.year)&&Math.abs(new Date(x.releaseDate).getFullYear()-(id.year||f.year))<=1&&normTitle(x.trackName).includes(normTitle(titel)))));
+  cand.sort((a,b)=>((normTitle(b.trackName)===normTitle(titel))-(normTitle(a.trackName)===normTitle(titel)))||
+   ((id.year||f.year)?Math.abs(new Date(a.releaseDate).getFullYear()-(id.year||f.year))-Math.abs(new Date(b.releaseDate).getFullYear()-(id.year||f.year)):0));
+  if(cand[0])poster=cand[0].artworkUrl100.replace('100x100','600x600')}}
+ if(!poster){const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
+  for(const slug of slugs){const seite=await justwatchSeite(slug);
+   const passt=seite&&(slug.replace(/-\d{4}$/,'')===mkSlug(f.title)||slug.replace(/-\d{4}$/,'')===mkSlug(id.name)||
+    (seite.titel&&(normTitle(seite.titel)===normTitle(f.title)||normTitle(seite.titel)===normTitle(id.name))));
+   if(passt&&seite.poster&&(!(id.year||f.year)||Math.abs(seite.year-(id.year||f.year))<=1)){poster=seite.poster;break}}}
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
