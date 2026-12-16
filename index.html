@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:12</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -483,7 +483,10 @@ async function detail(f){
 
 function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
- const curY=$('fYear').value||ansicht.fYear||'';
+ // Gespeichertes Jahr nur beim ersten Aufbau verwenden, danach zaehlt
+ // allein die Auswahl - sonst liesse sich "Jahr: alle" nie waehlen.
+ const curY=ansicht.fYear!==undefined?ansicht.fYear:$('fYear').value;
+ delete ansicht.fYear;
  $('fYear').innerHTML='<option value="">Jahr: alle</option>'+years.map(y=>`<option ${String(y)===curY?'selected':''}>${y}</option>`).join('');
  if(curY&&!years.map(String).includes(String(curY)))$('fYear').value='';
  ansichtSpeichern();
