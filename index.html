@@ -110,7 +110,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 20:50</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 21:00</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -830,7 +830,7 @@ async function sucheFilmDaten(title,year){
    const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,runtime:x.mm,url:'https://www.justwatch.com/at/Film/'+x.slug}));
    if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,runtime:out.runtime,url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title+' '+out.year)});
    addKandidaten(liste)}
-  else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,cand[0].yr,cand[0].mm)}}
+  else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr,ex[0].mm)}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetchMitFrist('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
    const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&normTitle(h.title.replace(/\s*\(.*\)\s*$/,''))===normTitle(title));
@@ -909,6 +909,12 @@ $('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim();
 $('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
  window.open('https://www.google.com/search?q='+encodeURIComponent(t+' '+y+' Film Laufzeit'),'_blank','noopener')};
 
+// Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
+const knotenListe=()=>[...document.querySelectorAll('#settings details')];
+try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
+ if(Array.isArray(offen))knotenListe().forEach((d,i)=>{if(i<offen.length)d.open=!!offen[i]})}catch(e){}
+knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
+ try{localStorage.setItem('filme-knoten',JSON.stringify(knotenListe().map(x=>x.open)))}catch(e){}}));
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';zeigeDialog('settings')};
 $('settingsClose').onclick=()=>$('settings').close();
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
