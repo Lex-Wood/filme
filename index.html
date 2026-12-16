@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:35</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:40</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -453,9 +453,11 @@ function runtimeHit(f,results){
  for(const x of results||[]){
   if(!x.trackTimeMillis||!x.releaseDate)continue;
   const yd=Math.abs(new Date(x.releaseDate).getFullYear()-f.year);
-  if(yd>1)continue;
   const xt=norm(x.trackName),xw=words(x.trackName);
   const exact=xt===ft,contains=xt.includes(ft)||ft.includes(xt);
+  // Exakt passender Titel schlaegt das Jahr (Tippfehler im Jahr moeglich);
+  // ohne exakten Titel muss das Jahr stimmen (+-1).
+  if(yd>1&&!exact)continue;
   const shared=fw.filter(w=>xw.includes(w)).length;
   // Kein falscher Film: Nur Jahr allein reicht nicht, der Titel muss passen.
   if(!(exact||contains||shared>=1))continue;
