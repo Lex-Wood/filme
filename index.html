@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:15</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -285,7 +285,9 @@ function render(){
 ['q','fYear','sort'].forEach(id=>$(id).addEventListener('input',render));
 $('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
 
+const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche'};
 function openDlg(f){
+ lookupAltText();
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
  $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('lookupAlt').hidden=true;$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
@@ -373,7 +375,7 @@ $('lookup').onclick=async()=>{
   const curY=parseInt($('fYearIn').value)||null;
   const m=await sucheFilmDaten(t,curY);
   if(!m.found){$('lookupMsg').textContent=m.ambiguous?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut suchen, oder selbst suchen:':'Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
-   $('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche';
+   lookupAltText();
    $('lookupAlt').hidden=false;return}
   const foundY=m.year?String(m.year):'',foundR=m.runtime?fmtR(m.runtime):'';
   const oldY=$('fYearIn').value.trim(),oldR=$('fRuntimeIn').value.trim();
@@ -385,7 +387,7 @@ $('lookup').onclick=async()=>{
   if(foundY)$('fYearIn').value=foundY;
   if(foundR)$('fRuntimeIn').value=foundR;
   $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+(m.ambiguous&&!(foundY&&foundR)?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
-  if(!(foundY&&foundR)){$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche';$('lookupAlt').hidden=false}
+  if(!(foundY&&foundR)){lookupAltText();$('lookupAlt').hidden=false}
  }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
 };
 $('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
