@@ -419,7 +419,7 @@ async function sucheFilmDaten(title,year){
  // Fertig erst, wenn Jahr+Laufzeit da sind und das Jahr nicht weit vom
  // Suchjahr weg liegt; sonst weitersuchen, ob eine spaetere Stufe einen
  // gleichnamigen Film naeher am Suchjahr hat.
- const done=()=>out.year&&out.runtime&&(!year||Math.abs(out.year-year)<=1);
+ const done=()=>out.year&&out.runtime&&year&&Math.abs(out.year-year)<=1;
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land);
    let hit=null;
