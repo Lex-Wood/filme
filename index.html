@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:50</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:55</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -127,19 +127,15 @@ summary{cursor:pointer;font-weight:600}
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
 const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
 let tab=localStorage.getItem('filme-tab')||'verfuegbar', asc=true, editId=null;
-const seed=[
-['Hallow Road',2025,80],['Die letzten Krieger',2017,117],['Red Sonja',2025,111],['Black Lotus',2023,93],
-['Fear the Night',2023,92],['Chase - Nichts hält ihn auf',2022,95],['Fist of the Warrior',2024,111]
-].map((f,i)=>({id:'seed'+i,title:f[0],year:f[1],runtime:f[2],aplus:false,status:'verfuegbar'}));
 let db;
 try{
  db=JSON.parse(localStorage.getItem(KEY));
  if(!db){ // alte Version übernehmen, nur die vier Felder behalten
   const old=JSON.parse(localStorage.getItem(OLDKEY));
   db=old&&old.films?{films:old.films.map(f=>({id:f.id,title:f.title,year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:'justwatch'}
-                   :{films:seed,detailApp:'justwatch'};
+                   :{films:[],detailApp:'justwatch'};
  }
-}catch(e){db={films:seed,detailApp:'justwatch'}}
+}catch(e){db={films:[],detailApp:'justwatch'}}
 const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(db));
 let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
@@ -410,7 +406,6 @@ function normFilm(o){
   aplus:/^(1|true|ja|x|✓)$/i.test(String(g('aplus','a+','a plus')).trim())};
 }
 let runtimeCancel=false;
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function runtimeHit(f,results){
  const norm=normTitle;
  const words=s=>norm(s).split(' ').filter(w=>w.length>=4&&!['the','der','die','das','und','ein','eine'].includes(w));
@@ -457,7 +452,6 @@ async function sucheLaufzeiten(ohne){
  }
  return{gefunden,bearbeitet,abgebrochen:runtimeCancel};
 }
-const laufzeitDauer=n=>n<=18?'weniger als eine Minute':'etwa '+Math.ceil(n/18)+' Minuten';
 function importErgebnis(neu,added,skipped,status){
  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
  const zeile=f=>'<tr><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+(f.aplus?'✓':'')+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
@@ -500,7 +494,7 @@ $('runtimeCancel').onclick=()=>{runtimeCancel=true;$('ioMsg').textContent='Suche
 $('runtimeBtn').onclick=async()=>{
  const ohne=db.films.filter(f=>!f.runtime);
  if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits eine Laufzeit.';return}
- if(!confirm(ohne.length+' Filme haben keine Laufzeit. Jetzt online suchen?\n\nApple erlaubt nur ca. 20 Suchanfragen pro Minute, das dauert deshalb '+laufzeitDauer(ohne.length)+'. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
+ if(!confirm(ohne.length+' Filme haben keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
  const erg=await sucheLaufzeiten(ohne);
  $('ioMsg').textContent=erg.gefunden+' von '+ohne.length+' fehlenden Laufzeiten gefunden'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar).':'.');
 };
