@@ -110,7 +110,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 21:00</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 21:10</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -194,6 +194,23 @@ const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normTitle(f.t
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const normTitle=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// Zentraler Titelvergleich fuer alle Online-Treffer (Apple, Wikidata,
+// IMDb, JustWatch, Plakat): Gleicher Titel darf sich nur durch Artikel
+// oder einen Untertitel nach Gedankenstrich/Doppelpunkt unterscheiden.
+// Blosses Enthaltensein reicht nicht: "Little Miss Sunshine 2" ist nicht
+// "Little Miss Sunshine" und "Sunshine" ist nicht der lange Titel -
+// sonst meldet die Kette nicht existierende Filme als gefunden, wie
+// vorher bei der JustWatch-Stufe.
+const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
+const titelGleich=(a,b)=>!!a&&!!b&&ohneArtikel(a)===ohneArtikel(b);
+const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
+const titelPasst=(a,b)=>titelGleich(a,b)||
+ (!!a&&!!b&&titelKern(a)===titelKern(b)&&
+  (titelKern(a)===ohneArtikel(a)||titelKern(b)===ohneArtikel(b)));
+// Unterschiedliche Zahlen im Titel (Fortsetzung/Teil) sind ein anderer
+// Film, auch wenn alle uebrigen Woerter gleich sind.
+const titelZahlen=t=>normTitle(t).split(' ').filter(w=>/^\d+$/.test(w)).join(' ');
+const zahlenPasst=(a,b)=>titelZahlen(a)===titelZahlen(b);
 // Zentrale Jahres-Toleranz: Premiere/Release koennen um 1 Jahr abweichen,
 // mehr Abstand heisst gleichnamiger anderer Film. Ueberall dort anwenden,
 // wo ein Online-Ergebnis ohne Rueckfrage auf einen gespeicherten Film
@@ -363,7 +380,6 @@ async function justwatchSeiteLaden(slug){
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
 // Originaltitel). Alle Aufrufer (Detail, Plakat, Suchkette) nutzen
 // dieselbe Pruefung, statt sie je leicht anders zu wiederholen.
-const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
 const jwExact=(slug,seite,title,altTitle)=>{
  const stripped=slug.replace(/-\d{4}$/,'').replace(/-/g,' ');
  const gleich=t=>ohneArtikel(stripped)===ohneArtikel(t);
@@ -494,7 +510,13 @@ async function lookupImdbLaden(f,signal){
   // (Fist of the Warrior 2007), ist der Treffer mit exakt passendem Jahr
   // der gesuchte Film unter seinem Originaltitel (Striking Rescue 2024).
   if(signal&&signal.aka&&+f.year&&hit&&hit.y!==+f.year){
-   const akaHit=hits.filter(x=>x.h.y===+f.year).sort((a,b)=>a.i-b.i)[0];
+   // Gleiches Jahr allein reicht nicht: Der Jahrestreffer muss der
+   // erste IMDb-Vorschlag sein (deutscher Alternativtitel, z. B.
+   // Die letzten Krieger = Furious) oder der gesuchte Titel selbst
+   // muss in der Liste stehen (Fist of the Warrior 2007 oben,
+   // gesuchter 2024er = Striking Rescue weiter unten).
+   const titelBekannt=hits.some(x=>titelGleich(x.h.l,f.title));
+   const akaHit=hits.filter(x=>x.h.y===+f.year&&(x.i===0||titelBekannt)).sort((a,b)=>a.i-b.i)[0];
    if(akaHit)hit=akaHit.h}
   // Ohne bekanntes Jahr nicht raten: Gibt es mehrere exakt gleichnamige
   // Filme mit verschiedenen Jahren (z. B. Black Lotus 2011/2019/2023),
@@ -525,12 +547,12 @@ async function lookupImdbLaden(f,signal){
   // Ein gleichnamiger alter Film (Auge um Auge 1992 statt 2026) wird abgelehnt.
   const words=t=>norm(t).split(' ').filter(w=>w.length>=4);
   const shared=hit&&words(f.title).some(w=>words(hit.l).includes(w));
-  const yearOk=hit&&+f.year&&hit.y&&(Math.abs(hit.y-+f.year)<=1&&(norm(hit.l)===norm(f.title)||shared)||
+  const yearOk=hit&&+f.year&&hit.y&&zahlenPasst(hit.l,f.title)&&(Math.abs(hit.y-+f.year)<=1&&(titelGleich(hit.l,f.title)||shared)||
    // Aka-Suche (zentrale Identifikation): IMDb kennt deutsche Titel oft
    // nur als Alternativtitel des Originals (Die letzten Krieger = Furious).
    // Der erste Treffer mit exakt passendem Jahr ist dann dieser Film.
    (signal&&signal.aka&&hit.y===+f.year));
-  if(hit&&(+f.year?yearOk:norm(hit.l)===norm(f.title)))
+  if(hit&&(+f.year?yearOk:titelGleich(hit.l,f.title)))
    return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null,title:hit.l,year:hit.y};
  }catch(e){}finally{clearTimeout(timer)}
  return null;
@@ -559,7 +581,7 @@ async function identifiziereFilm(f){
   // Kette kann Jahr/Laufzeit schon vor der IMDb-Stufe gefunden haben,
   // ohne den Originaltitel zu kennen. Den dann noch per Aka-Suche holen,
   // damit Detail/Plakat denselben Film treffen wie die Kette.
-  if(normTitle(name)===normTitle(f.title)&&(m.year||f.year)){
+  if(m.found&&normTitle(name)===normTitle(f.title)&&(m.year||f.year)){
    const aka=await lookupImdb({title:f.title,year:m.year||f.year},{aka:true});
    if(aka&&aka.title){name=aka.title;imdb=aka}}
   return{name,year:m.year||f.year||null,runtime:m.runtime||null,found:m.found,imdb};
@@ -610,10 +632,9 @@ async function showPoster(f){
  if(!poster){for(const [titel,land] of [[f.title,'AT'],[id.name,'US'],[f.title,'US'],[id.name,'AT']]){
   if(poster)break;
   const res=await appleSuche(titel,land);
-  const cand=res.filter(x=>x.artworkUrl100&&x.releaseDate&&
-   (normTitle(x.trackName)===normTitle(titel)||
-    ((id.year||f.year)&&Math.abs(new Date(x.releaseDate).getFullYear()-(id.year||f.year))<=1&&normTitle(x.trackName).includes(normTitle(titel)))));
-  cand.sort((a,b)=>((normTitle(b.trackName)===normTitle(titel))-(normTitle(a.trackName)===normTitle(titel)))||
+  const cand=res.filter(x=>x.artworkUrl100&&x.releaseDate&&titelPasst(x.trackName,titel)&&
+   jahrPasst(new Date(x.releaseDate).getFullYear(),id.year||f.year));
+  cand.sort((a,b)=>((titelGleich(b.trackName,titel))-(titelGleich(a.trackName,titel)))||
    ((id.year||f.year)?Math.abs(new Date(a.releaseDate).getFullYear()-(id.year||f.year))-Math.abs(new Date(b.releaseDate).getFullYear()-(id.year||f.year)):0));
   if(cand[0])poster=cand[0].artworkUrl100.replace('100x100','600x600')}}
  if(!poster){const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
@@ -760,7 +781,7 @@ async function sucheFilmDaten(title,year){
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land);
    let hit=null;
-   if(!year&&!out.year){const exact=res.filter(x=>normTitle(x.trackName)===normTitle(title));
+   if(!year&&!out.year){const exact=res.filter(x=>titelGleich(x.trackName,title));
     const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
     if(exactYears.size>1){out.ambiguous=true;
      addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
@@ -777,8 +798,8 @@ async function sucheFilmDaten(title,year){
    const cand=[];
    for(const id of ids){const e=j2.entities[id],c=e?.claims||{};
     const names=[e.labels?.de?.value,e.labels?.en?.value,...(e.aliases?.de||[]).map(a=>a.value),...(e.aliases?.en||[]).map(a=>a.value)].filter(Boolean);
-    const exact=names.some(n=>normTitle(n)===normTitle(title));
-    if(!exact&&!names.some(n=>normTitle(n).includes(normTitle(title))||normTitle(title).includes(normTitle(n))))continue;
+    const exact=names.some(n=>titelGleich(n,title));
+    if(!exact&&!names.some(n=>titelPasst(n,title)))continue;
     // Nur Filme: Gleichnamige Alben/Buecher/Spiele/Personen haben auch
     // ein Erscheinungsjahr (Black Lotus 2014 = Album von Sister Sin)
     // und duerfen nicht als Filmjahr zaehlen. Fehlt die Typ-Angabe
@@ -833,7 +854,7 @@ async function sucheFilmDaten(title,year){
   else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr,ex[0].mm)}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetchMitFrist('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
-   const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&normTitle(h.title.replace(/\s*\(.*\)\s*$/,''))===normTitle(title));
+   const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&titelGleich(h.title.replace(/\s*\(.*\)\s*$/,''),title));
    if(!(year||out.year)&&hits.length>1){out.ambiguous=true;
     addKandidaten(hits.map(h=>{const ym=h.title.match(/\((\d{4})/);
      return ym?{title,year:+ym[1],runtime:null,
@@ -911,10 +932,15 @@ $('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').v
 
 // Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
 const knotenListe=()=>[...document.querySelectorAll('#settings details')];
+const knotenName=d=>d.querySelector('summary')?.textContent.trim()||'';
+// Nach Knoten-Name merken statt nach Reihenfolge: Ein spaeter
+// eingefuegter Knoten wuerde sonst alle gespeicherten Zustaende
+// verschieben. Alte Liste (Reihenfolge) wird noch gelesen.
 try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
- if(Array.isArray(offen))knotenListe().forEach((d,i)=>{if(i<offen.length)d.open=!!offen[i]})}catch(e){}
+ if(Array.isArray(offen))knotenListe().forEach((d,i)=>{if(i<offen.length)d.open=!!offen[i]});
+ else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
 knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
- try{localStorage.setItem('filme-knoten',JSON.stringify(knotenListe().map(x=>x.open)))}catch(e){}}));
+ try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';zeigeDialog('settings')};
 $('settingsClose').onclick=()=>$('settings').close();
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
@@ -956,7 +982,7 @@ function runtimeHit(f,results){
   if(!x.trackTimeMillis||!x.releaseDate)continue;
   const yd=Math.abs(new Date(x.releaseDate).getFullYear()-f.year);
   const xt=norm(x.trackName),xw=words(x.trackName);
-  const exact=xt===ft,contains=xt.includes(ft)||ft.includes(xt);
+  const exact=titelGleich(x.trackName,f.title),contains=titelPasst(x.trackName,f.title);
   // Exakt passender Titel schlaegt das Jahr (Tippfehler im Jahr moeglich);
   // ohne exakten Titel muss das Jahr stimmen (+-1).
   if(yd>1&&!exact)continue;
