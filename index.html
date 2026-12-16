@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:45</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:50</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -356,7 +356,7 @@ async function sucheFilmDaten(title,year){
     if(yr&&(!(year||out.year)||Math.abs(+yr-(year||out.year))<=1))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,dur})}
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
-   else if(cand.length)take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}catch(e){}}
+   else if(cand.length){cand.sort((a,b)=>Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||out.year},out);
   if(info){take(info.title,info.year,null);
    if(!out.runtime){const res=await appleSuche(info.title,'US');
@@ -369,7 +369,7 @@ async function sucheFilmDaten(title,year){
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&slug.replace(/-\d{4}$/,'')!==mkSlug(title))continue;cand.push({yr:seite.year,mm:seite.runtime})}
   const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
   if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
-  else if(cand.length)take(null,cand[0].yr,cand[0].mm)}
+  else if(cand.length){cand.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,cand[0].yr,cand[0].mm)}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
    const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&normTitle(h.title.replace(/\s*\(.*\)\s*$/,''))===normTitle(title));
