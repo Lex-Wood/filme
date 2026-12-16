@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:15</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:25</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -215,8 +215,8 @@ async function lookupFilm(f){
  const info=await lookupImdb(f);
  const slugs=await justwatchSlugs(f.title,info?info.title:null);
  for(const slug of slugs){
-  try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
-   if(r.ok){const html=await r.text();const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/)||slug.match(/-(\d{4})$/);if(!f.year||!ym||Math.abs(+ym[1]-+f.year)<=1)return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null}}}catch(e){}
+  const seite=await justwatchSeite(slug);
+  if(seite&&(!f.year||Math.abs(seite.year-+f.year)<=1))return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null};
  }
  return{url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||'')),poster:null};
 }
@@ -346,25 +346,8 @@ async function sucheFilmDaten(title,year){
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
   const slugs=await justwatchSlugs(title,out.name);const cand=[];
   for(const slug of slugs){
-   try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
-    if(!r.ok)continue;const html=await r.text();
-    const mm=html.match(/>(\d{2,3})min</);const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/)||slug.match(/-(\d{4})$/);
-    const knownY=year||out.year;if(knownY&&ym&&Math.abs(+ym[1]-knownY)>1)continue;if(mm||ym)cand.push({yr:ym?+ym[1]:null,mm:mm?+mm[1]:null})}catch(e){}}
-  const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
-  if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
-  else if(cand.length)take(null,cand[0].yr,cand[0].mm)}
- if(!done()){for(const lang of ['de','en']){if(done())break;
-  try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
-   const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&normTitle(h.title.replace(/\s*\(.*\)\s*$/,''))===normTitle(title));
-   if(!(year||out.year)&&hits.length>1){out.ambiguous=true;continue}
-   const hit=hits.find(h=>{const py=h.title.match(/\((\d{4})/);return !(year||out.year)||!py||Math.abs(+py[1]-(year||out.year))<=1});if(!hit)continue;
-   const r2=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&explaintext=1&rvprop=content&rvslots=main&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*');
-   const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
-   const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
-   const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i);
-   const dur=txt.match(/(?:Laufzeit|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
-   const knownY=year||out.year;
-   if((yr||dur)&&(!knownY||!yr||Math.abs(+yr[1]-knownY)<=1))take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
+   const seite=await justwatchSeite(slug);
+   if(seite){const knownY=year||out.year;if(!(knownY&&Math.abs(seite.year-knownY)>1))take(null,seite.year,seite.runtime)}}
  return out;
 }
 
