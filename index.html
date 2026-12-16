@@ -106,7 +106,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 17:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 17:10</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -689,6 +689,13 @@ async function sucheFilmDaten(title,year){
  // Suchjahr weg liegt; sonst weitersuchen, ob eine spaetere Stufe einen
  // gleichnamigen Film naeher am Suchjahr hat.
  const done=()=>out.year&&out.runtime&&year&&Math.abs(out.year-year)<=1;
+ // Schnellweg: Direkte JustWatch-Adresse mit exaktem Titel+Jahr+Laufzeit
+ // erspart die ganze Kette (Apple/Wikidata/IMDb/Wikipedia nacheinander
+ // dauerten sonst ~10 Sekunden pro Film, auch bei beruehmten Filmen).
+ if(year){try{const slugs=await justwatchSlugs(title,null,year,false);
+  const cand=await jwKandidaten(slugs,title,null,year);
+  const hit=cand.find(x=>x.exact&&x.runtime&&Math.abs(x.year-year)<=1);
+  if(hit){out.found=true;out.year=hit.year;out.runtime=hit.runtime;return out}}catch(e){}}
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land);
    let hit=null;
