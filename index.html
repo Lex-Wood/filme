@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:55</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 08:00</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -138,6 +138,12 @@ try{
                    :{films:[],detailApp:'justwatch'};
  }
 }catch(e){db={films:[],detailApp:'justwatch'}}
+// Detailanzeige-Einstellung zentral absichern: Nur 'imdb'/'justwatch' sind
+// gueltig. Fehlt der Wert (z. B. aeltere Dropbox-/Sicherungsdatei) oder ist
+// er ungueltig, bleibt die auf diesem Geraet gewaehlte Einstellung erhalten,
+// statt still auf JustWatch zurueckzufallen.
+const gueltigeDetailApp=(v,fallback)=>(v==='imdb'||v==='justwatch')?v:(fallback==='imdb'?'imdb':'justwatch');
+db.detailApp=gueltigeDetailApp(db.detailApp,'justwatch');
 const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(db));
 let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
@@ -238,7 +244,11 @@ function auswahl(kandidaten){
    const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')'+(k.runtime?' · '+fmtR(k.runtime):'');
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
    const det=document.createElement('button');det.textContent='+';det.title='Details';
-   det.onclick=async()=>{const info=await lookupFilm({title:k.title,year:k.year});window.open(info.url,'_blank','noopener')};
+   // Dieselbe zentrale Detail-Funktion wie Liste/Import-Ergebnis:
+   // respektiert die Detailanzeige-Einstellung und oeffnet das Fenster
+   // sofort beim Tippen (erst nach der Online-Suche wuerde der
+   // Popup-Blocker das Oeffnen oft verhindern).
+   det.onclick=()=>detail({title:k.title,year:k.year});
    row.append(btn,det);body.append(row);
   });
   $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
@@ -557,7 +567,7 @@ $('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').v
 
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';zeigeDialog('settings')};
 $('settingsClose').onclick=()=>$('settings').close();
-$('detailApp').onchange=()=>{db.detailApp=$('detailApp').value;save()};
+$('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
 
 function download(name,content,type){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
@@ -703,7 +713,7 @@ $('file').onchange=async e=>{
     if(db.films.length&&!await frage('Wiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
     else{db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
-     year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:j.detailApp||db.detailApp};
+     year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
      save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
    else importRows(Array.isArray(j)?j:[j]);
   }else if(/\.csv$/i.test(file.name)){importRows(parseCSV(await file.text()))}
@@ -785,8 +795,8 @@ function mergeRemote(remote){
  const key=f=>normT(f.title)+'|'+f.year;
  const map=new Map((remote.films||[]).map(f=>[key(f),f]));
  db.films.forEach(f=>{if(!map.has(key(f)))map.set(key(f),f)});
- db={films:[...map.values()],detailApp:remote.detailApp||db.detailApp,updatedAt:Date.now()};
- saveLocal();render();
+ db={films:[...map.values()],detailApp:gueltigeDetailApp(remote.detailApp,db.detailApp),updatedAt:Date.now()};
+ saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
 }
 async function dbxSyncNow(){
  const remote=await dbxDownload();
@@ -794,8 +804,8 @@ async function dbxSyncNow(){
  if(remote.missing){await dbxUpload(true);return}
  dbxRev=remote.rev;
  if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
-  db={films:remote.data.films||[],detailApp:remote.data.detailApp||'justwatch',updatedAt:remote.data.updatedAt||0};
-  saveLocal();render();
+  db={films:remote.data.films||[],detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
+  saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
   dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
 }
