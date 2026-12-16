@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 12:35</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 12:40</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -109,7 +109,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr) werden dabei übersprungen.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr) werden dabei übersprungen.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="bar">
 <button id="exportBtn">⬇ Daten exportieren / sichern (filme.json)</button>
 <a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">⬇ Programm sichern (ZIP)</button></a>
@@ -128,13 +128,19 @@ summary{cursor:pointer;font-weight:600}
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
 const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
+// A+ zentral: In Excel/CSV und bei der Datenuebernahme wird A+ mit x
+// gekennzeichnet (leer = kein A+); aeltere Schreibweisen (ja/1/true/Haken)
+// bleiben beim Import gueltig, damit alte Listen weiter funktionieren.
+// Intern bleibt A+ nur true/false fuer die Checkbox.
+const aplusGesetzt=v=>/^(1|true|ja|x|✓)$/i.test(String(v??'').trim());
+const aplusText=f=>f.aplus?'x':'';
 let tab=localStorage.getItem('filme-tab')||'verfuegbar', asc=true, editId=null;
 let db;
 try{
  db=JSON.parse(localStorage.getItem(KEY));
  if(!db){ // alte Version übernehmen, nur die vier Felder behalten
   const old=JSON.parse(localStorage.getItem(OLDKEY));
-  db=old&&old.films?{films:old.films.map(f=>({id:f.id,title:f.title,year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:'justwatch'}
+  db=old&&old.films?{films:old.films.map(f=>({id:f.id,title:f.title,year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:'justwatch'}
                    :{films:[],detailApp:'justwatch'};
  }
 }catch(e){db={films:[],detailApp:'justwatch'}}
@@ -701,7 +707,7 @@ $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
  $('ioMsg').textContent=name+' heruntergeladen – an einem sicheren Ort aufbewahren.'};
 $('exportCsvBtn').onclick=()=>{
  const rows=[['Filmtitel','Jahr','Laufzeit','A+','Kategorie'],
-  ...db.films.map(f=>[f.title,f.year||'',fmtR(f.runtime),f.aplus?'x':'',KAT[f.status]])];
+  ...db.films.map(f=>[f.title,f.year||'',fmtR(f.runtime),aplusText(f),KAT[f.status]])];
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
@@ -717,7 +723,7 @@ function normFilm(o){
  st=(st==='1'||st.includes('wunsch'))?'wunsch':(st==='2'||st.includes('verf'))?'verfuegbar':'gesehen';
  return{id:'f'+Date.now()+Math.random().toString(36).slice(2,7),title,year,
   runtime:(()=>{const v=g('runtime','laufzeit','dauer');const n=parseFloat(String(v).replace(',','.'));return (typeof v==='number'&&v>0&&v<1)?Math.round(v*1440):parseR(v)})(),status:st,
-  aplus:/^(1|true|ja|x|✓)$/i.test(String(g('aplus','a+','a plus')).trim())};
+  aplus:aplusGesetzt(g('aplus','a+','a plus'))};
 }
 let runtimeCancel=false;
 function runtimeHit(f,results){
@@ -780,7 +786,7 @@ async function sucheLaufzeiten(ohne){
 }
 function importErgebnis(neu,added,skipped,status){
  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
- const zeile=f=>'<tr><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+(f.aplus?'✓':'')+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+ const zeile=f=>'<tr><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+aplusText(f)+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
  const abschnitt=(icon,titel,liste)=>liste.length?'<h3>'+icon+' '+titel+' ('+liste.length+')</h3><div style="overflow-x:auto"><table><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th>A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importBody').innerHTML='<p>'+added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen':'')+'.</p>'
@@ -844,7 +850,7 @@ $('file').onchange=async e=>{
     if(db.films.length&&!await frage('Wiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
     else{db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
-     year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
+     year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
      save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
    else importRows(Array.isArray(j)?j:[j]);
   }else if(/\.csv$/i.test(file.name)){importRows(parseCSV(await file.text()))}
@@ -962,7 +968,7 @@ async function dbxInit(){
 
 // Generische Datenuebernahme: Ein externer Link kann einen Film an die App
 // uebergeben, z. B. https://lex-wood.github.io/filme/?uebernahme=1&titel=...&jahr=...&laufzeit=95
-// (laufzeit in Minuten oder H:MM; optional kategorie=wunsch|verfuegbar|gesehen, aplus=1).
+// (laufzeit in Minuten oder H:MM; optional kategorie=wunsch|verfuegbar|gesehen, aplus=x; aplus=1 bleibt gueltig).
 // Der Film wird vorausgefuellt angezeigt bzw. nach Rueckfrage in die Ziel-
 // kategorie verschoben; gespeichert wird erst durch den Benutzer.
 // Gespeichert werden weiterhin nur die vier Felder; der Link traegt keine
@@ -974,7 +980,7 @@ async function datenUebernahme(){
  const title=(p.get('titel')||'').trim(),year=+p.get('jahr')||null;
  const runtime=parseR(p.get('laufzeit')||'');
  const ziel=['wunsch','verfuegbar','gesehen'].includes(p.get('kategorie'))?p.get('kategorie'):'verfuegbar';
- const aplus=p.get('aplus')==='1';
+ const aplus=aplusGesetzt(p.get('aplus'));
  history.replaceState(null,'',location.pathname); // Neuladen loest nichts erneut aus
  if(!title||!year)return;
  const d=dup(title,year,null);
