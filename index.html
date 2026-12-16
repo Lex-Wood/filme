@@ -327,7 +327,7 @@ async function sucheFilmDaten(title,year){
   for(const slug of slugs){if(done())break;
    try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
     if(!r.ok)continue;const html=await r.text();
-    const mm=html.match(/>(\d{2,3})min</);const ym=slug.match(/-(\d{4})$/);
+    const mm=html.match(/>(\d{2,3})min</);const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/)||slug.match(/-(\d{4})$/);
     if(mm||ym)take(null,ym?ym[1]:null,mm?+mm[1]:null)}catch(e){}}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
