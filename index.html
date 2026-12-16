@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 14:15</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 14:50</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -563,6 +563,15 @@ function openDlg(f){
 }
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{
+ if(!importRueckkehr)return;
+ const r=importRueckkehr;importRueckkehr=null;
+ // Werte und Status frisch aus dem Bestand: bearbeitete Filme mit
+ // Jahr+Laufzeit werden gruen, geloeschte fallen aus der Liste.
+ const neu=r.neu.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
+ neu.forEach(f=>{if(f.year&&f.runtime)r.status.set(f.id,'gruen')});
+ importErgebnis(neu,r.added-(r.neu.length-neu.length),r.skipped,r.status);
+});
 $('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);save();$('dlg').close();render()}};
 $('form').addEventListener('submit',e=>{
  e.preventDefault();
@@ -859,6 +868,7 @@ async function ergaenzeOnline(ohne,importIds){
  }
  return{status,duplikate,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
 }
+let importRueckkehr=null;
 function importErgebnis(neu,added,skipped,status){
  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
  const zeile=f=>'<tr><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td>'+aplusText(f)+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
@@ -870,7 +880,12 @@ function importErgebnis(neu,added,skipped,status){
   +abschnitt('🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
  zeigeDialog('importDlg');
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
- document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);$('importDlg').close();openDlg(f)});
+ document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);
+  // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
+  // Import-Ergebnis zurueck, damit die naechsten Filme gleich
+  // abgearbeitet werden koennen.
+  importRueckkehr={neu,added,skipped,status};
+  $('importDlg').close();openDlg(f)});
 }
 $('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
