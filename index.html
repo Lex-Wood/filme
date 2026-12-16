@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:40</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:45</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -152,6 +152,24 @@ const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title)===normT(title)&&+f.year===+year);
 
+
+const mkSlug=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const normTitle=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+async function appleSuche(title,land){
+ try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
+  if(!r.ok)return[];const j=await r.json();return j.results||[]}catch(e){return[]}
+}
+// Moegliche JustWatch-Adressen eines Films: aus Titel, Originaltitel und
+// der JustWatch-Suchseite (z. B. Chase-2022 statt geratenem Titel-Slug).
+async function justwatchSlugs(title,altTitle){
+ const slugs=[...new Set([mkSlug(title),altTitle?mkSlug(altTitle):null].filter(Boolean))];
+ try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title));
+  if(r.ok){const html=await r.text();const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1]);
+   const first=title.toLowerCase().split(/[^a-z0-9]+/)[0];
+   found.filter(x=>x.toLowerCase().startsWith(first)).slice(0,3).forEach(x=>{if(!slugs.includes(x.toLowerCase()))slugs.push(x)})}}catch(e){}
+ return slugs;
+}
+
 async function lookupImdb(f){
  // IMDb und JustWatch lassen direkte Abfragen von fremden Webseiten nicht zu (CORS).
  // Die IMDb-Suche läuft deshalb über den kostenlosen CORS-Proxy cors.dev;
@@ -161,7 +179,7 @@ async function lookupImdb(f){
  try{
   const r=await fetch('https://proxy.cors.dev/'+inner,{signal:ctrl.signal});
   const j=await r.json();
-  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const norm=normTitle;
   const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt'));
   const score=x=>{const h=x.h;let s=-x.i;
    if(+f.year&&h.y===+f.year)s+=100;
@@ -193,10 +211,8 @@ async function lookupFilm(f){
   if(info)return info;
   return{url:'https://www.imdb.com/find/?q='+q,poster:null};
  }
- const mkSlug=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- const slugs=[mkSlug(f.title)];
  const info=await lookupImdb(f);
- if(info&&info.title&&mkSlug(info.title)!==slugs[0])slugs.push(mkSlug(info.title));
+ const slugs=await justwatchSlugs(f.title,info?info.title:null);
  for(const slug of slugs){
   try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug,{method:'HEAD'});
    if(r.ok)return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null}}catch(e){}
@@ -214,10 +230,9 @@ async function showPoster(f){
  $('posterDlg').showModal();
  const info=await lookupImdb(f);
  let poster=info?info.poster:null;
- if(!poster){try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(f.title)+'&country=AT&entity=movie&limit=25');
-  const j=await r.json();const res=j.results||[];
+ if(!poster){const res=await appleSuche(f.title,'AT');
   const hit=res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1)||res[0];
-  if(hit&&hit.artworkUrl100)poster=hit.artworkUrl100.replace('100x100','600x600')}catch(e){}}
+  if(hit&&hit.artworkUrl100)poster=hit.artworkUrl100.replace('100x100','600x600')}
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
@@ -292,7 +307,6 @@ $('form').addEventListener('submit',e=>{
  tab=f.status;localStorage.setItem('filme-tab',tab);save();$('dlg').close();render();
 });
 
-const mkSlug=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // Gemeinsame Suchkette: Jede Stufe liefert alle Informationen, die sie hat
 // (Jahr UND Laufzeit); Fehlendes wird aus den folgenden Stufen ergaenzt.
 async function sucheFilmDaten(title,year){
@@ -300,10 +314,9 @@ async function sucheFilmDaten(title,year){
  const take=(name,y,r)=>{out.found=true;if(name)out.name=name;if(y&&!out.year&&+y>=1900&&+y<=new Date().getFullYear()+1)out.year=+y;if(r&&!out.runtime&&+r>=1&&+r<=600)out.runtime=+r};
  const done=()=>out.year&&out.runtime;
  for(const land of ['AT','US']){if(done())break;
-  try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
-   const j=await r.json();const res=j.results||[];
+  const res=await appleSuche(title,land);
    const hit=runtimeHit({title,year:year||out.year||0},res)||(!year&&!out.year?res[0]:null);
-   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}catch(e){}}
+   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}
  if(!done()){try{
   const r=await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&format=json&origin=*');
   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
@@ -315,15 +328,11 @@ async function sucheFilmDaten(title,year){
     if(yr&&(!(year||out.year)||Math.abs(+yr-(year||out.year))<=1)){take(e.labels?.de?.value||e.labels?.en?.value,yr,dur?Math.abs(+dur):null);break}}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||out.year});
   if(info){take(info.title,info.year,null);
-   if(!out.runtime)try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country=US&limit=25&term='+encodeURIComponent(info.title));
-    const j=await r.json();const hit=(j.results||[]).find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
-    if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}catch(e){}}}
+   if(!out.runtime){const res=await appleSuche(info.title,'US');
+    const hit=res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-info.year)<=1);
+    if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
-  const slugs=[...new Set([mkSlug(title),mkSlug(out.name)])];
-  try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title));
-   if(r.ok){const html=await r.text();const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1]);
-    const first=title.toLowerCase().split(/[^a-z0-9]+/)[0];
-    found.filter(x=>x.toLowerCase().startsWith(first)).slice(0,3).forEach(x=>{if(!slugs.includes(x.toLowerCase()))slugs.push(x)})}}catch(e){}
+  const slugs=await justwatchSlugs(title,out.name);
   for(const slug of slugs){if(done())break;
    try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
     if(!r.ok)continue;const html=await r.text();
@@ -403,7 +412,7 @@ function normFilm(o){
 let runtimeCancel=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function runtimeHit(f,results){
- const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const norm=normTitle;
  const words=s=>norm(s).split(' ').filter(w=>w.length>=4&&!['the','der','die','das','und','ein','eine'].includes(w));
  const ft=norm(f.title),fw=words(f.title);
  let best=null,bestScore=-1;
