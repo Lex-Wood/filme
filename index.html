@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:25</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -123,6 +123,7 @@ summary{cursor:pointer;font-weight:600}
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageNein">Abbrechen</button></div></dialog>
+<dialog id="auswahlDlg" style="max-width:min(560px,94vw)"><h3 style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note">Bitte den richtigen Film auswählen:</p><div id="auswahlBody"></div><div class="bar" style="margin-top:12px"><button id="auswahlCancel">Abbrechen</button></div></dialog>
 <dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
@@ -219,6 +220,24 @@ function frage(text,mitAbbrechen=true){
 const zeigeDialog=id=>{const d=$(id);if(!d.open)d.showModal()};
 const meldung=text=>frage(text,false);
 
+
+function auswahl(kandidaten){
+ return new Promise(res=>{
+  const body=$('auswahlBody');body.innerHTML='';
+  kandidaten.forEach(k=>{
+   const row=document.createElement('div');row.className='bar';row.style.justifyContent='space-between';
+   const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')'+(k.runtime?' · '+fmtR(k.runtime):'');
+   btn.onclick=()=>{$('auswahlDlg').close();res(k)};
+   const det=document.createElement('button');det.textContent='+';det.title='Details';
+   det.onclick=()=>window.open(k.url,'_blank','noopener');
+   row.append(btn,det);body.append(row);
+  });
+  $('auswahlCancel').onclick=()=>{$('auswahlDlg').close();res(null)};
+  $('auswahlDlg').oncancel=()=>res(null);
+  zeigeDialog('auswahlDlg');
+ });
+}
+
 async function lookupImdb(f,signal){
  // IMDb und JustWatch lassen direkte Abfragen von fremden Webseiten nicht zu (CORS).
  // Die IMDb-Suche läuft deshalb über den kostenlosen CORS-Proxy cors.dev;
@@ -248,7 +267,7 @@ async function lookupImdb(f,signal){
   // Filme mit verschiedenen Jahren (z. B. Black Lotus 2011/2019/2023),
   // ist der Treffer mehrdeutig und wird nicht uebernommen.
   if(!+f.year){const exactYears=new Set(hits.filter(x=>norm(x.h.l)===norm(f.title)&&x.h.y).map(x=>x.h.y));
-   if(exactYears.size>1){if(signal)signal.ambiguous=true;return null}}
+   if(exactYears.size>1){if(signal){signal.ambiguous=true;signal.kandidaten=hits.filter(x=>norm(x.h.l)===norm(f.title)&&x.h.y).map(x=>({title:x.h.l,year:x.h.y,url:'https://www.imdb.com/title/'+x.h.id+'/'}))}return null}}
   // Kein falscher Film: Bei bekanntem Jahr muss das Trefferjahr stimmen
   // (Abweichung 1 Jahr nur bei exaktem Titel oder gemeinsamem Titelwort,
   // z. B. Cyst 2021/2020, Fear the Viper / Inherit the Viper).
@@ -474,7 +493,11 @@ $('lookup').onclick=async()=>{
  $('lookupMsg').textContent='Suche …';$('lookupAlt').hidden=true;
  try{
   const curY=parseInt($('fYearIn').value)||null;
-  const m=await sucheFilmDaten(t,curY);
+  let m=await sucheFilmDaten(t,curY);
+  if(m.ambiguous&&m.kandidaten&&m.kandidaten.length>1){
+   const wahl=await auswahl(m.kandidaten);
+   if(wahl)m=await sucheFilmDaten(t,wahl.year);
+  }
   if(!m.found){$('lookupMsg').textContent=m.ambiguous?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut suchen, oder selbst suchen:':'Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
    lookupAltText();
    $('lookupAlt').hidden=false;return}
