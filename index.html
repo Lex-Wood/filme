@@ -23,6 +23,7 @@ input,select{background:var(--card);border:1px solid var(--line);color:var(--tex
 input[type=search]{flex:1;min-width:140px}
 button{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer}
 button.primary{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:700}
+button.abbrechen{background:#b91c1c;color:#fff;border-color:#b91c1c;font-weight:700}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;white-space:nowrap}
 th{color:var(--muted);font-size:13px}
@@ -91,11 +92,11 @@ summary{cursor:pointer;font-weight:600}
 <label style="color:#fbbf24;font-weight:700"><input type="checkbox" id="fA" style="width:auto"> A+</label>
 <div class="err" id="formErr"></div>
 <div class="bar"><button class="primary" type="submit">Speichern</button>
-<button type="button" id="cancelBtn">Abbrechen</button>
+<button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button>
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:12</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:25</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -116,14 +117,14 @@ summary{cursor:pointer;font-weight:600}
 <button id="exportCsvBtn">⬇ Excel-Datei (.csv) exportieren</button>
 <button id="importBtn">⬆ Datei importieren</button>
 <button id="runtimeBtn">🔎 Fehlende Laufzeiten online suchen</button>
-<button id="runtimeCancel" style="color:#f87171" hidden>Suche abbrechen</button>
+<button id="runtimeCancel" class="abbrechen" hidden>Suche abbrechen</button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
 <div class="bar"><button id="settingsClose" class="primary">Fertig</button></div>
 </dialog>
 
-<dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageNein">Abbrechen</button></div></dialog>
-<dialog id="auswahlDlg" style="max-width:min(560px,94vw)"><h3 style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note">Bitte den richtigen Film auswählen:</p><div id="auswahlBody"></div><div class="bar" style="margin-top:12px"><button id="auswahlCancel">Abbrechen</button></div></dialog>
+<dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
+<dialog id="auswahlDlg" style="max-width:min(560px,94vw)"><h3 style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note">Bitte den richtigen Film auswählen:</p><div id="auswahlBody"></div><div class="bar" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
@@ -369,8 +370,18 @@ async function lookupImdbLaden(f,signal){
   // Ohne bekanntes Jahr nicht raten: Gibt es mehrere exakt gleichnamige
   // Filme mit verschiedenen Jahren (z. B. Black Lotus 2011/2019/2023),
   // ist der Treffer mehrdeutig und wird nicht uebernommen.
-  if(!+f.year){const exactYears=new Set(hits.filter(x=>norm(x.h.l)===norm(f.title)&&x.h.y).map(x=>x.h.y));
-   if(exactYears.size>1){if(signal){signal.ambiguous=true;signal.kandidaten=[...(signal.kandidaten||[]),...hits.filter(x=>norm(x.h.l)===norm(f.title)&&x.h.y).map(x=>({title:x.h.l,year:x.h.y,url:'https://www.imdb.com/title/'+x.h.id+'/'}))]}return null}}
+  if(!+f.year){
+   // Nur echte Filme zaehlen als gleichnamige Kandidaten: Kurzfilme,
+   // Serien und Videos mit demselben Titel (Cast Away 2012/2016/2024)
+   // sind keine Verwechslungsgefahr fuer einen Spielfilm.
+   const exactFilme=hits.filter(x=>norm(x.h.l)===norm(f.title)&&x.h.y&&['movie','tvMovie'].includes(x.h.qid));
+   const exactYears=new Set(exactFilme.map(x=>x.h.y));
+   // Ist ein gleichnamiger Film der klar bekannte Hauptfilm (IMDb-Rang
+   // weit vor allen anderen, Cast Away 2000 Rang 2384 gegen 186126),
+   // ist das keine echte Mehrdeutigkeit.
+   const raenge=exactFilme.map(x=>x.h.rank||Infinity).sort((a,b)=>a-b);
+   const hauptfilm=raenge.length>1&&raenge[0]<10000&&raenge[1]>raenge[0]*10;
+   if(exactYears.size>1&&!hauptfilm){if(signal){signal.ambiguous=true;signal.kandidaten=[...(signal.kandidaten||[]),...exactFilme.map(x=>({title:x.h.l,year:x.h.y,url:'https://www.imdb.com/title/'+x.h.id+'/'}))]}return null}}
   // Kein falscher Film: Bei bekanntem Jahr muss das Trefferjahr stimmen
   // (Abweichung 1 Jahr nur bei exaktem Titel oder gemeinsamem Titelwort,
   // z. B. Cyst 2021/2020, Fear the Viper / Inherit the Viper).
@@ -633,7 +644,12 @@ async function sucheFilmDaten(title,year){
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
     cand.push({yr:seite.year,mm:seite.runtime,exact,slug})});
   const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
-  if(!year&&(candYears.size>1||(out.year&&cand.some(x=>x.exact&&x.yr!==out.year)))){out.ambiguous=true;
+  // Bestaetigt eine JustWatch-Seite exakt das schon gefundene Jahr
+  // (Cast Away 2000), machen weitere gleichnamige Seiten den Film nicht
+  // mehrdeutig. Fehlt die Bestaetigung und gibt es einen gleichnamigen
+  // Film aus anderem Jahr (Fist of the Warrior 2024 statt 2007), schon.
+  const bestaetigt=out.year&&cand.some(x=>x.exact&&x.yr===out.year);
+  if(!year&&!bestaetigt&&(candYears.size>1||(out.year&&cand.some(x=>x.exact&&x.yr!==out.year)))){out.ambiguous=true;
    const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,runtime:x.mm,url:'https://www.justwatch.com/at/Film/'+x.slug}));
    if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,runtime:out.runtime,url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title+' '+out.year)});
    addKandidaten(liste)}
@@ -664,6 +680,11 @@ async function sucheFilmDaten(title,year){
    const coherent=!knownY||!yr||Math.abs(+yr[1]-knownY)<=1||(!out.year&&year)||
     (year&&out.year&&Math.abs(+yr[1]-year)<Math.abs(out.year-year));
    if((yr||dur)&&coherent)take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
+ // Endpruefung: Bleibt von allen Kandidaten nur das gefundene Jahr
+ // uebrig (andere Stufen sahen nur Kurzfilme/Serien oder denselben
+ // Film), ist der Titel nicht mehrdeutig.
+ if(out.ambiguous&&out.year&&out.runtime&&
+    out.kandidaten.every(k=>k.year===out.year))out.ambiguous=false;
  return out;
 }
 
