@@ -37,7 +37,12 @@ td.aktion{text-align:right}
 th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
-.ergebnis{width:100%}
+.ergebnis{width:100%;table-layout:fixed}
+.ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:52%}
+.ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:10%}
+.ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:12%}
+.ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:8%}
+.ergebnis th:nth-child(5),.ergebnis td:nth-child(5){width:18%}
 .ergebnis td:first-child{white-space:normal;overflow-wrap:anywhere}
 #posterDlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
 @media (max-width:640px) and (orientation:portrait){
@@ -101,7 +106,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:30</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:45</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -195,11 +200,26 @@ const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
 // Sitzungs-Caches: Dieselbe Abfrage (Apple, JustWatch-Seite/-Suche, IMDb)
 // laeuft sonst bei Kette, Detail, Teilen und Plakat mehrfach hintereinander.
 const appleCache=new Map(),jwSeiteCache=new Map(),jwSucheCache=new Map(),imdbCache=new Map();
+let appleKette=Promise.resolve(),appleZuletzt=0;
 async function appleSuche(title,land){
  const key=land+'|'+normTitle(title);
  if(!appleCache.has(key))appleCache.set(key,(async()=>{
-  try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
-   if(!r.ok)return[];const j=await r.json();return j.results||[]}catch(e){return[]}})());
+  // Apple erlaubt nur ca. 20 Suchen/Minute. Bei grossem Import mit
+  // drei Filmen parallel kamen sonst leere Antworten und beruehmte
+  // Filme blieben gelb/rot. Deshalb zentral takten und einmal
+  // wiederholen, wenn Apple trotzdem drosselt.
+  const lauf=async versuch=>{
+   const warte=Math.max(0,appleZuletzt+3200-Date.now());
+   if(warte)await new Promise(r=>setTimeout(r,warte));
+   appleZuletzt=Date.now();
+   try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
+    if(!r.ok){if(versuch<1){await new Promise(r=>setTimeout(r,5000));return lauf(versuch+1)}return[]}
+    const j=await r.json();return j.results||[]}
+   catch(e){if(versuch<1){await new Promise(r=>setTimeout(r,3000));return lauf(versuch+1)}return[]}};
+  const p=appleKette.then(()=>lauf(0));
+  appleKette=p.catch(()=>{});
+  return p;
+ })());
  return appleCache.get(key);
 }
 // Moegliche JustWatch-Adressen eines Films: aus Titel, Originaltitel und
