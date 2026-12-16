@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:50</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:55</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -196,13 +196,17 @@ async function lookupImdb(f,signal){
   const j=await r.json();
   const norm=normTitle;
   const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt'));
-  const score=x=>{const h=x.h;let s=-x.i;
-   if(+f.year&&h.y===+f.year)s+=100;
-   else if(+f.year&&h.y)s-=Math.min(Math.abs(h.y-+f.year),20)*3;
-   if(norm(h.l)===norm(f.title))s+=40;
-   else if(norm(h.l).includes(norm(f.title))||norm(f.title).includes(norm(h.l)))s+=10;
-   if(['movie','tvMovie','short'].includes(h.qid))s+=5;
-   if(h.i&&h.i.imageUrl)s+=2;
+  // Exakter Titel schlaegt das Jahr; bei gleichem Titel gewinnt das dem
+  // Suchjahr naechstliegende Jahr. Der Jahresabstand ist nicht gedeckelt,
+  // und Listenplatz/Typ/Plakat sind nur Bruchteile, damit sie einen
+  // naeheren gleichnamigen Film nicht ueberholen koennen.
+  const score=x=>{const h=x.h;let s=norm(h.l)===norm(f.title)?120:
+    (norm(h.l).includes(norm(f.title))||norm(f.title).includes(norm(h.l)))?20:0;
+   if(+f.year&&h.y)s-=Math.abs(h.y-+f.year)*3;
+   else if(+f.year)s-=110;
+   s-=x.i/100;
+   if(['movie','tvMovie','short'].includes(h.qid))s+=0.5;
+   if(h.i&&h.i.imageUrl)s+=0.25;
    return s};
   hits.sort((a,b)=>score(b)-score(a));
   const hit=hits.length?hits[0].h:null;
@@ -233,10 +237,16 @@ async function lookupFilm(f){
  }
  const info=await lookupImdb(f);
  const slugs=await justwatchSlugs(f.title,info?info.title:null,f.year||(info?info.year:null));
+ const cand=[];
  for(const slug of slugs){
-  const seite=await justwatchSeite(slug);
-  if(seite&&(!f.year||Math.abs(seite.year-+f.year)<=1))return{url:'https://www.justwatch.com/at/Film/'+slug,poster:null};
+  const seite=await justwatchSeite(slug);if(!seite)continue;
+  const stripped=slug.replace(/-\d{4}$/,'');
+  const exact=stripped===mkSlug(f.title)||(info&&stripped===mkSlug(info.title));
+  if(exact||!f.year||Math.abs(seite.year-+f.year)<=1)cand.push({slug,year:seite.year,exact});
  }
+ if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||
+   (f.year?Math.abs(a.year-+f.year)-Math.abs(b.year-+f.year):0));
+  return{url:'https://www.justwatch.com/at/Film/'+cand[0].slug,poster:null}}
  return{url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||'')),poster:null};
 }
 async function shareFilm(f){
@@ -251,8 +261,13 @@ async function showPoster(f){
  const info=await lookupImdb(f);
  let poster=info?info.poster:null;
  if(!poster){const res=await appleSuche(f.title,'AT');
-  const hit=res.find(x=>Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1&&(normTitle(x.trackName)===normTitle(f.title)||normTitle(x.trackName).includes(normTitle(f.title))));
-  if(hit&&hit.artworkUrl100)poster=hit.artworkUrl100.replace('100x100','600x600')}
+  const cand=res.filter(x=>x.artworkUrl100&&x.releaseDate&&
+   (normTitle(x.trackName)===normTitle(f.title)||
+    (Math.abs(new Date(x.releaseDate).getFullYear()-f.year)<=1&&normTitle(x.trackName).includes(normTitle(f.title)))));
+  cand.sort((a,b)=>((normTitle(b.trackName)===normTitle(f.title))-(normTitle(a.trackName)===normTitle(f.title)))||
+   Math.abs(new Date(a.releaseDate).getFullYear()-f.year)-Math.abs(new Date(b.releaseDate).getFullYear()-f.year));
+  const hit=cand[0];
+  if(hit)poster=hit.artworkUrl100.replace('100x100','600x600')}
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
@@ -333,8 +348,25 @@ $('form').addEventListener('submit',e=>{
 // (Jahr UND Laufzeit); Fehlendes wird aus den folgenden Stufen ergaenzt.
 async function sucheFilmDaten(title,year){
  const out={found:false,name:title,year:null,runtime:null,ambiguous:false};
- const take=(name,y,r)=>{out.found=true;if(name)out.name=name;if(y&&!out.year&&+y>=1900&&+y<=new Date().getFullYear()+1)out.year=+y;if(r&&!out.runtime&&+r>=1&&+r<=600)out.runtime=+r};
- const done=()=>out.year&&out.runtime;
+ const take=(name,y,r)=>{
+  const yy=(y&&+y>=1900&&+y<=new Date().getFullYear()+1)?+y:null;
+  const rr=(r&&+r>=1&&+r<=600)?+r:null;
+  if(!yy&&!rr)return;
+  // Liegt ein spaeterer Treffer naeher am Suchjahr als der bisherige,
+  // ersetzt er ihn als Einheit (Jahr+Laufzeit+Name), damit keine
+  // Laufzeit eines gleichnamigen anderen Films haengen bleibt.
+  if(yy&&year&&out.year&&Math.abs(yy-year)<Math.abs(out.year-year)){
+   out.found=true;out.year=yy;out.runtime=rr;if(name)out.name=name;return}
+  // Treffer eines anderen gleichnamigen Films (Jahr weit weg vom
+  // bisherigen und nicht naeher am Suchjahr) gar nicht uebernehmen.
+  if(yy&&out.year&&Math.abs(yy-out.year)>1)return;
+  out.found=true;if(name)out.name=name;
+  if(yy&&!out.year)out.year=yy;
+  if(rr&&!out.runtime)out.runtime=rr};
+ // Fertig erst, wenn Jahr+Laufzeit da sind und das Jahr nicht weit vom
+ // Suchjahr weg liegt; sonst weitersuchen, ob eine spaetere Stufe einen
+ // gleichnamigen Film naeher am Suchjahr hat.
+ const done=()=>out.year&&out.runtime&&(!year||Math.abs(out.year-year)<=1);
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land);
    let hit=runtimeHit({title,year:year||out.year||0},res);
@@ -350,13 +382,17 @@ async function sucheFilmDaten(title,year){
    const cand=[];
    for(const id of ids){const e=j2.entities[id],c=e?.claims||{};
     const names=[e.labels?.de?.value,e.labels?.en?.value,...(e.aliases?.de||[]).map(a=>a.value),...(e.aliases?.en||[]).map(a=>a.value)].filter(Boolean);
-    if(!names.some(n=>normTitle(n)===normTitle(title)||normTitle(n).includes(normTitle(title))||normTitle(title).includes(normTitle(n))))continue;
+    const exact=names.some(n=>normTitle(n)===normTitle(title));
+    if(!exact&&!names.some(n=>normTitle(n).includes(normTitle(title))||normTitle(title).includes(normTitle(n))))continue;
     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
     const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
-    if(yr&&(!(year||out.year)||Math.abs(+yr-(year||out.year))<=1))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,dur})}
+    // Exakt gleichnamige Filme auch bei groesserem Jahresabstand als
+    // Kandidaten behalten (Sortierung unten nimmt den naechstliegenden);
+    // nur enthaltende Titel muessen im Jahr stimmen (+-1).
+    if(yr&&(exact||!(year||out.year)||Math.abs(+yr-(year||out.year))<=1))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,dur,exact})}
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
-   else if(cand.length){cand.sort((a,b)=>Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}}catch(e){}}
+   else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||out.year},out);
   if(info){take(info.title,info.year,null);
    if(!out.runtime){const res=await appleSuche(info.title,'US');
@@ -364,24 +400,37 @@ async function sucheFilmDaten(title,year){
     if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
   const slugs=await justwatchSlugs(title,out.name,year||out.year);const cand=[];
+  const exactSlugs=[mkSlug(title),mkSlug(out.name)].filter(Boolean);
   for(const slug of slugs){
    const seite=await justwatchSeite(slug);if(!seite)continue;
-    const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&slug.replace(/-\d{4}$/,'')!==mkSlug(title))continue;cand.push({yr:seite.year,mm:seite.runtime})}
+    const exact=exactSlugs.includes(slug.replace(/-\d{4}$/,''));
+    const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)continue;
+    cand.push({yr:seite.year,mm:seite.runtime,exact})}
   const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
   if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
-  else if(cand.length){cand.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,cand[0].yr,cand[0].mm)}}
+  else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,cand[0].yr,cand[0].mm)}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
    const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&normTitle(h.title.replace(/\s*\(.*\)\s*$/,''))===normTitle(title));
    if(!(year||out.year)&&hits.length>1){out.ambiguous=true;continue}
-   const hit=hits.find(h=>{const py=h.title.match(/\((\d{4})/);return !(year||out.year)||!py||Math.abs(+py[1]-(year||out.year))<=1});if(!hit)continue;
+   const knownY0=year||out.year;
+   const hit=[...hits].sort((a,b)=>{
+    const pa=a.title.match(/\((\d{4})/),pb=b.title.match(/\((\d{4})/);
+    const da=knownY0&&pa?Math.abs(+pa[1]-knownY0):999;
+    const db=knownY0&&pb?Math.abs(+pb[1]-knownY0):999;
+    return da-db})[0];if(!hit)continue;
    const r2=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&explaintext=1&rvprop=content&rvslots=main&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*');
    const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
    const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
    const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i);
    const dur=txt.match(/(?:Laufzeit|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
    const knownY=year||out.year;
-   if((yr||dur)&&(!knownY||!yr||Math.abs(+yr[1]-knownY)<=1))take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
+   // Exakt gleichnamiger Artikel darf auch weiter vom Suchjahr weg
+   // liegen; eine Laufzeit wird aber nur uebernommen, wenn sie zum
+   // bisherigen Jahr passt oder der Artikel naeher am Suchjahr liegt.
+   const coherent=!knownY||!yr||Math.abs(+yr[1]-knownY)<=1||(!out.year&&year)||
+    (year&&out.year&&Math.abs(+yr[1]-year)<Math.abs(out.year-year));
+   if((yr||dur)&&coherent)take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
  return out;
 }
 
@@ -449,7 +498,7 @@ function runtimeHit(f,results){
  const norm=normTitle;
  const words=s=>norm(s).split(' ').filter(w=>w.length>=4&&!['the','der','die','das','und','ein','eine'].includes(w));
  const ft=norm(f.title),fw=words(f.title);
- let best=null,bestScore=-1;
+ let best=null,bestScore=-Infinity;
  for(const x of results||[]){
   if(!x.trackTimeMillis||!x.releaseDate)continue;
   const yd=Math.abs(new Date(x.releaseDate).getFullYear()-f.year);
@@ -462,7 +511,9 @@ function runtimeHit(f,results){
   // Kein falscher Film: Nur Jahr allein reicht nicht, der Titel muss passen.
   if(!(exact||contains))continue;
   if(yd===1&&!(exact||shared>=1))continue;
-  const score=(exact?100:contains?60:shared*20)-yd*10;
+  // Exakter Titel immer vor nur enthaltenem; bei gleichem Titel
+  // entscheidet allein der Abstand zum Suchjahr.
+  const score=(exact?1000:contains?100:shared*20)-yd*10;
   if(score>bestScore){best=x;bestScore=score}
  }
  return best;
