@@ -37,6 +37,8 @@ td.aktion{text-align:right}
 th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
+.ergebnis{width:100%}
+.ergebnis td:first-child{white-space:normal;overflow-wrap:anywhere}
 #posterDlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
 @media (max-width:640px) and (orientation:portrait){
  table,tbody{display:block;width:100%}
@@ -75,7 +77,7 @@ summary{cursor:pointer;font-weight:600}
 </div>
 <div id="list"></div>
 </main>
-<dialog id="importDlg" style="max-width:min(720px,94vw)"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button></div></dialog>
+<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 
 <dialog id="dlg"><form id="form">
@@ -96,7 +98,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:15</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
