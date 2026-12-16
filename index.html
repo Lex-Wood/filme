@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:45</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:50</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -238,7 +238,7 @@ function auswahl(kandidaten){
    const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')'+(k.runtime?' · '+fmtR(k.runtime):'');
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
    const det=document.createElement('button');det.textContent='+';det.title='Details';
-   det.onclick=()=>window.open(k.url,'_blank','noopener');
+   det.onclick=async()=>{const info=await lookupFilm({title:k.title,year:k.year});window.open(info.url,'_blank','noopener')};
    row.append(btn,det);body.append(row);
   });
   $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
