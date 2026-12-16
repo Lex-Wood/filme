@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:15</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -122,6 +122,7 @@ summary{cursor:pointer;font-weight:600}
 <div class="bar"><button id="settingsClose" class="primary">Fertig</button></div>
 </dialog>
 
+<dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageNein">Abbrechen</button></div></dialog>
 <dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
@@ -184,6 +185,21 @@ async function justwatchSeite(slug){
   const mm=html.slice(ym.index).match(/>(\d{2,3})min</);
   return{year:+ym[1],runtime:mm?+mm[1]:null}}catch(e){return null}
 }
+
+
+// Eigener Rueckfrage-Dialog im App-Design statt Browser-confirm/alert.
+function frage(text,mitAbbrechen=true){
+ return new Promise(res=>{
+  $('frageText').textContent=text;
+  $('frageNein').style.display=mitAbbrechen?'':'none';
+  const dlg=$('frageDlg');
+  $('frageJa').onclick=()=>{dlg.close();res(true)};
+  $('frageNein').onclick=()=>{dlg.close();res(false)};
+  dlg.oncancel=()=>res(false);
+  dlg.showModal();
+ });
+}
+const meldung=text=>frage(text,false);
 
 async function lookupImdb(f,signal){
  // IMDb und JustWatch lassen direkte Abfragen von fremden Webseiten nicht zu (CORS).
@@ -252,7 +268,7 @@ async function lookupFilm(f){
 async function shareFilm(f){
  const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
  if(navigator.share){try{await navigator.share({title:text,text,url:info.url});return}catch(e){if(e.name==='AbortError')return}}
- try{await navigator.clipboard.writeText(text+' '+info.url);alert('Text und Link kopiert:\n'+text+'\n'+info.url)}catch(e){prompt('Text und Link kopieren:',text+' '+info.url)}
+ try{await navigator.clipboard.writeText(text+' '+info.url);await meldung('Text und Link kopiert:\n'+text+'\n'+info.url)}catch(e){await meldung('Text und Link zum Kopieren:\n'+text+' '+info.url)}
 }
 async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
@@ -331,7 +347,7 @@ function openDlg(f){
 }
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
-$('delBtn').onclick=()=>{if(confirm('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);save();$('dlg').close();render()}};
+$('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);save();$('dlg').close();render()}};
 $('form').addEventListener('submit',e=>{
  e.preventDefault();
  const title=$('fTitle').value.trim(),year=+$('fYearIn').value||null;
@@ -449,7 +465,7 @@ $('lookup').onclick=async()=>{
   const diff=[];
   if(foundY&&oldY&&foundY!==oldY)diff.push('Jahr: '+oldY+' → '+foundY);
   if(foundR&&oldR&&foundR!==foundR)diff.push('Laufzeit: '+oldR+' → '+foundR);
-  if(diff.length&&!confirm('Gefunden: '+m.name+'\n\nAbweichende Werte ersetzen?\n'+diff.join('\n')+'\n\nAbbrechen = alte Werte behalten.')){
+  if(diff.length&&!await frage('Gefunden: '+m.name+'\n\nAbweichende Werte ersetzen?\n'+diff.join('\n')+'\n\nAbbrechen = alte Werte behalten.')){
    $('lookupMsg').textContent='Alte Werte behalten.';return}
   if(foundY)$('fYearIn').value=foundY;
   if(foundR)$('fRuntimeIn').value=foundR;
@@ -568,7 +584,7 @@ async function importRows(rows){
  const status=new Map();
  const ohne=neu.filter(f=>!f.year||!f.runtime);
  neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'gruen'));
- if(ohne.length&&confirm(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nDas kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert.')){
+ if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nDas kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert.')){
   runtimeCancel=false;$('runtimeCancel').hidden=false;
   let bearbeitet=0;
   for(const f of ohne){
@@ -587,7 +603,7 @@ $('runtimeCancel').onclick=()=>{runtimeCancel=true;$('ioMsg').textContent='Suche
 $('runtimeBtn').onclick=async()=>{
  const ohne=db.films.filter(f=>!f.runtime);
  if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits eine Laufzeit.';return}
- if(!confirm(ohne.length+' Filme haben keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
+ if(!await frage(ohne.length+' Filme haben keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
  const erg=await sucheLaufzeiten(ohne);
  $('ioMsg').textContent=erg.gefunden+' von '+ohne.length+' fehlenden Laufzeiten gefunden'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar).':'.');
 };
@@ -607,7 +623,7 @@ $('file').onchange=async e=>{
  try{
   if(/\.json$/i.test(file.name)){const j=JSON.parse(await file.text());
    if(Array.isArray(j.films)){
-    if(db.films.length&&!confirm('Wiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
+    if(db.films.length&&!await frage('Wiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
     else{db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
      year:f.year,runtime:f.runtime,aplus:!!f.aplus,status:f.status})),detailApp:j.detailApp||db.detailApp};
@@ -734,7 +750,7 @@ async function dbxInit(){
 // Gespeichert werden weiterhin nur die vier Felder; der Link traegt keine
 // zusaetzlichen Daten in die Datenbank ein. Erst nach dem Dropbox-Abgleich
 // auswerten, damit ein aelterer lokaler Stand nichts ueberschreibt.
-function datenUebernahme(){
+async function datenUebernahme(){
  const p=new URLSearchParams(location.search);
  if(p.get('uebernahme')!=='1'&&p.get('prime')!=='1')return; // prime=1: alter Link, bleibt gueltig
  const title=(p.get('titel')||'').trim(),year=+p.get('jahr')||null;
@@ -746,8 +762,8 @@ function datenUebernahme(){
  const d=dup(title,year,null);
  if(d){
   if(d.status===ziel){tab=ziel;localStorage.setItem('filme-tab',tab);render();
-   alert(`„${title}“ (${year}) steht bereits in „${KAT[ziel]}“.`);return}
-  if(confirm(`„${title}“ (${year}) steht in „${KAT[d.status]}“. Nach „${KAT[ziel]}“ verschieben?`)){
+   await meldung(`„${title}“ (${year}) steht bereits in „${KAT[ziel]}“.`);return}
+  if(await frage(`„${title}“ (${year}) steht in „${KAT[d.status]}“. Nach „${KAT[ziel]}“ verschieben?`)){
    d.status=ziel;if(!d.runtime&&runtime)d.runtime=runtime;if(aplus)d.aplus=true;
    tab=ziel;localStorage.setItem('filme-tab',tab);save();render();
   }
