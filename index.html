@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:40</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 06:45</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -217,8 +217,8 @@ async function lookupImdb(f,signal){
   // Ein gleichnamiger alter Film (Auge um Auge 1992 statt 2026) wird abgelehnt.
   const words=t=>norm(t).split(' ').filter(w=>w.length>=4);
   const shared=hit&&words(f.title).some(w=>words(hit.l).includes(w));
-  const yearOk=hit&&+f.year&&hit.y&&(hit.y===+f.year||
-   (Math.abs(hit.y-+f.year)<=1&&(norm(hit.l)===norm(f.title)||shared)));
+  const yearOk=hit&&+f.year&&hit.y&&(hit.y===+f.year||norm(hit.l)===norm(f.title)||
+   (Math.abs(hit.y-+f.year)<=1&&shared));
   if(hit&&(+f.year?yearOk:norm(hit.l)===norm(f.title)))
    return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null,title:hit.l,year:hit.y};
  }catch(e){}finally{clearTimeout(timer)}
@@ -366,7 +366,7 @@ async function sucheFilmDaten(title,year){
   const slugs=await justwatchSlugs(title,out.name,year||out.year);const cand=[];
   for(const slug of slugs){
    const seite=await justwatchSeite(slug);if(!seite)continue;
-    const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1)continue;cand.push({yr:seite.year,mm:seite.runtime})}
+    const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&slug.replace(/-\d{4}$/,'')!==mkSlug(title))continue;cand.push({yr:seite.year,mm:seite.runtime})}
   const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
   if(!(year||out.year)&&candYears.size>1)out.ambiguous=true;
   else if(cand.length)take(null,cand[0].yr,cand[0].mm)}
@@ -460,7 +460,7 @@ function runtimeHit(f,results){
   if(yd>1&&!exact)continue;
   const shared=fw.filter(w=>xw.includes(w)).length;
   // Kein falscher Film: Nur Jahr allein reicht nicht, der Titel muss passen.
-  if(!(exact||contains||shared>=1))continue;
+  if(!(exact||contains))continue;
   if(yd===1&&!(exact||shared>=1))continue;
   const score=(exact?100:contains?60:shared*20)-yd*10;
   if(score>bestScore){best=x;bestScore=score}
