@@ -101,7 +101,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:20</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:30</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -213,7 +213,14 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
  // Auch der Titelteil vor Gedankenstrich/Doppelpunkt: JustWatch nennt
  // "Chase - Nichts haelt ihn auf" einfach chase-2022.
  const kurz=t=>mkSlug(String(t||'').split(/\s[-–:]\s|:/)[0]);
- const base=[mkSlug(title),kurz(title),altTitle?mkSlug(altTitle):null,altTitle?kurz(altTitle):null].filter(Boolean);
+ // Artikel-Varianten: In der Liste steht oft "Insel der Abenteuer",
+ // bei JustWatch heisst der Film "Die Insel der Abenteuer" (und umgekehrt).
+ const artikel=s=>{const v=[s];
+  if(/^(die|der|das|the)-/.test(s))v.push(s.replace(/^(die|der|das|the)-/,''));
+  else v.push('die-'+s,'der-'+s,'das-'+s,'the-'+s);
+  return v};
+ const base=[mkSlug(title),kurz(title),altTitle?mkSlug(altTitle):null,altTitle?kurz(altTitle):null]
+  .filter(Boolean).flatMap(artikel);
  const slugs=[...new Set([...base,...(year?base.map(s=>s+'-'+year):[])])];
  if(!mitSuche)return slugs;
  try{
@@ -236,8 +243,9 @@ async function justwatchSeite(slug){
  if(!jwSeiteCache.has(slug))jwSeiteCache.set(slug,justwatchSeiteLaden(slug));
  return jwSeiteCache.get(slug);
 }
-async function justwatchSeiteLaden(slug){
+async function justwatchSeiteLaden(slug,versuch=0){
  try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
+  if(!r.ok&&versuch<1)return justwatchSeiteLaden(slug,versuch+1);
   if(!r.ok)return null;const html=await r.text();
   const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/);
   if(!ym)return null;
@@ -252,16 +260,18 @@ async function justwatchSeiteLaden(slug){
   // Zusaetze zentral abschneiden, sonst erkennt kein Aufrufer den
   // Seitentitel als den gesuchten Film wieder.
   return{year:+ym[1],runtime:mm?+mm[1]:null,poster:og?og[1]:null,
-   titel:ot?ot[1].replace(/ - (Film:|Online Stream\b).*$/,''):null}}catch(e){return null}}
+   titel:ot?ot[1].replace(/ - (Film:|Online Stream\b).*$/,''):null}}catch(e){return versuch<1?justwatchSeiteLaden(slug,versuch+1):null}}
 // Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
 // Originaltitel). Alle Aufrufer (Detail, Plakat, Suchkette) nutzen
 // dieselbe Pruefung, statt sie je leicht anders zu wiederholen.
+const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
 const jwExact=(slug,seite,title,altTitle)=>{
- const stripped=slug.replace(/-\d{4}$/,'');
- return stripped===mkSlug(title)||(!!altTitle&&stripped===mkSlug(altTitle))||
-  !!(seite&&seite.titel&&(normTitle(seite.titel)===normTitle(title)||
-   (!!altTitle&&normTitle(seite.titel)===normTitle(altTitle))))};
+ const stripped=slug.replace(/-\d{4}$/,'').replace(/-/g,' ');
+ const gleich=t=>ohneArtikel(stripped)===ohneArtikel(t);
+ return gleich(title)||(!!altTitle&&gleich(altTitle))||
+  !!(seite&&seite.titel&&(ohneArtikel(seite.titel)===ohneArtikel(title)||
+   (!!altTitle&&ohneArtikel(seite.titel)===ohneArtikel(altTitle))))};
 // Alle Kandidaten-Adressen parallel pruefen statt nacheinander: Jede
 // JustWatch-Seite braucht ueber den Proxy 1-2 Sekunden, bei bis zu 12
 // Kandidaten waren das allein 10-20 Sekunden Wartezeit.
@@ -683,7 +693,7 @@ async function sucheFilmDaten(title,year){
     const exact=jwExact(slug,seite,title,out.name);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
     cand.push({yr:seite.year,mm:seite.runtime,exact,slug})});
-  const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
+  const candYears=new Set(cand.filter(x=>x.exact).map(x=>x.yr).filter(Boolean));
   // Nur ein klarer Hauptfilm (IMDb-Rang, siehe lookupImdb) macht
   // weitere gleichnamige JustWatch-Seiten unkritisch (Cast Away 2000
   // gegen den unbekannten Film von 2019). Dass eine Seite das schon
