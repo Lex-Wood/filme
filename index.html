@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:50</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:55</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -287,8 +287,8 @@ async function lookupImdb(f,signal){
   // Ein gleichnamiger alter Film (Auge um Auge 1992 statt 2026) wird abgelehnt.
   const words=t=>norm(t).split(' ').filter(w=>w.length>=4);
   const shared=hit&&words(f.title).some(w=>words(hit.l).includes(w));
-  const yearOk=hit&&+f.year&&hit.y&&(hit.y===+f.year||norm(hit.l)===norm(f.title)||
-   (Math.abs(hit.y-+f.year)<=1&&shared));
+  const yearOk=hit&&+f.year&&hit.y&&(Math.abs(hit.y-+f.year)<=1&&(norm(hit.l)===norm(f.title)||shared)||
+   (signal&&norm(hit.l)===norm(f.title)));
   if(hit&&(+f.year?yearOk:norm(hit.l)===norm(f.title)))
    return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null,title:hit.l,year:hit.y};
  }catch(e){}finally{clearTimeout(timer)}
@@ -308,7 +308,7 @@ async function lookupFilm(f){
   const seite=await justwatchSeite(slug);if(!seite)continue;
   const stripped=slug.replace(/-\d{4}$/,'');
   const exact=stripped===mkSlug(f.title)||(info&&stripped===mkSlug(info.title));
-  if(exact||!f.year||Math.abs(seite.year-+f.year)<=1)cand.push({slug,year:seite.year,exact});
+  if(!f.year||Math.abs(seite.year-+f.year)<=1)cand.push({slug,year:seite.year,exact});
  }
  if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||
    (f.year?Math.abs(a.year-+f.year)-Math.abs(b.year-+f.year):0));
