@@ -68,7 +68,7 @@ summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<header><h1>Filme</h1><button id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
+<header><h1>Filme</h1><span id="dbxWarn" style="color:#f87171;font-weight:700;font-size:.85em;margin-left:10px" hidden>Keine Dropbox Verbindung! In den Einstellungen verbinden.</span><button id="settingsBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
 <main>
 <div class="tabs" id="tabs"></div>
 <div class="bar">
@@ -101,7 +101,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 15:55</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 16:10</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -110,6 +110,7 @@ summary{cursor:pointer;font-weight:600}
 </select></details>
 <details open><summary>Dropbox-Synchronisation</summary>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
+<label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung sichern</label>
 <div class="bar"><button id="dbxConnect">Mit Dropbox verbinden</button>
 <button id="dbxSync">Jetzt synchronisieren</button>
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
@@ -1003,6 +1004,16 @@ $('file').onchange=async e=>{
 const DROPBOX_APP_KEY='84mpjxjgi92o44a';
 const DBX_PATH='/filme.json';
 const dbxMsg=t=>{const el=$('dbxStatus');if(el)el.textContent=t};
+// "Dropbox Verbindung sichern": Ist die Checkbox gesetzt, ist eine
+// Dropbox-Verbindung immer erwuenscht - fehlt sie (oder schlaegt die
+// Synchronisation fehl), warnt die Ueberschrift rot daneben.
+let dbxFehler=false;
+const dbxWarnung=()=>{
+ const sichern=localStorage.getItem('filme-dropbox-sichern')==='1';
+ const verbunden=!!dbxStore().refreshToken&&!dbxFehler;
+ const el=$('dbxWarn');if(el)el.hidden=!(sichern&&!verbunden);
+ const cb=$('dbxSichern');if(cb)cb.checked=sichern;
+};
 const dbxStore=()=>{try{return JSON.parse(localStorage.getItem('filme-dropbox'))||{}}catch(e){return{}}};
 const dbxSet=o=>localStorage.setItem('filme-dropbox',JSON.stringify(o));
 let dbxRev=null, dbxBusy=false;
@@ -1058,7 +1069,7 @@ async function dbxUpload(force){
   }
   if(!r.ok)throw new Error('Dropbox-Speichern fehlgeschlagen ('+r.status+')');
   dbxRev=(await r.json()).rev;
-  dbxMsg('Mit Dropbox verbunden. Zuletzt synchronisiert: '+new Date().toLocaleTimeString('de-AT'));
+  dbxFehler=false;dbxWarnung();dbxMsg('Mit Dropbox verbunden. Zuletzt synchronisiert: '+new Date().toLocaleTimeString('de-AT'));
  }finally{dbxBusy=false}
 }
 function mergeRemote(remote){
@@ -1076,13 +1087,15 @@ async function dbxSyncNow(){
  if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
   db={films:remote.data.films||[],detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
   saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
-  dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
+  dbxFehler=false;dbxWarnung();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
 }
 async function dbxInit(){
  $('dbxConnect').onclick=()=>dbxConnect().catch(e=>dbxMsg(e.message));
- $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>dbxMsg(e.message));
- $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.')};
+ $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>{dbxFehler=true;dbxWarnung();dbxMsg(e.message)});
+ $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
+ $('dbxSichern').onchange=e=>{localStorage.setItem('filme-dropbox-sichern',e.target.checked?'1':'0');dbxWarnung()};
+ dbxWarnung();
  const code=new URLSearchParams(location.search).get('code');
  if(code){
   history.replaceState(null,'',location.pathname);
@@ -1093,10 +1106,10 @@ async function dbxInit(){
    dbxSet({refreshToken:j.refresh_token,accessToken:j.access_token,
     expiresAt:Date.now()+(j.expires_in||14400)*1000});
    await dbxSyncNow();
-  }catch(e){dbxMsg(e.message)}
+  }catch(e){dbxFehler=true;dbxWarnung();dbxMsg(e.message)}
   return;
  }
- if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>dbxMsg('Dropbox: '+e.message));
+ if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>{dbxFehler=true;dbxWarnung();dbxMsg('Dropbox: '+e.message)});
 }
 
 // Generische Datenuebernahme: Ein externer Link kann einen Film an die App
