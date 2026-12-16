@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:30</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 05:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -297,7 +297,7 @@ const mkSlug=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(
 // (Jahr UND Laufzeit); Fehlendes wird aus den folgenden Stufen ergaenzt.
 async function sucheFilmDaten(title,year){
  const out={found:false,name:title,year:null,runtime:null};
- const take=(name,y,r)=>{out.found=true;if(name)out.name=name;if(y&&!out.year)out.year=+y;if(r&&!out.runtime)out.runtime=+r};
+ const take=(name,y,r)=>{out.found=true;if(name)out.name=name;if(y&&!out.year&&+y>=1900&&+y<=new Date().getFullYear()+1)out.year=+y;if(r&&!out.runtime&&+r>=1&&+r<=600)out.runtime=+r};
  const done=()=>out.year&&out.runtime;
  for(const land of ['AT','US']){if(done())break;
   try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
@@ -327,7 +327,7 @@ async function sucheFilmDaten(title,year){
   for(const slug of slugs){if(done())break;
    try{const r=await fetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
     if(!r.ok)continue;const html=await r.text();
-    const mm=html.match(/>(\d{2,3})min</);const ym=html.match(/"originalReleaseYear":(\d{4})/)||html.match(/\((\d{4})\)/);
+    const mm=html.match(/>(\d{2,3})min</);const ym=slug.match(/-(\d{4})$/);
     if(mm||ym)take(null,ym?ym[1]:null,mm?+mm[1]:null)}catch(e){}}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
