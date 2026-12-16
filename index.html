@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:25</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -720,9 +720,12 @@ $('lookup').onclick=async()=>{
   if(!(foundY&&foundR)){lookupAltText();$('lookupAlt').hidden=false}
  }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
 };
-$('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
- window.open(db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+encodeURIComponent(t+' '+y)
-  :'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(t+' '+y),'_blank','noopener')};
+// Derselbe zentrale Weg wie der + Button in der Liste: direkt zum Film,
+// wenn er eindeutig gefunden wird, sonst zur Suche des eingestellten
+// Dienstes. Vorher ging es immer nur auf die Ergebnisseite.
+$('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim();
+ const y=parseInt($('fYearIn').value)||null;
+ if(t)detail({title:t,year:y})};
 $('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
  window.open('https://www.google.com/search?q='+encodeURIComponent(t+' '+y+' Film Laufzeit'),'_blank','noopener')};
 
