@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 09:15</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 09:53</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -159,6 +159,13 @@ const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const normTitle=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// Zentrale Jahres-Toleranz: Premiere/Release koennen um 1 Jahr abweichen,
+// mehr Abstand heisst gleichnamiger anderer Film. Ueberall dort anwenden,
+// wo ein Online-Ergebnis ohne Rueckfrage auf einen gespeicherten Film
+// angewendet wird (Detail/Teilen/Plakat, Import, Laufzeit-Suche); der
+// Aendern-Dialog darf weiter abweichende Jahre vorschlagen, weil dort
+// eine Rueckfrage schuetzt.
+const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
 async function appleSuche(title,land){
  try{const r=await fetch('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title));
   if(!r.ok)return[];const j=await r.json();return j.results||[]}catch(e){return[]}
@@ -195,9 +202,22 @@ async function justwatchSeite(slug){
   const mm=html.slice(ym.index).match(/>(\d{2,3})min</);
   const og=html.match(/property="og:image" content="([^"]+)"/);
   const ot=html.match(/property="og:title" content="([^"]+)"/);
+  // og:title haengt je nach Titel einen Zusatz an: "X - Film: Jetzt
+  // online Stream ..." oder bei Titeln mit Gedankenstrich
+  // "Chase - Nichts haelt ihn auf - Online Stream anschauen". Beide
+  // Zusaetze zentral abschneiden, sonst erkennt kein Aufrufer den
+  // Seitentitel als den gesuchten Film wieder.
   return{year:+ym[1],runtime:mm?+mm[1]:null,poster:og?og[1]:null,
-   titel:ot?ot[1].replace(/ - Film:.*$/,''):null}}catch(e){return null}
-}
+   titel:ot?ot[1].replace(/ - (Film:|Online Stream\b).*$/,''):null}}catch(e){return null}}
+// Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
+// ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
+// Originaltitel). Alle Aufrufer (Detail, Plakat, Suchkette) nutzen
+// dieselbe Pruefung, statt sie je leicht anders zu wiederholen.
+const jwExact=(slug,seite,title,altTitle)=>{
+ const stripped=slug.replace(/-\d{4}$/,'');
+ return stripped===mkSlug(title)||(!!altTitle&&stripped===mkSlug(altTitle))||
+  !!(seite&&seite.titel&&(normTitle(seite.titel)===normTitle(title)||
+   (!!altTitle&&normTitle(seite.titel)===normTitle(altTitle))))};
 
 
 // Eigener Rueckfrage-Dialog im App-Design statt Browser-confirm/alert.
@@ -310,7 +330,6 @@ async function lookupImdb(f,signal){
   const words=t=>norm(t).split(' ').filter(w=>w.length>=4);
   const shared=hit&&words(f.title).some(w=>words(hit.l).includes(w));
   const yearOk=hit&&+f.year&&hit.y&&(Math.abs(hit.y-+f.year)<=1&&(norm(hit.l)===norm(f.title)||shared)||
-   (signal&&!signal.aka&&norm(hit.l)===norm(f.title))||
    // Aka-Suche (zentrale Identifikation): IMDb kennt deutsche Titel oft
    // nur als Alternativtitel des Originals (Die letzten Krieger = Furious).
    // Der erste Treffer mit exakt passendem Jahr ist dann dieser Film.
@@ -332,6 +351,14 @@ async function identifiziereFilm(f){
  const key=normTitle(f.title)+'|'+(f.year||'');
  if(!identCache.has(key))identCache.set(key,(async()=>{
   const m=await sucheFilmDaten(f.title,f.year||null);
+  // Die Kette darf fuer den Dialog auch gleichnamige Filme aus weit
+  // entfernten Jahren liefern (Tippfehler-Korrektur mit Rueckfrage).
+  // Fuer Detail/Teilen/Plakat gilt das gespeicherte Jahr: Liegt das
+  // Ketten-Ergebnis weiter als 1 Jahr daneben, ist es ein anderer
+  // gleichnamiger Film (Black Lotus 2011 -> Album 2014 / Film 2023)
+  // und wird nicht als dieser Eintrag uebernommen.
+  if(!jahrPasst(m.year,f.year))
+   return{name:f.title,year:f.year||null,runtime:null,found:false,imdb:null};
   let name=m.name||f.title,imdb=null;
   // Kette kann Jahr/Laufzeit schon vor der IMDb-Stufe gefunden haben,
   // ohne den Originaltitel zu kennen. Den dann noch per Aka-Suche holen,
@@ -355,9 +382,7 @@ async function lookupFilm(f){
  const cand=[];
  for(const slug of slugs){
   const seite=await justwatchSeite(slug);if(!seite)continue;
-  const stripped=slug.replace(/-\d{4}$/,'');
-  const exact=stripped===mkSlug(f.title)||stripped===mkSlug(id.name)||
-   (seite.titel&&(normTitle(seite.titel)===normTitle(f.title)||normTitle(seite.titel)===normTitle(id.name)));
+  const exact=jwExact(slug,seite,f.title,id.name);
   const zielJahr=id.year||f.year;
   if(exact&&(!zielJahr||Math.abs(seite.year-zielJahr)<=1))cand.push({slug,year:seite.year,exact,poster:seite.poster});
  }
@@ -393,8 +418,7 @@ async function showPoster(f){
   if(cand[0])poster=cand[0].artworkUrl100.replace('100x100','600x600')}}
  if(!poster){const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
   for(const slug of slugs){const seite=await justwatchSeite(slug);
-   const passt=seite&&(slug.replace(/-\d{4}$/,'')===mkSlug(f.title)||slug.replace(/-\d{4}$/,'')===mkSlug(id.name)||
-    (seite.titel&&(normTitle(seite.titel)===normTitle(f.title)||normTitle(seite.titel)===normTitle(id.name))));
+   const passt=seite&&jwExact(slug,seite,f.title,id.name);
    if(passt&&seite.poster&&(!(id.year||f.year)||Math.abs(seite.year-(id.year||f.year))<=1)){poster=seite.poster;break}}}
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
@@ -520,6 +544,13 @@ async function sucheFilmDaten(title,year){
     const names=[e.labels?.de?.value,e.labels?.en?.value,...(e.aliases?.de||[]).map(a=>a.value),...(e.aliases?.en||[]).map(a=>a.value)].filter(Boolean);
     const exact=names.some(n=>normTitle(n)===normTitle(title));
     if(!exact&&!names.some(n=>normTitle(n).includes(normTitle(title))||normTitle(title).includes(normTitle(n))))continue;
+    // Nur Filme: Gleichnamige Alben/Buecher/Spiele/Personen haben auch
+    // ein Erscheinungsjahr (Black Lotus 2014 = Album von Sister Sin)
+    // und duerfen nicht als Filmjahr zaehlen. Fehlt die Typ-Angabe
+    // (P31) ganz, bleibt der Kandidat wie bisher zulaessig.
+    const typen=(c.P31||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    const filmTypen=['Q11424','Q24869','Q24862','Q506240','Q202866','Q29168811','Q93204','Q229390'];
+    if(typen.length&&!typen.some(t=>filmTypen.includes(t)))continue;
     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
     const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
     // Exakt gleichnamige Filme auch bei groesserem Jahresabstand als
@@ -538,10 +569,9 @@ async function sucheFilmDaten(title,year){
     if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
   const slugs=await justwatchSlugs(title,out.name,year);const cand=[];
-  const exactSlugs=[mkSlug(title),mkSlug(out.name)].filter(Boolean);
   for(const slug of slugs){
    const seite=await justwatchSeite(slug);if(!seite)continue;
-    const exact=exactSlugs.includes(slug.replace(/-\d{4}$/,''));
+    const exact=jwExact(slug,seite,title,out.name);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)continue;
     cand.push({yr:seite.year,mm:seite.runtime,exact,slug})}
   const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
@@ -683,7 +713,10 @@ async function sucheLaufzeiten(ohne){
   for(const f of ohne){
    if(runtimeCancel)break;
    const m=await sucheFilmDaten(f.title,f.year);
-   if(m.found&&!(m.ambiguous&&!f.year)&&(m.runtime||m.year)){
+   // Ohne Rueckfrage nur uebernehmen, wenn das gefundene Jahr zum
+   // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
+   // anderer Film und seine Laufzeit waere falsch.
+   if(m.found&&!(m.ambiguous&&!f.year)&&jahrPasst(m.year,f.year)&&(m.runtime||m.year)){
     if(!f.runtime&&m.runtime)f.runtime=m.runtime;
     if(!f.year&&m.year)f.year=m.year;
     if(f.runtime)gefunden++;
@@ -729,7 +762,7 @@ async function importRows(rows){
    if(runtimeCancel)break;
    const m=await sucheFilmDaten(f.title,f.year);
    const geraten=m.ambiguous&&!f.year;
-   if(m.found&&!geraten){if(!f.year&&m.year)f.year=m.year;if(!f.runtime&&m.runtime)f.runtime=m.runtime}
+   if(m.found&&!geraten&&jahrPasst(m.year,f.year)){if(!f.year&&m.year)f.year=m.year;if(!f.runtime&&m.runtime)f.runtime=m.runtime}
    status.set(f.id,(!m.found||geraten)?(geraten?'gelb':'rot'):(f.year&&f.runtime?'gruen':'gelb'));
    bearbeitet++;saveLocal();
    $('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+'. App bitte offen lassen.';
