@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:15</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 07:25</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -188,17 +188,35 @@ async function justwatchSeite(slug){
 
 
 // Eigener Rueckfrage-Dialog im App-Design statt Browser-confirm/alert.
+// Alle Rueckfragen laufen zentral ueber eine Warteschlange: Endet eine
+// asynchrone Aktion (z. B. Online-Suche, Teilen, Datenuebernahme), waehrend
+// schon eine Rueckfrage offen ist, wartet die naechste, statt den offenen
+// Dialog zu ueberschreiben (das Oeffnen wuerde sonst fehlschlagen und die
+// erste Rueckfrage nie beantwortet werden).
+let frageKette=Promise.resolve();
 function frage(text,mitAbbrechen=true){
- return new Promise(res=>{
+ const lauf=()=>new Promise(res=>{
   $('frageText').textContent=text;
   $('frageNein').style.display=mitAbbrechen?'':'none';
   const dlg=$('frageDlg');
-  $('frageJa').onclick=()=>{dlg.close();res(true)};
-  $('frageNein').onclick=()=>{dlg.close();res(false)};
-  dlg.oncancel=()=>res(false);
+  // Antwort nur einmal zaehlen: Schliessen loest zusaetzlich onclose aus.
+  let beantwortet=false;
+  const antw=v=>{if(!beantwortet){beantwortet=true;res(v)}};
+  $('frageJa').onclick=()=>{antw(true);dlg.close()};
+  $('frageNein').onclick=()=>{antw(false);dlg.close()};
+  dlg.oncancel=()=>antw(false);
+  dlg.onclose=()=>antw(false);
   dlg.showModal();
  });
+ const erg=frageKette.then(lauf,lauf);
+ frageKette=erg.catch(()=>{});
+ return erg;
 }
+// Zentraler Dialog-Oeffner: Ein bereits offener Dialog (z. B. Bearbeiten,
+// wenn die Datenuebernahme nach dem Dropbox-Abgleich eintrifft, oder
+// Plakat bei doppeltem Tippen) wird nicht erneut geoeffnet, was sonst mit
+// einem Fehler abbrechen wuerde; sein Inhalt ist schon gesetzt.
+const zeigeDialog=id=>{const d=$(id);if(!d.open)d.showModal()};
 const meldung=text=>frage(text,false);
 
 async function lookupImdb(f,signal){
@@ -273,7 +291,7 @@ async function shareFilm(f){
 async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
- $('posterDlg').showModal();
+ zeigeDialog('posterDlg');
  const info=await lookupImdb(f);
  let poster=info?info.poster:null;
  if(!poster){const res=await appleSuche(f.title,'AT');
@@ -343,7 +361,7 @@ function openDlg(f){
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
  $('fRuntimeIn').value=f?.runtime?fmtR(f.runtime):'';
  $('fStatus').value=f?.status||tab;$('fA').checked=!!f?.aplus;
- $('dlg').showModal();
+ zeigeDialog('dlg');
 }
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
@@ -479,7 +497,7 @@ $('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYear
 $('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
  window.open('https://www.google.com/search?q='+encodeURIComponent(t+' '+y+' Film Laufzeit'),'_blank','noopener')};
 
-$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';$('settings').showModal()};
+$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';zeigeDialog('settings')};
 $('settingsClose').onclick=()=>$('settings').close();
 $('detailApp').onchange=()=>{db.detailApp=$('detailApp').value;save()};
 
@@ -570,7 +588,7 @@ function importErgebnis(neu,added,skipped,status){
   +abschnitt('🔴','Nicht online gefunden',rot)
   +abschnitt('🟡','Gefunden, aber Jahr oder Laufzeit fehlt',gelb)
   +abschnitt('🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
- $('importDlg').showModal();
+ zeigeDialog('importDlg');
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);$('importDlg').close();openDlg(f)});
 }
