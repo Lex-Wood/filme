@@ -70,6 +70,10 @@ form input,form select{width:100%}
 .err{color:#f87171;font-weight:600;min-height:20px}
 details{margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 summary{cursor:pointer;font-weight:600}
+.ioBar{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.ioBar button{width:100%;text-align:left}
+.ioPfeil{font-size:1.35em;font-weight:900;vertical-align:-.08em}
+.ioExport{color:#38bdf8}.ioImport{color:#4ade80}
 </style>
 </head>
 <body>
@@ -106,7 +110,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 18:55</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 20:50</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -122,11 +126,11 @@ summary{cursor:pointer;font-weight:600}
 </details>
 <details open><summary>Import / Export / Sicherung</summary>
 <details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
-<div class="bar">
-<button id="exportBtn">⬇ Daten exportieren / sichern (filme.json)</button>
-<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">⬇ Programm sichern (ZIP)</button></a>
-<button id="exportCsvBtn">⬇ Excel-Datei (.csv) exportieren</button>
-<button id="importBtn">⬆ Datei importieren</button>
+<div class="ioBar">
+<button id="exportBtn"><span class="ioPfeil ioExport">⬇</span> Datei exportieren: Datensicherung (.json)</button>
+<button id="exportCsvBtn"><span class="ioPfeil ioExport">⬇</span> Datei exportieren: Excel (.csv)</button>
+<button id="importBtn"><span class="ioPfeil ioImport">⬆</span> Datei importieren (.json/.csv/.xlsx)</button>
+<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">💾 Programm sichern (.zip)</button></a>
 <button id="runtimeBtn">🔎 Fehlende Jahre/Laufzeiten online suchen</button>
 <button id="runtimeCancel" class="abbrechen" hidden>Suche abbrechen</button>
 <input type="file" id="file" accept="*/*" hidden>
