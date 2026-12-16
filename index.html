@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 14:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 14:15</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -110,13 +110,13 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr) werden dabei übersprungen.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="bar">
 <button id="exportBtn">⬇ Daten exportieren / sichern (filme.json)</button>
 <a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button">⬇ Programm sichern (ZIP)</button></a>
 <button id="exportCsvBtn">⬇ Excel-Datei (.csv) exportieren</button>
 <button id="importBtn">⬆ Datei importieren</button>
-<button id="runtimeBtn">🔎 Fehlende Laufzeiten online suchen</button>
+<button id="runtimeBtn">🔎 Fehlende Jahre/Laufzeiten online suchen</button>
 <button id="runtimeCancel" class="abbrechen" hidden>Suche abbrechen</button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
@@ -167,7 +167,11 @@ const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
 const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
  const n=parseInt(s);return n>0?n:null};
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
-const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normT(f.title)===normT(title)&&+f.year===+year);
+// Duplikat = gleicher Titel + gleiches Jahr. Titelvergleich zentral ohne
+// Gross-/Kleinschreibung, Satzzeichen und Umlaut-Schreibweise (normTitle),
+// damit z. B. "Kevin - Allein zu Haus" und "Kevin – Allein zu Haus" nicht
+// als zwei Filme durchgehen - im Dialog, Import und bei der Datenuebernahme.
+const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normTitle(f.title)===normTitle(title)&&+f.year===+year);
 
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -799,39 +803,61 @@ function runtimeHit(f,results){
  }
  return best;
 }
-async function sucheLaufzeiten(ohne){
- // Nutzt dieselbe zentrale Suchkette wie Aendern-Dialog und Import
- // (sucheFilmDaten). Drei Filme parallel: Die Wartezeit steckt in den
- // Netz-Antworten der Dienste, nicht in der App - so ueberlappt sie sich,
- // statt sich bei einem grossen Import zu summieren. Jeden Fund sofort
- // lokal speichern und regelmaessig nach Dropbox sichern, damit ein
- // Abbruch nichts Gefundenes verliert.
- runtimeCancel=false;$('runtimeCancel').hidden=false;$('runtimeBtn').disabled=true;
- let gefunden=0,bearbeitet=0,naechster=0;
+// Zentrale Online-Ergaenzung fuer Import UND "Fehlende Jahre/Laufzeiten
+// online suchen": dieselbe Suchkette (sucheFilmDaten), drei Filme parallel
+// (Netz-Wartezeiten ueberlappen sich statt sich zu summieren), jeder Fund
+// sofort lokal und alle 25 Filme nach Dropbox gespeichert. Liefert je Film
+// den Ampel-Status fuer das Import-Ergebnis.
+// Wichtig bei Eintraegen ohne Jahr: Erst das online gefundene Jahr macht
+// den Film eindeutig (Titel+Jahr). Wuerde das gefundene Jahr einen schon
+// vorhandenen Film doppeln, darf kein Duplikat entstehen: Beim Import wird
+// der importierte Eintrag dann als Duplikat uebersprungen (wie bei einem
+// Import mit Jahr), bei schon vorhandenen Filmen wird nichts uebernommen
+// und der Film bleibt gelb (manuell klaeren), statt still zu loeschen.
+// Abbrechen/Fehler: Nicht bearbeitete Filme bekommen gelb, damit sie im
+// Import-Ergebnis nicht verschwinden; ein Fehler bei einem Film bricht
+// die uebrigen nicht ab.
+async function ergaenzeOnline(ohne,importIds){
+ runtimeCancel=false;$('runtimeCancel').hidden=false;
+ $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
+ const status=new Map(),duplikate=[];
+ let ergaenzt=0,bearbeitet=0,naechster=0;
  const arbeiter=async()=>{
   while(naechster<ohne.length&&!runtimeCancel){
    const f=ohne[naechster++];
-   const m=await sucheFilmDaten(f.title,f.year);
-   // Ohne Rueckfrage nur uebernehmen, wenn das gefundene Jahr zum
-   // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
-   // anderer Film und seine Laufzeit waere falsch.
-   if(m.found&&!(m.ambiguous&&!f.year)&&jahrPasst(m.year,f.year)&&(m.runtime||m.year)){
-    if(!f.runtime&&m.runtime)f.runtime=m.runtime;
-    if(!f.year&&m.year)f.year=m.year;
-    if(f.runtime)gefunden++;
-    saveLocal();
-   }
-   bearbeitet++;
+   try{
+    const m=await sucheFilmDaten(f.title,f.year);
+    const geraten=!!(m.ambiguous&&!f.year);
+    // Ohne Rueckfrage nur uebernehmen, wenn das gefundene Jahr zum
+    // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
+    // anderer Film und seine Daten waeren falsch.
+    if(m.found&&!geraten&&jahrPasst(m.year,f.year)){
+     if(!f.year&&m.year&&dup(f.title,m.year,f.id)){
+      if(importIds&&importIds.has(f.id)){
+       db.films=db.films.filter(x=>x.id!==f.id);duplikate.push(f);
+       status.set(f.id,'duplikat');
+      }else status.set(f.id,'gelb');
+     }else{
+      const vorher=(f.year?1:0)+(f.runtime?1:0);
+      if(!f.year&&m.year)f.year=m.year;
+      if(!f.runtime&&m.runtime)f.runtime=m.runtime;
+      if((f.year?1:0)+(f.runtime?1:0)>vorher)ergaenzt++;
+      status.set(f.id,(f.year&&f.runtime)?'gruen':'gelb');
+     }
+    }else status.set(f.id,geraten?'gelb':(m.found?'gelb':'rot'));
+   }catch(e){status.set(f.id,'gelb')}
+   bearbeitet++;saveLocal();
    if(bearbeitet%25===0)save();
-   $('ioMsg').textContent='Laufzeiten werden gesucht … '+bearbeitet+' von '+ohne.length+' ('+gefunden+' gefunden). App bitte offen lassen.';
+   $('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+' ('+ergaenzt+' ergänzt). App bitte offen lassen.';
   }};
  try{
   await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
  }finally{
-  $('runtimeCancel').hidden=true;$('runtimeBtn').disabled=false;
+  ohne.forEach(f=>{if(!status.has(f.id))status.set(f.id,'gelb')});
+  $('runtimeCancel').hidden=true;$('runtimeBtn').disabled=false;$('importBtn').disabled=false;
   save();render();
  }
- return{gefunden,bearbeitet,abgebrochen:runtimeCancel};
+ return{status,duplikate,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
 }
 function importErgebnis(neu,added,skipped,status){
  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -848,7 +874,7 @@ function importErgebnis(neu,added,skipped,status){
 }
 $('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
- let added=0,skipped=0;const neu=[];
+ let added=0,skipped=0;let neu=[];
  rows.map(normFilm).filter(Boolean).forEach(f=>{
   if(f.year&&dup(f.title,f.year,null))skipped++;else{db.films.push(f);neu.push(f);added++}});
  save();render();
@@ -857,32 +883,29 @@ async function importRows(rows){
  const ohne=neu.filter(f=>!f.year||!f.runtime);
  neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'gruen'));
  if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nDas kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert.')){
-  runtimeCancel=false;$('runtimeCancel').hidden=false;
-  // Drei Filme parallel wie bei "Fehlende Laufzeiten online suchen",
-  // damit sich die Netz-Wartezeiten bei grossem Import nicht summieren.
-  let bearbeitet=0,naechster=0;
-  const arbeiter=async()=>{
-   while(naechster<ohne.length&&!runtimeCancel){
-    const f=ohne[naechster++];
-    const m=await sucheFilmDaten(f.title,f.year);
-    const geraten=m.ambiguous&&!f.year;
-    if(m.found&&!geraten&&jahrPasst(m.year,f.year)){if(!f.year&&m.year)f.year=m.year;if(!f.runtime&&m.runtime)f.runtime=m.runtime}
-    status.set(f.id,(!m.found||geraten)?(geraten?'gelb':'rot'):(f.year&&f.runtime?'gruen':'gelb'));
-    bearbeitet++;saveLocal();
-    $('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+'. App bitte offen lassen.';
-   }};
-  await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
-  $('runtimeCancel').hidden=true;save();render();
+  // Dieselbe zentrale Ergaenzung wie der Button in den Einstellungen;
+  // importierte Eintraege ohne Jahr, deren gefundenes Jahr einen schon
+  // vorhandenen Film doppelt, zaehlen als doppelt uebersprungen.
+  const erg=await ergaenzeOnline(ohne,new Set(neu.map(f=>f.id)));
+  erg.status.forEach((v,k)=>status.set(k,v));
+  if(erg.duplikate.length){
+   const weg=new Set(erg.duplikate.map(f=>f.id));
+   neu=neu.filter(f=>!weg.has(f.id));added-=erg.duplikate.length;skipped+=erg.duplikate.length;
+  }
+  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.')+(erg.abgebrochen?' Online-Suche abgebrochen – fehlende Jahre/Laufzeiten jederzeit über den Button in den Einstellungen fortsetzbar.':'');
  }else ohne.forEach(f=>status.set(f.id,'gelb'));
  importErgebnis(neu,added,skipped,status);
 }
 $('runtimeCancel').onclick=()=>{runtimeCancel=true;$('ioMsg').textContent='Suche wird abgebrochen …'};
 $('runtimeBtn').onclick=async()=>{
- const ohne=db.films.filter(f=>!f.runtime);
- if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits eine Laufzeit.';return}
- if(!await frage(ohne.length+' Filme haben keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
- const erg=await sucheLaufzeiten(ohne);
- $('ioMsg').textContent=erg.gefunden+' von '+ohne.length+' fehlenden Laufzeiten gefunden'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar).':'.');
+ // Auch Filme ohne Jahr (aber mit Laufzeit) gehoeren hierher, sonst
+ // koennte ein beim Import abgelehnter/abgebrochener Eintrag nie
+ // nachtraeglich sein Jahr bekommen.
+ const ohne=db.films.filter(f=>!f.year||!f.runtime);
+ if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits Jahr und Laufzeit.';return}
+ if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
+ const erg=await ergaenzeOnline(ohne,null);
+ $('ioMsg').textContent=erg.ergaenzt+' von '+ohne.length+' Filmen ergänzt'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar).':'.');
 };
 function parseCSV(text){
  const delim=(text.split('\n')[0].match(/;/g)||[]).length>=(text.split('\n')[0].match(/,/g)||[]).length?';':',';
@@ -905,14 +928,14 @@ $('file').onchange=async e=>{
     else{db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
      year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
      save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
-   else importRows(Array.isArray(j)?j:[j]);
-  }else if(/\.csv$/i.test(file.name)){importRows(parseCSV(await file.text()))}
+   else await importRows(Array.isArray(j)?j:[j]);
+  }else if(/\.csv$/i.test(file.name)){await importRows(parseCSV(await file.text()))}
   else if(!/\.xlsx?$/i.test(file.name)){await meldung('Diese Datei kann nicht importiert werden. Bitte eine Excel-Datei (.xlsx), eine CSV-Datei (.csv) oder eine Sicherungsdatei (.json) auswählen.')}
   else{
    if(!window.XLSX){await new Promise((res,rej)=>{const s=document.createElement('script');
     s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
    const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];
-   importRows(XLSX.utils.sheet_to_json(ws,{defval:''}));
+   await importRows(XLSX.utils.sheet_to_json(ws,{defval:''}));
   }
  }catch(err){$('ioMsg').textContent='Import fehlgeschlagen: '+err.message}
  e.target.value='';
