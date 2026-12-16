@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:35</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 13:40</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -379,8 +379,16 @@ async function lookupImdbLaden(f,signal){
    // Ist ein gleichnamiger Film der klar bekannte Hauptfilm (IMDb-Rang
    // weit vor allen anderen, Cast Away 2000 Rang 2384 gegen 186126),
    // ist das keine echte Mehrdeutigkeit.
-   const raenge=exactFilme.map(x=>x.h.rank||Infinity).sort((a,b)=>a-b);
+   const nachRang=[...exactFilme].sort((a,b)=>(a.h.rank||Infinity)-(b.h.rank||Infinity));
+   const raenge=nachRang.map(x=>x.h.rank||Infinity);
    const hauptfilm=raenge.length>1&&raenge[0]<10000&&raenge[1]>raenge[0]*10;
+   if(hauptfilm){
+    // Der Hauptfilm ist der rangbeste gleichnamige Film, nicht zwingend
+    // der erste Vorschlag. Zentral an die Kette melden, damit auch
+    // Apple/Wikidata/JustWatch-Kandidaten anderer Jahre ihn nicht
+    // nachtraeglich wieder mehrdeutig machen (Cast Away, Gladiator).
+    hit=nachRang[0].h;
+    if(signal){signal.hauptfilm=true;signal.hauptfilmYear=hit.y}}
    if(exactYears.size>1&&!hauptfilm){if(signal){signal.ambiguous=true;signal.kandidaten=[...(signal.kandidaten||[]),...exactFilme.map(x=>({title:x.h.l,year:x.h.y,url:'https://www.imdb.com/title/'+x.h.id+'/'}))]}return null}}
   // Kein falscher Film: Bei bekanntem Jahr muss das Trefferjahr stimmen
   // (Abweichung 1 Jahr nur bei exaktem Titel oder gemeinsamem Titelwort,
@@ -644,11 +652,14 @@ async function sucheFilmDaten(title,year){
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
     cand.push({yr:seite.year,mm:seite.runtime,exact,slug})});
   const candYears=new Set(cand.map(x=>x.yr).filter(Boolean));
-  // Bestaetigt eine JustWatch-Seite exakt das schon gefundene Jahr
-  // (Cast Away 2000), machen weitere gleichnamige Seiten den Film nicht
-  // mehrdeutig. Fehlt die Bestaetigung und gibt es einen gleichnamigen
-  // Film aus anderem Jahr (Fist of the Warrior 2024 statt 2007), schon.
-  const bestaetigt=out.year&&cand.some(x=>x.exact&&x.yr===out.year);
+  // Nur ein klarer Hauptfilm (IMDb-Rang, siehe lookupImdb) macht
+  // weitere gleichnamige JustWatch-Seiten unkritisch (Cast Away 2000
+  // gegen den unbekannten Film von 2019). Dass eine Seite das schon
+  // gefundene Jahr bestaetigt, reicht nicht: Bei Fist of the Warrior
+  // bestaetigt JustWatch 2007, kennt aber ebenso den gleichnamigen
+  // Film von 2024 (Originaltitel Striking Rescue) - das bleibt
+  // mehrdeutig und gehoert in die Auswahl.
+  const bestaetigt=out.hauptfilm&&out.year===out.hauptfilmYear&&cand.some(x=>x.exact&&x.yr===out.year);
   if(!year&&!bestaetigt&&(candYears.size>1||(out.year&&cand.some(x=>x.exact&&x.yr!==out.year)))){out.ambiguous=true;
    const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,runtime:x.mm,url:'https://www.justwatch.com/at/Film/'+x.slug}));
    if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,runtime:out.runtime,url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title+' '+out.year)});
@@ -682,9 +693,12 @@ async function sucheFilmDaten(title,year){
    if((yr||dur)&&coherent)take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
  // Endpruefung: Bleibt von allen Kandidaten nur das gefundene Jahr
  // uebrig (andere Stufen sahen nur Kurzfilme/Serien oder denselben
- // Film), ist der Titel nicht mehrdeutig.
+ // Film) oder ist das gefundene Jahr der klare Hauptfilm, ist der
+ // Titel nicht mehrdeutig - auch wenn Apple/Wikidata vorher
+ // gleichnamige Kandidaten anderer Jahre gemeldet haben.
  if(out.ambiguous&&out.year&&out.runtime&&
-    out.kandidaten.every(k=>k.year===out.year))out.ambiguous=false;
+    ((out.hauptfilm&&out.year===out.hauptfilmYear)||
+     out.kandidaten.every(k=>k.year===out.year)))out.ambiguous=false;
  return out;
 }
 
