@@ -141,7 +141,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 17:13</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 17:54</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -1037,9 +1037,11 @@ $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
  const name='filme-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
  download(name,JSON.stringify(db,null,2),'application/json');
  $('ioMsg').textContent=name+' heruntergeladen – an einem sicheren Ort aufbewahren.'};
+// CSV-Export: Fehlende Werte leer lassen (kein Anzeige-Platzhalter wie
+// '–' aus fmtR), sonst erkennt Excel Text statt leerer Zelle.
 $('exportCsvBtn').onclick=()=>{
  const rows=[['Filmtitel','Jahr','Laufzeit','A+','Kategorie'],
-  ...db.films.map(f=>[f.title,f.year||'',fmtR(f.runtime),aplusText(f),KAT[f.status]])];
+  ...db.films.map(f=>[f.title,f.year||'',f.runtime?fmtR(f.runtime):'',aplusText(f),KAT[f.status]])];
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
