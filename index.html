@@ -81,6 +81,7 @@ summary{cursor:pointer;font-weight:600}
 .ioExport{color:#38bdf8}.ioImport{color:#4ade80}
 .ioBar a{text-decoration:none;color:inherit}button:focus:not(:focus-visible){outline:none}
 .anzeige label{display:block;margin:8px 0}
+[hidden]{display:none!important}
 @media (max-width:640px) and (orientation:portrait){#list table.einzeilig tr{grid-template-columns:1fr auto auto;align-items:center}#list table.einzeilig td.titel{grid-column:1;grid-row:1;padding-bottom:2px}#list table.einzeilig td.jahr{grid-column:2;grid-row:1}#list table.einzeilig td.aktion{grid-column:3;grid-row:1}}
 </style>
 </head>
@@ -117,7 +118,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:58</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 16:03</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -171,7 +172,7 @@ const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
 // Anzeige-Auswahl zentral und geraetebezogen (nicht in Dropbox):
 // Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
 // Aendern-Button, die immer erscheinen.
-const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','+ Details'],['pfeile','Kategorie-Pfeile'],['poster','Poster'],['teilen','Teilen']];
+const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','+ Details'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen','Teilen']];
 const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
  try{Object.assign(d,JSON.parse(localStorage.getItem('filme-anzeige'))||{})}catch(e){} return d})();
 const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
