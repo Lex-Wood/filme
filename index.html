@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:14</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:21</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -690,10 +690,17 @@ async function lookupImdbLaden(f,signal){
    const exactYears=new Set(exactFilme.map(x=>x.h.y));
    // Ist ein gleichnamiger Film der klar bekannte Hauptfilm (IMDb-Rang
    // weit vor allen anderen, Cast Away 2000 Rang 2384 gegen 186126),
-   // ist das keine echte Mehrdeutigkeit.
+   // ist das keine echte Mehrdeutigkeit. Dasselbe gilt, wenn es nur
+   // einen einzigen exakt gleichnamigen Spielfilm mit klarem Rang
+   // gibt (Misery 1990 Rang 1520, sonst nur Videos): Apple/Wikidata
+   // melden dann zwar gleichnamige Eintraege anderer Jahre, aber der
+   // Spielfilm ist eindeutig - Info findet ihn ja auch direkt.
    const nachRang=[...exactFilme].sort((a,b)=>(a.h.rank||Infinity)-(b.h.rank||Infinity));
    const raenge=nachRang.map(x=>x.h.rank||Infinity);
-   const hauptfilm=raenge.length>1&&raenge[0]<10000&&raenge[1]>raenge[0]*10;
+   // Aber: Hat auch der naechste gleichnamige Film einen klaren
+   // Rang, ist es echte Mehrdeutigkeit (Dune 2021 Rang 24 gegen
+   // Dune 1984 Rang 405) und gehoert in die Auswahl.
+   const hauptfilm=raenge.length>=1&&raenge[0]<10000&&(raenge.length===1||(raenge[1]>10000&&raenge[1]>raenge[0]*10));
    if(hauptfilm){
     // Der Hauptfilm ist der rangbeste gleichnamige Film, nicht zwingend
     // der erste Vorschlag. Zentral an die Kette melden, damit auch
@@ -992,7 +999,7 @@ $('dlg').addEventListener('close',()=>{
   else if(geaendert)r.status.set(bearbeitet.id,'gelb');
  }
  const kopf=r.importKopf?importKopfText(r.importKopf.added-(r.neu.length-neu.length),r.importKopf.skipped):r.kopf;
- ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf);
+ ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo);
 });
 $('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);save();$('dlg').close();render()}};
 $('form').addEventListener('submit',e=>{
@@ -1159,9 +1166,9 @@ async function sucheFilmDaten(title,year){
  // Film) oder ist das gefundene Jahr der klare Hauptfilm, ist der
  // Titel nicht mehrdeutig - auch wenn Apple/Wikidata vorher
  // gleichnamige Kandidaten anderer Jahre gemeldet haben.
- if(out.ambiguous&&out.year&&out.runtime&&
+ if(out.ambiguous&&out.year&&
     ((out.hauptfilm&&out.year===out.hauptfilmYear)||
-     out.kandidaten.every(k=>k.year===out.year)))out.ambiguous=false;
+     (out.runtime&&out.kandidaten.every(k=>k.year===out.year))))out.ambiguous=false;
  return out;
 }
 
@@ -1320,7 +1327,7 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
  $('ioMsg').textContent='Online-Suche … 0 von '+ohne.length+' (0 ergänzt). App bitte offen lassen.';
  if(onProgress)onProgress(0,ohne.length,0);
  $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
- const status=new Map(),duplikate=[];
+ const status=new Map(),duplikate=[],duplikatInfo=new Map();
  let ergaenzt=0,bearbeitet=0,naechster=0;
  const arbeiter=async()=>{
   while(naechster<ohne.length&&!runtimeCancel&&gen===sucheGeneration){
@@ -1336,11 +1343,19 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
     // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
     // anderer Film und seine Daten waeren falsch.
     if(m.found&&!geraten&&jahrPasst(m.year,f.year)){
-     if(!f.year&&m.year&&dup(f.title,m.year,f.id)){
+     const vorhanden=(!f.year&&m.year)?dup(f.title,m.year,f.id):null;
+     if(vorhanden){
       if(importIds&&importIds.has(f.id)){
        db.films=db.films.filter(x=>x.id!==f.id);duplikate.push(f);
        status.set(f.id,'duplikat');
-      }else status.set(f.id,'gelb');
+      }else{
+       // Schon vorhandener Film mit gefundenem Jahr: Nicht still
+       // gelb lassen, sondern im Ergebnis als Duplikat anzeigen
+       // (mit Zusammenfuehren-Angebot), sonst wirkt es wie
+       // "nicht gefunden", obwohl Info den Film direkt findet.
+       status.set(f.id,'duplikat');
+       duplikatInfo.set(f.id,{year:m.year,runtime:m.runtime||null,vorhandenId:vorhanden.id});
+      }
      }else{
       const vorher=(f.year?1:0)+(f.runtime?1:0);
       if(!f.year&&m.year)f.year=m.year;
@@ -1362,7 +1377,7 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
   if(gen===sucheGeneration)sucheUiZuruecksetzen(runtimeCancel?'Suche abgebrochen.':'');
   save();render();
  }
- return{status,duplikate,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
+ return{status,duplikate,duplikatInfo,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
 }
 let ergebnisRueckkehr=null;
 // Auf-/zugeklappter Zustand der Ergebnis-Abschnitte, bleibt waehrend
@@ -1374,15 +1389,19 @@ const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+sk
 // Rueckkehr nach dem Bearbeiten (inkl. Scroll-Position und Markierung
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
 // nicht verliert). Nur Titel und Kopfzeile unterscheiden sich.
-function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
- const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,duplikatInfo){
+ const zeile=f=>{const info=status.get(f.id)==='duplikat'&&duplikatInfo?duplikatInfo.get(f.id):null;
+  const vor=info?db.films.find(x=>x.id===info.vorhandenId):null;
+  const hinweis=info?'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>'+(vor?'<button data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':''):'';
+  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'};
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
- const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
+ const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'
   +abschnitt('rot','🔴','Nicht online gefunden',rot)
   +abschnitt('gelb','🟡','Jahr oder Laufzeit fehlt',gelb)
+  +abschnitt('duplikat','🟠','Bereits vorhanden – nicht ergänzt',duplikat)
   +abschnitt('ungeprueft','🔵','Vollständig übernommen – nicht online geprüft',ungeprueft)
   +abschnitt('gruen','🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
  document.querySelectorAll('[data-erg]').forEach(d=>d.ontoggle=()=>{ergebnisOffen[d.dataset.erg]=d.open});
@@ -1403,6 +1422,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
   const erg=await ergaenzeOnline(offen,null,(b,n,e)=>{
    btn.textContent='Online-Suche … '+b+' von '+n+' ('+e+' ergänzt)';});
   erg.status.forEach((v,k)=>status.set(k,v));
+  if(erg.duplikatInfo){duplikatInfo=duplikatInfo||new Map();erg.duplikatInfo.forEach((v,k)=>duplikatInfo.set(k,v))}
   const liste=neu.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
   // Kopfzeile neu zaehlen statt den alten Stand (z. B. "32 von 63
   // ergaenzt, Suche abgebrochen") stehen zu lassen, obwohl der
@@ -1410,15 +1430,29 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
   const voll=liste.filter(f=>f.year&&f.runtime).length;
   const neuerKopf=importKopf?importKopfText(importKopf.added,importKopf.skipped):
    voll+' von '+liste.length+' Filmen vollständig (Jahr und Laufzeit)'+(erg.abgebrochen?' – Suche abgebrochen, jederzeit fortsetzbar':'')+'.';
-  ergebnisPopup(liste,neuerKopf,status,titel||'Import-Ergebnis',0,null,importKopf);
+  ergebnisPopup(liste,neuerKopf,status,titel||'Import-Ergebnis',0,null,importKopf,duplikatInfo);
  };
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
+ document.querySelectorAll('[data-imp-merge]').forEach(b=>b.onclick=async()=>{
+  const f=db.films.find(x=>x.id===b.dataset.impMerge);
+  const info=f&&duplikatInfo?duplikatInfo.get(f.id):null;
+  const vor=info?db.films.find(x=>x.id===info.vorhandenId):null;
+  if(!f||!vor)return;
+  if(!await frage('„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Fehlende Laufzeit/A+ werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.'))return;
+  if(!vor.runtime)vor.runtime=f.runtime||info.runtime||null;
+  if(f.aplus)vor.aplus=true;
+  db.films=db.films.filter(x=>x.id!==f.id);status.delete(f.id);
+  if(duplikatInfo)duplikatInfo.delete(f.id);
+  save();render();
+  const liste=neu.map(x=>db.films.find(y=>y.id===x.id)).filter(Boolean);
+  ergebnisPopup(liste,kopf,status,titel||'Import-Ergebnis',0,vor.id,importKopf,duplikatInfo);
+ });
  document.querySelectorAll('[data-imp-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>x.id===c.dataset.impAplus);if(f){f.aplus=c.checked;save();render()}});
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
   // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
   // werden koennen; Scroll-Position und Ausgangswerte merken.
-  ergebnisRueckkehr={neu,kopf,status,titel:titel||'Import-Ergebnis',importKopf,
+  ergebnisRueckkehr={neu,kopf,status,titel:titel||'Import-Ergebnis',importKopf,duplikatInfo,
    scroll:$('importDlg').scrollTop,editId:f.id,vorher:{...f}};
   $('importDlg').close();openDlg(f)});
 }
@@ -1463,7 +1497,7 @@ $('runtimeBtn').onclick=async()=>{
  // gelbe Filme gleich der Reihe nach bearbeitet werden koennen,
  // statt sie anschliessend in der Liste suchen zu muessen.
  const liste=ohne.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
- ergebnisPopup(liste,kopf,erg.status,'Such-Ergebnis');
+ ergebnisPopup(liste,kopf,erg.status,'Such-Ergebnis',0,null,null,erg.duplikatInfo);
 };
 // Datei als Text lesen: Erst UTF-8 streng pruefen, sonst Windows-1252
 // (Excel speichert CSV in Deutschland/Oesterreich meist so, Umlaute
