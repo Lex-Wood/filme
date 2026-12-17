@@ -113,7 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 13:12</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 13:55</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -652,11 +652,10 @@ async function showPoster(f){
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
-// Nur fuer das Oeffnen im Browser: www.justwatch.com. (Schlusspunkt)
-// wird von der JustWatch-App nicht per App Links beansprucht (live
-// geprueft 17.12.2026, Startseite-Neu-Link), die Seite selbst ist
-// dieselbe. Geteilte/kopierte Links bleiben ohne Schlusspunkt.
-const browserUrl=url=>String(url||'').replace('https://www.justwatch.com/','https://www.justwatch.com./');
+// Detail-Links oeffnen mit normaler Adresse (www.justwatch.com,
+// www.imdb.com), damit Android sie wie im System eingestellt an die
+// jeweilige App (JustWatch/IMDb) uebergibt, falls installiert
+// (Lex, 17.12.2026). Kein Schlusspunkt-Trick in der Filme-App.
 async function detail(f){
  const w=window.open('about:blank','_blank');
  // Kein leerer Bildschirm waehrend der Suche: Ladehinweis in das
@@ -665,7 +664,7 @@ async function detail(f){
   w.document.body.style.cssText='background:#0f172a;color:#e5e7eb;font-family:system-ui,sans-serif;padding:24px;font-size:18px';
   w.document.body.textContent='🔎 Film wird gesucht …'}}catch(e){}
  const info=await lookupFilm(f);
- if(w)w.location.href=browserUrl(info.url);else window.open(browserUrl(info.url),'_blank','noopener');
+ if(w)w.location.href=info.url;else window.open(info.url,'_blank','noopener');
 }
 
 const scrollPos={};
