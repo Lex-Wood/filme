@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:15</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:27</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -304,7 +304,7 @@ async function fetchMitFrist(url,opts,ms=8000){
  if(opts&&opts.signal)opts.signal.addEventListener('abort',()=>ctrl.abort(),{once:true});
  try{return await fetch(url,{...(opts||{}),signal:ctrl.signal})}
  finally{clearTimeout(timer)}}
-let proxyAktiv=0;const proxyWarteschlange=[];let corsBlockiertBis=0;
+let proxyAktiv=0;const proxyWarteschlange=[];let corsBlockiertBis=0,ersatzBlockiertBis=0;
 async function proxyFetch(url,opts){
  // Ersatz-Proxy, wenn cors.dev fuer diese IP drosselt/blockt:
  // Sonst findet die App beruehmte Filme ploetzlich nicht mehr,
@@ -317,16 +317,27 @@ async function proxyFetch(url,opts){
  const ersatz=async()=>{
   if(!url.startsWith('https://proxy.cors.dev/'))return null;
   if(opts&&opts.signal&&opts.signal.aborted)return null;
+  // Ersatz-Proxy als tot bekannt (z. B. allorigins 522): nicht bei
+  // jeder Adresse erneut Sekunden darauf warten - genau das liess
+  // Info in die 12-Sekunden-Grenze laufen und auf die Suche
+  // zurueckfallen, waehrend das Filmplakat ueber Apple direkt kam.
+  if(Date.now()<ersatzBlockiertBis)return null;
   const ziel=url.slice('https://proxy.cors.dev/'.length);
-  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),5000);
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),2500);
   if(opts&&opts.signal)opts.signal.addEventListener('abort',()=>ctrl.abort(),{once:true});
   try{const r2=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(ziel),{signal:ctrl.signal});
-   return (r2.ok||r2.status===404)?r2:null}catch(e2){return null}finally{clearTimeout(timer)}};
+   if(r2.ok||r2.status===404)return r2;
+   ersatzBlockiertBis=Date.now()+5*60000;return null}
+  catch(e2){ersatzBlockiertBis=Date.now()+5*60000;return null}finally{clearTimeout(timer)}};
  // Ist cors.dev fuer diese IP schon als gesperrt bekannt, gar nicht
  // erst wieder dort anfragen (jede geratene Adresse kostete sonst
  // Sperr-Antwort + Ersatzweg + Wiederholung + Ersatzweg) - direkt
  // ueber den Ersatz-Proxy, erst nach 5 Minuten wieder normal.
- if(Date.now()<corsBlockiertBis){const r2=await ersatz();if(r2)return r2}
+ if(Date.now()<corsBlockiertBis){const r2=await ersatz();if(r2)return r2;
+  // Beide Proxys als gesperrt/tot bekannt: sofort Fehler melden
+  // statt den gesperrten Proxy erneut zu fragen (verlaengert nur
+  // die Suche und die Sperre). Aufrufer entscheiden dann selbst.
+  return new Response('',{status:403})}
  for(let versuch=0;;versuch++){
   // Platz wird beim Freigeben direkt an den naechsten Wartenden
   // uebergeben (proxyAktiv bleibt dann gleich), sonst koennte ein
@@ -349,8 +360,8 @@ async function proxyFetch(url,opts){
    throw e}
   finally{const naechster=proxyWarteschlange.shift();if(naechster)naechster();else proxyAktiv--}}}
 let appleKette=Promise.resolve(),appleZuletzt=0;
-async function appleSuche(title,land){
- const key=land+'|'+normTitle(title);
+async function appleSuche(title,land,year=null){
+ const key=land+'|'+normTitle(title)+'|'+(year||'');
  return cacheEintrag(appleCache,key,async()=>{
   // Apple erlaubt nur ca. 20 Suchen/Minute. Bei grossem Import mit
   // drei Filmen parallel kamen sonst leere Antworten und beruehmte
@@ -398,7 +409,13 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
   if(/^(die|der|das|the)-/.test(s))v.push(s.replace(/^(die|der|das|the)-/,''));
   else v.push('die-'+s,'der-'+s,'das-'+s,'the-'+s);
   return v};
- const kern=[...new Set([mkSlug(title),kurz(title),altTitle?mkSlug(altTitle):null,altTitle?kurz(altTitle):null]
+ // Kuerzel+Untertitel: "Big Friendly Giant - Sophie und der Riese"
+ // heisst bei JustWatch bfg-sophie-und-der-riese.
+ const kuerzel=t=>{const teile=String(t||'').split(/\s[-–:]\s|:/);
+  if(teile.length<2)return null;
+  const ini=normTitle(teile[0]).split(' ').filter(Boolean).map(w=>w[0]).join('');
+  return ini.length>=2?ini+'-'+mkSlug(teile.slice(1).join(' ')):null};
+ const kern=[...new Set([mkSlug(title),kurz(title),kuerzel(title),altTitle?mkSlug(altTitle):null,altTitle?kurz(altTitle):null,altTitle?kuerzel(altTitle):null]
   .filter(Boolean))];
  const varianten=kern.flatMap(artikel).filter(s=>!kern.includes(s));
  // Reihenfolge nach Wahrscheinlichkeit: erst die echte Titel-Adresse
@@ -412,7 +429,7 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
  if(!mitSuche)return slugs;
  try{
   cacheEintrag(jwSucheCache,normTitle(title)+'|'+(year||''),()=>
-   proxyFetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title))
+   proxyFetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title+(year?' '+year:'')))
     .then(r=>r.ok?antwortText(r,h=>new Set([...h.matchAll(/\/at\/Film\/[A-Za-z0-9-]+/g)].map(x=>x[0].toLowerCase())).size>=8):'').catch(()=>''),v=>!v);
   const html=await jwSucheCache.get(normTitle(title)+'|'+(year||''));
   if(html){const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1].toLowerCase());
@@ -425,21 +442,27 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
    // Varianten stellen, nicht dahinter, sonst prueft die App erst
    // ein Dutzend falsche Adressen und laeuft in die Zeitgrenze.
    const treffer=[...new Set(found)].slice(0,8);
-   slugs=[...new Set([...kernSlugs,...treffer.slice(0,3),...variantSlugs,...treffer.slice(3)])]}}catch(e){}
+   slugs=[...new Set([...kernSlugs,...treffer.slice(0,3),...variantSlugs,...treffer.slice(3)])];slugs.suchTreffer=treffer[0]||null}}catch(e){}
  return slugs;
 }
 
 
 async function justwatchSeite(slug){
- return cacheEintrag(jwSeiteCache,slug,()=>justwatchSeiteLaden(slug),v=>!v);
+ return cacheEintrag(jwSeiteCache,slug,()=>justwatchSeiteLaden(slug),v=>!v||v.fehler);
 }
 async function justwatchSeiteLaden(slug){
  try{const r=await proxyFetch('https://proxy.cors.dev/https://www.justwatch.com/at/Film/'+slug);
-  if(!r.ok)return null;
+  // 404 = Adresse gibt es wirklich nicht. Jeder andere Fehler =
+  // Proxy nicht erreichbar/gesperrt, Adresse weder bestaetigt noch
+  // widerlegt - Aufrufer muessen das unterscheiden koennen, sonst
+  // faellt Info auf die Suche zurueck, obwohl die Adresse stimmt
+  // (Avatar/Fargo), waehrend das Plakat ueber Apple direkt kommt.
+  if(r.status===404)return null;
+  if(!r.ok)return{fehler:true};
   const html=await antwortText(r,h=>{const y=h.match(/release-year"[^>]*>\s*\(\d{4}\)/);
    return y&&/property="og:title"/.test(h)&&/>\d{2,3}min</.test(h.slice(y.index))});
   const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/);
-  if(!ym)return null;
+  if(!ym)return{fehler:true};
   // Laufzeit nur ab dem Titelblock suchen, nicht irgendwo in der Seite
   // (Empfehlungen anderer Filme stehen ebenfalls im HTML).
   const mm=html.slice(ym.index).match(/>(\d{2,3})min</);
@@ -451,7 +474,7 @@ async function justwatchSeiteLaden(slug){
   // Zusaetze zentral abschneiden, sonst erkennt kein Aufrufer den
   // Seitentitel als den gesuchten Film wieder.
   return{year:+ym[1],runtime:mm?+mm[1]:null,poster:og?og[1]:null,
-   titel:ot?ot[1].replace(/ - (Film:|Online Stream\b).*$/,''):null}}catch(e){return null}}
+   titel:ot?ot[1].replace(/ - (Film:|Online Stream\b|Jetzt online Stream\b).*$/,''):null}}catch(e){return{fehler:true}}}
 // Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
 // Originaltitel). Alle Aufrufer (Detail, Plakat, Suchkette) nutzen
@@ -464,10 +487,21 @@ const jwExact=(slug,seite,title,altTitle,year)=>{
  const gleich=t=>titelPasst(stripped,t)||
   // Adresse beginnt mit dem Titel und Jahr stimmt exakt
   // (dune-der-wuestenplanet, Seitentitel nur "Der Wuestenplanet").
-  (!!year&&!!seite&&seite.year===+year&&zahlenPasst(stripped,t)&&
+  (!!year&&!!seite&&!seite.fehler&&seite.year===+year&&zahlenPasst(stripped,t)&&
    (ohneArtikel(stripped)===ohneArtikel(t)||ohneArtikel(stripped).startsWith(ohneArtikel(t)+' ')));
- return gleich(title)||(!!altTitle&&gleich(altTitle))||
-  !!(seite&&seite.titel&&(titelPasst(seite.titel,title)||
+ const untertitel=t=>{const teile=String(t||'').split(/\s[-–:]\s|:/);
+  return teile.length>1?normTitle(teile.slice(1).join(' ')):''};
+ const untertitelGleich=t=>!!year&&!!seite&&!seite.fehler&&seite.year===+year&&
+  !!untertitel(t)&&untertitel(seite.titel||stripped)===untertitel(t);
+ // "BFG - Big Friendly Giant" (Seitentitel) = "Big Friendly Giant -
+ // Sophie und der Riese" (Liste): Untertitel der Seite ist der
+ // Titelkern der Liste, Jahr stimmt exakt.
+ const kernInUntertitel=t=>!!year&&!!seite&&!seite.fehler&&seite.year===+year&&
+  !!seite.titel&&untertitel(seite.titel)===titelKern(t);
+ return gleich(title)||(!!altTitle&&gleich(altTitle))||untertitelGleich(title)||kernInUntertitel(title)||
+  (!!altTitle&&kernInUntertitel(altTitle))||
+  (!!altTitle&&untertitelGleich(altTitle))||
+  !!(seite&&!seite.fehler&&seite.titel&&(titelPasst(seite.titel,title)||
    (!!altTitle&&titelPasst(seite.titel,altTitle))))};
 // Kandidaten-Adressen in kleinen Gruppen in Wahrscheinlichkeits-
 // Reihenfolge pruefen (siehe justwatchSlugs): Ist bei bekanntem Jahr
@@ -476,18 +510,23 @@ const jwExact=(slug,seite,title,altTitle,year)=>{
 // den Proxy abgefragt. Ohne bekanntes Jahr muessen alle geprueft
 // werden, damit gleichnamige Filme als mehrdeutig erkannt werden.
 async function jwKandidaten(slugs,title,altTitle,year){
- const cand=[];
+ const cand=[];cand.fehlerSlugs=[];
  // Wahrscheinlichste Adresse zuerst allein: Vier parallele 750-KB-
  // Seiten konkurrieren sonst um den Proxy und der exakte Treffer
  // kommt zu spaet (oder gar nicht) an.
  for(let i=0;i<slugs.length;i+=i?4:1){
   const gruppe=slugs.slice(i,i+(i?4:1));
   const seiten=await Promise.all(gruppe.map(slug=>justwatchSeite(slug)));
-  gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite)return;
+  gruppe.forEach((slug,j)=>{const seite=seiten[j];
+   if(seite&&seite.fehler){cand.fehlerSlugs.push(slug);return}
+   if(!seite)return;
    const exact=jwExact(slug,seite,title,altTitle,year);
    if(exact&&jahrPasst(seite.year,year))
     cand.push({slug,year:seite.year,runtime:seite.runtime,exact,poster:seite.poster})});
-  if(year&&cand.some(c=>c.exact&&c.year===+year))break}
+  if(year&&cand.some(c=>c.exact&&c.year===+year))break;
+  // Proxy nicht erreichbar: restliche Varianten nicht auch noch
+  // durchhaemmern (verlaengert Sperre und Suche), sofort melden.
+  if(cand.fehlerSlugs.length&&!cand.length)break}
  cand.sort((a,b)=>(b.exact-a.exact)||(year?Math.abs(a.year-year)-Math.abs(b.year-year):0));
  return cand;
 }
@@ -697,14 +736,41 @@ async function lookupFilmLaden(f){
  const direktSlugs=await justwatchSlugs(f.title,null,f.year,false);
  const direkt=await jwKandidaten(direktSlugs,f.title,null,f.year);
  if(direkt.length)return{url:'https://www.justwatch.com/at/Film/'+direkt[0].slug,poster:direkt[0].poster||null};
+ // Proxy nicht erreichbar: exakte Titel-Adresse sofort oeffnen statt
+ // erst die ganze Identifikationskette laufen zu lassen (Info lief
+ // sonst in die 12-Sekunden-Grenze, Teilen wirkte kaputt). Ausnahme
+ // Kuerzel-Titel (BFG): Dort entscheidet der Suchtreffer unten.
+ if(direkt.fehlerSlugs.includes(mkSlug(f.title))&&!direktSlugs.some(slug=>/^[a-z]{2,}-/.test(slug)&&slug!==mkSlug(f.title)&&slug.split('-').length<mkSlug(f.title).split('-').length&&slug.endsWith(mkSlug(f.title).split('-').slice(-3).join('-'))))
+  return{url:'https://www.justwatch.com/at/Film/'+mkSlug(f.title),poster:null};
  const id=await identifiziereFilm(f);
  const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
  const cand=await jwKandidaten(slugs,f.title,id.name,id.year||f.year);
  if(cand.length)return{url:'https://www.justwatch.com/at/Film/'+cand[0].slug,poster:cand[0].poster||null};
+ // Nur die Pruefung ist am Proxy gescheitert, nicht der Treffer:
+ // Erster JustWatch-Suchtreffer (mit Jahr gesucht, Avatar/Fargo/BFG
+ // jeweils Treffer Nr. 1) bzw. exakte Titel-Adresse direkt oeffnen
+ // statt Suchseite. 404-Adressen stehen nicht in fehlerSlugs.
+ const ungeprueft=[slugs.suchTreffer,mkSlug(f.title),id.name?mkSlug(id.name):null]
+  .find(slug=>slug&&(cand.fehlerSlugs.includes(slug)||direkt.fehlerSlugs.includes(slug)));
+ if(ungeprueft)return{url:'https://www.justwatch.com/at/Film/'+ungeprueft,poster:null};
  return{url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||'')),poster:null};
 }
+// Zentrale Ladeanzeige fuer Info und Teilen: sofort sichtbar, damit
+// die Suche nicht wie "nichts passiert/kaputt" wirkt (Lex). Abbrechen
+// meldet der Rueckgabewert; lookupFilm nutzt denselben Cache wie
+// Info, ein zweiter Aufruf desselben Films ist sofort da.
+function sucheAnzeige(f){
+ $('sucheTitel').textContent=f.title+(f.year?' ('+f.year+')':'');
+ $('sucheStatus').textContent='Film wird gesucht …';
+ let abgebrochen=false;
+ $('sucheCancel').onclick=()=>{abgebrochen=true;$('sucheDlg').close()};
+ zeigeDialog('sucheDlg');
+ return{fertig:()=>{if($('sucheDlg').open)$('sucheDlg').close();return!abgebrochen}}}
 async function shareFilm(f){
- const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
+ const anzeige=sucheAnzeige(f);
+ const info=await lookupFilm(f);
+ if(!anzeige.fertig())return;
+ const text=f.title+' ('+(f.year||'')+')';
  if(navigator.share){try{await navigator.share({title:text,text,url:info.url});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(text+' '+info.url);await meldung('Text und Link kopiert:\n'+text+'\n'+info.url)}catch(e){await meldung('Text und Link zum Kopieren:\n'+text+' '+info.url)}
 }
@@ -722,7 +788,7 @@ async function showPoster(f){
  if(info)poster=info.poster;
  if(!poster){for(const [titel,land] of [[f.title,'AT'],[id.name,'US'],[f.title,'US'],[id.name,'AT']]){
   if(poster)break;
-  const res=await appleSuche(titel,land);
+  const res=await appleSuche(titel,land,id.year||f.year);
   // Untertitel-Variante ("Avatar: The Way of Water" zu "Avatar") nur mit
   // bekanntem Jahr als Plakat nehmen, sonst koennte es die Fortsetzung
   // sein; ohne Jahr zaehlt nur der exakte Titel wie in allen anderen Stufen.
@@ -746,14 +812,10 @@ async function detail(f){
  // Kein Vorabfenster (about:blank) und kein Bestaetigungs-Popup:
  // Ladeanzeige in der App, danach oeffnet der Link direkt
  // (Lex, 17.12.2026: kein Zwischenschritt).
- $('sucheTitel').textContent=f.title+(f.year?' ('+f.year+')':'');
- $('sucheStatus').textContent='Film wird gesucht …';
- $('sucheCancel').onclick=()=>$('sucheDlg').close();
- zeigeDialog('sucheDlg');
+ const anzeige=sucheAnzeige(f);
  const fallback={url:db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+encodeURIComponent(f.title+' '+(f.year||'')):'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||''))};
  const info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),12000))]);
- if(!$('sucheDlg').open)return;
- $('sucheDlg').close();
+ if(!anzeige.fertig())return;
  const a=document.createElement('a');a.href=info.url;a.target='_blank';a.rel='noopener';
  document.body.appendChild(a);a.click();a.remove();
 }
@@ -898,7 +960,7 @@ async function sucheFilmDaten(title,year){
   const hit=cand.find(x=>x.exact&&x.runtime&&Math.abs(x.year-year)<=1);
   if(hit){out.found=true;out.year=hit.year;out.runtime=hit.runtime;return out}}catch(e){}}
  for(const land of ['AT','US']){if(done())break;
-  const res=await appleSuche(title,land);
+  const res=await appleSuche(title,land,year||out.year);
    let hit=null;
    if(!year&&!out.year){const exact=res.filter(x=>titelGleich(x.trackName,title));
     const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
@@ -940,7 +1002,7 @@ async function sucheFilmDaten(title,year){
    else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||null},out);
   if(info){take(info.title,info.year,null);
-   if(!out.runtime){const res=await appleSuche(info.title,'US');
+   if(!out.runtime){const res=await appleSuche(info.title,'US',info.year);
     const hit=runtimeHit({title:info.title,year:info.year},res);
     if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
  if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
@@ -953,7 +1015,7 @@ async function sucheFilmDaten(title,year){
   for(let i=0;i<slugs.length;i+=i?4:1){
    const gruppe=slugs.slice(i,i+(i?4:1));
    const seiten=await Promise.all(gruppe.map(slug=>justwatchSeite(slug)));
-   gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite)return;
+   gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite||seite.fehler)return;
     const exact=jwExact(slug,seite,title,out.name,year||out.year);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
     cand.push({yr:seite.year,mm:seite.runtime,exact,slug})});
