@@ -137,7 +137,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 17:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 17:10</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -768,6 +768,14 @@ function render(){
 $('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
 
 const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche'};
+// Zentrale Laufzeit-Fehlermeldung: Sobald der Wert gueltig (oder leer)
+// ist - von Hand eingetippt oder online befuellt - verschwindet genau
+// diese Meldung wieder. Andere Meldungen (Pflichtfelder, Duplikat)
+// bleiben unangetastet.
+const LAUFZEIT_FEHLER='Laufzeit bitte im Format HH:MM eingeben (z. B. 1:45) oder als Minuten (z. B. 120).';
+const laufzeitFehlerPruefen=()=>{const rt=$('fRuntimeIn').value.trim();
+ if((!rt||parseR(rt))&&$('formErr').textContent===LAUFZEIT_FEHLER)$('formErr').textContent=''};
+$('fRuntimeIn').addEventListener('input',laufzeitFehlerPruefen);
 function openDlg(f){
  lookupAltText();
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
@@ -806,7 +814,7 @@ $('form').addEventListener('submit',e=>{
  const title=$('fTitle').value.trim(),year=+$('fYearIn').value||null;
  if(!title||!year){$('formErr').textContent='Filmtitel und Jahr sind Pflichtfelder.';return}
  const rt=$('fRuntimeIn').value.trim();
- if(rt&&!parseR(rt)){$('formErr').textContent='Laufzeit bitte im Format HH:MM eingeben (z. B. 1:45) oder als Minuten (z. B. 120).';return}
+ if(rt&&!parseR(rt)){$('formErr').textContent=LAUFZEIT_FEHLER;return}
  const d=dup(title,year,editId);
  if(d){$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[d.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
  const f={id:editId||('f'+Date.now()),title,year,runtime:parseR($('fRuntimeIn').value),
@@ -987,7 +995,7 @@ $('lookup').onclick=async()=>{
   if(diff.length&&!await frage('Gefunden: '+m.name+'\n\nAbweichende Werte ersetzen?\n'+diff.join('\n')+'\n\nAbbrechen = alte Werte behalten.')){
    $('lookupMsg').textContent='Alte Werte behalten.';return}
   if(foundY)$('fYearIn').value=foundY;
-  if(foundR)$('fRuntimeIn').value=foundR;
+  if(foundR){$('fRuntimeIn').value=foundR;laufzeitFehlerPruefen()}
   $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+(m.ambiguous&&!(foundY&&foundR)?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
   lookupAltText();
  }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
@@ -1453,7 +1461,7 @@ async function datenUebernahme(){
  // und kann vorher noch korrigieren (z. B. A+ setzen).
  openDlg(null);
  $('fTitle').value=title;$('fYearIn').value=year;
- $('fRuntimeIn').value=runtime?fmtR(runtime):'';
+ $('fRuntimeIn').value=runtime?fmtR(runtime):'';laufzeitFehlerPruefen();
  $('fStatus').value=ziel;$('fA').checked=aplus;
  $('dlgTitle').textContent='Film übernehmen';
 }
