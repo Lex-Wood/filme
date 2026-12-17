@@ -113,7 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 14:05</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 14:12</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -143,6 +143,7 @@ summary{cursor:pointer;font-weight:600}
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="auswahlDlg" style="max-width:min(560px,94vw)"><h3 style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note">Bitte den richtigen Film auswählen:</p><div id="auswahlBody"></div><div class="bar" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
+<dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p></dialog>
 <dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
@@ -662,15 +663,19 @@ async function showPoster(f){
 // jeweilige App (JustWatch/IMDb) uebergibt, falls installiert
 // (Lex, 17.12.2026). Kein Schlusspunkt-Trick in der Filme-App.
 async function detail(f){
- const w=window.open('about:blank','_blank');
- // Grosse, sichtbare Ladeanzeige statt fast leerem schwarzem Schirm.
- try{if(w){w.document.open();w.document.write('<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>Film wird gesucht …</title><body style="margin:0;background:#0f172a;color:#e5e7eb;font-family:system-ui,sans-serif;display:flex;min-height:100dvh;align-items:center;justify-content:center;text-align:center"><div><div style="font-size:64px">🔎</div><div style="font-size:28px;font-weight:700;margin:16px">Film wird gesucht …</div><div style="font-size:20px;opacity:.85"></div></div>');w.document.close();
-  w.document.querySelectorAll('div')[2].textContent=f.title+(f.year?' ('+f.year+')':'')}}catch(e){}
- // Nach 7 Sekunden lieber die Suche des Dienstes oeffnen als weiter
- // auf dem Ladeschirm zu haengen; die Identifikation laeuft im Cache weiter.
+ // Kein Vorabfenster (about:blank): Die Weiterleitung darin uebergibt
+ // Android nicht an die IMDb-/JustWatch-App, sie bliebe im Browser.
+ // Stattdessen Ladeanzeige in der App, danach ein echter Link-Klick
+ // auf die Zieladresse - den uebergibt Android wie eingestellt an
+ // die jeweilige App (Lex, 17.12.2026).
+ $('sucheTitel').textContent=f.title+(f.year?' ('+f.year+')':'');
+ zeigeDialog('sucheDlg');
  const fallback={url:db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+encodeURIComponent(f.title+' '+(f.year||'')):'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||''))};
- const info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),7000))]);
- if(w)w.location.href=info.url;else window.open(info.url,'_blank','noopener');
+ let info;
+ try{info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),7000))])}
+ finally{const d=$('sucheDlg');if(d.open)d.close()}
+ const a=document.createElement('a');a.href=info.url;a.target='_blank';a.rel='noopener';
+ document.body.appendChild(a);a.click();a.remove();
 }
 
 const scrollPos={};
