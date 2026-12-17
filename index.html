@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:42</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:46</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -814,11 +814,21 @@ async function showPoster(f){
  // Identifikation: IMDb (Originaltitel), Apple AT/US (deutscher und
  // Originaltitel), zuletzt das Plakat der JustWatch-Filmseite.
  const direkt=await lookupImdb(f);
- let poster=(direkt&&normTitle(direkt.title)===normTitle(f.title)&&jahrPasst(direkt.year,f.year))?direkt.poster:null;
+ // Untertitel-Titel: IMDb kennt "Avatar - Aufbruch nach Pandora" nur
+ // als "Avatar" (2009, mit Plakat). Kerntitel und Aka-Suche deshalb
+ // gleich mitpruefen, sonst bleibt das Plakat leer, obwohl Info und
+ // Teilen denselben Film ueber den JustWatch-Suchtreffer finden.
+ const kern=String(f.title||'').split(/\s[-–:]\s|:/)[0].trim();
+ let poster=(direkt&&titelPasst(direkt.title,f.title)&&jahrPasst(direkt.year,f.year))?direkt.poster:null;
+ if(!poster&&kern&&normTitle(kern)!==normTitle(f.title)){
+  const k=await lookupImdb({title:kern,year:f.year});
+  if(k&&titelGleich(k.title,kern)&&jahrPasst(k.year,f.year))poster=k.poster}
+ if(!poster){const aka=await lookupImdb(f,{aka:true});
+  if(aka&&jahrPasst(aka.year,f.year))poster=aka.poster}
  const id=poster?{name:f.title,year:f.year,imdb:direkt}:await identifiziereFilm(f);
  const info=id.imdb||await lookupImdb({title:id.name,year:id.year})||direkt;
- if(info)poster=info.poster;
- if(!poster){for(const [titel,land] of [[f.title,'AT'],[id.name,'US'],[f.title,'US'],[id.name,'AT']]){
+ if(info&&info.poster)poster=info.poster;
+ if(!poster){for(const [titel,land] of [[f.title,'AT'],[kern,'AT'],[id.name,'US'],[f.title,'US'],[kern,'US'],[id.name,'AT']]){
   if(poster)break;
   const res=await appleSuche(titel,land,id.year||f.year);
   // Untertitel-Variante ("Avatar: The Way of Water" zu "Avatar") nur mit
@@ -832,7 +842,15 @@ async function showPoster(f){
   if(cand[0])poster=cand[0].artworkUrl100.replace('100x100','600x600')}}
  if(!poster){const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
   const cand=await jwKandidaten(slugs,f.title,id.name,id.year||f.year);
-  if(cand.length&&cand[0].poster)poster=cand[0].poster}
+  if(cand.length&&cand[0].poster)poster=cand[0].poster;
+  // Gleiche Identifikation wie Info/Teilen: Findet lookupFilm den
+  // Film direkt (z. B. ueber den Suchtreffer), dessen Plakat bzw.
+  // die Filmseite dazu als letzte Stufe pruefen.
+  if(!poster){const lf=await lookupFilm(f).catch(()=>null);
+   if(lf&&lf.poster)poster=lf.poster;
+   else if(lf&&lf.url){const m=lf.url.match(/\/at\/Film\/([A-Za-z0-9-]+)/);
+    if(m){const seite=await justwatchSeite(m[1]);
+     if(seite&&!seite.fehler&&seite.poster&&jahrPasst(seite.year,f.year))poster=seite.poster}}}}
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
@@ -1047,7 +1065,7 @@ async function sucheFilmDaten(title,year){
   for(let i=0;i<slugs.length;i+=i?4:1){
    const gruppe=slugs.slice(i,i+(i?4:1));
    const seiten=await Promise.all(gruppe.map(slug=>justwatchSeite(slug)));
-   gruppe.forEach((slug,j)=>{const seite=seiten[j];cand.geprueftSlugs.push(slug);if(!seite||seite.fehler)return;
+   gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite||seite.fehler)return;
     const exact=jwExact(slug,seite,title,out.name,year||out.year);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
     cand.push({yr:seite.year,mm:seite.runtime,exact,slug})});
