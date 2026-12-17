@@ -10,10 +10,9 @@
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--line:#334155;--rot:#dc2626;--gelb:#eab308;--gruen:#16a34a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-#kopf{position:sticky;top:0;z-index:10;background:var(--bg);padding-bottom:12px;border-bottom:1px solid var(--line)}
+#kopf{position:sticky;top:0;z-index:10;background:var(--bg);padding-bottom:6px;border-bottom:1px solid var(--line)}
 #kopf header{transition:padding .2s}
-#kopf.mini header{padding-top:6px;padding-bottom:0}
-#kopf.mini h1{display:none}
+#kopf.mini header{display:none}
 header{max-width:980px;margin:auto;padding:16px 16px 4px;display:flex;align-items:center;gap:10px}
 h1{margin:0;font-size:24px}
 main{max-width:980px;margin:auto;padding:8px 12px 90px}
@@ -114,7 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 06:51</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 06:59</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
