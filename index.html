@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:52</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:01</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -249,6 +249,17 @@ const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normTitle(f.t
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const normTitle=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// Zentrale Such-Links (JustWatch/IMDb/Google, Info und Teilen):
+// Leerzeichen als + statt %20. WhatsApp loest %20 beim Teilen in
+// echte Leerzeichen auf und erkennt dann nur das erste Wort als
+// Link (q=Noch statt des ganzen Titels, Lex 17.12.2026). Alle
+// uebrigen Zeichen bleiben per encodeURIComponent kodiert.
+const suchLink=(basis,text)=>basis+encodeURIComponent(String(text||'').trim()).replace(/%20/g,'+');
+// Letzte Sicherung fuer jeden geoeffneten/geteilten Link: Keine
+// Leerzeichen und kein %20 in der Abfrage, sonst bricht die
+// Link-Erkennung in WhatsApp & Co. am ersten Leerzeichen ab.
+const linkSicher=url=>{const i=String(url||'').indexOf('?');
+ return i<0?String(url||'').replace(/ /g,'%20'):String(url).slice(0,i+1)+String(url).slice(i+1).replace(/%20| /g,'+')};
 // Zentraler Titelvergleich fuer alle Online-Treffer (Apple, Wikidata,
 // IMDb, JustWatch, Plakat): Gleicher Titel darf sich nur durch Artikel
 // oder einen Untertitel nach Gedankenstrich/Doppelpunkt unterscheiden.
@@ -429,7 +440,7 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
  if(!mitSuche)return slugs;
  try{
   cacheEintrag(jwSucheCache,normTitle(title)+'|'+(year||''),()=>
-   proxyFetch('https://proxy.cors.dev/https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title+(year?' '+year:'')))
+   proxyFetch('https://proxy.cors.dev/'+suchLink('https://www.justwatch.com/at/Suche?q=',title+(year?' '+year:'')))
     .then(r=>r.ok?antwortText(r,h=>new Set([...h.matchAll(/\/at\/Film\/[A-Za-z0-9-]+/g)].map(x=>x[0].toLowerCase())).size>=8):'').catch(()=>''),v=>!v);
   const html=await jwSucheCache.get(normTitle(title)+'|'+(year||''));
   if(html){const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1].toLowerCase());
@@ -738,7 +749,6 @@ async function lookupFilm(f){
  return cacheEintrag(detailCache,key,()=>lookupFilmLaden(f),v=>!v||/Suche\?q=|find\/\?q=/.test(v.url));
 }
 async function lookupFilmLaden(f){
- const q=encodeURIComponent(f.title+' '+(f.year||''));
  if(db.detailApp==='imdb'){
   // Schnellweg: Direkter IMDb-Treffer mit exaktem Titel+Jahr braucht
   // keine ganze Suchkette. Erst wenn der fehlt (deutscher Titel nur als
@@ -748,7 +758,7 @@ async function lookupFilmLaden(f){
   const id=await identifiziereFilm(f);
   const info=id.imdb||await lookupImdb({title:id.name,year:id.year})||direkt;
   if(info)return info;
-  return{url:'https://www.imdb.com/find/?q='+q,poster:null};
+  return{url:suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),poster:null};
  }
  // Schnellweg JustWatch: Geratene Adressen (Titel, Titel-Jahr) parallel
  // pruefen. Trifft eine exakt mit passendem Jahr, ist das der Film -
@@ -784,7 +794,7 @@ async function lookupFilmLaden(f){
   (cand.fehlerSlugs.includes(slugs.suchTreffer)||direkt.fehlerSlugs.includes(slugs.suchTreffer)||
    !suchTrefferGeprueft))?slugs.suchTreffer:null;
  if(ungeprueft)return{url:'https://www.justwatch.com/at/Film/'+ungeprueft,poster:null};
- return{url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||'')),poster:null};
+ return{url:suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||'')),poster:null};
 }
 // Zentrale Ladeanzeige fuer Info und Teilen: sofort sichtbar, damit
 // die Suche nicht wie "nichts passiert/kaputt" wirkt (Lex). Abbrechen
@@ -799,27 +809,29 @@ function sucheAnzeige(f){
  return{fertig:()=>{if($('sucheDlg').open)$('sucheDlg').close();return!abgebrochen}}}
 // Zentral kopieren mit Rueckmeldung im App-Design.
 async function kopiereText(text,info){
- try{await navigator.clipboard.writeText(text+' '+info.url);
-  await meldung('Text und Link kopiert:\n'+text+'\n'+info.url)}
- catch(e){await meldung('Kopieren nicht möglich. Text und Link:\n'+text+' '+info.url)}}
+ const url=linkSicher(info.url);
+ try{await navigator.clipboard.writeText(text+' '+url);
+  await meldung('Text und Link kopiert:\n'+text+'\n'+url)}
+ catch(e){await meldung('Kopieren nicht möglich. Text und Link:\n'+text+' '+url)}}
 async function shareFilm(f){
  const anzeige=sucheAnzeige(f);
  const info=await lookupFilm(f);
  if(!anzeige.fertig())return;
  const text=f.title+' ('+(f.year||'')+')';
+ const url=linkSicher(info.url);
  if(navigator.share){
-  try{await navigator.share({title:text,text,url:info.url});return}
+  try{await navigator.share({title:text,text,url});return}
   catch(e){if(e.name==='AbortError')return;
    // Lange Suche: Nutzer-Aktivierung fuer den Teilen-Dialog ist
    // abgelaufen (NotAllowedError). Statt Kopieren-Popup mit
    // Such-Link ein Knopf, dessen Tippen die Aktivierung erneuert.
-   const wahl=await frage('Film gefunden:\n'+text+'\n'+info.url,true,'Teilen','Kopieren');
+   const wahl=await frage('Film gefunden:\n'+text+'\n'+url,true,'Teilen','Kopieren');
    if(wahl==='extra'){await kopiereText(text,info);return}
    if(wahl){
-    try{await navigator.share({title:text,text,url:info.url});return}
+    try{await navigator.share({title:text,text,url});return}
     catch(e2){if(e2.name==='AbortError')return}}
    else return}}
- const wahl=await frage('Film gefunden:\n'+text+'\n'+info.url,true,'Kopieren');
+ const wahl=await frage('Film gefunden:\n'+text+'\n'+url,true,'Kopieren');
  if(wahl)await kopiereText(text,info);
 }
 async function showPoster(f){
@@ -879,10 +891,10 @@ async function detail(f){
  // Ladeanzeige in der App, danach oeffnet der Link direkt
  // (Lex, 17.12.2026: kein Zwischenschritt).
  const anzeige=sucheAnzeige(f);
- const fallback={url:db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+encodeURIComponent(f.title+' '+(f.year||'')):'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||''))};
+ const fallback={url:db.detailApp==='imdb'?suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')):suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||''))};
  const info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),12000))]);
  if(!anzeige.fertig())return;
- const a=document.createElement('a');a.href=info.url;a.target='_blank';a.rel='noopener';
+ const a=document.createElement('a');a.href=linkSicher(info.url);a.target='_blank';a.rel='noopener';
  document.body.appendChild(a);a.click();a.remove();
 }
 
@@ -1033,7 +1045,7 @@ async function sucheFilmDaten(title,year){
     if(exactYears.size>1){out.ambiguous=true;
      addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
       runtime:x.trackTimeMillis?Math.round(x.trackTimeMillis/60000):null,
-      url:'https://www.imdb.com/find/?q='+encodeURIComponent(x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
+      url:suchLink('https://www.imdb.com/find/?q=',x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
     else hit=exact[0]||null}
    else hit=runtimeHit({title,year:year||out.year||0},res);
    if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}
@@ -1097,7 +1109,7 @@ async function sucheFilmDaten(title,year){
   const bestaetigt=out.hauptfilm&&out.year===out.hauptfilmYear&&cand.some(x=>x.exact&&x.yr===out.year);
   if(!year&&!bestaetigt&&(candYears.size>1||(out.year&&cand.some(x=>x.exact&&x.yr!==out.year)))){out.ambiguous=true;
    const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,runtime:x.mm,url:'https://www.justwatch.com/at/Film/'+x.slug}));
-   if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,runtime:out.runtime,url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(title+' '+out.year)});
+   if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,runtime:out.runtime,url:suchLink('https://www.justwatch.com/at/Suche?q=',title+' '+out.year)});
    addKandidaten(liste)}
   else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr,ex[0].mm)}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
@@ -1176,7 +1188,7 @@ $('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim();
  const y=parseInt($('fYearIn').value)||null;
  if(t)detail({title:t,year:y})};
 $('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
- window.open('https://www.google.com/search?q='+encodeURIComponent((t+' '+y).trim()),'_blank','noopener')};
+ window.open(suchLink('https://www.google.com/search?q=',t+' '+y),'_blank','noopener')};
 
 // Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
 const knotenListe=()=>[...document.querySelectorAll('#settings details')];
