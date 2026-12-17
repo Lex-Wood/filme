@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:01</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:14</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -382,9 +382,14 @@ async function appleSuche(title,land,year=null){
    const warte=Math.max(0,appleZuletzt+1200-Date.now());
    if(warte)await new Promise(r=>setTimeout(r,warte));
    appleZuletzt=Date.now();
-   try{const r=await fetchMitFrist('https://itunes.apple.com/search?entity=movie&country='+land+'&limit=25&term='+encodeURIComponent(title+(year?' '+year:'')));
+   // entity=movie liefert bei Apple gar keine Treffer mehr (auch fuer
+   // Jurassic Park), und das Jahr im Suchbegriff ebenso wenig. Ohne
+   // beides kommen Treffer, davon nur echte Spielfilme behalten
+   // (sonst Serienfolgen mit gleichnamigem Titel). Das Jahr pruefen
+   // die Aufrufer zentral ueber runtimeHit/jahrPasst.
+   try{const r=await fetchMitFrist('https://itunes.apple.com/search?country='+land+'&limit=50&term='+encodeURIComponent(title));
     if(!r.ok){if(versuch<1){await new Promise(r=>setTimeout(r,5000));return lauf(versuch+1)}return[]}
-    const j=await r.json();return j.results||[]}
+    const j=await r.json();return (j.results||[]).filter(x=>x.kind==='feature-movie')}
    catch(e){if(versuch<1){await new Promise(r=>setTimeout(r,3000));return lauf(versuch+1)}return[]}};
   const p=appleKette.then(()=>lauf(0));
   appleKette=p.catch(()=>{});
@@ -1050,8 +1055,8 @@ async function sucheFilmDaten(title,year){
    else hit=runtimeHit({title,year:year||out.year||0},res);
    if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}
  if(!done()){try{
-  const r=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&format=json&origin=*');
-  const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,8);
+  const r=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&limit=20&format=json&origin=*');
+  const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,20);
   if(ids.length){const r2=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels|aliases&languages=de|en&format=json&origin=*');
    const j2=await r2.json();
    const cand=[];
@@ -1077,7 +1082,13 @@ async function sucheFilmDaten(title,year){
    if(!(year||out.year)&&candYears.size>1){out.ambiguous=true;
     addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,
      runtime:x.dur?Math.abs(+x.dur):null,url:'https://www.wikidata.org/wiki/'+x.id})))}
-   else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));take(cand[0].name,cand[0].yr,cand[0].dur?Math.abs(+cand[0].dur):null)}}}catch(e){}}
+   else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr))||((b.dur?1:0)-(a.dur?1:0)));
+    // Mehrere gleichnamige Eintraege desselben Jahres (Film, Buch,
+    // Spiel): Die Dauer steht oft nur bei einem davon (Jurassic Park
+    // 1993), der erste Kandidat ohne Dauer darf sie nicht verdecken.
+    const mitDauer=cand.find(x=>x.exact&&+x.yr===+cand[0].yr&&x.dur);
+    const dauer=cand[0].dur||(mitDauer&&mitDauer.dur);
+    take(cand[0].name,cand[0].yr,dauer?Math.abs(+dauer):null)}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||null},out);
   if(info){take(info.title,info.year,null);
    if(!out.runtime){const res=await appleSuche(info.title,'US',info.year);
@@ -1130,7 +1141,12 @@ async function sucheFilmDaten(title,year){
    const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
    const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
    const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i);
-   const dur=txt.match(/(?:Laufzeit|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
+   // Infobox-Felder heissen deutsch "Länge = 126" (ohne Minuten),
+   // englisch "runtime = 127 minutes" - beides muss zaehlen, sonst
+   // bleibt die Laufzeit beruehmter Filme leer, wenn JustWatch ueber
+   // den Proxy gerade nicht erreichbar ist.
+   const dur=txt.match(/(?:Laufzeit|Länge|Dauer|runtime|running time)\s*[:=]\s*(\d{2,3})\b/i)||
+    txt.match(/(?:Laufzeit|Länge|Dauer|runtime|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
    const knownY=year||out.year;
    // Exakt gleichnamiger Artikel darf auch weiter vom Suchjahr weg
    // liegen; eine Laufzeit wird aber nur uebernommen, wenn sie zum
@@ -1298,10 +1314,11 @@ function runtimeHit(f,results){
 // Abbrechen/Fehler: Nicht bearbeitete Filme bekommen gelb, damit sie im
 // Import-Ergebnis nicht verschwinden; ein Fehler bei einem Film bricht
 // die uebrigen nicht ab.
-async function ergaenzeOnline(ohne,importIds){
+async function ergaenzeOnline(ohne,importIds,onProgress){
  const gen=++sucheGeneration;
  runtimeCancel=false;sucheLaeuft=true;$('runtimeCancel').hidden=false;
  $('ioMsg').textContent='Online-Suche … 0 von '+ohne.length+' (0 ergänzt). App bitte offen lassen.';
+ if(onProgress)onProgress(0,ohne.length,0);
  $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
  const status=new Map(),duplikate=[];
  let ergaenzt=0,bearbeitet=0,naechster=0;
@@ -1335,7 +1352,8 @@ async function ergaenzeOnline(ohne,importIds){
    }catch(e){status.set(f.id,'gelb')}
    bearbeitet++;saveLocal();
    if(bearbeitet%25===0)save();
-   if(gen===sucheGeneration&&!runtimeCancel)$('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+' ('+ergaenzt+' ergänzt). App bitte offen lassen.';
+   if(gen===sucheGeneration&&!runtimeCancel){$('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+' ('+ergaenzt+' ergänzt). App bitte offen lassen.';
+    if(onProgress)onProgress(bearbeitet,ohne.length,ergaenzt)}
   }};
  try{
   await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
@@ -1374,12 +1392,25 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
  // statt erst in die Einstellungen wechseln zu muessen.
  const offen=[...rot,...gelb].map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
  $('ergebnisSuche').hidden=!offen.length;
+ $('ergebnisSuche').disabled=false;
+ $('ergebnisSuche').textContent='🔎 Fehlende Jahre/Laufzeiten online suchen';
+ $('importClose').disabled=false;
  $('ergebnisSuche').onclick=async()=>{
-  $('importDlg').close();
-  const erg=await ergaenzeOnline(offen,null);
+  // Im Ergebnis-Popup bleiben und Fortschritt dort zeigen, statt das
+  // Popup zu schliessen und die Einstellungen-Suche dahinter zu
+  // zeigen - das wirkte wie ein Abbruch, obwohl nichts abgebrochen war.
+  const btn=$('ergebnisSuche');btn.disabled=true;$('importClose').disabled=true;
+  const erg=await ergaenzeOnline(offen,null,(b,n,e)=>{
+   btn.textContent='Online-Suche … '+b+' von '+n+' ('+e+' ergänzt)';});
   erg.status.forEach((v,k)=>status.set(k,v));
   const liste=neu.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
-  ergebnisPopup(liste,kopf,status,titel||'Import-Ergebnis',0,null,importKopf);
+  // Kopfzeile neu zaehlen statt den alten Stand (z. B. "32 von 63
+  // ergaenzt, Suche abgebrochen") stehen zu lassen, obwohl der
+  // zweite Lauf weitere Filme ergaenzt hat.
+  const voll=liste.filter(f=>f.year&&f.runtime).length;
+  const neuerKopf=importKopf?importKopfText(importKopf.added,importKopf.skipped):
+   voll+' von '+liste.length+' Filmen vollständig (Jahr und Laufzeit)'+(erg.abgebrochen?' – Suche abgebrochen, jederzeit fortsetzbar':'')+'.';
+  ergebnisPopup(liste,neuerKopf,status,titel||'Import-Ergebnis',0,null,importKopf);
  };
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
  document.querySelectorAll('[data-imp-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>x.id===c.dataset.impAplus);if(f){f.aplus=c.checked;save();render()}});
