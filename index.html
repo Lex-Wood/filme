@@ -79,6 +79,7 @@ summary{cursor:pointer;font-weight:600}
 .ioPfeil{font-size:1.35em;font-weight:900}
 .ioIcon{display:flex;align-items:center;justify-content:center;width:28px;height:21px;line-height:1;flex:none}
 .ioExport{color:#38bdf8}.ioImport{color:#4ade80}
+.ioBar a{text-decoration:none;color:inherit}button:focus:not(:focus-visible){outline:none}
 .anzeige label{display:block;margin:8px 0}
 @media (max-width:640px) and (orientation:portrait){#list table.einzeilig tr{grid-template-columns:1fr auto auto;align-items:center}#list table.einzeilig td.titel{grid-column:1;grid-row:1;padding-bottom:2px}#list table.einzeilig td.jahr{grid-column:2;grid-row:1}#list table.einzeilig td.aktion{grid-column:3;grid-row:1}}
 </style>
@@ -116,7 +117,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:53</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:58</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -139,7 +140,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
 <button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span><span class="ioText">Datei importieren (.json/.csv/.xlsx)</span></button>
-<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button"><span class="ioIcon">💾</span><span class="ioText">Programm sichern (.zip)</span></button></a>
+<button type="button" id="zipBtn"><span class="ioIcon">💾</span><span class="ioText">Programm sichern (.zip)</span></button>
 <button id="runtimeBtn"><span class="ioIcon">🔎</span><span class="ioText">Fehlende Jahre/Laufzeiten online suchen</span></button>
 <button id="runtimeCancel" class="abbrechen" hidden>Suche abbrechen</button>
 <input type="file" id="file" accept="*/*" hidden>
@@ -988,7 +989,7 @@ knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
 $('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
 document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c.dataset.anzeige]=c.checked;anzeigeSpeichern();render()});
-$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';zeigeDialog('settings')};
+$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';if(!sucheLaeuft&&($('ioMsg').textContent.startsWith('Suche wird abgebrochen')||$('ioMsg').textContent.startsWith('Online-Suche')))sucheUiZuruecksetzen('');zeigeDialog('settings')};
 $('settingsClose').onclick=()=>$('settings').close();
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
 
@@ -1005,6 +1006,14 @@ $('exportCsvBtn').onclick=()=>{
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
+// Programm-ZIP als echter Button (kein Link um den Button, sonst blauer
+// Unterstrich wie im Screenshot); Download ueber ein unsichtbares a-Element.
+$('zipBtn').onclick=()=>{const a=document.createElement('a');
+ a.href='https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip';a.click()};
+// Fokus-Rest nach Klick zentral zuruecksetzen, damit kein Button
+// haengengeblieben/ausgewaehlt wirkt.
+document.querySelector('.ioBar').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)});
 
 function normFilm(o){
  const g=(...ks)=>{for(const k of ks){const normH=x=>x.toLowerCase().trim().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^a-z0-9+]/g,'');
@@ -1024,7 +1033,17 @@ function normFilm(o){
   runtime:(()=>{const v=g('runtime','laufzeit','dauer');const n=parseFloat(String(v).replace(',','.'));const r=(typeof v==='number'&&v>0&&v<1)?Math.round(v*1440):parseR(v);return (r&&r>=1&&r<=600)?r:null})(),status:st,
   aplus:aplusGesetzt(g('aplus','a+','a plus'))};
 }
-let runtimeCancel=false;
+let runtimeCancel=false,sucheLaeuft=false,sucheGeneration=0;
+// Zentrale Ruecksetzung der Such-Oberflaeche: Abbrechen-Button und
+// Fortschritt nur waehrend einer echten Suche sichtbar. Abbrechen wirkt
+// sofort, auch wenn eine Dienst-Abfrage im Hintergrund noch haengt;
+// die Generation verhindert, dass ein alter Lauf danach die Oberflaeche
+// (oder einen neu gestarteten Lauf) wieder ueberschreibt.
+function sucheUiZuruecksetzen(text){
+ sucheLaeuft=false;$('runtimeCancel').hidden=true;
+ $('runtimeBtn').disabled=false;$('importBtn').disabled=false;
+ if(text!=null)$('ioMsg').textContent=text;
+}
 function runtimeHit(f,results){
  const norm=normTitle;
  const words=s=>norm(s).split(' ').filter(w=>w.length>=4&&!['the','der','die','das','und','ein','eine'].includes(w));
@@ -1064,19 +1083,21 @@ function runtimeHit(f,results){
 // Import-Ergebnis nicht verschwinden; ein Fehler bei einem Film bricht
 // die uebrigen nicht ab.
 async function ergaenzeOnline(ohne,importIds){
- runtimeCancel=false;$('runtimeCancel').hidden=false;
+ const gen=++sucheGeneration;
+ runtimeCancel=false;sucheLaeuft=true;$('runtimeCancel').hidden=false;
  $('ioMsg').textContent='Online-Suche … 0 von '+ohne.length+' (0 ergänzt). App bitte offen lassen.';
  $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
  const status=new Map(),duplikate=[];
  let ergaenzt=0,bearbeitet=0,naechster=0;
  const arbeiter=async()=>{
-  while(naechster<ohne.length&&!runtimeCancel){
+  while(naechster<ohne.length&&!runtimeCancel&&gen===sucheGeneration){
    const f=ohne[naechster++];
    try{
     // Abbrechen wirkt sofort auf die Oberflaeche, auch wenn eine
     // einzelne Dienst-Abfrage noch haengt.
-    const m=await Promise.race([sucheFilmDaten(f.title,f.year),
-     new Promise(res=>{const iv=setInterval(()=>{if(runtimeCancel){clearInterval(iv);res({found:false,ambiguous:false})}},200)})]);
+    let iv;const m=await Promise.race([sucheFilmDaten(f.title,f.year),
+     new Promise(res=>{iv=setInterval(()=>{if(runtimeCancel||gen!==sucheGeneration){clearInterval(iv);res({found:false,ambiguous:false})}},200)})]);
+    clearInterval(iv);if(gen!==sucheGeneration)break;
     const geraten=!!(m.ambiguous&&!f.year);
     // Ohne Rueckfrage nur uebernehmen, wenn das gefundene Jahr zum
     // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
@@ -1098,13 +1119,13 @@ async function ergaenzeOnline(ohne,importIds){
    }catch(e){status.set(f.id,'gelb')}
    bearbeitet++;saveLocal();
    if(bearbeitet%25===0)save();
-   $('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+' ('+ergaenzt+' ergänzt). App bitte offen lassen.';
+   if(gen===sucheGeneration&&!runtimeCancel)$('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+' ('+ergaenzt+' ergänzt). App bitte offen lassen.';
   }};
  try{
   await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
  }finally{
   ohne.forEach(f=>{if(!status.has(f.id))status.set(f.id,'gelb')});
-  $('runtimeCancel').hidden=true;$('runtimeBtn').disabled=false;$('importBtn').disabled=false;
+  if(gen===sucheGeneration)sucheUiZuruecksetzen(runtimeCancel?'Suche abgebrochen.':'');
   save();render();
  }
  return{status,duplikate,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
@@ -1175,7 +1196,7 @@ async function importRows(rows){
  }else ohne.forEach(f=>status.set(f.id,'gelb'));
  ergebnisPopup(neu,importKopfText(added,skipped),status,'Import-Ergebnis',0,null,{added,skipped});
 }
-$('runtimeCancel').onclick=()=>{runtimeCancel=true;$('ioMsg').textContent='Suche wird abgebrochen …'};
+$('runtimeCancel').onclick=()=>{runtimeCancel=true;sucheGeneration++;sucheUiZuruecksetzen('Suche abgebrochen.')};
 $('runtimeBtn').onclick=async()=>{
  // Auch Filme ohne Jahr (aber mit Laufzeit) gehoeren hierher, sonst
  // koennte ein beim Import abgelehnter/abgebrochener Eintrag nie
