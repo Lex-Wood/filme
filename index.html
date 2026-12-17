@@ -114,7 +114,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:12</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:13</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -144,7 +144,7 @@ summary{cursor:pointer;font-weight:600}
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="auswahlDlg" style="max-width:min(560px,94vw)"><h3 style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note">Bitte den richtigen Film auswählen:</p><div id="auswahlBody"></div><div class="bar" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
-<dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar" style="justify-content:center"><a id="sucheLink" target="_blank" rel="noopener" hidden style="background:var(--accent);color:#082f49;border:1px solid var(--accent);border-radius:10px;padding:12px 18px;font-size:17px;font-weight:700;text-decoration:none"></a><button id="sucheCancel" class="abbrechen">Abbrechen</button></div></dialog>
+<dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar" style="justify-content:center"><button id="sucheCancel" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
@@ -664,28 +664,19 @@ async function showPoster(f){
 // jeweilige App (JustWatch/IMDb) uebergibt, falls installiert
 // (Lex, 17.12.2026). Kein Schlusspunkt-Trick in der Filme-App.
 async function detail(f){
- // Kein Vorabfenster (about:blank): Die Weiterleitung darin uebergibt
- // Android nicht an die IMDb-/JustWatch-App, sie bliebe im Browser.
- // Stattdessen Ladeanzeige in der App, danach sichtbarer Link
- // im Dialog, den Lex selbst antippt - nur dieser echte
- // Nutzerklick wird an die jeweilige App uebergeben.
+ // Kein Vorabfenster (about:blank) und kein Bestaetigungs-Popup:
+ // Ladeanzeige in der App, danach oeffnet der Link direkt
+ // (Lex, 17.12.2026: kein Zwischenschritt).
  $('sucheTitel').textContent=f.title+(f.year?' ('+f.year+')':'');
  $('sucheStatus').textContent='Film wird gesucht …';
- const link=$('sucheLink');link.hidden=true;link.removeAttribute('href');
  $('sucheCancel').onclick=()=>$('sucheDlg').close();
  zeigeDialog('sucheDlg');
  const fallback={url:db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+encodeURIComponent(f.title+' '+(f.year||'')):'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||''))};
  const info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),7000))]);
  if(!$('sucheDlg').open)return;
- // Sichtbarer Link, den Lex selbst antippt: Nur ein echter
- // Nutzerklick wird von Android an die IMDb-/JustWatch-App
- // uebergeben; ein programmgesteuerter Klick nach der Suche
- // blieb in der Weboberflaeche (Lex-Test 17.12.2026).
- $('sucheStatus').textContent='Film gefunden';
- link.href=info.url;
- link.textContent='In '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+' öffnen ↗';
- link.hidden=false;
- link.onclick=()=>setTimeout(()=>{const d=$('sucheDlg');if(d.open)d.close()},300);
+ $('sucheDlg').close();
+ const a=document.createElement('a');a.href=info.url;a.target='_blank';a.rel='noopener';
+ document.body.appendChild(a);a.click();a.remove();
 }
 
 const scrollPos={};
