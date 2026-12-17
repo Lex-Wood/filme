@@ -93,14 +93,18 @@ summary{cursor:pointer;font-weight:600}
 .anzeige label{display:block;margin:8px 0}
 [hidden]{display:none!important}
 @media (max-width:640px) and (orientation:portrait){
- /* Einzeilig (nur Titel/Jahr/Aendern): Titel darf schrumpfen und umbrechen,
-    width:100% der Tabellen-Regel darf nicht gelten (sonst Jahr/Stift rechts
-    rausgedrueckt und Titel links abgeschnitten). space-between verteilt
-    Titel, Jahr und Stift mit gleich viel Abstand (Blocksatz). */
- #list table.einzeilig tr{flex-wrap:nowrap;justify-content:space-between;column-gap:8px}
- #list table.einzeilig td.titel{flex:0 1 auto;width:auto;min-width:0;padding-bottom:2px;overflow-wrap:anywhere}
- #list table.einzeilig td.jahr{flex:none}
- #list table.einzeilig .icon{flex:none}
+ /* Einzeilig (nur Titel/Jahr/Aendern): Titel links vollstaendig mit
+    Innenabstand und Umbruch, Jahr und Stift als Gruppe rechts.
+    Kein space-between auf drei Elemente (Jahr stuende mittig) und
+    kein Ueberlauf: Tabelle, Zeile und Titel sind auf 100% begrenzt,
+    der Titel bekommt nur den Platz, der neben Jahr/Stift bleibt. */
+ #list{max-width:100%;overflow:hidden}
+ #list table.einzeilig,#list table.einzeilig tbody{max-width:100%}
+ #list table.einzeilig tr{flex-wrap:nowrap;justify-content:flex-start;column-gap:10px;max-width:100%;overflow:hidden;padding-left:10px;padding-right:8px}
+ #list table.einzeilig td.titel{flex:1 1 auto;width:auto;min-width:0;padding:2px 0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ #list table.einzeilig td.jahr{flex:0 0 auto;margin-left:auto;text-align:right}
+ #list table.einzeilig td.aktion{display:contents}
+ #list table.einzeilig .icon{flex:0 0 30px;width:30px}
 }
 </style>
 </head>
@@ -137,7 +141,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 17:10</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 17:13</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
