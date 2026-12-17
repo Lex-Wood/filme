@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:46</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:52</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -226,7 +226,7 @@ db.detailApp=gueltigeDetailApp(db.detailApp,'justwatch');
 const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(db));
 let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
- clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg('Dropbox-Speichern fehlgeschlagen: '+e.message)),800)};
+ clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Speichern fehlgeschlagen.'))),800)};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Info-Zeichen zentral (testweise statt +): blauer Kreis, weisses i,
@@ -442,7 +442,7 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
    // Varianten stellen, nicht dahinter, sonst prueft die App erst
    // ein Dutzend falsche Adressen und laeuft in die Zeitgrenze.
    const treffer=[...new Set(found)].slice(0,8);
-   slugs=[...new Set([...kernSlugs,...treffer.slice(0,3),...variantSlugs,...treffer.slice(3)])];slugs.suchTreffer=treffer[0]||null}}catch(e){}
+   slugs=[...new Set([kernSlugs[0],...treffer.slice(0,3),...kernSlugs.slice(1),...variantSlugs,...treffer.slice(3)].filter(Boolean))];slugs.suchTreffer=treffer[0]||null}}catch(e){}
  return slugs;
 }
 
@@ -485,6 +485,10 @@ const jwExact=(slug,seite,title,altTitle,year)=>{
  // Avatar = Avatar - Aufbruch nach Pandora): titelPasst prueft zentral
  // Titelkern und Zahlen, das Jahr pruefen die Aufrufer.
  const gleich=t=>titelPasst(stripped,t)||
+  // Gleicher Titelkern + exakt gleiches Jahr, nur Untertitel anders
+  // (BFG - Big Friendly Giant = BFG - Sophie und der Riese 2016).
+  (!!year&&!!seite&&!seite.fehler&&seite.year===+year&&zahlenPasst(stripped,t)&&
+   !!seite.titel&&titelKern(seite.titel)===titelKern(t)&&titelKern(t).length>=2)||
   // Adresse beginnt mit dem Titel und Jahr stimmt exakt
   // (dune-der-wuestenplanet, Seitentitel nur "Der Wuestenplanet").
   (!!year&&!!seite&&!seite.fehler&&seite.year===+year&&zahlenPasst(stripped,t)&&
@@ -511,11 +515,13 @@ const jwExact=(slug,seite,title,altTitle,year)=>{
 // werden, damit gleichnamige Filme als mehrdeutig erkannt werden.
 async function jwKandidaten(slugs,title,altTitle,year){
  const cand=[];cand.fehlerSlugs=[];cand.geprueftSlugs=[];
- // Wahrscheinlichste Adresse zuerst allein: Vier parallele 750-KB-
+ // Zwei wahrscheinlichste Adressen (Titel-Adresse, erster
+ // JustWatch-Suchtreffer) zuerst einzeln: Vier parallele 750-KB-
  // Seiten konkurrieren sonst um den Proxy und der exakte Treffer
- // kommt zu spaet (oder gar nicht) an.
- for(let i=0;i<slugs.length;i+=i?4:1){
-  const gruppe=slugs.slice(i,i+(i?4:1));
+ // kommt zu spaet (oder gar nicht) an; geratene Varianten danach
+ // in Vierergruppen.
+ for(let i=0;i<slugs.length;){
+  const gruppe=slugs.slice(i,i+(i<2?1:4));i+=gruppe.length;
   const seiten=await Promise.all(gruppe.map(slug=>justwatchSeite(slug)));
   gruppe.forEach((slug,j)=>{const seite=seiten[j];cand.geprueftSlugs.push(slug);
    if(seite&&seite.fehler){cand.fehlerSlugs.push(slug);return}
@@ -567,6 +573,16 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
 // einem Fehler abbrechen wuerde; sein Inhalt ist schon gesetzt.
 const zeigeDialog=id=>{const d=$(id);if(!d.open)d.showModal()};
 const meldung=text=>frage(text,false);
+// Technische Fehlermeldungen (z. B. englische Programmfehler) nie
+// anzeigen: zentral in verstaendliches Deutsch uebersetzen, egal
+// aus welchem Fehlerpfad sie kommen (Lex, 17.12.2026).
+const fehlerText=(e,kontext)=>kontext+' Bitte Internetverbindung prüfen und es noch einmal versuchen.';
+let fehlerZuletzt=0;
+const fehlerMelden=()=>{const jetzt=Date.now();
+ if(jetzt-fehlerZuletzt<10000)return;fehlerZuletzt=jetzt;
+ meldung('Etwas ist schiefgelaufen. Bitte die App neu laden und es noch einmal versuchen.').catch(()=>{})};
+addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))fehlerMelden()});
+addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 
 
 let auswahlKette=Promise.resolve();
@@ -737,7 +753,7 @@ async function lookupFilmLaden(f){
  // Schnellweg JustWatch: Geratene Adressen (Titel, Titel-Jahr) parallel
  // pruefen. Trifft eine exakt mit passendem Jahr, ist das der Film -
  // ohne Suchkette und ohne JustWatch-Suchseite.
- const direktSlugs=await justwatchSlugs(f.title,null,f.year,false);
+ const direktSlugs=await justwatchSlugs(f.title,null,f.year,true);
  const direkt=await jwKandidaten(direktSlugs,f.title,null,f.year);
  if(direkt.length)return{url:'https://www.justwatch.com/at/Film/'+direkt[0].slug,poster:direkt[0].poster||null};
  // Proxy nicht erreichbar: NICHT sofort die geratene Titel-Adresse
@@ -1005,7 +1021,7 @@ async function sucheFilmDaten(title,year){
  // Schnellweg: Direkte JustWatch-Adresse mit exaktem Titel+Jahr+Laufzeit
  // erspart die ganze Kette (Apple/Wikidata/IMDb/Wikipedia nacheinander
  // dauerten sonst ~10 Sekunden pro Film, auch bei beruehmten Filmen).
- if(year){try{const slugs=await justwatchSlugs(title,null,year,false);
+ if(year){try{const slugs=await justwatchSlugs(title,null,year,true);
   const cand=await jwKandidaten(slugs,title,null,year);
   const hit=cand.find(x=>x.exact&&x.runtime&&Math.abs(x.year-year)<=1);
   if(hit){out.found=true;out.year=hit.year;out.runtime=hit.runtime;return out}}catch(e){}}
@@ -1151,7 +1167,7 @@ $('lookup').onclick=async()=>{
   if(foundR){$('fRuntimeIn').value=foundR;laufzeitFehlerPruefen()}
   $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+(m.ambiguous&&!(foundY&&foundR)?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
   lookupAltText();
- }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
+ }catch(e){$('lookupMsg').textContent=fehlerText(e,'Online-Suche fehlgeschlagen.')}
 };
 // Derselbe zentrale Weg wie der + Button in der Liste: direkt zum Film,
 // wenn er eindeutig gefunden wird, sonst zur Suche des eingestellten
@@ -1444,7 +1460,7 @@ $('file').onchange=async e=>{
    const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];
    await importRows(XLSX.utils.sheet_to_json(ws,{defval:''}));
   }
- }catch(err){$('ioMsg').textContent='Import fehlgeschlagen: '+err.message}
+ }catch(err){$('ioMsg').textContent='Import fehlgeschlagen. Bitte die Datei prüfen und es noch einmal versuchen.'}
  e.target.value='';
 };
 /* ---- Dropbox-Synchronisation (PKCE, kein App-Secret im Browser) ----
@@ -1564,8 +1580,8 @@ async function dbxSyncNow(){
  }else await dbxUpload();
 }
 async function dbxInit(){
- $('dbxConnect').onclick=()=>dbxConnect().catch(e=>{dbxFehlerMelden();dbxMsg(e.message)});
- $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(e.message)});
+ $('dbxConnect').onclick=()=>dbxConnect().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
+ $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
  $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxPending=false;dbxFehler=false;dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
  $('dbxSichern').onchange=e=>{localStorage.setItem('filme-dropbox-sichern',e.target.checked?'1':'0');dbxWarnung()};
  dbxWarnung();
@@ -1573,7 +1589,7 @@ async function dbxInit(){
  // Warnung sofort zeigen bzw. automatisch neu synchronisieren,
  // statt erst beim naechsten Speichern oder App-Start.
  window.addEventListener('offline',()=>{if(dbxStore().refreshToken)dbxFehlerMelden()});
- window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().catch(e=>dbxMsg('Dropbox: '+e.message))});
+ window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
  const code=new URLSearchParams(location.search).get('code');
  if(code){
   history.replaceState(null,'',location.pathname);
@@ -1584,10 +1600,10 @@ async function dbxInit(){
    dbxSet({refreshToken:j.refresh_token,accessToken:j.access_token,
     expiresAt:Date.now()+(j.expires_in||14400)*1000});
    await dbxSyncNow();
-  }catch(e){dbxFehlerMelden();dbxMsg(e.message)}
+  }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))}
   return;
  }
- if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg('Dropbox: '+e.message)});
+ if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
 }
 
 // Generische Datenuebernahme: Ein externer Link kann einen Film an die App
