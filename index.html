@@ -79,6 +79,8 @@ summary{cursor:pointer;font-weight:600}
 .ioPfeil{font-size:1.35em;font-weight:900}
 .ioIcon{display:flex;align-items:center;justify-content:center;width:28px;height:21px;line-height:1;flex:none}
 .ioExport{color:#38bdf8}.ioImport{color:#4ade80}
+.anzeige label{display:block;margin:8px 0}
+@media (max-width:640px) and (orientation:portrait){#list table.einzeilig tr{grid-template-columns:1fr auto auto;align-items:center}#list table.einzeilig td.titel{grid-column:1;grid-row:1;padding-bottom:2px}#list table.einzeilig td.jahr{grid-column:2;grid-row:1}#list table.einzeilig td.aktion{grid-column:3;grid-row:1}}
 </style>
 </head>
 <body>
@@ -103,7 +105,7 @@ summary{cursor:pointer;font-weight:600}
 <div class="bar" id="lookupAlt" hidden><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div>
 <div class="grid2">
 <div><label>Jahr *</label><input id="fYearIn" type="number" min="1900" max="2100" required></div>
-<div><label>Laufzeit (z. B. 1:45)</label><input id="fRuntimeIn" placeholder="1:45" pattern="[0-9]+:[0-5][0-9]"></div>
+<div><label>Laufzeit</label><input id="fRuntimeIn" placeholder="HH:MM" inputmode="numeric"></div>
 </div>
 <label>Kategorie</label>
 <select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
@@ -114,7 +116,10 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:23</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:53</p>
+<details open><summary>Anzeige</summary>
+<p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
+<div class="anzeige" id="anzeigeBox"></div></details>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -162,6 +167,13 @@ const ansicht=(()=>{try{return JSON.parse(localStorage.getItem('filme-ansicht'))
 asc=ansicht.asc!==false;
 const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
  {q:$('q').value,fYear:$('fYear').value,sort:$('sort').value,asc}));
+// Anzeige-Auswahl zentral und geraetebezogen (nicht in Dropbox):
+// Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
+// Aendern-Button, die immer erscheinen.
+const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','+ Details'],['pfeile','Kategorie-Pfeile'],['poster','Poster'],['teilen','Teilen']];
+const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
+ try{Object.assign(d,JSON.parse(localStorage.getItem('filme-anzeige'))||{})}catch(e){} return d})();
+const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
 let db;
 try{
  db=JSON.parse(localStorage.getItem(KEY));
@@ -188,7 +200,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const aplusCheckbox=(f,attr)=>'<input type="checkbox" class="aplus" '+attr+'="'+f.id+'" '+(f.aplus?'checked':'')+' title="A+">';
 const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
 const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
- const n=parseInt(s);return n>0?n:null};
+ if(/^\d+$/.test(s)){const n=+s;return n>0?n:null}return null};
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 // Duplikat = gleicher Titel + gleiches Jahr. Titelvergleich zentral ohne
 // Gross-/Kleinschreibung, Satzzeichen und Umlaut-Schreibweise (normTitle),
@@ -704,16 +716,17 @@ function render(){
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} Filmen`:`${gesamt} Filme`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{scrollPos[tab]=scrollY;tab=b.dataset.tab;localStorage.setItem('filme-tab',tab);render();scrollTo(0,scrollPos[tab]||0)});
- $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr>`+
+ const einzeilig=!ANZEIGE_FELDER.some(([k])=>anzeige[k]);
+ $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}><tr><th>Filmtitel</th><th>Jahr</th>${anzeige.laufzeit?'<th>Laufzeit</th>':''}${anzeige.aplus?'<th class="aplusH">A+</th>':''}<th></th></tr>`+
   list.map(f=>`<tr>
-   <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
-   <td class="aplusC">${aplusCheckbox(f,'data-aplus')}</td>
+   <td class="titel">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>${anzeige.laufzeit?`<td>${fmtR(f.runtime)}</td>`:''}
+   ${anzeige.aplus?`<td class="aplusC">${aplusCheckbox(f,'data-aplus')}</td>`:''}
    <td class="aktion">
-    <button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>
-    ${Object.keys(KAT).filter(k=>k!==f.status).map(k=>
-     `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' ')}
-    <button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM5 12a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm9 0a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm-2 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg></button>
-    <button class="icon" data-share="${f.id}" title="Film teilen" aria-label="Film teilen"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>
+    ${anzeige.detail?`<button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>`:''}
+    ${anzeige.pfeile?Object.keys(KAT).filter(k=>k!==f.status).map(k=>
+     `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' '):''}
+    ${anzeige.poster?`<button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM5 12a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm9 0a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm-2 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg></button>`:''}
+    ${anzeige.teilen?`<button class="icon" data-share="${f.id}" title="Film teilen" aria-label="Film teilen"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>`:''}
     <button class="icon" data-edit="${f.id}" title="Bearbeiten" aria-label="Bearbeiten">✎</button>
    </td></tr>`).join('')+'</table>'
   :'<div class="empty">Keine Filme hier.</div>';
@@ -766,6 +779,8 @@ $('form').addEventListener('submit',e=>{
  e.preventDefault();
  const title=$('fTitle').value.trim(),year=+$('fYearIn').value||null;
  if(!title||!year){$('formErr').textContent='Filmtitel und Jahr sind Pflichtfelder.';return}
+ const rt=$('fRuntimeIn').value.trim();
+ if(rt&&!parseR(rt)){$('formErr').textContent='Laufzeit bitte im Format HH:MM eingeben (z. B. 1:45) oder als Minuten (z. B. 120).';return}
  const d=dup(title,year,editId);
  if(d){$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[d.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
  const f={id:editId||('f'+Date.now()),title,year,runtime:parseR($('fRuntimeIn').value),
@@ -971,6 +986,8 @@ try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
  else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
 knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
+$('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
+document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c.dataset.anzeige]=c.checked;anzeigeSpeichern();render()});
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';zeigeDialog('settings')};
 $('settingsClose').onclick=()=>$('settings').close();
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
