@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:27</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:33</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -539,10 +539,11 @@ async function jwKandidaten(slugs,title,altTitle,year){
 // Dialog zu ueberschreiben (das Oeffnen wuerde sonst fehlschlagen und die
 // erste Rueckfrage nie beantwortet werden).
 let frageKette=Promise.resolve();
-function frage(text,mitAbbrechen=true){
+function frage(text,mitAbbrechen=true,jaText='OK'){
  const lauf=()=>new Promise(res=>{
   $('frageText').textContent=text;
   $('frageNein').style.display=mitAbbrechen?'':'none';
+  $('frageJa').textContent=jaText;
   const dlg=$('frageDlg');
   // Antwort nur einmal zaehlen: Schliessen loest zusaetzlich onclose aus.
   let beantwortet=false;
@@ -771,7 +772,16 @@ async function shareFilm(f){
  const info=await lookupFilm(f);
  if(!anzeige.fertig())return;
  const text=f.title+' ('+(f.year||'')+')';
- if(navigator.share){try{await navigator.share({title:text,text,url:info.url});return}catch(e){if(e.name==='AbortError')return}}
+ if(navigator.share){
+  try{await navigator.share({title:text,text,url:info.url});return}
+  catch(e){if(e.name==='AbortError')return;
+   // Lange Suche: Nutzer-Aktivierung fuer den Teilen-Dialog ist
+   // abgelaufen (NotAllowedError). Statt Kopieren-Popup mit
+   // Such-Link ein Knopf, dessen Tippen die Aktivierung erneuert.
+   if(await frage('Film gefunden:\n'+text+'\n'+info.url,true,'Teilen')){
+    try{await navigator.share({title:text,text,url:info.url});return}
+    catch(e2){if(e2.name==='AbortError')return}}
+   else return}}
  try{await navigator.clipboard.writeText(text+' '+info.url);await meldung('Text und Link kopiert:\n'+text+'\n'+info.url)}catch(e){await meldung('Text und Link zum Kopieren:\n'+text+' '+info.url)}
 }
 async function showPoster(f){
