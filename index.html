@@ -10,7 +10,10 @@
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--line:#334155;--rot:#dc2626;--gelb:#eab308;--gruen:#16a34a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-#kopf{position:sticky;top:0;z-index:10;background:var(--bg)}
+#kopf{position:sticky;top:0;z-index:10;background:var(--bg);padding-bottom:12px;border-bottom:1px solid var(--line)}
+#kopf header{transition:padding .2s}
+#kopf.mini header{padding-top:6px;padding-bottom:0}
+#kopf.mini h1{display:none}
 header{max-width:980px;margin:auto;padding:16px 16px 4px;display:flex;align-items:center;gap:10px}
 h1{margin:0;font-size:24px}
 main{max-width:980px;margin:auto;padding:8px 12px 90px}
@@ -111,7 +114,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 06:44</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 06:51</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -661,6 +664,8 @@ async function detail(f){
  if(w)w.location.href=info.url;else window.open(info.url,'_blank','noopener');
 }
 
+const scrollPos={};
+addEventListener('scroll',()=>{$('kopf').classList.toggle('mini',scrollY>80)},{passive:true});
 function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  // Gespeichertes Jahr nur beim ersten Aufbau verwenden, danach zaehlt
@@ -683,7 +688,7 @@ function render(){
  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} Filmen`:`${gesamt} Filme`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;localStorage.setItem('filme-tab',tab);render()});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{scrollPos[tab]=scrollY;tab=b.dataset.tab;localStorage.setItem('filme-tab',tab);render();scrollTo(0,scrollPos[tab]||0)});
  $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr>`+
   list.map(f=>`<tr>
    <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
