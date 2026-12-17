@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:35</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:42</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -510,14 +510,14 @@ const jwExact=(slug,seite,title,altTitle,year)=>{
 // den Proxy abgefragt. Ohne bekanntes Jahr muessen alle geprueft
 // werden, damit gleichnamige Filme als mehrdeutig erkannt werden.
 async function jwKandidaten(slugs,title,altTitle,year){
- const cand=[];cand.fehlerSlugs=[];
+ const cand=[];cand.fehlerSlugs=[];cand.geprueftSlugs=[];
  // Wahrscheinlichste Adresse zuerst allein: Vier parallele 750-KB-
  // Seiten konkurrieren sonst um den Proxy und der exakte Treffer
  // kommt zu spaet (oder gar nicht) an.
  for(let i=0;i<slugs.length;i+=i?4:1){
   const gruppe=slugs.slice(i,i+(i?4:1));
   const seiten=await Promise.all(gruppe.map(slug=>justwatchSeite(slug)));
-  gruppe.forEach((slug,j)=>{const seite=seiten[j];
+  gruppe.forEach((slug,j)=>{const seite=seiten[j];cand.geprueftSlugs.push(slug);
    if(seite&&seite.fehler){cand.fehlerSlugs.push(slug);return}
    if(!seite)return;
    const exact=jwExact(slug,seite,title,altTitle,year);
@@ -740,22 +740,33 @@ async function lookupFilmLaden(f){
  const direktSlugs=await justwatchSlugs(f.title,null,f.year,false);
  const direkt=await jwKandidaten(direktSlugs,f.title,null,f.year);
  if(direkt.length)return{url:'https://www.justwatch.com/at/Film/'+direkt[0].slug,poster:direkt[0].poster||null};
- // Proxy nicht erreichbar: exakte Titel-Adresse sofort oeffnen statt
- // erst die ganze Identifikationskette laufen zu lassen (Info lief
- // sonst in die 12-Sekunden-Grenze, Teilen wirkte kaputt). Ausnahme
- // Kuerzel-Titel (BFG): Dort entscheidet der Suchtreffer unten.
- if(direkt.fehlerSlugs.includes(mkSlug(f.title))&&!direktSlugs.some(slug=>/^[a-z]{2,}-/.test(slug)&&slug!==mkSlug(f.title)&&slug.split('-').length<mkSlug(f.title).split('-').length&&slug.endsWith(mkSlug(f.title).split('-').slice(-3).join('-'))))
-  return{url:'https://www.justwatch.com/at/Film/'+mkSlug(f.title),poster:null};
+ // Proxy nicht erreichbar: NICHT sofort die geratene Titel-Adresse
+ // oeffnen. Die kann es gar nicht geben (nicht existierender
+ // Testfilm -> 404 beim Teilen). Erst die zentrale Identifikation
+ // muss den Film als existent bestaetigen (Apple/IMDb/Wikidata),
+ // dann darf unten der ungepruefte Direkt-Link als Rueckfall dienen.
  const id=await identifiziereFilm(f);
  const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
  const cand=await jwKandidaten(slugs,f.title,id.name,id.year||f.year);
  if(cand.length)return{url:'https://www.justwatch.com/at/Film/'+cand[0].slug,poster:cand[0].poster||null};
- // Nur die Pruefung ist am Proxy gescheitert, nicht der Treffer:
+ // Nur die Pruefung ist am Proxy gescheitert, nicht der Treffer -
+ // und nur, wenn die Identifikation den Film wirklich gefunden hat
+ // (id.found, Jahr passt). Sonst ist es echtes Nichtgefunden und
+ // es gilt der Such-Link unten, kein geratener Direkt-Link (404).
  // Erster JustWatch-Suchtreffer (mit Jahr gesucht, Avatar/Fargo/BFG
- // jeweils Treffer Nr. 1) bzw. exakte Titel-Adresse direkt oeffnen
- // statt Suchseite. 404-Adressen stehen nicht in fehlerSlugs.
- const ungeprueft=[slugs.suchTreffer,mkSlug(f.title),id.name?mkSlug(id.name):null]
-  .find(slug=>slug&&(cand.fehlerSlugs.includes(slug)||direkt.fehlerSlugs.includes(slug)));
+ // jeweils Treffer Nr. 1) direkt oeffnen statt Suchseite.
+ // 404-Adressen stehen nicht in fehlerSlugs.
+ // Nie eine geratene Adresse ungeprueft oeffnen: "BFG - Big
+ // Friendly Giant" geraten = bfg-big-friendly-giant (404), echt ist
+ // bfg-sophie-und-der-riese. Nur der erste Suchtreffer von der
+ // JustWatch-Suchseite existiert nachweislich; er darf bei
+ // Proxy-Fehler + bestaetigter Identifikation direkt geoeffnet werden.
+ const proxyFehler=cand.fehlerSlugs.length||direkt.fehlerSlugs.length;
+ const suchTrefferGeprueft=cand.geprueftSlugs.includes(slugs.suchTreffer)||
+  direkt.geprueftSlugs.includes(slugs.suchTreffer);
+ const ungeprueft=(id.found&&slugs.suchTreffer&&proxyFehler&&
+  (cand.fehlerSlugs.includes(slugs.suchTreffer)||direkt.fehlerSlugs.includes(slugs.suchTreffer)||
+   !suchTrefferGeprueft))?slugs.suchTreffer:null;
  if(ungeprueft)return{url:'https://www.justwatch.com/at/Film/'+ungeprueft,poster:null};
  return{url:'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||'')),poster:null};
 }
@@ -1036,7 +1047,7 @@ async function sucheFilmDaten(title,year){
   for(let i=0;i<slugs.length;i+=i?4:1){
    const gruppe=slugs.slice(i,i+(i?4:1));
    const seiten=await Promise.all(gruppe.map(slug=>justwatchSeite(slug)));
-   gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite||seite.fehler)return;
+   gruppe.forEach((slug,j)=>{const seite=seiten[j];cand.geprueftSlugs.push(slug);if(!seite||seite.fehler)return;
     const exact=jwExact(slug,seite,title,out.name,year||out.year);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
     cand.push({yr:seite.year,mm:seite.runtime,exact,slug})});
