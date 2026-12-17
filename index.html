@@ -113,7 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 08:43</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 08:47</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -1382,7 +1382,7 @@ async function datenUebernahme(){
 $('q').value=ansicht.q||'';$('sort').value=ansicht.sort==='year'?'year':'title';
 $('dir').textContent=asc?'↑':'↓';
 saveLocal();render();dbxInit().then(datenUebernahme).catch(datenUebernahme);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let neuGeladen=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!neuGeladen){neuGeladen=true;location.reload()}})}
 </script>
 </body>
 </html>
