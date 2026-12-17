@@ -83,6 +83,14 @@ form input,form select{width:100%}
 .err{color:#f87171;font-weight:600;min-height:20px}
 details{margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 summary{cursor:pointer;font-weight:600}
+/* Ergebnis-Abschnitte (rot/gelb/blau/gruen) auf-/zuklappbar:
+   Ueberschrift antippen, Pfeil zeigt den Zustand. Kein Karten-
+   Rahmen wie bei den Einstellungs-Knoten. */
+.ergAbschnitt{margin:0;background:none;border:0;border-radius:0;padding:0}
+.ergAbschnitt>summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:1.17em;font-weight:700;margin:18px 0 8px;padding:6px 2px}
+.ergAbschnitt>summary::-webkit-details-marker{display:none}
+.ergPfeil{display:inline-block;flex:none;transition:transform .15s}
+.ergAbschnitt[open]>summary .ergPfeil{transform:rotate(90deg)}
 .ioBar{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .ioBar button{width:100%;text-align:left;display:flex;align-items:flex-start;gap:4px;line-height:1.4;padding:7px 10px;min-height:0}
 .ioBar button .ioText{flex:1;min-width:0;text-align:left;line-height:1.4}
@@ -141,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:01</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:04</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -1170,6 +1178,9 @@ async function ergaenzeOnline(ohne,importIds){
  return{status,duplikate,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
 }
 let ergebnisRueckkehr=null;
+// Auf-/zugeklappter Zustand der Ergebnis-Abschnitte, bleibt waehrend
+// des Popups erhalten (auch nach Bearbeiten-Rueckkehr und erneuter Suche).
+let ergebnisOffen={};
 const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen':'')+'.';
 // Zentrales Ergebnis-Popup fuer Import UND "Fehlende Jahre/Laufzeiten
 // online suchen": gleiche Ampel-Abschnitte, gleiche Buttons, gleiche
@@ -1178,14 +1189,16 @@ const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+sk
 // nicht verliert). Nur Titel und Kopfzeile unterscheiden sich.
 function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
  const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
- const abschnitt=(icon,t,liste)=>liste.length?'<h3>'+icon+' '+t+' ('+liste.length+')</h3><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
+ if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
+ const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'
-  +abschnitt('🔴','Nicht online gefunden',rot)
-  +abschnitt('🟡','Jahr oder Laufzeit fehlt',gelb)
-  +abschnitt('🔵','Vollständig übernommen – nicht online geprüft',ungeprueft)
-  +abschnitt('🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
+  +abschnitt('rot','🔴','Nicht online gefunden',rot)
+  +abschnitt('gelb','🟡','Jahr oder Laufzeit fehlt',gelb)
+  +abschnitt('ungeprueft','🔵','Vollständig übernommen – nicht online geprüft',ungeprueft)
+  +abschnitt('gruen','🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
+ document.querySelectorAll('[data-erg]').forEach(d=>d.ontoggle=()=>{ergebnisOffen[d.dataset.erg]=d.open});
  zeigeDialog('importDlg');
  $('importDlg').scrollTop=scroll||0;
  // Nicht alles gruen: Suche direkt aus dem Ergebnis erneut starten,
