@@ -9,13 +9,13 @@
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--line:#334155;--rot:#dc2626;--gelb:#eab308;--gruen:#16a34a}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-#kopf{position:sticky;transform:translateZ(0);top:0;z-index:10;background:var(--bg);padding-top:2px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+#kopf{flex:none;z-index:10;background:var(--bg);padding-top:2px;padding-bottom:2px;border-bottom:1px solid var(--line)}
 #kopf header{transition:padding .2s}
-#kopf.mini header{display:none}
-header{max-width:980px;margin:auto;padding:4px 16px 4px;display:flex;align-items:center;gap:10px;overflow:hidden;max-height:90px}
+#kopf.mini header{max-height:0;padding-top:0;padding-bottom:0;opacity:0}
+header{max-width:980px;margin:auto;padding:4px 16px 4px;display:flex;align-items:center;gap:10px;overflow:hidden;max-height:90px;transition:max-height .35s ease,padding .35s ease,opacity .25s ease}
 h1{margin:0;font-size:24px}
-main{max-width:980px;margin:auto;padding:8px 12px 90px}
+main{width:100%;max-width:980px;margin:0 auto;padding:8px 12px 90px;overflow-y:auto;flex:1;min-height:0}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
 .tab{border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px 4px;font-size:15px;font-weight:700;cursor:pointer;opacity:.45}
 .tab small{display:block;font-weight:400;font-size:12px}
@@ -113,7 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 07:53</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 08:03</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -664,7 +664,7 @@ async function detail(f){
 }
 
 const scrollPos={};
-addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140)k.classList.add('mini');else if(scrollY<40)k.classList.remove('mini')},{passive:true});
+document.querySelector('main').addEventListener('scroll',e=>{const k=$('kopf'),y=e.target.scrollTop;if(y>140)k.classList.add('mini');else if(y<40)k.classList.remove('mini')},{passive:true});
 function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  // Gespeichertes Jahr nur beim ersten Aufbau verwenden, danach zaehlt
@@ -687,7 +687,7 @@ function render(){
  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} Filmen`:`${gesamt} Filme`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{scrollPos[tab]=scrollY;tab=b.dataset.tab;localStorage.setItem('filme-tab',tab);render();scrollTo(0,scrollPos[tab]||0)});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{scrollPos[tab]=document.querySelector('main').scrollTop;tab=b.dataset.tab;localStorage.setItem('filme-tab',tab);render();document.querySelector('main').scrollTop=scrollPos[tab]||0});
  $('list').innerHTML=list.length?`<table><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr>`+
   list.map(f=>`<tr>
    <td class="titel">${esc(f.title)}</td><td>${f.year||'–'}</td><td>${fmtR(f.runtime)}</td>
