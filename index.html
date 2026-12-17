@@ -74,7 +74,8 @@ form input,form select{width:100%}
 details{margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 summary{cursor:pointer;font-weight:600}
 .ioBar{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.ioBar button{width:100%;text-align:left}
+.ioBar button{width:100%;text-align:left;display:flex;align-items:flex-start;gap:4px}
+.ioBar button .ioText{flex:1;min-width:0;text-align:left}
 .ioPfeil{font-size:1.35em;font-weight:900;vertical-align:-.08em}
 .ioIcon{display:inline-block;width:28px;text-align:center;flex:none}
 .ioExport{color:#38bdf8}.ioImport{color:#4ade80}
@@ -113,7 +114,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 14:12</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 14:27</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -130,11 +131,11 @@ summary{cursor:pointer;font-weight:600}
 <details open><summary>Import / Export / Sicherung</summary>
 <details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
-<button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span> Datei exportieren: Datensicherung (.json)</button>
-<button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span> Datei exportieren: Excel (.csv)</button>
-<button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span> Datei importieren (.json/.csv/.xlsx)</button>
-<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button"><span class="ioIcon">💾</span> Programm sichern (.zip)</button></a>
-<button id="runtimeBtn"><span class="ioIcon">🔎</span> Fehlende Jahre/Laufzeiten online suchen</button>
+<button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
+<button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
+<button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span><span class="ioText">Datei importieren (.json/.csv/.xlsx)</span></button>
+<a href="https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip"><button type="button"><span class="ioIcon">💾</span><span class="ioText">Programm sichern (.zip)</span></button></a>
+<button id="runtimeBtn"><span class="ioIcon">🔎</span><span class="ioText">Fehlende Jahre/Laufzeiten online suchen</span></button>
 <button id="runtimeCancel" class="abbrechen" hidden>Suche abbrechen</button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
@@ -143,7 +144,7 @@ summary{cursor:pointer;font-weight:600}
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="auswahlDlg" style="max-width:min(560px,94vw)"><h3 style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note">Bitte den richtigen Film auswählen:</p><div id="auswahlBody"></div><div class="bar" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
-<dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p></dialog>
+<dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar" style="justify-content:center"><a id="sucheLink" target="_blank" rel="noopener" hidden style="background:var(--accent);color:#082f49;border:1px solid var(--accent);border-radius:10px;padding:12px 18px;font-size:17px;font-weight:700;text-decoration:none"></a><button id="sucheCancel" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
@@ -665,17 +666,26 @@ async function showPoster(f){
 async function detail(f){
  // Kein Vorabfenster (about:blank): Die Weiterleitung darin uebergibt
  // Android nicht an die IMDb-/JustWatch-App, sie bliebe im Browser.
- // Stattdessen Ladeanzeige in der App, danach ein echter Link-Klick
- // auf die Zieladresse - den uebergibt Android wie eingestellt an
- // die jeweilige App (Lex, 17.12.2026).
+ // Stattdessen Ladeanzeige in der App, danach sichtbarer Link
+ // im Dialog, den Lex selbst antippt - nur dieser echte
+ // Nutzerklick wird an die jeweilige App uebergeben.
  $('sucheTitel').textContent=f.title+(f.year?' ('+f.year+')':'');
+ $('sucheStatus').textContent='Film wird gesucht …';
+ const link=$('sucheLink');link.hidden=true;link.removeAttribute('href');
+ $('sucheCancel').onclick=()=>$('sucheDlg').close();
  zeigeDialog('sucheDlg');
  const fallback={url:db.detailApp==='imdb'?'https://www.imdb.com/find/?q='+encodeURIComponent(f.title+' '+(f.year||'')):'https://www.justwatch.com/at/Suche?q='+encodeURIComponent(f.title+' '+(f.year||''))};
- let info;
- try{info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),7000))])}
- finally{const d=$('sucheDlg');if(d.open)d.close()}
- const a=document.createElement('a');a.href=info.url;a.target='_blank';a.rel='noopener';
- document.body.appendChild(a);a.click();a.remove();
+ const info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),7000))]);
+ if(!$('sucheDlg').open)return;
+ // Sichtbarer Link, den Lex selbst antippt: Nur ein echter
+ // Nutzerklick wird von Android an die IMDb-/JustWatch-App
+ // uebergeben; ein programmgesteuerter Klick nach der Suche
+ // blieb in der Weboberflaeche (Lex-Test 17.12.2026).
+ $('sucheStatus').textContent='Film gefunden';
+ link.href=info.url;
+ link.textContent='In '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+' öffnen ↗';
+ link.hidden=false;
+ link.onclick=()=>setTimeout(()=>{const d=$('sucheDlg');if(d.open)d.close()},300);
 }
 
 const scrollPos={};
