@@ -56,11 +56,16 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
     Spalten ins Listen-Raster gequetscht). */
  #list table,#list tbody{display:block;width:100%}
  #list table tr:first-child{display:none}
- #list tr{display:grid;width:100%;box-sizing:border-box;grid-template-columns:56px 50px 40px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:6px 8px}
- #list td{display:block;border-bottom:none;padding:2px 4px}
- #list td.titel{grid-column:1/-1;width:auto;font-weight:600;font-size:16px;padding-bottom:4px;white-space:normal;overflow-wrap:anywhere}
- #list td.aktion{grid-column:4;grid-row:2;justify-self:end;display:flex;justify-content:flex-end;gap:3px;padding:0;white-space:nowrap}
- #list .icon{width:30px;height:30px;flex:none}
+ /* Blocksatz in Zeile 2: Alle angezeigten Felder/Knoepfe werden mit
+    gleich viel Abstand ueber die ganze Breite verteilt (space-between),
+    unabhaengig davon, welche Anzeige-Felder gewaehlt sind. Die
+    Aktions-Zelle wird dafuer aufgeloest (display:contents), damit ihre
+    Knoepfe einzeln an der Verteilung teilnehmen statt rechts zu kleben. */
+ #list tr{display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box;align-items:center;justify-content:space-between;column-gap:2px;border-bottom:1px solid var(--line);padding:6px 8px}
+ #list td{display:block;border-bottom:none;padding:2px 0;flex:none}
+ #list td.titel{flex:1 1 100%;width:auto;font-weight:600;font-size:16px;padding-bottom:4px;white-space:normal;overflow-wrap:anywhere}
+ #list td.aktion{display:contents}
+ #list .icon{width:30px;height:30px;flex:0 1 30px;min-width:24px}
  #list td.aplusC{text-align:left}
  #list .aplus{margin:0}
 }
@@ -84,7 +89,7 @@ summary{cursor:pointer;font-weight:600}
 .ioBar a{text-decoration:none;color:inherit}button:focus:not(:focus-visible){outline:none}
 .anzeige label{display:block;margin:8px 0}
 [hidden]{display:none!important}
-@media (max-width:640px) and (orientation:portrait){#list table.einzeilig tr{grid-template-columns:1fr auto auto;align-items:center}#list table.einzeilig td.titel{grid-column:1;grid-row:1;padding-bottom:2px}#list table.einzeilig td.jahr{grid-column:2;grid-row:1}#list table.einzeilig td.aktion{grid-column:3;grid-row:1}}
+@media (max-width:640px) and (orientation:portrait){#list table.einzeilig tr{flex-wrap:nowrap;column-gap:8px}#list table.einzeilig td.titel{flex:1 1 auto;min-width:0;padding-bottom:2px}}
 </style>
 </head>
 <body>
@@ -120,7 +125,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 16:31</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 16:42</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
