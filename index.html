@@ -40,6 +40,8 @@ td.aktion{text-align:right}
 th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
+.infoBtn{background:transparent;border-color:transparent}
+.infoBtn svg{width:24px;height:24px;display:block;margin:auto}
 .ergebnis{width:100%;min-width:600px;table-layout:fixed}
 .ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:52%}
 .ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:10%}
@@ -104,7 +106,7 @@ summary{cursor:pointer;font-weight:600}
 <h2 id="dlgTitle" style="margin-top:0">Film</h2>
 <label>Filmtitel *</label><input id="fTitle" required>
 <div class="bar"><button type="button" id="lookup">🔎 Jahr/Laufzeit online suchen</button><span class="note" id="lookupMsg"></span></div>
-<div class="bar" id="lookupAlt" hidden><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div>
+<div class="bar" id="lookupAlt"><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div>
 <div class="grid2">
 <div><label>Jahr *</label><input id="fYearIn" type="number" min="1900" max="2100" required></div>
 <div><label>Laufzeit</label><input id="fRuntimeIn" placeholder="HH:MM" inputmode="numeric"></div>
@@ -118,12 +120,12 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 16:03</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 16:16</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
 <details open><summary>Detailanzeige</summary>
-<p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
+<p class="note">Welche App/Website öffnet sich beim Tippen auf das Info-Zeichen?</p>
 <select id="detailApp" style="width:100%">
 <option value="justwatch">JustWatch</option>
 <option value="imdb">IMDb</option>
@@ -172,7 +174,7 @@ const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
 // Anzeige-Auswahl zentral und geraetebezogen (nicht in Dropbox):
 // Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
 // Aendern-Button, die immer erscheinen.
-const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','+ Details'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen','Teilen']];
+const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','Details'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen','Teilen']];
 const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
  try{Object.assign(d,JSON.parse(localStorage.getItem('filme-anzeige'))||{})}catch(e){} return d})();
 const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
@@ -197,6 +199,9 @@ const save=()=>{db.updatedAt=Date.now();saveLocal();
  clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg('Dropbox-Speichern fehlgeschlagen: '+e.message)),800)};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Info-Zeichen zentral (testweise statt +): blauer Kreis, weisses i,
+// transparenter Hintergrund, gleiche Groesse an allen Stellen.
+const INFO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0284c7"/><circle cx="12" cy="7.2" r="1.9" fill="#fff"/><path d="M10.2 10.2h3.6v8.3h-3.6zM8.8 18.5h6.4v1.7H8.8z" fill="#fff"/></svg>';
 // A+ wird im ganzen Programm als Checkbox dargestellt (Filmliste UND
 // Ergebnis-Popup); x ist nur die Schreibweise in Excel/CSV-Dateien.
 const aplusCheckbox=(f,attr)=>'<input type="checkbox" class="aplus" '+attr+'="'+f.id+'" '+(f.aplus?'checked':'')+' title="A+">';
@@ -477,7 +482,7 @@ function auswahl(kandidaten){
    const row=document.createElement('div');row.className='bar';row.style.justifyContent='space-between';
    const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')'+(k.runtime?' · '+fmtR(k.runtime):'');
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
-   const det=document.createElement('button');det.textContent='+';det.title='Details';
+   const det=document.createElement('button');det.className='icon infoBtn';det.innerHTML=INFO_ICON;det.title='Details';det.setAttribute('aria-label','Details');
    // Dieselbe zentrale Detail-Funktion wie Liste/Import-Ergebnis:
    // respektiert die Detailanzeige-Einstellung und oeffnet das Fenster
    // sofort beim Tippen (erst nach der Online-Suche wuerde der
@@ -724,7 +729,7 @@ function render(){
    <td class="titel">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>${anzeige.laufzeit?`<td>${fmtR(f.runtime)}</td>`:''}
    ${anzeige.aplus?`<td class="aplusC">${aplusCheckbox(f,'data-aplus')}</td>`:''}
    <td class="aktion">
-    ${anzeige.detail?`<button class="icon" data-detail="${f.id}" title="Details" aria-label="Details">+</button>`:''}
+    ${anzeige.detail?`<button class="icon infoBtn" data-detail="${f.id}" title="Details" aria-label="Details">${INFO_ICON}</button>`:''}
     ${anzeige.pfeile?Object.keys(KAT).filter(k=>k!==f.status).map(k=>
      `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' '):''}
     ${anzeige.poster?`<button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM5 12a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm9 0a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm-2 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg></button>`:''}
@@ -747,7 +752,7 @@ const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailA
 function openDlg(f){
  lookupAltText();
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
- $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('lookupAlt').hidden=true;$('formErr').textContent='';
+ $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
  $('fRuntimeIn').value=f?.runtime?fmtR(f.runtime):'';
  $('fStatus').value=f?.status||tab;$('fA').checked=!!f?.aplus;
@@ -938,14 +943,14 @@ async function sucheFilmDaten(title,year){
 
 $('lookup').onclick=async()=>{
  const t=$('fTitle').value.trim();if(!t){$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return}
- $('lookupMsg').textContent='Suche …';$('lookupAlt').hidden=true;
+ $('lookupMsg').textContent='Suche …';
  try{
   const curY=parseInt($('fYearIn').value)||null;
   let m=await sucheFilmDaten(t,curY);
   if(m.ambiguous&&!curY){
    const wahl=(m.kandidaten&&m.kandidaten.length>1)?await auswahl(m.kandidaten):null;
    if(!wahl){$('lookupMsg').textContent=(m.kandidaten&&m.kandidaten.length>1)?'Auswahl abgebrochen – keine Änderung.':'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut suchen, oder selbst suchen:';
-    lookupAltText();$('lookupAlt').hidden=false;return}
+    lookupAltText();return}
    const m2=await sucheFilmDaten(t,wahl.year);
    // Gewaehltes Jahr gilt: Liefert die Kette ein anderes Jahr, zaehlen die
    // Daten des ausgewaehlten Kandidaten, nicht die eines gleichnamigen Films.
@@ -954,7 +959,7 @@ $('lookup').onclick=async()=>{
   }
   if(!m.found){$('lookupMsg').textContent=m.ambiguous?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut suchen, oder selbst suchen:':'Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
    lookupAltText();
-   $('lookupAlt').hidden=false;return}
+   return}
   const foundY=m.year?String(m.year):'',foundR=m.runtime?fmtR(m.runtime):'';
   const oldY=$('fYearIn').value.trim(),oldR=$('fRuntimeIn').value.trim();
   const diff=[];
@@ -965,7 +970,7 @@ $('lookup').onclick=async()=>{
   if(foundY)$('fYearIn').value=foundY;
   if(foundR)$('fRuntimeIn').value=foundR;
   $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+(m.ambiguous&&!(foundY&&foundR)?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
-  if(!(foundY&&foundR)){lookupAltText();$('lookupAlt').hidden=false}
+  lookupAltText();
  }catch(e){$('lookupMsg').textContent='Online-Suche fehlgeschlagen: '+e.message}
 };
 // Derselbe zentrale Weg wie der + Button in der Liste: direkt zum Film,
@@ -1139,7 +1144,7 @@ const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+sk
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
 // nicht verliert). Nur Titel und Kopfzeile unterscheiden sich.
 function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
- const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+ const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="Details" aria-label="Details">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
  const abschnitt=(icon,t,liste)=>liste.length?'<h3>'+icon+' '+t+' ('+liste.length+')</h3><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
