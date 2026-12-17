@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:30</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:34</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -1245,8 +1245,14 @@ knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
 $('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
 document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c.dataset.anzeige]=c.checked;anzeigeSpeichern();render()});
-$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';if(!sucheLaeuft&&($('ioMsg').textContent.startsWith('Suche wird abgebrochen')||$('ioMsg').textContent.startsWith('Online-Suche')))sucheUiZuruecksetzen('');zeigeDialog('settings')};
-$('settingsClose').onclick=()=>$('settings').close();
+// Statusmeldungen (ioMsg) sind nur fuer den laufenden Vorgang aktuell:
+// Beim Oeffnen und Schliessen der Einstellungen alte Meldungen loeschen,
+// damit z. B. "0 von 2 Filmen ergaenzt" nicht beim naechsten Besuch
+// noch dasteht. Laeuft eine Suche, bleibt ihr Fortschritt stehen.
+const ioMsgLoeschen=()=>{if(!sucheLaeuft)$('ioMsg').textContent=''};
+$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';ioMsgLoeschen();zeigeDialog('settings')};
+$('settingsClose').onclick=()=>{ioMsgLoeschen();$('settings').close()};
+$('settings').addEventListener('close',ioMsgLoeschen);
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
 
 function download(name,content,type){const a=document.createElement('a');
