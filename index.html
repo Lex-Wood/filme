@@ -120,7 +120,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 16:18</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 16:23</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -174,7 +174,7 @@ const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
 // Anzeige-Auswahl zentral und geraetebezogen (nicht in Dropbox):
 // Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
 // Aendern-Button, die immer erscheinen.
-const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','Details'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen','Teilen']];
+const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','Info'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen','Teilen']];
 const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
  try{Object.assign(d,JSON.parse(localStorage.getItem('filme-anzeige'))||{})}catch(e){} return d})();
 const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
@@ -201,6 +201,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Info-Zeichen zentral (testweise statt +): blauer Kreis, weisses i,
 // transparenter Hintergrund, gleiche Groesse an allen Stellen.
+const INFO_LABEL='Info',INFO_TOOLTIP='Detailinformationen';
 const INFO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0284c7"/><circle cx="12" cy="7.2" r="1.9" fill="#fff"/><path d="M10.2 10.2h3.6v8.3h-3.6zM8.8 18.5h6.4v1.7H8.8z" fill="#fff"/></svg>';
 // A+ wird im ganzen Programm als Checkbox dargestellt (Filmliste UND
 // Ergebnis-Popup); x ist nur die Schreibweise in Excel/CSV-Dateien.
@@ -482,7 +483,7 @@ function auswahl(kandidaten){
    const row=document.createElement('div');row.className='bar';row.style.justifyContent='space-between';
    const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')'+(k.runtime?' · '+fmtR(k.runtime):'');
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
-   const det=document.createElement('button');det.className='icon infoBtn';det.innerHTML=INFO_ICON;det.title='Details';det.setAttribute('aria-label','Details');
+   const det=document.createElement('button');det.className='icon infoBtn';det.innerHTML=INFO_ICON;det.title=INFO_TOOLTIP;det.setAttribute('aria-label',INFO_LABEL);
    // Dieselbe zentrale Detail-Funktion wie Liste/Import-Ergebnis:
    // respektiert die Detailanzeige-Einstellung und oeffnet das Fenster
    // sofort beim Tippen (erst nach der Online-Suche wuerde der
@@ -729,7 +730,7 @@ function render(){
    <td class="titel">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>${anzeige.laufzeit?`<td>${fmtR(f.runtime)}</td>`:''}
    ${anzeige.aplus?`<td class="aplusC">${aplusCheckbox(f,'data-aplus')}</td>`:''}
    <td class="aktion">
-    ${anzeige.detail?`<button class="icon infoBtn" data-detail="${f.id}" title="Details" aria-label="Details">${INFO_ICON}</button>`:''}
+    ${anzeige.detail?`<button class="icon infoBtn" data-detail="${f.id}" title="${INFO_TOOLTIP}" aria-label="${INFO_LABEL}">${INFO_ICON}</button>`:''}
     ${anzeige.pfeile?Object.keys(KAT).filter(k=>k!==f.status).map(k=>
      `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' '):''}
     ${anzeige.poster?`<button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM5 12a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm9 0a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0zm-2 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg></button>`:''}
@@ -1144,7 +1145,7 @@ const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+sk
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
 // nicht verliert). Nur Titel und Kopfzeile unterscheiden sich.
 function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
- const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="Details" aria-label="Details">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+ const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
  const abschnitt=(icon,t,liste)=>liste.length?'<h3>'+icon+' '+t+' ('+liste.length+')</h3><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
