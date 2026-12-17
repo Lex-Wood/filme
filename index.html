@@ -113,7 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 07:14</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 07:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -664,7 +664,7 @@ async function detail(f){
 }
 
 const scrollPos={};
-addEventListener('scroll',()=>{$('kopf').classList.toggle('mini',scrollY>80)},{passive:true});
+addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140)k.classList.add('mini');else if(scrollY<40)k.classList.remove('mini')},{passive:true});
 function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  // Gespeichertes Jahr nur beim ersten Aufbau verwenden, danach zaehlt
