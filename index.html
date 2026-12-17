@@ -12,7 +12,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
 #kopf{position:sticky;transform:translateZ(0);top:0;z-index:10;background:var(--bg);padding-top:2px;padding-bottom:2px;border-bottom:1px solid var(--line)}
 #kopf header{transition:padding .2s}
-#kopf.mini header{display:none}
+@media (orientation:landscape) and (max-height:500px){#kopf.mini header{display:none}}
 header{max-width:980px;margin:auto;padding:4px 16px 4px;display:flex;align-items:center;gap:10px;overflow:hidden;max-height:90px}
 h1{margin:0;font-size:24px}
 main{max-width:980px;margin:auto;padding:8px 12px 90px}
@@ -113,7 +113,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 08:47</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 08:55</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
