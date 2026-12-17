@@ -114,7 +114,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:19</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 15:23</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -626,7 +626,7 @@ async function lookupFilmLaden(f){
 }
 async function shareFilm(f){
  const info=await lookupFilm(f);const text=f.title+' ('+(f.year||'')+')';
- if(navigator.share){try{await navigator.share({title:'Film teilen',text,url:info.url});return}catch(e){if(e.name==='AbortError')return}}
+ if(navigator.share){try{await navigator.share({title:text,text,url:info.url});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(text+' '+info.url);await meldung('Text und Link kopiert:\n'+text+'\n'+info.url)}catch(e){await meldung('Text und Link zum Kopieren:\n'+text+' '+info.url)}
 }
 async function showPoster(f){
