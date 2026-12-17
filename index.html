@@ -111,7 +111,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 16.12.2026 – 21:25</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 06:35</p>
 <details open><summary>Detailanzeige</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das + Zeichen?</p>
 <select id="detailApp" style="width:100%">
@@ -126,7 +126,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span> Datei exportieren: Datensicherung (.json)</button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span> Datei exportieren: Excel (.csv)</button>
@@ -725,15 +725,17 @@ $('dlg').addEventListener('close',()=>{
  const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
  // Werte und Status frisch aus dem Bestand: geloeschte Filme fallen
  // aus der Liste. Nur der bearbeitete Film wird neu eingestuft, und
- // zwar in beide Richtungen: Jahr+Laufzeit vorhanden = gruen, nach
+ // zwar in beide Richtungen: Von Hand vervollstaendigt (Jahr+Laufzeit)
+ // = ungeprueft, denn 'gruen' heisst korrekt online gefunden; nach
  // einer Aenderung unvollstaendig (z. B. Laufzeit geloescht oder nur
  // Jahr von Hand eingetragen) = gelb. Abbrechen ohne Aenderung
- // laesst die bisherige Einstufung (rot/gelb/gruen) unveraendert.
+ // laesst die bisherige Einstufung (rot/gelb/ungeprueft/gruen)
+ // unveraendert.
  const neu=r.neu.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
  const bearbeitet=neu.find(f=>f.id===r.editId);
  if(bearbeitet){
   const geaendert=['title','year','runtime','aplus','status'].some(k=>bearbeitet[k]!==r.vorher[k]);
-  if(bearbeitet.year&&bearbeitet.runtime)r.status.set(bearbeitet.id,'gruen');
+  if(geaendert&&bearbeitet.year&&bearbeitet.runtime)r.status.set(bearbeitet.id,'ungeprueft');
   else if(geaendert)r.status.set(bearbeitet.id,'gelb');
  }
  const kopf=r.importKopf?importKopfText(r.importKopf.added-(r.neu.length-neu.length),r.importKopf.skipped):r.kopf;
@@ -936,7 +938,7 @@ $('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim();
  const y=parseInt($('fYearIn').value)||null;
  if(t)detail({title:t,year:y})};
 $('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
- window.open('https://www.google.com/search?q='+encodeURIComponent(t+' '+y+' Film Laufzeit'),'_blank','noopener')};
+ window.open('https://www.google.com/search?q='+encodeURIComponent((t+' '+y).trim()),'_blank','noopener')};
 
 // Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
 const knotenListe=()=>[...document.querySelectorAll('#settings details')];
@@ -972,12 +974,17 @@ function normFilm(o){
   const key=Object.keys(o).find(x=>normH(x)===normH(k));
   if(key&&o[key]!==''&&o[key]!=null)return o[key]}return ''};
  const title=String(g('title','filmtitel','titel','film','name')||'').trim();
- const year=parseInt(g('year','jahr'))||null;
+ // Plausibilitaet wie in der Online-Suche (Jahr 1900 bis naechstes Jahr,
+ // Laufzeit 1-600 Minuten): Unplausibles gilt als fehlend und wird dann
+ // online gesucht bzw. gelb ausgewiesen, statt ungeprueft als
+ // vollstaendig durchzugehen. Kostet keine Online-Suche.
+ const yearRoh=parseInt(g('year','jahr'))||null;
+ const year=(yearRoh&&yearRoh>=1900&&yearRoh<=new Date().getFullYear()+1)?yearRoh:null;
  if(!title)return null;
  let st=String(g('status','kategorie','rubrik')||'').trim().toLowerCase();
  st=(st==='1'||st.includes('wunsch'))?'wunsch':(st==='2'||st.includes('verf'))?'verfuegbar':'gesehen';
  return{id:'f'+Date.now()+Math.random().toString(36).slice(2,7),title,year,
-  runtime:(()=>{const v=g('runtime','laufzeit','dauer');const n=parseFloat(String(v).replace(',','.'));return (typeof v==='number'&&v>0&&v<1)?Math.round(v*1440):parseR(v)})(),status:st,
+  runtime:(()=>{const v=g('runtime','laufzeit','dauer');const n=parseFloat(String(v).replace(',','.'));const r=(typeof v==='number'&&v>0&&v<1)?Math.round(v*1440):parseR(v);return (r&&r>=1&&r<=600)?r:null})(),status:st,
   aplus:aplusGesetzt(g('aplus','a+','a plus'))};
 }
 let runtimeCancel=false;
@@ -1075,11 +1082,12 @@ const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+sk
 function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf){
  const zeile=f=>'<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button data-imp-detail="'+f.id+'" title="Details">+</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
  const abschnitt=(icon,t,liste)=>liste.length?'<h3>'+icon+' '+t+' ('+liste.length+')</h3><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div>':'';
- const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
+ const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'
   +abschnitt('🔴','Nicht online gefunden',rot)
   +abschnitt('🟡','Jahr oder Laufzeit fehlt',gelb)
+  +abschnitt('🔵','Vollständig übernommen – nicht online geprüft',ungeprueft)
   +abschnitt('🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
  zeigeDialog('importDlg');
  $('importDlg').scrollTop=scroll||0;
@@ -1113,7 +1121,9 @@ async function importRows(rows){
  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.');
  const status=new Map();
  const ohne=neu.filter(f=>!f.year||!f.runtime);
- neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'gruen'));
+ // Vollstaendige Filme werden nicht online geprueft (Performance),
+ // darum nicht 'gruen' (= korrekt gefunden), sondern 'ungeprueft'.
+ neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'ungeprueft'));
  if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nOK = jetzt suchen (grob 2-5 Sekunden pro Film, bei 3000 Filmen also mehrere Stunden). Abbrechen = erst importieren und spaeter ueber den Button im Import-Ergebnis oder in den Einstellungen suchen. Gefundenes wird laufend gespeichert, Abbrechen und Fortsetzen ist jederzeit moeglich.')){
   // Dieselbe zentrale Ergaenzung wie der Button in den Einstellungen;
   // importierte Eintraege ohne Jahr, deren gefundenes Jahr einen schon
