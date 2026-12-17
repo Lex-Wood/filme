@@ -141,7 +141,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 17:54</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 18:01</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -1221,7 +1221,7 @@ async function importRows(rows){
  // Vollstaendige Filme werden nicht online geprueft (Performance),
  // darum nicht 'gruen' (= korrekt gefunden), sondern 'ungeprueft'.
  neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'ungeprueft'));
- if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nOK = jetzt suchen (grob 2-5 Sekunden pro Film, bei 3000 Filmen also mehrere Stunden). Abbrechen = erst importieren und spaeter ueber den Button im Import-Ergebnis oder in den Einstellungen suchen. Gefundenes wird laufend gespeichert, Abbrechen und Fortsetzen ist jederzeit moeglich.')){
+ if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nOK = jetzt suchen (grob 2-5 Sekunden pro Film, bei 3000 Filmen also mehrere Stunden). Abbrechen = erst importieren und später über den Button im Import-Ergebnis oder in den Einstellungen suchen. Gefundenes wird laufend gespeichert, Abbrechen und Fortsetzen ist jederzeit möglich.')){
   // Dieselbe zentrale Ergaenzung wie der Button in den Einstellungen;
   // importierte Eintraege ohne Jahr, deren gefundenes Jahr einen schon
   // vorhandenen Film doppelt, zaehlen als doppelt uebersprungen.
@@ -1242,7 +1242,7 @@ $('runtimeBtn').onclick=async()=>{
  // nachtraeglich sein Jahr bekommen.
  const ohne=db.films.filter(f=>!f.year||!f.runtime);
  if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits Jahr und Laufzeit.';return}
- if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und spaeter fortsetzen ist moeglich.'))return;
+ if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und später fortsetzen ist möglich.'))return;
  const erg=await ergaenzeOnline(ohne,null);
  const kopf=erg.ergaenzt+' von '+ohne.length+' Filmen ergänzt'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar)':'')+'.';
  $('ioMsg').textContent=kopf;
