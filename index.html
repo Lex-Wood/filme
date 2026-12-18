@@ -66,8 +66,8 @@ td.aktion{text-align:right}
 .aplusBox:checked{background:#dbeafe;border-color:#7dd3fc}
 .aplusBox:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#000;font-size:16px;font-weight:700;line-height:1}
 .aplus{vertical-align:middle;display:block;margin:auto}
-.aplusText{color:#38bdf8;font-weight:700}
-th.aplusH{color:#38bdf8}
+.aplusText{font-weight:700}
+/* A+-Ueberschrift wie andere Feldueberschriften (Standardfarbe) */
 th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
@@ -80,6 +80,17 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 .ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:8%}
 .ergebnis th:nth-child(5),.ergebnis td:nth-child(5){width:18%}
 .ergebnis td:first-child{white-space:normal;overflow-wrap:anywhere}
+/* Alle Zeilenelemente mittig auf gleicher Hoehe (Jahr/Laufzeit/A+/
+   Info/Aendern), Info-Button nicht tiefer (Lex, 18.12.2026) */
+.ergebnis td{vertical-align:middle}
+.ergebnis td:last-child button{vertical-align:middle}
+/* Zusammenfuehren-Button nie mitten im Wort trennen/zweizeilig:
+   eigene Aktionszeile ueber die ganze Tabellenbreite, Button
+   einzeilig (nowrap) und nicht schrumpfend */
+.mergeBtn{white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;flex:none;font-size:14px;padding:6px 10px}
+.mergeAktionen{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ergebnis tr.mitAktionen td{border-bottom:none;padding-top:5px;padding-bottom:5px}
+.ergebnis tr.aktionZeile td{padding-top:0;white-space:normal}
 #posterDlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
 @media (max-width:640px) and (orientation:portrait){
  /* Nur die Filmliste wird zweizeilig; die Ergebnis-Tabelle im Popup
@@ -250,7 +261,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 15:11</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 15:29</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1695,9 +1706,11 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // auch ein gleichnamiger Film eines anderen Jahres sein.
   const hinweis=!info?'':info.verdacht?
    '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Online wurde kein Jahr gefunden oder übernommen, deshalb nicht ergänzt. Bitte prüfen: Ist es derselbe Film, '+(vor?'zusammenführen oder ':'')+'diesen Eintrag löschen; ist es ein anderer Film, Jahr von Hand eintragen.</div>'
-   +(vor?'<button type="button" data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':'')
-  :'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>'+(vor?'<button type="button" data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':'');
-  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'};
+   :'';
+  const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>':'';
+  const aktionen=vor?'<button type="button" class="mergeBtn" data-imp-merge="'+f.id+'">Zusammenführen</button>':'';
+  return '<tr'+(aktionen?' class="mitAktionen"':'')+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+   +(aktionen?'<tr class="aktionZeile"><td colspan="5"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'')};
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
@@ -1841,15 +1854,15 @@ function duplikateFinden(){
 // gilt zentral fuer jeden Dialog (dialogScrollSperre).
 function duplikatePopup(scroll){
  const{doppelt,verdacht}=duplikateFinden();
- const zeile=(f,aktionen)=>'<tr><td>'+esc(f.title)
-  +'<div class="note">Kategorie: '+KAT[f.status]+'</div>'
-  +(aktionen?'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+aktionen+'</div>':'')
+ const zeile=(f,aktionen)=>'<tr'+(aktionen?' class="mitAktionen"':'')+'><td>'+esc(f.title)
+  +'<div class="note">'+KAT[f.status]+'</div>'
   +'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')
   +'</td><td class="aplusC">'+aplusCheckbox(f,'data-dup-aplus')
-  +'</td><td><button class="icon infoBtn" data-dup-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-dup-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+  +'</td><td><button class="icon infoBtn" data-dup-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-dup-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+  +(aktionen?'<tr class="aktionZeile"><td colspan="5"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'');
  const tabelle=zeilen=>'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
  const loeschBtn=f=>'<button type="button" data-dup-del="'+f.id+'" style="color:#f87171;font-size:14px;padding:6px 8px">Löschen</button>';
- const mergeBtn=(f,ziel,text)=>'<button type="button" data-dup-merge="'+f.id+'|'+ziel.id+'" style="font-size:14px;padding:6px 8px">'+text+'</button>';
+ const mergeBtn=(f,ziel,text)=>'<button type="button" class="mergeBtn" data-dup-merge="'+f.id+'|'+ziel.id+'">'+text+'</button>';
  const gruppeDoppelt=g=>'<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ ('+g[0].year+') – '+g.length+' Einträge</h4>'
   +tabelle(g.map((f,i)=>zeile(f,(i>0?mergeBtn(f,g[0],'Zusammenführen'):'')+loeschBtn(f))).join(''));
  const gruppeVerdacht=g=>{
@@ -1878,7 +1891,7 @@ function duplikatePopup(scroll){
   :'<p>'+doppelt.length+' doppelte '+(doppelt.length===1?'Gruppe':'Gruppen')
    +(verdacht.length?', '+verdacht.length+' mögliche '+(verdacht.length===1?'Gruppe':'Gruppen'):'')+'.</p>'
    +abschnitt('🟠','Doppelte Einträge (gleicher Titel + gleiches Jahr)',doppelt,gruppeDoppelt)
-   +abschnitt('🟡','Mögliche Duplikate (Jahr fehlt oder ±1)',verdacht,gruppeVerdacht);
+   +abschnitt('🟡','Mögliche Duplikate - Jahr fehlt oder +/-1',verdacht,gruppeVerdacht);
  $('ergebnisSuche').hidden=true;$('importClose').disabled=false;
  zeigeDialog('importDlg');
  $('importBody').scrollTop=scroll||0;
