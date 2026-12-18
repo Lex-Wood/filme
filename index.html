@@ -90,8 +90,13 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 }
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
 .fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.6)}
+/* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
+   (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
+   jeden Dialog; die Scrollposition wird dabei festgehalten und beim
+   Schliessen wiederhergestellt. */
+body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 /* Ergebnis-Popup: Nur der Inhaltsbereich scrollt senkrecht, Ueberschrift
    und Schliessen-Zeile bleiben stehen. Vorher scrollte der Dialog selbst
    und die seitlich scrollbare Tabelle darin fing die Wischbewegung auf
@@ -228,7 +233,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:12</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:16</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -643,6 +648,37 @@ async function jwKandidaten(slugs,title,altTitle,year){
  cand.sort((a,b)=>(b.exact-a.exact)||(year?Math.abs(a.year-year)-Math.abs(b.year-year):0));
  return cand;
 }
+
+
+// Hintergrund-Scrollen bei offenem Popup zentral sperren (Lex,
+// 18.12.2026): Auf dem Handy scrollte die Filmliste hinter dem Popup
+// beim Auf-/Abwischen mit. Sobald irgendein Dialog offen ist, wird die
+// Seite an ihrer Scrollposition fixiert; das Popup selbst scrollt
+// weiter. Beim Schliessen des letzten Dialogs wird die Position
+// wiederhergestellt. Ein Beobachter auf allen Dialogen deckt jeden
+// Oeffnungs-/Schliessweg ab (Knopf, Esc/Zurueck, Programm), auch
+// Rueckfragen ueber einem schon offenen Dialog.
+let hintergrundScroll=null;
+function dialogScrollSperre(){
+ const offen=document.querySelector('dialog[open]');
+ if(offen&&hintergrundScroll===null){
+  hintergrundScroll=scrollY;
+  document.body.style.top=(-hintergrundScroll)+'px';
+  document.body.classList.add('dialogOffen');
+  document.documentElement.style.overflow='hidden';
+ }else if(!offen&&hintergrundScroll!==null){
+  const y=hintergrundScroll;hintergrundScroll=null;
+  document.body.classList.remove('dialogOffen');
+  document.body.style.top='';
+  document.documentElement.style.overflow='';
+  scrollTo(0,y);
+ }
+}
+const dialogBeobachter=new MutationObserver(dialogScrollSperre);
+document.querySelectorAll('dialog').forEach(d=>{
+ dialogBeobachter.observe(d,{attributes:true,attributeFilter:['open']});
+ d.addEventListener('close',dialogScrollSperre);
+});
 
 
 // Eigener Rueckfrage-Dialog im App-Design statt Browser-confirm/alert.
