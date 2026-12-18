@@ -224,7 +224,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 13:46</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 13:53</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -277,6 +277,13 @@ try{
 // statt still auf JustWatch zurueckzufallen.
 const gueltigeDetailApp=(v,fallback)=>(v==='imdb'||v==='justwatch')?v:(fallback==='imdb'?'imdb':'justwatch');
 db.detailApp=gueltigeDetailApp(db.detailApp,'justwatch');
+// Film-IDs zentral immer als Text: Buttons liefern die ID aus dem
+// HTML als Text, eine numerische ID aus einer Sicherungs-/Dropbox-
+// Datei wuerde sonst nie gefunden (Knopf reagiert scheinbar nicht).
+const idsNormalisieren=()=>{db.films.forEach(f=>{
+ if(f.id==null||f.id==='')f.id='f'+Date.now()+Math.random().toString(36).slice(2,7);
+ else f.id=String(f.id)})};
+idsNormalisieren();
 const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(db));
 let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
@@ -1619,8 +1626,8 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // auch ein gleichnamiger Film eines anderen Jahres sein.
   const hinweis=!info?'':info.verdacht?
    '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Online wurde kein Jahr gefunden oder übernommen, deshalb nicht ergänzt. Bitte prüfen: Ist es derselbe Film, '+(vor?'zusammenführen oder ':'')+'diesen Eintrag löschen; ist es ein anderer Film, Jahr von Hand eintragen.</div>'
-   +(vor?'<button data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':'')
-  :'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>'+(vor?'<button data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':'');
+   +(vor?'<button type="button" data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':'')
+  :'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>'+(vor?'<button type="button" data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':'');
   return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'};
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
@@ -1663,25 +1670,32 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    voll+' von '+liste.length+' Filmen vollständig (Jahr und Laufzeit)'+(erg.abgebrochen?' – Suche abgebrochen, jederzeit fortsetzbar':'')+'.';
   ergebnisPopup(liste,neuerKopf,status,titel||'Import-Ergebnis',0,null,importKopf,duplikatInfo);
  };
- document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.impDetail)));
+ document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.impDetail)));
  document.querySelectorAll('[data-imp-merge]').forEach(b=>b.onclick=async()=>{
-  const f=db.films.find(x=>x.id===b.dataset.impMerge);
+  const f=db.films.find(x=>String(x.id)===b.dataset.impMerge);
   const info=f&&duplikatInfo?duplikatInfo.get(f.id):null;
-  const vor=info?db.films.find(x=>x.id===info.vorhandenId):null;
-  if(!f||!vor)return;
+  const vor=info?db.films.find(x=>String(x.id)===String(info.vorhandenId)):null;
+  const scroll=$('importBody').scrollTop;
+  // Ergebnis-Popup vor der Rueckfrage schliessen: Eine Rueckfrage
+  // ueber einem offenen modalen Dialog wurde auf dem Handy nicht
+  // sichtbar (Knopf wirkte wirkungslos). Danach Ergebnis neu zeigen.
+  $('importDlg').close();
+  if(!f||!vor){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil der vorhandene Film nicht gefunden wurde.');
+   ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
   if(!await frage(info.verdacht?
    '„'+f.title+'“ könnte derselbe Film sein wie der Eintrag in „'+KAT[vor.status]+'“ ('+vor.year+'). Zusammenführen? Fehlende Laufzeit/A+ werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.'
-   :'„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Fehlende Laufzeit/A+ werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.'))return;
+   :'„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Fehlende Laufzeit/A+ werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.')){
+   ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
   if(!vor.runtime)vor.runtime=f.runtime||info.runtime||null;
   if(f.aplus)vor.aplus=true;
   db.films=db.films.filter(x=>x.id!==f.id);status.delete(f.id);
   if(duplikatInfo)duplikatInfo.delete(f.id);
   save();render();
   const liste=neu.map(x=>db.films.find(y=>y.id===x.id)).filter(Boolean);
-  ergebnisPopup(liste,kopf,status,titel||'Import-Ergebnis',0,vor.id,importKopf,duplikatInfo);
+  ergebnisPopup(liste,kopf,status,titel||'Import-Ergebnis',scroll,vor.id,importKopf,duplikatInfo);
  });
- document.querySelectorAll('[data-imp-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>x.id===c.dataset.impAplus);if(f){f.aplus=c.checked;save();render()}});
- document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>x.id===b.dataset.impEdit);
+ document.querySelectorAll('[data-imp-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>String(x.id)===c.dataset.impAplus);if(f){f.aplus=c.checked;save();render()}});
+ document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.impEdit);
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
   // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
   // werden koennen; Scroll-Position und Ausgangswerte merken.
@@ -1766,7 +1780,7 @@ $('file').onchange=async e=>{
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
     else{db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
      year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
-     save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
+     idsNormalisieren();save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
    else await importRows(Array.isArray(j)?j:[j]);
   }else if(/\.csv$/i.test(file.name)){await importRows(parseCSV(await dateiText(file)))}
   else if(!/\.xlsx?$/i.test(file.name)){await meldung('Diese Datei kann nicht importiert werden. Bitte eine Excel-Datei (.xlsx), eine CSV-Datei (.csv) oder eine Sicherungsdatei (.json) auswählen.')}
@@ -1882,7 +1896,7 @@ function mergeRemote(remote){
  const map=new Map((remote.films||[]).map(f=>[key(f),f]));
  db.films.forEach(f=>{if(!map.has(key(f)))map.set(key(f),f)});
  db={films:[...map.values()],detailApp:gueltigeDetailApp(remote.detailApp,db.detailApp),updatedAt:Date.now()};
- saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
+ idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
 }
 async function dbxSyncNow(){
  const remote=await dbxDownload();
@@ -1891,7 +1905,7 @@ async function dbxSyncNow(){
  dbxRev=remote.rev;
  if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
   db={films:remote.data.films||[],detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
-  saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
+  idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
   dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
 }
