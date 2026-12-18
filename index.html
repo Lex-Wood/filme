@@ -50,6 +50,9 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;white-space:nowrap}
 th{color:var(--muted);font-size:13px}
 td.titel{white-space:normal;width:100%}
+/* Fehlendes Jahr/Laufzeit: Filmtitel rot (Lex, 18.12.2026), aber nur
+   fuer eingeblendete Felder - ausgeblendetes Feld macht nicht rot. */
+td.titel.fehlend{color:#ff6b6b;font-weight:600}
 td.aktion{text-align:right}
 .icon{width:34px;height:34px;padding:0;font-size:17px;line-height:1;vertical-align:middle}
 .move{color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
@@ -233,7 +236,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:24</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:26</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1163,7 +1166,7 @@ function render(){
  const einzeilig=!ANZEIGE_FELDER.some(([k])=>anzeige[k]);
  $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}><tr><th>Filmtitel</th><th>Jahr</th>${anzeige.laufzeit?'<th>Laufzeit</th>':''}${anzeige.aplus?'<th class="aplusH">A+</th>':''}<th></th></tr>`+
   list.map(f=>`<tr>
-   <td class="titel">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>${anzeige.laufzeit?`<td>${fmtR(f.runtime)}</td>`:''}
+   <td class="titel${(!f.year&&anzeige.jahr!==false)||(!f.runtime&&anzeige.laufzeit)?' fehlend':''}">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>${anzeige.laufzeit?`<td>${fmtR(f.runtime)}</td>`:''}
    ${anzeige.aplus?`<td class="aplusC">${aplusCheckbox(f,'data-aplus')}</td>`:''}
    <td class="aktion">
     ${anzeige.detail?`<button class="icon infoBtn" data-detail="${f.id}" title="${INFO_TOOLTIP}" aria-label="${INFO_LABEL}">${INFO_ICON}</button>`:''}
