@@ -194,7 +194,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 10:55</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 11:12</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -645,16 +645,31 @@ addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))feh
 addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 
 
+// Kandidaten zentral zusammenfassen, egal aus welcher Stufe sie kommen:
+// Gleiches Jahr nur einmal (Eintrag mit Laufzeit gewinnt). Derselbe Film
+// wird von Quellen oft mit um 1 Jahr abweichendem Erscheinungsjahr
+// gemeldet (Premiere Vorjahr, Kinostart im anderen Land Folgejahr, z. B.
+// 28 Days Later 2002/2003) und nahezu gleicher Laufzeit - das ist EIN
+// Kandidat mit dem fruehesten Jahr, keine Auswahl zwischen demselben
+// Film. Echte gleichnamige Filme liegen weiter auseinander oder haben
+// deutlich andere Laufzeiten und bleiben getrennt (Dune 1984/2021).
+function kandidatenZusammenfassen(kandidaten){
+ const byYear=new Map();
+ (kandidaten||[]).filter(k=>k&&k.year).forEach(k=>{
+  const alt=byYear.get(+k.year);
+  if(!alt||(!alt.runtime&&k.runtime))byYear.set(+k.year,{...k,year:+k.year})});
+ const liste=[];
+ [...byYear.values()].sort((a,b)=>a.year-b.year).forEach(k=>{
+  const gleich=liste.find(x=>Math.abs(k.year-x.year)<=1&&
+   x.runtime&&k.runtime&&Math.abs(k.runtime-x.runtime)<=5);
+  if(gleich){if(!gleich.runtime)gleich.runtime=k.runtime}
+  else liste.push({...k})});
+ return liste;
+}
 let auswahlKette=Promise.resolve();
 function auswahl(kandidaten){
  const lauf=()=>new Promise(res=>{
-  // Kandidaten zentral entdoppeln (gleiches Jahr nur einmal, Eintrag mit
-  // Laufzeit gewinnt) und nach Jahr sortieren, egal aus welcher Stufe sie kommen.
-  const byYear=new Map();
-  (kandidaten||[]).filter(k=>k&&k.year).forEach(k=>{
-   const alt=byYear.get(+k.year);
-   if(!alt||(!alt.runtime&&k.runtime))byYear.set(+k.year,{...k,year:+k.year})});
-  const liste=[...byYear.values()].sort((a,b)=>a.year-b.year);
+  const liste=kandidatenZusammenfassen(kandidaten);
   let beantwortet=false;const antw=v=>{if(!beantwortet){beantwortet=true;res(v)}};
   const body=$('auswahlBody');body.innerHTML='';
   liste.forEach(k=>{
@@ -1286,11 +1301,25 @@ async function sucheFilmDaten(title,year){
    const coherent=!knownY||!yr||Math.abs(+yr[1]-knownY)<=1||(!out.year&&year)||
     (year&&out.year&&Math.abs(+yr[1]-year)<Math.abs(out.year-year));
    if((yr||dur)&&coherent)take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
- // Endpruefung: Bleibt von allen Kandidaten nur das gefundene Jahr
- // uebrig (andere Stufen sahen nur Kurzfilme/Serien oder denselben
- // Film) oder ist das gefundene Jahr der klare Hauptfilm, ist der
- // Titel nicht mehrdeutig - auch wenn Apple/Wikidata vorher
- // gleichnamige Kandidaten anderer Jahre gemeldet haben.
+ // Endpruefung: Kandidaten zentral zusammenfassen (derselbe Film mit
+ // Jahr +-1 und nahezu gleicher Laufzeit ist ein Kandidat, siehe
+ // kandidatenZusammenfassen). Bleibt nur ein Kandidat uebrig, ist der
+ // Titel nicht mehrdeutig - auch wenn Apple/Wikidata vorher denselben
+ // Film mit abweichendem Erscheinungsjahr gemeldet haben. Dasselbe
+ // gilt, wenn nur das gefundene Jahr uebrig bleibt oder es der klare
+ // Hauptfilm ist.
+ out.kandidaten=kandidatenZusammenfassen(out.kandidaten);
+ if(out.ambiguous&&out.kandidaten.length<=1){
+  out.ambiguous=false;
+  const k=out.kandidaten[0];
+  if(k&&!out.year){out.found=true;out.year=k.year;if(!out.runtime)out.runtime=k.runtime||null}
+  // Steht das Ergebnis auf dem spaeteren Erscheinungsjahr desselben
+  // Films (Apple US 2003 statt Premiere 2002), gilt der
+  // zusammengefasste Kandidat mit dem fruehesten Jahr und seiner
+  // Laufzeit - sonst bliebe 2003/1:54 statt 2002/1:53 stehen.
+  else if(k&&Math.abs(out.year-k.year)<=1&&
+   (!out.runtime||!k.runtime||Math.abs(out.runtime-k.runtime)<=5)){
+   out.year=k.year;if(k.runtime)out.runtime=k.runtime}}
  if(out.ambiguous&&out.year&&
     ((out.hauptfilm&&out.year===out.hauptfilmYear)||
      (out.runtime&&out.kandidaten.every(k=>k.year===out.year))))out.ambiguous=false;
