@@ -90,8 +90,21 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 }
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
 .fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none}
 dialog::backdrop{background:rgba(0,0,0,.6)}
+/* Ergebnis-Popup: Nur der Inhaltsbereich scrollt senkrecht, Ueberschrift
+   und Schliessen-Zeile bleiben stehen. Vorher scrollte der Dialog selbst
+   und die seitlich scrollbare Tabelle darin fing die Wischbewegung auf
+   dem Handy manchmal ab (besonders nach Zu-/Aufklappen eines Abschnitts),
+   sodass gar nichts mehr scrollte. Die Tabellen-Huelle darf nur
+   seitlich scrollen (overflow-y:hidden, sonst wird sie rechnerisch
+   auch ein senkrechter Scroller) und laesst senkrechtes Wischen an den
+   Inhaltsbereich durch. */
+#importDlg[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
+#importBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding-right:2px}
+#importDlg .bar{flex:none}
+.ergTabelle{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.ergAbschnitt>summary{touch-action:manipulation}
 form label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
 form input,form select{width:100%}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -194,7 +207,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 11:12</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 11:24</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1438,6 +1451,14 @@ let runtimeCancel=false,sucheLaeuft=false,sucheGeneration=0;
 // sofort, auch wenn eine Dienst-Abfrage im Hintergrund noch haengt;
 // die Generation verhindert, dass ein alter Lauf danach die Oberflaeche
 // (oder einen neu gestarteten Lauf) wieder ueberschreibt.
+// Fortschritt der Online-Suche zentral anzeigen, Warnhinweis rot
+// (Lex, 18.12.2026: „App nicht schließen!“ statt „App bitte offen lassen“).
+const sucheFortschritt=(bearbeitet,gesamt,ergaenzt)=>{
+ const rot=document.createElement('span');
+ rot.textContent='App nicht schließen!';rot.style.color='#f87171';rot.style.fontWeight='700';
+ $('ioMsg').replaceChildren(
+  document.createTextNode('Online-Suche … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' ergänzt). '),rot);
+};
 function sucheUiZuruecksetzen(text){
  sucheLaeuft=false;$('runtimeCancel').hidden=true;
  $('runtimeBtn').disabled=false;$('importBtn').disabled=false;
@@ -1484,7 +1505,7 @@ function runtimeHit(f,results){
 async function ergaenzeOnline(ohne,importIds,onProgress){
  const gen=++sucheGeneration;
  runtimeCancel=false;sucheLaeuft=true;$('runtimeCancel').hidden=false;
- $('ioMsg').textContent='Online-Suche … 0 von '+ohne.length+' (0 ergänzt). App bitte offen lassen.';
+ sucheFortschritt(0,ohne.length,0);
  if(onProgress)onProgress(0,ohne.length,0);
  $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
  const status=new Map(),duplikate=[],duplikatInfo=new Map();
@@ -1528,7 +1549,7 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
    }catch(e){if(!duplikatVerdacht(f,status,duplikatInfo))status.set(f.id,'gelb')}
    bearbeitet++;saveLocal();
    if(bearbeitet%25===0)save();
-   if(gen===sucheGeneration&&!runtimeCancel){$('ioMsg').textContent='Online-Suche … '+bearbeitet+' von '+ohne.length+' ('+ergaenzt+' ergänzt). App bitte offen lassen.';
+   if(gen===sucheGeneration&&!runtimeCancel){sucheFortschritt(bearbeitet,ohne.length,ergaenzt);
     if(onProgress)onProgress(bearbeitet,ohne.length,ergaenzt)}
   }};
  try{
@@ -1564,7 +1585,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   :'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>'+(vor?'<button data-imp-merge="'+f.id+'" style="margin-top:6px">Zusammenführen</button>':'');
   return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'};
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
- const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div style="overflow-x:auto"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
+ const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'
@@ -1575,7 +1596,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   +abschnitt('gruen','🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
  document.querySelectorAll('[data-erg]').forEach(d=>d.ontoggle=()=>{ergebnisOffen[d.dataset.erg]=d.open});
  zeigeDialog('importDlg');
- $('importDlg').scrollTop=scroll||0;
+ $('importBody').scrollTop=scroll||0;
  // Nicht alles gruen: Suche direkt aus dem Ergebnis erneut starten,
  // statt erst in die Einstellungen wechseln zu muessen.
  // Verdacht-Duplikate duerfen erneut gesucht werden (Online-Fund kann
@@ -1627,7 +1648,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
   // werden koennen; Scroll-Position und Ausgangswerte merken.
   ergebnisRueckkehr={neu,kopf,status,titel:titel||'Import-Ergebnis',importKopf,duplikatInfo,
-   scroll:$('importDlg').scrollTop,editId:f.id,vorher:{...f}};
+   scroll:$('importBody').scrollTop,editId:f.id,vorher:{...f}};
   $('importDlg').close();openDlg(f)});
 }
 $('importClose').onclick=()=>$('importDlg').close();
@@ -1669,7 +1690,7 @@ $('runtimeBtn').onclick=async()=>{
  // nachtraeglich sein Jahr bekommen.
  const ohne=db.films.filter(f=>!f.year||!f.runtime);
  if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits Jahr und Laufzeit.';return}
- if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen mehrere Minuten dauern. Gefundenes wird laufend gespeichert; abbrechen und später fortsetzen ist möglich.'))return;
+ if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit. Jetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen sehr lange dauern. Gefundenes wird laufend gespeichert; abbrechen und später fortsetzen ist möglich.'))return;
  const erg=await ergaenzeOnline(ohne,null);
  const kopf=erg.ergaenzt+' von '+ohne.length+' Filmen ergänzt'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar)':'')+'.';
  $('ioMsg').textContent=kopf;
