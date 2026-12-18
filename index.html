@@ -58,7 +58,16 @@ td.aktion{text-align:right}
 .move{color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .move svg{width:20px;height:20px;fill:currentColor}
 .move.wunsch{background:var(--rot)}.move.verfuegbar{background:var(--gelb);color:#422006}.move.gesehen{background:var(--gruen)}
-.aplus{width:20px;height:20px;accent-color:#fbbf24;vertical-align:middle;display:block;margin:auto}
+/* A+ Checkbox ueberall einheitlich (Lex, 18.12.2026): weiss wenn aus,
+   sehr hellblau mit schwarzem Haken wenn an, nicht gelb. Zentral ueber
+   die Klasse aplusBox (Liste, Aendern-Popup, Ergebnis, Einstellungen);
+   .aplus ergaenzt nur die Ausrichtung in der Tabelle. */
+.aplusBox{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:none;vertical-align:middle;background:#fff;border:1.5px solid #94a3b8;border-radius:4px;cursor:pointer;position:relative;padding:0;margin:0}
+.aplusBox:checked{background:#dbeafe;border-color:#7dd3fc}
+.aplusBox:checked::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#000;font-size:16px;font-weight:700;line-height:1}
+.aplus{vertical-align:middle;display:block;margin:auto}
+.aplusText{color:#38bdf8;font-weight:700}
+th.aplusH{color:#38bdf8}
 th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
@@ -197,7 +206,7 @@ summary{cursor:pointer;font-weight:600}
 </div>
 <label>Kategorie</label>
 <select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
-<label style="color:#fbbf24;font-weight:700"><input type="checkbox" id="fA" style="width:auto"> A+</label>
+<label class="aplusText" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fA" class="aplusBox"> A+</label>
 <div class="err" id="formErr"></div>
 <div class="bar"><button class="primary" type="submit">Speichern</button>
 <button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button>
@@ -232,11 +241,16 @@ summary{cursor:pointer;font-weight:600}
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
 <button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span><span class="ioText">Datei importieren (.json/.csv/.xlsx)</span></button>
 <button type="button" id="zipBtn"><span class="ioIcon">💾</span><span class="ioText">Programm sichern (.zip)</span></button>
+<input type="file" id="file" accept="*/*" hidden>
+</div></details>
+<details><summary>Datensuche / Prüfungen</summary>
+<div class="ioBar">
 <button id="runtimeBtn"><span class="ioIcon">🔎</span><span class="ioText">Fehlende Jahre/Laufzeiten online suchen</span></button>
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
-<input type="file" id="file" accept="*/*" hidden>
-</div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:26</span></div>
+<button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
+</div></details>
+<div class="note" id="ioMsg" style="margin:4px 2px"></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:55</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -316,7 +330,7 @@ const INFO_LABEL='Info',INFO_TOOLTIP='Detailinformationen';
 const INFO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0284c7"/><circle cx="12" cy="7.2" r="1.9" fill="#fff"/><path d="M10.2 10.2h3.6v8.3h-3.6zM8.8 18.5h6.4v1.7H8.8z" fill="#fff"/></svg>';
 // A+ wird im ganzen Programm als Checkbox dargestellt (Filmliste UND
 // Ergebnis-Popup); x ist nur die Schreibweise in Excel/CSV-Dateien.
-const aplusCheckbox=(f,attr)=>'<input type="checkbox" class="aplus" '+attr+'="'+f.id+'" '+(f.aplus?'checked':'')+' title="A+">';
+const aplusCheckbox=(f,attr)=>'<input type="checkbox" class="aplus aplusBox" '+attr+'="'+f.id+'" '+(f.aplus?'checked':'')+' title="A+">';
 const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
 const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
  if(/^\d+$/.test(s)){const n=+s;return n>0?n:null}return null};
@@ -1216,6 +1230,7 @@ function openDlg(f){
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{
+ if(duplikatRueckkehr){const sc=duplikatRueckkehr.scroll;duplikatRueckkehr=null;duplikatePopup(sc);return}
  if(!ergebnisRueckkehr)return;
  const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
  // Werte und Status frisch aus dem Bestand: geloeschte Filme fallen
@@ -1487,7 +1502,9 @@ try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
  else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
 knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
-$('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
+$('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>k==='aplus'
+ ?'<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' class="aplusBox"> <span class="aplusText">'+t+'</span></label>'
+ :'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
 document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c.dataset.anzeige]=c.checked;anzeigeSpeichern();render()});
 // Statusmeldungen (ioMsg) sind nur fuer den laufenden Vorgang aktuell:
 // Beim Oeffnen und Schliessen der Einstellungen alte Meldungen loeschen,
@@ -1521,8 +1538,8 @@ $('zipBtn').onclick=()=>{const a=document.createElement('a');
  a.href='https://github.com/Lex-Wood/filme/archive/refs/heads/main.zip';a.click()};
 // Fokus-Rest nach Klick zentral zuruecksetzen, damit kein Button
 // haengengeblieben/ausgewaehlt wirkt.
-document.querySelector('.ioBar').addEventListener('click',e=>{
- const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)});
+document.querySelectorAll('.ioBar').forEach(bar=>bar.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)}));
 
 function normFilm(o){
  const g=(...ks)=>{for(const k of ks){const normH=x=>x.toLowerCase().trim().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^a-z0-9+]/g,'');
@@ -1755,6 +1772,101 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    scroll:$('importBody').scrollTop,editId:f.id,vorher:{...f}};
   $('importDlg').close();openDlg(f)});
 }
+
+// Duplikate suchen/pruefen (Lex, 18.12.2026), Bereich "Datensuche /
+// Pruefungen": Kriterien wie bei den bisherigen Pruefungen im Programm -
+// gleicher Titel (zentrale Titel-Normalisierung titelGleich/ohneArtikel,
+// Zahlen im Titel zaehlen mit, also John Wick 1/2/3 sind verschieden)
+// plus gleiches Jahr = Duplikat. Verschiedene Jahre sind kein Duplikat.
+// Fehlt das Jahr, ist ein gleichnamiger Eintrag nur ein Verdacht.
+let duplikatRueckkehr=null;
+function duplikateFinden(){
+ const nachTitel=new Map();
+ db.films.forEach(f=>{const k=ohneArtikel(f.title);
+  if(!nachTitel.has(k))nachTitel.set(k,[]);nachTitel.get(k).push(f)});
+ const doppelt=[],verdacht=[];
+ nachTitel.forEach(liste=>{
+  const nachJahr=new Map();
+  liste.filter(f=>f.year).forEach(f=>{const k=+f.year;
+   if(!nachJahr.has(k))nachJahr.set(k,[]);nachJahr.get(k).push(f)});
+  nachJahr.forEach(g=>{if(g.length>1)doppelt.push(g)});
+  // Verdacht: Eintrag ohne Jahr neben gleichnamigem Eintrag (mit oder
+  // ohne Jahr). Kandidaten mit Jahr werden mit gezeigt, damit klar ist,
+  // womit zusammengefuehrt werden koennte.
+  const ohneJahr=liste.filter(f=>!f.year);
+  if(ohneJahr.length&&liste.length>1)verdacht.push(liste);
+ });
+ const sortG=(a,b)=>a[0].title.localeCompare(b[0].title,'de');
+ return{doppelt:doppelt.sort(sortG),verdacht:verdacht.sort(sortG)};
+}
+// Praesentation aehnlich dem Import-Ergebnis-Popup (gleiches Dialog-
+// Fenster, gleiche Tabelle, Info/Aendern/A+ je Zeile), zusaetzlich
+// Kategorie unter dem Titel und Zusammenfuehren/Loeschen je Eintrag,
+// jeweils mit Rueckfrage im App-Design. Hintergrund-Scroll-Sperre
+// gilt zentral fuer jeden Dialog (dialogScrollSperre).
+function duplikatePopup(scroll){
+ const{doppelt,verdacht}=duplikateFinden();
+ const zeile=(f,aktionen)=>'<tr><td>'+esc(f.title)
+  +'<div class="note">Kategorie: '+KAT[f.status]+'</div>'
+  +(aktionen?'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+aktionen+'</div>':'')
+  +'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')
+  +'</td><td class="aplusC">'+aplusCheckbox(f,'data-dup-aplus')
+  +'</td><td><button class="icon infoBtn" data-dup-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-dup-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>';
+ const tabelle=zeilen=>'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
+ const loeschBtn=f=>'<button type="button" data-dup-del="'+f.id+'" style="color:#f87171;font-size:14px;padding:6px 8px">Löschen</button>';
+ const mergeBtn=(f,ziel,text)=>'<button type="button" data-dup-merge="'+f.id+'|'+ziel.id+'" style="font-size:14px;padding:6px 8px">'+text+'</button>';
+ const gruppeDoppelt=g=>'<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ ('+g[0].year+') – '+g.length+' Einträge</h4>'
+  +tabelle(g.map((f,i)=>zeile(f,(i>0?mergeBtn(f,g[0],'Zusammenführen'):'')+loeschBtn(f))).join(''));
+ const gruppeVerdacht=g=>{
+  const mitJahr=g.filter(f=>f.year);
+  return '<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ – Jahr fehlt bei einem Eintrag</h4>'
+  +'<p class="note">Möglicherweise derselbe Film. Bitte prüfen: Ist es derselbe Film, zusammenführen oder den doppelten Eintrag löschen; ist es ein anderer Film, Jahr von Hand eintragen (✎).</p>'
+  +tabelle(g.map(f=>zeile(f,(!f.year
+     ?(mitJahr.length?mitJahr.map(z=>mergeBtn(f,z,'Zusammenführen mit ('+z.year+')')).join('')
+       :mergeBtn(f,g.find(x=>x.id!==f.id),'Zusammenführen'))
+     :'')+loeschBtn(f))).join(''))};
+ const abschnitt=(icon,t,gruppen,fn)=>gruppen.length
+  ?'<details class="ergAbschnitt" open><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+gruppen.length+')</summary>'
+   +gruppen.map(fn).join('')+'</details>':'';
+ $('importDlgTitle').textContent='Duplikate suchen/prüfen';
+ $('importBody').innerHTML=(!doppelt.length&&!verdacht.length)
+  ?'<p>Keine Duplikate gefunden.</p>'
+  :'<p>'+doppelt.length+' doppelte '+(doppelt.length===1?'Gruppe':'Gruppen')
+   +(verdacht.length?', '+verdacht.length+' mögliche '+(verdacht.length===1?'Gruppe':'Gruppen')+' mit fehlendem Jahr':'')+'.</p>'
+   +abschnitt('🟠','Doppelte Einträge (gleicher Titel + gleiches Jahr)',doppelt,gruppeDoppelt)
+   +abschnitt('🟡','Mögliche Duplikate (Jahr fehlt)',verdacht,gruppeVerdacht);
+ $('ergebnisSuche').hidden=true;$('importClose').disabled=false;
+ zeigeDialog('importDlg');
+ $('importBody').scrollTop=scroll||0;
+ document.querySelectorAll('[data-dup-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.dupDetail)));
+ document.querySelectorAll('[data-dup-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>String(x.id)===c.dataset.dupAplus);if(f){f.aplus=c.checked;save();render()}});
+ document.querySelectorAll('[data-dup-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.dupEdit);
+  if(!f)return;duplikatRueckkehr={scroll:$('importBody').scrollTop};
+  $('importDlg').close();openDlg(f)});
+ // Rueckfrage nicht ueber dem offenen Ergebnis-Dialog zeigen (auf dem
+ // Handy nicht sichtbar, wie beim Zusammenfuehren im Import-Ergebnis):
+ // Popup vorher schliessen, danach frisch geprueft neu zeigen.
+ document.querySelectorAll('[data-dup-merge]').forEach(b=>b.onclick=async()=>{
+  const[fId,zielId]=b.dataset.dupMerge.split('|');
+  const f=db.films.find(x=>String(x.id)===fId),ziel=db.films.find(x=>String(x.id)===zielId);
+  const sc=$('importBody').scrollTop;$('importDlg').close();
+  if(!f||!ziel){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil ein Film nicht gefunden wurde.');duplikatePopup(sc);return}
+  if(!await frage('„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' mit dem Eintrag in „'+KAT[ziel.status]+'“ ('+ziel.year+') zusammenführen? Fehlende Laufzeit/A+ werden beim vorhandenen Film ergänzt und dieser doppelte Eintrag wird entfernt.')){
+   duplikatePopup(sc);return}
+  if(!ziel.runtime)ziel.runtime=f.runtime||null;
+  if(f.aplus)ziel.aplus=true;
+  db.films=db.films.filter(x=>x.id!==f.id);save();render();duplikatePopup(sc);
+ });
+ document.querySelectorAll('[data-dup-del]').forEach(b=>b.onclick=async()=>{
+  const f=db.films.find(x=>String(x.id)===b.dataset.dupDel);
+  const sc=$('importBody').scrollTop;$('importDlg').close();
+  if(!f){duplikatePopup(sc);return}
+  if(!await frage('Doppelten Eintrag löschen?\n\n„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' in „'+KAT[f.status]+'“ wird entfernt.')){
+   duplikatePopup(sc);return}
+  db.films=db.films.filter(x=>x.id!==f.id);save();render();duplikatePopup(sc);
+ });
+}
+$('duplikateBtn').onclick=()=>duplikatePopup(0);
 $('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
