@@ -12,9 +12,25 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
 #kopf{position:sticky;transform:translateZ(0);top:0;z-index:10;background:var(--bg);padding-top:2px;padding-bottom:2px;border-bottom:1px solid var(--line)}
 #kopf header{transition:padding .2s}
-@media (orientation:landscape) and (max-height:500px){#kopf.mini header{display:none}}
-header{max-width:980px;margin:auto;padding:4px 16px 4px;display:flex;align-items:center;gap:10px;overflow:hidden;max-height:90px}
-h1{margin:0;font-size:24px}
+@media (orientation:landscape) and (max-height:500px){#kopf.mini header,#kopf.mini #dbxWarn{display:none}}
+header{padding:4px 12px;display:flex;align-items:center;gap:8px}
+h1{margin:0;font-size:24px;flex:none}
+.kopfInnen{max-width:980px;margin:auto;position:relative}
+.tabsWrap{padding:0 12px}
+#q{flex:1 1 auto;min-width:0;padding:8px 10px}
+.kopfBtn{flex:0 0 auto;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.kopfBtn svg{width:20px;height:20px;fill:currentColor;flex:none}
+.kopfBtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+#filterBtn.aktiv{color:var(--accent);border-color:var(--accent);font-weight:700;width:auto;padding:0 8px}
+#filterJahr{font-size:13px}
+#dbxWarn{color:#f87171;font-weight:700;font-size:14px;padding:2px 16px 6px}
+.kopfLeiste{position:absolute;left:12px;right:12px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.leisteOptionen{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (min-width:641px){#sortLeiste .leisteOptionen{grid-template-columns:repeat(4,1fr)}}
+#filterLeiste .leisteOptionen{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:50vh;overflow:auto}
+.leisteOptionen button{padding:10px 8px;text-align:center;white-space:nowrap}
+.leisteOptionen button.aktiv{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:700}
+@media (max-width:480px){h1{font-size:21px}header{gap:6px;padding:4px 10px}.kopfBtn{width:38px;height:38px}}
 main{max-width:980px;margin:auto;padding:8px 12px 90px}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
 .tab{border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px 4px;font-size:15px;font-weight:700;cursor:pointer;opacity:.45}
@@ -117,15 +133,16 @@ summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<div id="kopf"><header><h1>Filme</h1><span id="dbxWarn" style="color:#f87171;font-weight:700;font-size:14px;flex:1" hidden>Keine Dropbox Verbindung! In den Einstellungen verbinden.</span><button id="settingsBtn" style="margin-left:auto" title="Einstellungen" aria-label="Einstellungen">⚙</button></header><div style="max-width:980px;margin:auto;padding:0 12px"><div class="tabs" id="tabs"></div></div></div>
+<div id="kopf"><div class="kopfInnen">
+<header><h1>Filme</h1><input type="search" id="q" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><button id="sortBtn" class="kopfBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button id="filterBtn" class="kopfBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg><span id="filterJahr" hidden></span></button><button id="settingsBtn" class="kopfBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
+<div id="dbxWarn" hidden>Keine Dropbox Verbindung! In den Einstellungen verbinden.</div>
+<div id="sortLeiste" class="kopfLeiste" hidden><div class="leisteOptionen">
+<button data-sort="title" data-asc="1">Filmtitel ↑</button><button data-sort="title" data-asc="0">Filmtitel ↓</button><button data-sort="year" data-asc="1">Jahr ↑</button><button data-sort="year" data-asc="0">Jahr ↓</button>
+</div></div>
+<div id="filterLeiste" class="kopfLeiste" hidden><div class="leisteOptionen" id="filterOptionen"></div></div>
+<div class="tabsWrap"><div class="tabs" id="tabs"></div></div>
+</div></div>
 <main>
-<div class="bar">
-<input type="search" id="q" placeholder="Nach Filmtitel suchen">
-<select id="fYear" title="Filter Jahr"><option value="">Jahr: alle</option></select>
-<select id="sort" title="Sortierung">
-<option value="title">Sortieren: Filmtitel</option><option value="year">Sortieren: Jahr</option></select>
-<button id="dir" title="Aufsteigend/absteigend">↑</button>
-</div>
 <div id="list"></div>
 </main>
 <dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre/Laufzeiten online suchen</button></div></dialog>
@@ -149,7 +166,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 18.12.2026 – 06:40</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 18.12.2026 – 06:58</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -198,8 +215,10 @@ let tab=localStorage.getItem('filme-tab')||'verfuegbar', asc=true, editId=null;
 // geoeffnete Rubrik), zentral in render() gespeichert.
 const ansicht=(()=>{try{return JSON.parse(localStorage.getItem('filme-ansicht'))||{}}catch(e){return{}}})();
 asc=ansicht.asc!==false;
+let sortierung=ansicht.sort==='year'?'year':'title';
+let filterJahr=ansicht.fYear?String(ansicht.fYear):'';
 const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
- {q:$('q').value,fYear:$('fYear').value,sort:$('sort').value,asc}));
+ {q:$('q').value,fYear:filterJahr,sort:sortierung,asc}));
 // Anzeige-Auswahl zentral und geraetebezogen (nicht in Dropbox):
 // Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
 // Aendern-Button, die immer erscheinen.
@@ -934,7 +953,7 @@ const scrollPos={};
 // Kategorie merken, letzte Kategorie speichern, aktive Markierung in render().
 function kategorieWechseln(ziel){
  if(!KAT[ziel]||ziel===tab)return;
- scrollPos[tab]=scrollY;tab=ziel;localStorage.setItem('filme-tab',tab);render();scrollTo(0,scrollPos[tab]||0);
+ leisteSchliessen();scrollPos[tab]=scrollY;tab=ziel;localStorage.setItem('filme-tab',tab);render();scrollTo(0,scrollPos[tab]||0);
 }
 // Wischgeste (Lex, 18.12.2026): links wischen = linkere Kategorie,
 // rechts wischen = rechtere Kategorie, kein Umschlagen an den Enden.
@@ -950,7 +969,7 @@ addEventListener('touchstart',e=>{
  wischStart=null;
  if(e.touches.length!==1||document.querySelector('dialog[open]'))return;
  const t=e.target;
- if(t.closest('a,input:not([type=checkbox]):not([type=radio]),select,textarea,[contenteditable],dialog'))return;
+ if(t.closest('a,input:not([type=checkbox]):not([type=radio]),select,textarea,[contenteditable],dialog,.kopfLeiste'))return;
  for(let el=t;el&&el!==document.body;el=el.parentElement){
   const ox=getComputedStyle(el).overflowX;
   if((ox==='auto'||ox==='scroll')&&el.scrollWidth>el.clientWidth+1)return;
@@ -975,23 +994,53 @@ addEventListener('click',e=>{
  if(Date.now()<wischKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
 },true);
 addEventListener('touchcancel',()=>wischStart=null,{passive:true});
-addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140)k.classList.add('mini');else if(scrollY<40)k.classList.remove('mini')},{passive:true});
+addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140){k.classList.add('mini');leisteSchliessen()}else if(scrollY<40)k.classList.remove('mini')},{passive:true});
+// Sortier-/Filter-Leisten unter dem Header (Lex, 18.12.2026): kein
+// Dialog, kein OK - ein Tipp uebernimmt sofort und schliesst. Nur eine
+// Leiste offen; Schliessen auch per Knopf, Tipp daneben oder Esc.
+let offeneLeiste=null;
+function leisteSchliessen(){
+ offeneLeiste=null;
+ $('sortLeiste').hidden=true;$('filterLeiste').hidden=true;
+ $('sortBtn').setAttribute('aria-expanded','false');
+ $('filterBtn').setAttribute('aria-expanded','false');
+}
+function leisteZeigen(name){
+ if(offeneLeiste===name){leisteSchliessen();return}
+ offeneLeiste=name;
+ const warn=$('dbxWarn');
+ const oben=document.querySelector('#kopf header').offsetHeight+(warn.hidden?0:warn.offsetHeight)+2;
+ $('sortLeiste').style.top=oben+'px';$('filterLeiste').style.top=oben+'px';
+ $('sortLeiste').hidden=name!=='sort';$('filterLeiste').hidden=name!=='filter';
+ $('sortBtn').setAttribute('aria-expanded',name==='sort'?'true':'false');
+ $('filterBtn').setAttribute('aria-expanded',name==='filter'?'true':'false');
+ kopfAktualisieren();
+}
+function kopfAktualisieren(){
+ $('filterBtn').classList.toggle('aktiv',!!filterJahr);
+ $('filterJahr').hidden=!filterJahr;$('filterJahr').textContent=filterJahr;
+ document.querySelectorAll('[data-sort]').forEach(b=>
+  b.classList.toggle('aktiv',b.dataset.sort===sortierung&&(b.dataset.asc==='1')===asc));
+}
+function suchPlatzhalter(){$('q').placeholder=innerWidth<=480?'Suchen':'Nach Filmtitel suchen'}
+addEventListener('resize',suchPlatzhalter);
 function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
- // Gespeichertes Jahr nur beim ersten Aufbau verwenden, danach zaehlt
- // allein die Auswahl - sonst liesse sich "Jahr: alle" nie waehlen.
- const curY=ansicht.fYear!==undefined?ansicht.fYear:$('fYear').value;
- delete ansicht.fYear;
- $('fYear').innerHTML='<option value="">Jahr: alle</option>'+years.map(y=>`<option ${String(y)===curY?'selected':''}>${y}</option>`).join('');
- if(curY&&!years.map(String).includes(String(curY)))$('fYear').value='';
+ if(filterJahr&&years.length&&!years.map(String).includes(filterJahr))filterJahr='';
+ $('filterOptionen').innerHTML=
+  `<button data-jahr="" class="${filterJahr?'':'aktiv'}">Alle Jahre</button>`+
+  years.map(y=>`<button data-jahr="${y}" class="${String(y)===filterJahr?'aktiv':''}">${y}</button>`).join('');
+ document.querySelectorAll('[data-jahr]').forEach(b=>b.onclick=()=>{
+  filterJahr=b.dataset.jahr;leisteSchliessen();render()});
+ kopfAktualisieren();
  ansichtSpeichern();
- const q=$('q').value.toLowerCase(),fy=$('fYear').value;
+ const q=$('q').value.toLowerCase(),fy=filterJahr;
  let list=db.films.filter(f=>f.status===tab)
   .filter(f=>!q||f.title.toLowerCase().includes(q))
   .filter(f=>!fy||String(f.year)===fy)
   ;
  const byTitle=(a,b)=>a.title.localeCompare(b.title,'de'), byYear=(a,b)=>(a.year||0)-(b.year||0);
- list.sort($('sort').value==='year'
+ list.sort(sortierung==='year'
    ?(a,b)=>(byYear(a,b)*(asc?1:-1))||byTitle(a,b)
    :(a,b)=>(byTitle(a,b)*(asc?1:-1))||byYear(a,b));
  const gefiltert=q||fy;
@@ -1021,8 +1070,14 @@ function render(){
  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.detail)));
  document.querySelectorAll('[data-aplus]').forEach(c=>c.onchange=()=>{db.films.find(f=>f.id===c.dataset.aplus).aplus=c.checked;save();render()});
 }
-['q','fYear','sort'].forEach(id=>$(id).addEventListener('input',render));
-$('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
+$('q').addEventListener('input',render);
+$('sortBtn').onclick=()=>leisteZeigen('sort');
+$('filterBtn').onclick=()=>leisteZeigen('filter');
+document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{
+ sortierung=b.dataset.sort;asc=b.dataset.asc==='1';leisteSchliessen();render()});
+document.addEventListener('click',e=>{
+ if(offeneLeiste&&!e.target.closest('.kopfLeiste,#sortBtn,#filterBtn'))leisteSchliessen()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()});
 
 const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche'};
 // Zentrale Laufzeit-Fehlermeldung: Sobald der Wert gueltig (oder leer)
@@ -1804,8 +1859,7 @@ async function datenUebernahme(){
  $('dlgTitle').textContent='Film übernehmen';
 }
 
-$('q').value=ansicht.q||'';$('sort').value=ansicht.sort==='year'?'year':'title';
-$('dir').textContent=asc?'↑':'↓';
+$('q').value=ansicht.q||'';suchPlatzhalter();
 saveLocal();render();dbxInit().then(datenUebernahme).catch(datenUebernahme);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let neuGeladen=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!neuGeladen){neuGeladen=true;location.reload()}})}
 </script>
