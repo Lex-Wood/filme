@@ -101,10 +101,27 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    auch ein senkrechter Scroller) und laesst senkrechtes Wischen an den
    Inhaltsbereich durch. */
 #importDlg[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
+#importBody:focus{outline:none}
 #importBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding-right:2px}
 #importDlg .bar{flex:none}
 .ergTabelle{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .ergAbschnitt>summary{touch-action:manipulation}
+/* Ergebnis-Tabelle im Handy-Hochformat auf Bildschirmbreite passen
+   (Lex, 18.12.2026): Filmtitel flexibel schmaler mit Umbruch, Jahr
+   vollstaendig sichtbar, Laufzeit/A+/Info/Aendern ohne seitliches
+   Scrollen, Ueberschriften vollstaendig. */
+@media (max-width:640px) and (orientation:portrait){
+ .ergebnis{min-width:0}
+ .ergebnis th,.ergebnis td{padding:7px 3px}
+ .ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:40%}
+ .ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:13%}
+ .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:17%}
+ .ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:9%}
+ .ergebnis th:nth-child(5),.ergebnis td:nth-child(5){width:21%;white-space:nowrap;text-align:right}
+ .ergebnis .icon{width:28px;height:28px}
+ .ergebnis td:last-child button{padding:4px 5px}
+ .ergebnis .infoBtn svg{width:22px;height:22px}
+}
 form label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
 form input,form select{width:100%}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -207,7 +224,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 11:24</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 11:26</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
