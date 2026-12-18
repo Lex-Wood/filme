@@ -166,7 +166,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 18.12.2026 – 06:58</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -194,7 +194,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar"><button id="settingsClose" class="primary">Fertig</button></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 10:55</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -601,7 +601,13 @@ async function jwKandidaten(slugs,title,altTitle,year){
 let frageKette=Promise.resolve();
 function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
  const lauf=()=>new Promise(res=>{
-  $('frageText').textContent=text;
+  // „ACHTUNG:“ am Anfang zentral rot hervorheben (Import-Rueckfragen),
+  // der Rest bleibt in normaler Textfarbe.
+  if(text.startsWith('ACHTUNG:')){
+   const rot=document.createElement('span');
+   rot.textContent='ACHTUNG:';rot.style.color='#f87171';rot.style.fontWeight='700';
+   $('frageText').replaceChildren(rot,document.createTextNode(text.slice(8)));
+  }else $('frageText').textContent=text;
   $('frageNein').style.display=mitAbbrechen?'':'none';
   $('frageJa').textContent=jaText;
   $('frageExtra').style.display=extraText?'':'none';
@@ -1597,8 +1603,13 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
 }
 $('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
+ const filme=rows.map(normFilm).filter(Boolean);
+ // Vorgelagerte Rueckfrage wie bei der Wiederherstellung, nur
+ // Hinzufuegen statt Ueberschreiben (Lex, 18.12.2026).
+ if(!await frage('ACHTUNG: Filme werden hinzugefügt!\n\nDie Datei enthält '+filme.length+' Filme. Fortfahren?')){
+  $('ioMsg').textContent='Import abgebrochen – nichts geändert.';return}
  let added=0,skipped=0;let neu=[];
- rows.map(normFilm).filter(Boolean).forEach(f=>{
+ filme.forEach(f=>{
   if(f.year&&dup(f.title,f.year,null))skipped++;else{db.films.push(f);neu.push(f);added++}});
  save();render();
  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.');
@@ -1663,7 +1674,7 @@ $('file').onchange=async e=>{
  try{
   if(/\.json$/i.test(file.name)){const j=JSON.parse(await dateiText(file));
    if(Array.isArray(j.films)){
-    if(db.films.length&&!await frage('Wiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
+    if(db.films.length&&!await frage('ACHTUNG: Filme werden überschrieben!\n\nWiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
     else{db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
      year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
