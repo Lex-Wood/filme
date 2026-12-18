@@ -202,27 +202,27 @@ summary{cursor:pointer;font-weight:600}
 </form></dialog>
 
 <dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2>
-<details open><summary>Anzeige</summary>
+<details><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
-<details open><summary>Funktionen</summary>
-<details open><summary style="font-size:.92em;font-weight:600">Informationen</summary>
+<details><summary>Funktionen</summary>
+<details><summary style="font-size:.92em;font-weight:600">Informationen</summary>
 <p class="note">Welche App/Website öffnet sich beim Tippen auf das Info-Zeichen?</p>
 <select id="detailApp" style="width:100%">
 <option value="justwatch">JustWatch</option>
 <option value="imdb">IMDb</option>
 </select></details>
-<details open><summary style="font-size:.92em;font-weight:600">Verschieben</summary>
+<details><summary style="font-size:.92em;font-weight:600">Verschieben</summary>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="verschiebenBestaetigung" style="width:auto"> Bestätigung beim Verschieben von Filmen</label>
 </details></details>
-<details open><summary>Dropbox-Synchronisation</summary>
+<details><summary>Dropbox-Synchronisation</summary>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung sichern/prüfen</label>
 <div class="bar"><button id="dbxConnect">Mit Dropbox verbinden</button>
 <button id="dbxSync">Jetzt synchronisieren</button>
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
-<details open><summary>Import / Export / Sicherung</summary>
+<details><summary>Import / Export / Sicherung</summary>
 <details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie landet der Film in „Gesehen“; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
@@ -233,7 +233,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:16</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:24</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -271,9 +271,10 @@ const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','Info'],[
 const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
  try{Object.assign(d,JSON.parse(localStorage.getItem('filme-anzeige'))||{})}catch(e){} return d})();
 const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
-// Bestaetigung beim Verschieben (Lex, 18.12.2026): pro Geraet, Standard
-// aus = bisheriges sofortiges Verschieben. Zentral fuer beide Pfeile.
-let verschiebenBestaetigung=localStorage.getItem('filme-verschieben-bestaetigung')==='1';
+// Bestaetigung beim Verschieben (Lex, 18.12.2026): pro Geraet, bei
+// Erstinstallation standardmaessig angehakt; nur ein ausdruecklich
+// gespeichertes '0' schaltet sie aus. Zentral fuer beide Pfeile.
+let verschiebenBestaetigung=localStorage.getItem('filme-verschieben-bestaetigung')!=='0';
 async function filmVerschieben(id,st){
  const f=db.films.find(x=>x.id===id);if(!f||f.status===st)return;
  if(verschiebenBestaetigung&&!await frage('Verschieben nach '+KAT[st]))return;
@@ -1860,7 +1861,7 @@ let dbxFehler=false;
 const dbxFehlerMelden=()=>{dbxFehler=true;dbxWarnung()};
 const dbxErfolgMelden=()=>{dbxFehler=false;dbxWarnung()};
 const dbxWarnung=()=>{
- const sichern=localStorage.getItem('filme-dropbox-sichern')==='1';
+ const sichern=localStorage.getItem('filme-dropbox-sichern')!=='0'; // Erstinstallation: angehakt, nur gespeichertes '0' aus
  const verbunden=!!dbxStore().refreshToken&&!dbxFehler;
  const el=$('dbxWarn');if(el)el.hidden=!(sichern&&!verbunden);
  const cb=$('dbxSichern');if(cb)cb.checked=sichern;
