@@ -224,7 +224,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 </div><div class="note" id="ioMsg"></div></details>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 11:26</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 11:29</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -241,6 +241,11 @@ const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
 const aplusGesetzt=v=>/^(1|true|ja|x|✓)$/i.test(String(v??'').trim());
 const aplusText=f=>f.aplus?'x':'';
 let tab=localStorage.getItem('filme-tab')||'verfuegbar', asc=true, editId=null;
+// Online-Fund des offenen Aendern-Dialogs (nur wenn Jahr UND Laufzeit
+// online gefunden und in die Felder uebernommen wurden) und die beim
+// Speichern daraus folgende Ergebnis-Einstufung "gruen". Rein manuell
+// vervollstaendigt bleibt dagegen "ungeprueft" (blau).
+let dialogOnlineFund=null, ergebnisOnlineGeprueft=null;
 // Sortierung und Filter fuer den naechsten Aufruf merken (wie die letzte
 // geoeffnete Rubrik), zentral in render() gespeichert.
 const ansicht=(()=>{try{return JSON.parse(localStorage.getItem('filme-ansicht'))||{}}catch(e){return{}}})();
@@ -1141,6 +1146,7 @@ const laufzeitFehlerPruefen=()=>{const rt=$('fRuntimeIn').value.trim();
 $('fRuntimeIn').addEventListener('input',laufzeitFehlerPruefen);
 function openDlg(f){
  lookupAltText();
+ dialogOnlineFund=null;ergebnisOnlineGeprueft=null;
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
  $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
@@ -1155,19 +1161,22 @@ $('dlg').addEventListener('close',()=>{
  const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
  // Werte und Status frisch aus dem Bestand: geloeschte Filme fallen
  // aus der Liste. Nur der bearbeitete Film wird neu eingestuft, und
- // zwar in beide Richtungen: Von Hand vervollstaendigt (Jahr+Laufzeit)
- // = ungeprueft, denn 'gruen' heisst korrekt online gefunden; nach
- // einer Aenderung unvollstaendig (z. B. Laufzeit geloescht oder nur
- // Jahr von Hand eingetragen) = gelb. Abbrechen ohne Aenderung
- // laesst die bisherige Einstufung (rot/gelb/ungeprueft/gruen)
- // unveraendert.
+ // zwar in beide Richtungen: Im Dialog online gefunden (Jahr UND
+ // Laufzeit, unveraendert gespeichert) = gruen, denn der Film wurde
+ // geprueft; von Hand vervollstaendigt = ungeprueft (blau); nach
+ // einer Kern-Aenderung unvollstaendig (z. B. Laufzeit geloescht)
+ // = gelb. Abbrechen ohne Aenderung und reine A+/Kategorie-Aenderungen
+ // lassen die bisherige Einstufung unveraendert.
  const neu=r.neu.map(f=>db.films.find(x=>x.id===f.id)).filter(Boolean);
  const bearbeitet=neu.find(f=>f.id===r.editId);
  if(bearbeitet){
-  const geaendert=['title','year','runtime','aplus','status'].some(k=>bearbeitet[k]!==r.vorher[k]);
-  if(geaendert&&bearbeitet.year&&bearbeitet.runtime)r.status.set(bearbeitet.id,'ungeprueft');
-  else if(geaendert)r.status.set(bearbeitet.id,'gelb');
+  const kernGeaendert=['title','year','runtime'].some(k=>bearbeitet[k]!==r.vorher[k]);
+  if(ergebnisOnlineGeprueft===bearbeitet.id&&bearbeitet.year&&bearbeitet.runtime)
+   r.status.set(bearbeitet.id,'gruen');
+  else if(kernGeaendert&&bearbeitet.year&&bearbeitet.runtime)r.status.set(bearbeitet.id,'ungeprueft');
+  else if(kernGeaendert)r.status.set(bearbeitet.id,'gelb');
  }
+ ergebnisOnlineGeprueft=null;
  const kopf=r.importKopf?importKopfText(r.importKopf.added-(r.neu.length-neu.length),r.importKopf.skipped):r.kopf;
  ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo);
 });
@@ -1182,6 +1191,10 @@ $('form').addEventListener('submit',e=>{
  if(d){$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[d.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
  const f={id:editId||('f'+Date.now()),title,year,runtime:parseR($('fRuntimeIn').value),
           aplus:$('fA').checked,status:$('fStatus').value};
+ // Gruen nur, wenn die gespeicherten Werte exakt der Online-Fund sind;
+ // danach von Hand geaenderte Werte zaehlen wieder als ungeprueft.
+ ergebnisOnlineGeprueft=(editId&&dialogOnlineFund&&titelGleich(title,dialogOnlineFund.title)&&
+  year===dialogOnlineFund.year&&f.runtime===dialogOnlineFund.runtime)?editId:null;
  if(editId)db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
  tab=f.status;localStorage.setItem('filme-tab',tab);save();$('dlg').close();render();
 });
@@ -1384,6 +1397,13 @@ $('lookup').onclick=async()=>{
    $('lookupMsg').textContent='Alte Werte behalten.';return}
   if(foundY)$('fYearIn').value=foundY;
   if(foundR){$('fRuntimeIn').value=foundR;laufzeitFehlerPruefen()}
+  // Vollstaendiger Online-Fund merken (fuer die Gruen-Einstufung im
+  // Ergebnis). Teilfund (nur Jahr oder nur Laufzeit) loescht einen
+  // frueheren Fund, wenn die Felder nicht mehr zu ihm passen.
+  if(foundY&&foundR)dialogOnlineFund={title:t,year:+foundY,runtime:m.runtime};
+  else if(dialogOnlineFund&&!(titelGleich(t,dialogOnlineFund.title)&&
+   +$('fYearIn').value===dialogOnlineFund.year&&parseR($('fRuntimeIn').value)===dialogOnlineFund.runtime))
+   dialogOnlineFund=null;
   $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+(m.ambiguous&&!(foundY&&foundR)?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
   lookupAltText();
  }catch(e){$('lookupMsg').textContent=fehlerText(e,'Online-Suche fehlgeschlagen.')}
