@@ -250,7 +250,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 14:55</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 18.12.2026 – 15:11</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1777,25 +1777,60 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
 // Pruefungen": Kriterien wie bei den bisherigen Pruefungen im Programm -
 // gleicher Titel (zentrale Titel-Normalisierung titelGleich/ohneArtikel,
 // Zahlen im Titel zaehlen mit, also John Wick 1/2/3 sind verschieden)
-// plus gleiches Jahr = Duplikat. Verschiedene Jahre sind kein Duplikat.
-// Fehlt das Jahr, ist ein gleichnamiger Eintrag nur ein Verdacht.
+// plus gleiches Jahr = Duplikat. Verdacht (wie bei der Zusammenfassung
+// der Online-Kandidaten, kandidatenZusammenfassen): gleicher Titel mit
+// Jahr +-1 und gleicher/nahe Laufzeit (<=5 Min.) ist moeglicherweise
+// derselbe Film mit abweichendem Erscheinungsjahr (Premiere/Kinostart
+// in anderem Land) - Ketten wie 2022/2023/2024 bilden eine Gruppe.
+// Jahre weiter auseinander oder deutlich andere Laufzeit sind kein
+// Duplikat (Dune 1984/2021). Fehlt das Jahr, ist ein gleichnamiger
+// Eintrag ebenfalls nur ein Verdacht.
 let duplikatRueckkehr=null;
+// Verdacht-Gruppen dieser Popup-Sitzung merken: Wird bei einer Kette
+// (2022/2023/2024) das mittlere Glied zusammengefuehrt, sind die
+// restlichen Jahre 2 auseinander und faenden sich sonst nicht mehr -
+// als Gruppe erkannt bleiben sie aber verdaechtig, bis das Popup
+// geschlossen und frisch geoeffnet wird.
+let duplikatGemerkt=[];
 function duplikateFinden(){
  const nachTitel=new Map();
  db.films.forEach(f=>{const k=ohneArtikel(f.title);
   if(!nachTitel.has(k))nachTitel.set(k,[]);nachTitel.get(k).push(f)});
  const doppelt=[],verdacht=[];
+ // Verdacht-Kante zwischen zwei gleichnamigen Eintraegen: Jahr fehlt
+ // bei einem, oder Jahre um 1 auseinander bei fast gleicher Laufzeit.
+ const verdachtKante=(a,b)=>(!a.year||!b.year)
+  ||(Math.abs(+a.year-+b.year)===1&&a.runtime&&b.runtime
+     &&Math.abs(a.runtime-b.runtime)<=5);
  nachTitel.forEach(liste=>{
   const nachJahr=new Map();
   liste.filter(f=>f.year).forEach(f=>{const k=+f.year;
    if(!nachJahr.has(k))nachJahr.set(k,[]);nachJahr.get(k).push(f)});
   nachJahr.forEach(g=>{if(g.length>1)doppelt.push(g)});
-  // Verdacht: Eintrag ohne Jahr neben gleichnamigem Eintrag (mit oder
-  // ohne Jahr). Kandidaten mit Jahr werden mit gezeigt, damit klar ist,
-  // womit zusammengefuehrt werden koennte.
-  const ohneJahr=liste.filter(f=>!f.year);
-  if(ohneJahr.length&&liste.length>1)verdacht.push(liste);
+  // Verdacht-Gruppen als zusammenhaengende Ketten ueber Verdacht-
+  // Kanten (2022-2023-2024 = eine Gruppe). Reine Gleichjahr-Duplikate
+  // haben keine Verdacht-Kante und stehen nur oben bei "doppelt".
+  const rest=new Set(liste);
+  liste.forEach(start=>{
+   if(!rest.has(start))return;
+   const gruppe=[],stapel=[start];rest.delete(start);
+   while(stapel.length){const f=stapel.pop();gruppe.push(f);
+    [...rest].forEach(x=>{if(verdachtKante(f,x)){rest.delete(x);stapel.push(x)}})}
+   if(gruppe.length>1)verdacht.push(gruppe.sort((a,b)=>
+    (+a.year||9999)-(+b.year||9999)));
+  });
  });
+ // Gemerkte Gruppen dieser Sitzung wieder einmischen (siehe oben).
+ duplikatGemerkt.forEach(ids=>{
+  const rest=ids.map(id=>db.films.find(f=>f.id===id)).filter(Boolean);
+  if(rest.length<2)return;
+  const drin=new Set(rest.map(f=>f.id));
+  for(let i=verdacht.length-1;i>=0;i--)
+   if(verdacht[i].some(f=>drin.has(f.id))){
+    verdacht[i].forEach(f=>{if(!drin.has(f.id)){drin.add(f.id);rest.push(f)}});
+    verdacht.splice(i,1)}
+  verdacht.push(rest.sort((a,b)=>(+a.year||9999)-(+b.year||9999)))});
+ duplikatGemerkt=verdacht.map(g=>g.map(f=>f.id));
  const sortG=(a,b)=>a[0].title.localeCompare(b[0].title,'de');
  return{doppelt:doppelt.sort(sortG),verdacht:verdacht.sort(sortG)};
 }
@@ -1819,12 +1854,21 @@ function duplikatePopup(scroll){
   +tabelle(g.map((f,i)=>zeile(f,(i>0?mergeBtn(f,g[0],'Zusammenführen'):'')+loeschBtn(f))).join(''));
  const gruppeVerdacht=g=>{
   const mitJahr=g.filter(f=>f.year);
-  return '<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ – Jahr fehlt bei einem Eintrag</h4>'
-  +'<p class="note">Möglicherweise derselbe Film. Bitte prüfen: Ist es derselbe Film, zusammenführen oder den doppelten Eintrag löschen; ist es ein anderer Film, Jahr von Hand eintragen (✎).</p>'
-  +tabelle(g.map(f=>zeile(f,(!f.year
-     ?(mitJahr.length?mitJahr.map(z=>mergeBtn(f,z,'Zusammenführen mit ('+z.year+')')).join('')
-       :mergeBtn(f,g.find(x=>x.id!==f.id),'Zusammenführen'))
-     :'')+loeschBtn(f))).join(''))};
+  const ohneJahr=g.some(f=>!f.year);
+  // Zusammengefuehrt wird auf den Eintrag mit dem fruehesten Jahr
+  // (wie bei den Online-Kandidaten); ein Eintrag ohne Jahr darf bei
+  // mehreren Jahren waehlen, womit er zusammengefuehrt wird.
+  const ziel=mitJahr.length?mitJahr.reduce((a,b)=>+a.year<=+b.year?a:b):g[0];
+  return '<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ – '
+  +(ohneJahr?'Jahr fehlt bei einem Eintrag':'Jahre um 1 auseinander, Laufzeit fast gleich')+'</h4>'
+  +'<p class="note">Möglicherweise derselbe Film'
+  +(ohneJahr?'':' mit abweichendem Erscheinungsjahr')
+  +'. Bitte prüfen: Ist es derselbe Film, zusammenführen oder den doppelten Eintrag löschen; ist es ein anderer Film, '
+  +(ohneJahr?'Jahr von Hand eintragen (✎)':'Einträge stehen lassen')+'.</p>'
+  +tabelle(g.map(f=>zeile(f,(f.id===ziel.id?''
+     :(!f.year&&mitJahr.length>1
+       ?mitJahr.map(z=>mergeBtn(f,z,'Zusammenführen mit ('+z.year+')')).join('')
+       :mergeBtn(f,ziel,'Zusammenführen')))+loeschBtn(f))).join(''))};
  const abschnitt=(icon,t,gruppen,fn)=>gruppen.length
   ?'<details class="ergAbschnitt" open><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+gruppen.length+')</summary>'
    +gruppen.map(fn).join('')+'</details>':'';
@@ -1832,9 +1876,9 @@ function duplikatePopup(scroll){
  $('importBody').innerHTML=(!doppelt.length&&!verdacht.length)
   ?'<p>Keine Duplikate gefunden.</p>'
   :'<p>'+doppelt.length+' doppelte '+(doppelt.length===1?'Gruppe':'Gruppen')
-   +(verdacht.length?', '+verdacht.length+' mögliche '+(verdacht.length===1?'Gruppe':'Gruppen')+' mit fehlendem Jahr':'')+'.</p>'
+   +(verdacht.length?', '+verdacht.length+' mögliche '+(verdacht.length===1?'Gruppe':'Gruppen'):'')+'.</p>'
    +abschnitt('🟠','Doppelte Einträge (gleicher Titel + gleiches Jahr)',doppelt,gruppeDoppelt)
-   +abschnitt('🟡','Mögliche Duplikate (Jahr fehlt)',verdacht,gruppeVerdacht);
+   +abschnitt('🟡','Mögliche Duplikate (Jahr fehlt oder ±1)',verdacht,gruppeVerdacht);
  $('ergebnisSuche').hidden=true;$('importClose').disabled=false;
  zeigeDialog('importDlg');
  $('importBody').scrollTop=scroll||0;
@@ -1851,7 +1895,7 @@ function duplikatePopup(scroll){
   const f=db.films.find(x=>String(x.id)===fId),ziel=db.films.find(x=>String(x.id)===zielId);
   const sc=$('importBody').scrollTop;$('importDlg').close();
   if(!f||!ziel){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil ein Film nicht gefunden wurde.');duplikatePopup(sc);return}
-  if(!await frage('„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' mit dem Eintrag in „'+KAT[ziel.status]+'“ ('+ziel.year+') zusammenführen? Fehlende Laufzeit/A+ werden beim vorhandenen Film ergänzt und dieser doppelte Eintrag wird entfernt.')){
+  if(!await frage('„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' mit dem Eintrag in „'+KAT[ziel.status]+'“'+(ziel.year?' ('+ziel.year+')':'')+' zusammenführen? Fehlende Laufzeit/A+ werden beim vorhandenen Film ergänzt und dieser doppelte Eintrag wird entfernt.')){
    duplikatePopup(sc);return}
   if(!ziel.runtime)ziel.runtime=f.runtime||null;
   if(f.aplus)ziel.aplus=true;
@@ -1866,7 +1910,7 @@ function duplikatePopup(scroll){
   db.films=db.films.filter(x=>x.id!==f.id);save();render();duplikatePopup(sc);
  });
 }
-$('duplikateBtn').onclick=()=>duplikatePopup(0);
+$('duplikateBtn').onclick=()=>{duplikatGemerkt=[];duplikatePopup(0)};
 $('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
