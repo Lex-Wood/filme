@@ -149,7 +149,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 17.12.2026 – 19:34</p>
+<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2><p class="note">Version 18.12.2026 – 06:30</p>
 <details open><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -930,6 +930,40 @@ async function detail(f){
 }
 
 const scrollPos={};
+// Kategorie zentral wechseln (Tabs und Wischgeste): Scrollposition je
+// Kategorie merken, letzte Kategorie speichern, aktive Markierung in render().
+function kategorieWechseln(ziel){
+ if(!KAT[ziel]||ziel===tab)return;
+ scrollPos[tab]=scrollY;tab=ziel;localStorage.setItem('filme-tab',tab);render();scrollTo(0,scrollPos[tab]||0);
+}
+// Wischgeste: links = naechste Kategorie, rechts = vorherige, kein
+// Umschlagen an den Enden. Nur klar horizontale Bewegung ab 60 px,
+// deutlich mehr horizontal als vertikal; nicht auf interaktiven
+// Elementen, in offenen Dialogen oder horizontal scrollbaren Bereichen,
+// damit Scrollen, Tippen und Eingaben ungestoert bleiben.
+let wischStart=null;
+addEventListener('touchstart',e=>{
+ wischStart=null;
+ if(e.touches.length!==1||document.querySelector('dialog[open]'))return;
+ const t=e.target;
+ if(t.closest('button,a,input,select,textarea,label,summary,[contenteditable],dialog'))return;
+ for(let el=t;el&&el!==document.body;el=el.parentElement){
+  const ox=getComputedStyle(el).overflowX;
+  if((ox==='auto'||ox==='scroll')&&el.scrollWidth>el.clientWidth+1)return;
+ }
+ const p=e.touches[0];
+ wischStart={x:p.clientX,y:p.clientY,zeit:Date.now()};
+},{passive:true});
+addEventListener('touchend',e=>{
+ if(!wischStart||e.changedTouches.length!==1){wischStart=null;return}
+ const p=e.changedTouches[0],dx=p.clientX-wischStart.x,dy=p.clientY-wischStart.y;
+ const dauer=Date.now()-wischStart.zeit;wischStart=null;
+ if(dauer>1000||Math.abs(dx)<60||Math.abs(dx)<=2*Math.abs(dy))return;
+ if(document.querySelector('dialog[open]'))return;
+ const reihenfolge=Object.keys(KAT),i=reihenfolge.indexOf(tab);
+ kategorieWechseln(reihenfolge[i+(dx<0?1:-1)]);
+},{passive:true});
+addEventListener('touchcancel',()=>wischStart=null,{passive:true});
 addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140)k.classList.add('mini');else if(scrollY<40)k.classList.remove('mini')},{passive:true});
 function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
@@ -953,7 +987,7 @@ function render(){
  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} Filmen`:`${gesamt} Filme`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{scrollPos[tab]=scrollY;tab=b.dataset.tab;localStorage.setItem('filme-tab',tab);render();scrollTo(0,scrollPos[tab]||0)});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>kategorieWechseln(b.dataset.tab));
  const einzeilig=!ANZEIGE_FELDER.some(([k])=>anzeige[k]);
  $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}><tr><th>Filmtitel</th><th>Jahr</th>${anzeige.laufzeit?'<th>Laufzeit</th>':''}${anzeige.aplus?'<th class="aplusH">A+</th>':''}<th></th></tr>`+
   list.map(f=>`<tr>
