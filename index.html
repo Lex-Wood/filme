@@ -103,6 +103,10 @@ td.aktion{text-align:right}
    Hintergrund des Originalbilds freigestellt, auf dunklem Knopf gut
    erkennbar. Alle Aendern-Knoepfe nutzen AENDERN_ICON. */
 .aendernIcon{width:25px;height:25px;object-fit:contain;display:block;margin:auto;pointer-events:none}
+/* Filmplakat-Bild zentral (Lex, 19.12.2026): Filmklappe, blauer
+   Hintergrund des Originalbilds freigestellt. Alle Filmplakat-
+   Knoepfe und leere Kacheln nutzen FILMPLAKAT_ICON. */
+.filmplakatIcon{width:28px;height:28px;object-fit:contain;display:block;margin:auto;pointer-events:none}
 .infoKat .aendernIcon{width:36px;height:36px}
 .ergebnis .aendernIcon{width:26px;height:26px}
 td.titel[data-info],td.jahr[data-info]{cursor:pointer}
@@ -138,9 +142,9 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
     behaelt ihre Spalten (sonst waeren Ueberschriften weg und die
     Spalten ins Listen-Raster gequetscht). */
  #list table,#list tbody{display:block;width:100%}
- /* Blocksatz in Zeile 2: Alle angezeigten Felder/Knoepfe werden mit
-    gleich viel Abstand ueber die ganze Breite verteilt (space-between),
-    unabhaengig davon, welche Anzeige-Felder gewaehlt sind. Die
+ /* Blocksatz in Zeile 2: Alle Felder/Knoepfe werden mit
+    gleich viel Abstand ueber die ganze Breite verteilt (space-between).
+    Die
     Aktions-Zelle wird dafuer aufgeloest (display:contents), damit ihre
     Knoepfe einzeln an der Verteilung teilnehmen statt rechts zu kleben. */
  #list tr{display:flex;flex-wrap:wrap;width:100%;box-sizing:border-box;align-items:center;justify-content:space-between;column-gap:2px;border-bottom:1px solid var(--line);padding:6px 8px}
@@ -232,22 +236,7 @@ summary{cursor:pointer;font-weight:600}
 .ioIcon{display:flex;align-items:center;justify-content:center;width:28px;height:21px;line-height:1;flex:none}
 .ioExport{color:#38bdf8}.ioImport{color:#4ade80}
 .ioBar a{text-decoration:none;color:inherit}button:focus:not(:focus-visible){outline:none}
-.anzeige label{display:block;margin:8px 0}
 [hidden]{display:none!important}
-@media (max-width:640px) and (orientation:portrait){
- /* Einzeilig (nur Titel/Jahr/Aendern): Titel links vollstaendig mit
-    Innenabstand und Umbruch, Jahr und Stift als Gruppe rechts.
-    Kein space-between auf drei Elemente (Jahr stuende mittig) und
-    kein Ueberlauf: Tabelle, Zeile und Titel sind auf 100% begrenzt,
-    der Titel bekommt nur den Platz, der neben Jahr/Stift bleibt. */
- #list{max-width:100%;overflow:hidden}
- #list table.einzeilig,#list table.einzeilig tbody{max-width:100%}
- #list table.einzeilig tr{flex-wrap:nowrap;justify-content:flex-start;column-gap:10px;max-width:100%;overflow:hidden;padding-left:10px;padding-right:8px}
- #list table.einzeilig td.titel{flex:1 1 auto;width:auto;min-width:0;padding:2px 0;text-align:left;white-space:normal;overflow-wrap:anywhere}
- #list table.einzeilig td.jahr{flex:0 0 auto;margin-left:auto;text-align:right}
- #list table.einzeilig td.aktion{display:contents}
- #list table.einzeilig .icon{flex:0 0 30px;width:30px}
-}
 
 /* Kacheldarstellung (Lex, 19.12.2026): Plakat-Kacheln wie Movie
    Collection, Hochformat 3 nebeneinander, Querformat 5, Titel
@@ -257,7 +246,7 @@ summary{cursor:pointer;font-weight:600}
 .kachel{padding:0;border:0;border-radius:6px;overflow:hidden;background:#2b2f36;box-shadow:0 2px 8px rgba(0,0,0,.45);text-align:center;display:flex;flex-direction:column}
 .kachelPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#333}
 .kachelLeer{width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#334155,#1e293b);color:#94a3b8;padding:8px}
-.kachelLeer svg{width:34%;max-width:54px;height:auto;fill:#64748b}
+.kachelLeer .filmplakatIcon{width:54px;height:54px;object-fit:contain}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kachelTitel.fehlend{color:#ff6b6b}
@@ -347,23 +336,14 @@ summary{cursor:pointer;font-weight:600}
 </form></dialog>
 
 <dialog id="settings" class="lang"><h2 class="dialogKopf" style="margin-top:0">Einstellungen</h2><div class="dialogMitte" id="settingsBody">
-<details><summary>Anzeige</summary>
+<details><summary>Darstellung</summary>
 <div class="darstellung" id="darstellungBox">
-<label><input type="radio" name="darstellung" value="kachel" style="width:auto"> Kacheldarstellung</label>
-<label><input type="radio" name="darstellung" value="liste" style="width:auto"> Listendarstellung</label>
-</div>
-<p class="note">Welche Felder und Funktionen in der Listendarstellung angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
-<div class="anzeige" id="anzeigeBox"></div></details>
+<label><input type="radio" name="darstellung" value="kachel" style="width:auto"> Kacheln</label>
+<label><input type="radio" name="darstellung" value="liste" style="width:auto"> Liste</label>
+</div></details>
 <details><summary>Funktionen</summary>
-<details><summary style="font-size:.92em;font-weight:600">Informationen</summary>
-<p class="note">Welche App/Website wird für Teilen verwendet? Die Detailseite öffnet sich in der App über Filmtitel oder Jahr.</p>
-<select id="detailApp" style="width:100%">
-<option value="justwatch">JustWatch</option>
-<option value="imdb">IMDb</option>
-</select></details>
-<details><summary style="font-size:.92em;font-weight:600">Verschieben</summary>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="verschiebenBestaetigung" style="width:auto"> Bestätigung beim Verschieben von Filmen</label>
-</details></details>
+</details>
 <details><summary>Dropbox-Synchronisation</summary>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung sichern/prüfen</label>
@@ -386,7 +366,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 21:10</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 21:18</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -420,15 +400,7 @@ let sortierung=ansicht.sort==='year'?'year':'title';
 let filterJahr=ansicht.fYear?String(ansicht.fYear):'';
 const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
  {q:$('q').value,fYear:filterJahr,sort:sortierung,asc}));
-// Anzeige-Auswahl zentral und geraetebezogen (nicht in Dropbox):
-// Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
-// Aendern-Button, die immer erscheinen.
 const TEILEN_LABEL='Teilen';
-const ANZEIGE_FELDER=[['pfeile','Kategorie-Pfeile'],['trailer','Trailer'],['poster','Filmplakat'],['teilen',TEILEN_LABEL]];
-const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
- try{const alt=JSON.parse(localStorage.getItem('filme-anzeige'))||{};
-  ANZEIGE_FELDER.forEach(([k])=>{if(k in alt)d[k]=!!alt[k]})}catch(e){} return d})();
-const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
 // Darstellung (Lex, 19.12.2026): Kacheln sind Standard, auch wenn
 // noch keine Wahl gespeichert ist; nur ausdruecklich 'liste' zeigt
 // die bisherige Liste. Pro Geraet gespeichert.
@@ -452,16 +424,9 @@ try{
  db=JSON.parse(localStorage.getItem(KEY));
  if(!db){ // alte Version übernehmen
   const old=JSON.parse(localStorage.getItem(OLDKEY));
-  db=old&&old.films?{films:filmeSaeubern(old.films),detailApp:'justwatch'}
-                   :{films:[],detailApp:'justwatch'};
- }else db.films=filmeSaeubern(db.films);
-}catch(e){db={films:[],detailApp:'justwatch'}}
-// Detailanzeige-Einstellung zentral absichern: Nur 'imdb'/'justwatch' sind
-// gueltig. Fehlt der Wert (z. B. aeltere Dropbox-/Sicherungsdatei) oder ist
-// er ungueltig, bleibt die auf diesem Geraet gewaehlte Einstellung erhalten,
-// statt still auf JustWatch zurueckzufallen.
-const gueltigeDetailApp=(v,fallback)=>(v==='imdb'||v==='justwatch')?v:(fallback==='imdb'?'imdb':'justwatch');
-db.detailApp=gueltigeDetailApp(db.detailApp,'justwatch');
+  db=old&&old.films?{films:filmeSaeubern(old.films)}:{films:[]};
+ }else db={films:filmeSaeubern(db.films),updatedAt:db.updatedAt||0};
+}catch(e){db={films:[]}}
 // Film-IDs zentral immer als Text: Buttons liefern die ID aus dem
 // HTML als Text, eine numerische ID aus einer Sicherungs-/Dropbox-
 // Datei wuerde sonst nie gefunden (Knopf reagiert scheinbar nicht).
@@ -478,11 +443,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // Abweichungsmeldung zentral (Lex, 19.12.2026): gefundenes Jahr
 // fett, in Ergebnis-Popup und Dialog gleich.
 const abweichungHtml=(gefunden,wort,angegeben,rest)=>'Filmprüfung: Gefundenes Jahr <strong>'+esc(gefunden)+'</strong> weicht vom '+wort+' Jahr '+esc(angegeben)+' ab'+rest;
-// Info-Zeichen zentral (testweise statt +): blauer Kreis, weisses i,
-// transparenter Hintergrund, gleiche Groesse an allen Stellen.
-// Filmplakat-Zeichen zentral (Lex, 18.12.2026): Bild-Symbol
-// (Rechteck mit Sonne und Berg) statt Filmrolle, ueberall gleich.
-const FILMPLAKAT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4 17.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5.5"/></svg>';
+// Filmplakat-Bild zentral (Lex, 19.12.2026): Filmklappe statt
+// Bild-Symbol, ueberall gleich (Liste und leere Kacheln).
+const FILMPLAKAT_ICON='<img class="filmplakatIcon" alt="" aria-hidden="true" src="data:image/webp;base64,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">';
 // Trailer-Zeichen zentral (Lex, 19.12.2026): weisses Play-Dreieck
 // auf rotem Knopf, in der Filmzeile zwischen Filmplakat und Teilen.
 const TRAILER_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
@@ -1141,21 +1104,12 @@ async function identifiziereFilm(f){
 }
 const detailCache=new Map();
 async function lookupFilm(f){
- const key=db.detailApp+'|'+normTitle(f.title)+'|'+(f.year||'');
+ const key=normTitle(f.title)+'|'+(f.year||'');
  return cacheEintrag(detailCache,key,()=>lookupFilmLaden(f),v=>!v||/Suche\?q=|find\/\?q=/.test(v.url));
 }
 async function lookupFilmLaden(f){
- if(db.detailApp==='imdb'){
-  // Schnellweg: Direkter IMDb-Treffer mit exaktem Titel+Jahr braucht
-  // keine ganze Suchkette. Erst wenn der fehlt (deutscher Titel nur als
-  // Alternativtitel bekannt), laeuft die zentrale Identifikation.
-  const direkt=await lookupImdb(f);
-  if(direkt&&normTitle(direkt.title)===normTitle(f.title)&&jahrPasst(direkt.year,f.year))return{...direkt,found:true};
-  const id=await identifiziereFilm(f);
-  const info=id.imdb||await lookupImdb({title:id.name,year:id.year})||direkt;
-  if(info)return{...info,found:true};
-  return{url:suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),poster:null,found:false};
- }
+ // Teilen nutzt immer den JustWatch-Link (Lex, 19.12.2026: keine
+ // IMDb/JustWatch-Auswahl mehr, eigene Info-Seite in der App).
  // Schnellweg JustWatch: Geratene Adressen (Titel, Titel-Jahr) parallel
  // pruefen. Trifft eine exakt mit passendem Jahr, ist das der Film -
  // ohne Suchkette und ohne JustWatch-Suchseite.
@@ -1491,22 +1445,6 @@ async function infoSeiteOeffnen(f){
  }
 }
 
-// Detail-Links oeffnen mit normaler Adresse (www.justwatch.com,
-// www.imdb.com), damit Android sie wie im System eingestellt an die
-// jeweilige App (JustWatch/IMDb) uebergibt, falls installiert
-// (Lex, 17.12.2026). Kein Schlusspunkt-Trick in der Filme-App.
-async function detail(f){
- // Kein Vorabfenster (about:blank) und kein Bestaetigungs-Popup:
- // Ladeanzeige in der App, danach oeffnet der Link direkt
- // (Lex, 17.12.2026: kein Zwischenschritt).
- const anzeige=sucheAnzeige(f);
- const fallback={url:db.detailApp==='imdb'?suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')):suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||''))};
- const info=await Promise.race([lookupFilm(f),new Promise(r=>setTimeout(()=>r(fallback),12000))]);
- if(!anzeige.fertig())return;
- const a=document.createElement('a');a.href=linkSicher(info.url);a.target='_blank';a.rel='noopener';
- document.body.appendChild(a);a.click();a.remove();
-}
-
 const scrollPos={};
 // Kategorie zentral wechseln (Tabs und Wischgeste): Scrollposition je
 // Kategorie merken, letzte Kategorie speichern, aktive Markierung in render().
@@ -1653,7 +1591,6 @@ function render(){
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} Filmen`:`${gesamt} Filme`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>kategorieWechseln(b.dataset.tab));
- const einzeilig=!ANZEIGE_FELDER.some(([k])=>anzeige[k]);
  if(darstellung==='kachel'){
   $('list').innerHTML=list.length?'<div class="kacheln">'+list.map(f=>
    `<button class="kachel" data-kachel="${f.id}" title="${esc(f.title)}${f.year?' ('+f.year+')':''}" aria-label="${esc(f.title)}">
@@ -1666,15 +1603,15 @@ function render(){
   kachelnBeobachten();
   return;
  }
- $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}>`+
+ $('list').innerHTML=list.length?`<table>`+
   list.map(f=>`<tr>
    <td class="titel${!f.year?' fehlend':''}" data-info="${f.id}" title="Detailinformationen">${esc(f.title)}</td><td class="jahr" data-info="${f.id}" title="Detailinformationen">${f.year||'–'}</td>
    <td class="aktion">
-    ${anzeige.pfeile?Object.keys(KAT).filter(k=>k!==f.status).map(k=>
-     `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' '):''}
-    ${anzeige.trailer?`<button class="icon trailerBtn" data-trailer="${f.id}" title="Trailer" aria-label="Trailer">${TRAILER_ICON}</button>`:''}
-    ${anzeige.poster?`<button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat">${FILMPLAKAT_ICON}</button>`:''}
-    ${anzeige.teilen?`<button class="icon" data-share="${f.id}" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>`:''}
+    ${Object.keys(KAT).filter(k=>k!==f.status).map(k=>
+     `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' ')}
+    <button class="icon trailerBtn" data-trailer="${f.id}" title="Trailer" aria-label="Trailer">${TRAILER_ICON}</button>
+    <button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat">${FILMPLAKAT_ICON}</button>
+    <button class="icon" data-share="${f.id}" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>
     <button class="icon" data-edit="${f.id}" title="Bearbeiten" aria-label="Bearbeiten">${AENDERN_ICON}</button>
    </td></tr>`).join('')+'</table>'
   :'<div class="empty">Keine Filme hier.</div>';
@@ -2149,8 +2086,6 @@ try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
  else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
 knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
-$('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
-document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c.dataset.anzeige]=c.checked;anzeigeSpeichern();render()});
 document.querySelectorAll('input[name="darstellung"]').forEach(r=>{
  r.checked=r.value===darstellung;
  r.onchange=()=>{if(r.checked){darstellung=r.value;
@@ -2160,7 +2095,7 @@ document.querySelectorAll('input[name="darstellung"]').forEach(r=>{
 // damit z. B. "0 von 2 Filmen ergaenzt" nicht beim naechsten Besuch
 // noch dasteht. Laeuft eine Suche, bleibt ihr Fortschritt stehen.
 const ioMsgLoeschen=()=>{if(!sucheLaeuft)$('ioMsg').textContent=''};
-$('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';$('verschiebenBestaetigung').checked=verschiebenBestaetigung;ioMsgLoeschen();zeigeDialog('settings');if(sucheLaeuft)fortschrittSichtbar()};
+$('settingsBtn').onclick=()=>{$('verschiebenBestaetigung').checked=verschiebenBestaetigung;ioMsgLoeschen();zeigeDialog('settings');if(sucheLaeuft)fortschrittSichtbar()};
 $('settingsClose').onclick=()=>{ioMsgLoeschen();$('settings').close()};
 // Waehrend einer laufenden Filmpruefung sind alle anderen Aktionen
 // deaktiviert (zentral in suchePopupSperre), aber kein Popup darf
@@ -2169,7 +2104,6 @@ $('settingsClose').onclick=()=>{ioMsgLoeschen();$('settings').close()};
 // weiter und bleibt ueber die Such-Leiste unten in der Filmliste
 // abbrechbar, das Ergebnis kommt am Ende.
 $('settings').addEventListener('close',ioMsgLoeschen);
-$('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save()};
 $('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
 
 function download(name,content,type){const a=document.createElement('a');
@@ -2244,7 +2178,7 @@ function suchePopupSperre(){
  // (Lex, 19.12.2026): In den Einstellungen bleiben nur Fortschritt,
  // "Filmpruefung abbrechen" und Fertig (schliesst das Popup, die
  // Such-Leiste bleibt) bedienbar; Duplikate, Import/Export, Dropbox
- // sowie Anzeige/Funktionen aendern sind gesperrt. Analog im
+ // sowie Darstellung/Funktionen aendern sind gesperrt. Analog im
  // Ergebnis-/Duplikate-Popup (nur Schliessen) und im Bearbeiten-
  // Dialog (nur Abbrechen) sowie +Film und Listen-Aktionen (CSS).
  // So kann kein zweites Popup ueber der laufenden Pruefung geoeffnet
@@ -2640,8 +2574,7 @@ $('file').onchange=async e=>{
    if(Array.isArray(j.films)){
     if(db.films.length&&!await frage('ACHTUNG: Filme werden überschrieben!\n\nWiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
-    else{db={films:filmeSaeubern(j.films.map(f=>({...f,id:f.id||('f'+Math.random().toString(36).slice(2))}))),
-     detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
+    else{db={films:filmeSaeubern(j.films.map(f=>({...f,id:f.id||('f'+Math.random().toString(36).slice(2))})))};
      idsNormalisieren();save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
    else await importRows(Array.isArray(j)?j:[j]);
   }else if(/\.csv$/i.test(file.name)){await importRows(parseCSV(await dateiText(file)))}
@@ -2757,8 +2690,8 @@ function mergeRemote(remote){
  const key=f=>normT(f.title)+'|'+f.year;
  const map=new Map(filmeSaeubern(remote.films).map(f=>[key(f),f]));
  db.films.forEach(f=>{if(!map.has(key(f)))map.set(key(f),f)});
- db={films:[...map.values()],detailApp:gueltigeDetailApp(remote.detailApp,db.detailApp),updatedAt:Date.now()};
- idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;
+ db={films:[...map.values()],updatedAt:Date.now()};
+ idsNormalisieren();saveLocal();render();
 }
 async function dbxSyncNow(){
  const remote=await dbxDownload();
@@ -2766,8 +2699,8 @@ async function dbxSyncNow(){
  if(remote.missing){await dbxUpload(true);return}
  dbxRev=remote.rev;
  if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
-  db={films:filmeSaeubern(remote.data.films),detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
-  idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;
+  db={films:filmeSaeubern(remote.data.films),updatedAt:remote.data.updatedAt||0};
+  idsNormalisieren();saveLocal();render();
   dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
 }
