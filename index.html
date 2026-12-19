@@ -259,7 +259,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 10:03</span></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 10:05</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1497,8 +1497,12 @@ async function sucheFilmDaten(title,year){
  return out;
 }
 
+// Alle Suchknoepfe im Dialog gleich: ohne Filmtitel nur die Meldung,
+// nichts oeffnen/suchen (Lex, 19.12.2026).
+const dialogTitel=()=>{const t=$('fTitle').value.trim();
+ if(!t)$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return t};
 $('lookup').onclick=async()=>{
- const t=$('fTitle').value.trim();if(!t){$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return}
+ const t=dialogTitel();if(!t)return;
  cacheFehlerLoeschen();
  $('lookupMsg').textContent='Suche …';
  try{
@@ -1533,10 +1537,11 @@ $('lookup').onclick=async()=>{
 // Derselbe zentrale Weg wie der + Button in der Liste: direkt zum Film,
 // wenn er eindeutig gefunden wird, sonst zur Suche des eingestellten
 // Dienstes. Vorher ging es immer nur auf die Ergebnisseite.
-$('lookupDetailSearch').onclick=()=>{const t=$('fTitle').value.trim();
+$('lookupDetailSearch').onclick=()=>{const t=dialogTitel();if(!t)return;
  const y=parseInt($('fYearIn').value)||null;
- if(t)detail({title:t,year:y})};
-$('lookupGoogle').onclick=()=>{const t=$('fTitle').value.trim(),y=$('fYearIn').value.trim();
+ detail({title:t,year:y})};
+$('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
+ const y=$('fYearIn').value.trim();
  window.open(suchLink('https://www.google.com/search?q=',t+' '+y),'_blank','noopener')};
 
 // Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
