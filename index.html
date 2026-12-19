@@ -299,7 +299,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 19:03</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 19:24</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -384,6 +384,9 @@ const save=()=>{db.updatedAt=Date.now();saveLocal();
  clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Speichern fehlgeschlagen.'))),800)};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Abweichungsmeldung zentral (Lex, 19.12.2026): gefundenes Jahr
+// fett, in Ergebnis-Popup und Dialog gleich.
+const abweichungHtml=(gefunden,wort,angegeben,rest)=>'Filmprüfung: Gefundenes Jahr <strong>'+esc(gefunden)+'</strong> weicht vom '+wort+' Jahr '+esc(angegeben)+' ab'+rest;
 // Info-Zeichen zentral (testweise statt +): blauer Kreis, weisses i,
 // transparenter Hintergrund, gleiche Groesse an allen Stellen.
 const INFO_LABEL='Info',INFO_TOOLTIP='Detailinformationen';
@@ -1411,8 +1414,8 @@ $('form').addEventListener('submit',async e=>{
  catch(err){$('lookupMsg').textContent='';$('formErr').textContent=fehlerText(err,'Filmprüfung fehlgeschlagen.');return}
  if(!p.ok){
   $('lookupMsg').textContent='';
-  $('formErr').textContent=p.grund==='abweichung'
-   ?'Filmprüfung: Gefundenes Jahr '+p.year+' weicht vom eingegebenen Jahr '+year+' ab. Bitte prüfen und das Jahr ggf. korrigieren – gespeichert wird erst nach bestandener Filmprüfung.'
+  $('formErr').innerHTML=p.grund==='abweichung'
+   ?abweichungHtml(p.year,'eingegebenen',year,'. Bitte prüfen und das Jahr ggf. korrigieren – gespeichert wird erst nach bestandener Filmprüfung.')
    :p.grund==='mehrdeutig'||p.grund==='auswahl'
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte Jahr eingeben und erneut speichern.'
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
@@ -1699,8 +1702,8 @@ $('lookup').onclick=async()=>{
   const curY=parseInt($('fYearIn').value)||null;
   const p=await filmPruefung(t,curY,true);
   if(!p.ok){
-   $('lookupMsg').textContent=p.grund==='abweichung'
-    ?'Filmprüfung: Gefundenes Jahr '+p.year+' weicht vom eingegebenen Jahr '+curY+' ab. Bitte prüfen und ggf. korrigieren.'
+   $('lookupMsg').innerHTML=p.grund==='abweichung'
+    ?abweichungHtml(p.year,'eingegebenen',curY,'. Bitte prüfen und ggf. korrigieren.')
     :p.grund==='auswahl'?'Auswahl abgebrochen – keine Änderung.'
     :p.grund==='mehrdeutig'?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut prüfen, oder selbst suchen:'
     :'Film nicht gefunden – bitte Titel und Jahr prüfen oder selbst suchen:';
@@ -1978,12 +1981,12 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const hinweis=!info?'':info.verdacht?
    '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+'einfach schließen. Ist es ein anderer Film, Filmtitel ändern (✎).'+(inDb?'':' Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
    :'';
-  const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht übernommen.':'Bereits vorhanden – deshalb nicht übernommen.')+'</div>':'';
+  const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: <strong>'+esc(info.year)+'</strong>. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht übernommen.':'Bereits vorhanden – deshalb nicht übernommen.')+'</div>':'';
   const st=status.get(f.id);
   const hinweis3=info?'':st==='rot'?'<div class="note">Filmprüfung: Film nicht gefunden – nicht übernommen. Titel oder Jahr prüfen und bearbeiten (✎), beim Speichern wird erneut geprüft.</div>'
    :st==='abbruch'?'<div class="note">Nicht geprüft – Import abgebrochen, nicht hinzugefügt. Bearbeiten (✎) prüft den Film einzeln.</div>'
    :st==='gelb'?(f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-     ?'<div class="note">Filmprüfung: Gefundenes Jahr '+f._pruefJahr+' weicht vom angegebenen Jahr '+f.year+' ab – nicht übernommen. Bitte prüfen und ggf. korrigieren (✎), beim Speichern wird erneut geprüft.</div>'
+     ?'<div class="note">'+abweichungHtml(f._pruefJahr,'angegebenen',f.year,' – nicht übernommen. Bitte prüfen und ggf. korrigieren (✎), beim Speichern wird erneut geprüft.')+'</div>'
      :'<div class="note">Filmprüfung: Jahr nicht eindeutig gefunden – nicht übernommen. Bitte Jahr eintragen und bearbeiten (✎), beim Speichern wird erneut geprüft.</div>')
    :'';
   // Gelb mit gefundenem, abweichendem Jahr (Lex, 19.12.2026):
