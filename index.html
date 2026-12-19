@@ -81,6 +81,14 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:12%}
 .ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:8%}
 .ergebnis th:nth-child(5),.ergebnis td:nth-child(5){width:18%}
+/* Import-/Such-Ergebnis ohne A+-Spalte (Lex, 19.12.2026): A+ wird
+   beim Zusammenfuehren nicht veraendert, die Spalte war dort ohne
+   Nutzen; der frei werdende Platz geht an den Filmtitel. Die
+   Duplikatpruefung behaelt A+ (Unterscheidung der Eintraege). */
+.ergebnis.ohneAplus th:nth-child(1),.ergebnis.ohneAplus td:nth-child(1){width:60%}
+.ergebnis.ohneAplus th:nth-child(2),.ergebnis.ohneAplus td:nth-child(2){width:10%}
+.ergebnis.ohneAplus th:nth-child(3),.ergebnis.ohneAplus td:nth-child(3){width:12%}
+.ergebnis.ohneAplus th:nth-child(4),.ergebnis.ohneAplus td:nth-child(4){width:18%}
 .ergebnis td:first-child{white-space:normal;overflow-wrap:anywhere}
 /* Alle Zeilenelemente mittig auf gleicher Hoehe (Jahr/Laufzeit / A+/
    Info/Aendern), Info-Button nicht tiefer (Lex, 18.12.2026) */
@@ -143,7 +151,7 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .ergAbschnitt>summary{touch-action:manipulation}
 /* Ergebnis-Tabelle im Handy-Hochformat auf Bildschirmbreite passen
    (Lex, 18.12.2026): Filmtitel flexibel schmaler mit Umbruch, Jahr
-   vollstaendig sichtbar, Laufzeit / A+/Info/Aendern ohne seitliches
+   vollstaendig sichtbar, Laufzeit/Info/Aendern ohne seitliches
    Scrollen, Ueberschriften vollstaendig. */
 @media (max-width:640px) and (orientation:portrait){
  .ergebnis{min-width:0}
@@ -153,6 +161,10 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
  .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:17%}
  .ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:9%}
  .ergebnis th:nth-child(5),.ergebnis td:nth-child(5){width:21%;white-space:nowrap;text-align:right}
+ .ergebnis.ohneAplus th:nth-child(1),.ergebnis.ohneAplus td:nth-child(1){width:49%}
+ .ergebnis.ohneAplus th:nth-child(2),.ergebnis.ohneAplus td:nth-child(2){width:13%}
+ .ergebnis.ohneAplus th:nth-child(3),.ergebnis.ohneAplus td:nth-child(3){width:17%}
+ .ergebnis.ohneAplus th:nth-child(4),.ergebnis.ohneAplus td:nth-child(4){width:21%;white-space:nowrap;text-align:right}
  .ergebnis .icon{width:28px;height:28px}
  .ergebnis td:last-child button{padding:4px 5px}
  .ergebnis .infoBtn svg{width:22px;height:22px}
@@ -253,7 +265,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
 <details><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Ein Film ohne Jahr, dessen Titel bereits vorhanden ist, wird ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort kann er zusammengeführt (nur fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt) oder mit eigenem Jahr von Hand eingetragen werden, einfaches Schließen fügt ihn nicht hinzu. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Ein Film ohne Jahr, dessen Titel bereits vorhanden ist, wird ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort kann er zusammengeführt werden, wenn dadurch ein fehlendes Jahr oder eine fehlende Laufzeit beim vorhandenen Film ergänzt wird, oder mit eigenem Jahr von Hand eingetragen werden, einfaches Schließen fügt ihn nicht hinzu. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -268,7 +280,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:08</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:22</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -349,8 +361,9 @@ const INFO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 // Filmplakat-Zeichen zentral (Lex, 18.12.2026): Bild-Symbol
 // (Rechteck mit Sonne und Berg) statt Filmrolle, ueberall gleich.
 const FILMPLAKAT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4 17.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5.5"/></svg>';
-// A+ wird im ganzen Programm als Checkbox dargestellt (Filmliste UND
-// Ergebnis-Popup); x ist nur die Schreibweise in Excel/CSV-Dateien.
+// A+ wird als Checkbox dargestellt (Filmliste, Duplikatpruefung);
+// x ist nur die Schreibweise in Excel/CSV-Dateien. Im Import-/Such-
+// Ergebnis steht keine A+-Spalte mehr (Lex, 19.12.2026).
 const aplusCheckbox=(f,attr)=>'<input type="checkbox" class="aplus aplusBox" '+attr+'="'+f.id+'" '+(f.aplus?'checked':'')+' title="A+">';
 const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
 const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
@@ -1708,6 +1721,16 @@ function zusammenfuehren(ziel,quelle,info){
  if(!ziel.year&&(quelle.year||(info&&info.year)))ziel.year=quelle.year||info.year;
  if(!ziel.runtime&&(quelle.runtime||(info&&info.runtime)))ziel.runtime=quelle.runtime||info.runtime;
 }
+// Zusammenfuehren-Button nur anbieten, wenn dabei tatsaechlich etwas
+// uebernommen wuerde (Lex, 19.12.2026): bestehendes Jahr leer und
+// eingehendes Jahr vorhanden ODER bestehende Laufzeit leer und
+// eingehende Laufzeit vorhanden. Sind die bestehenden Felder befuellt
+// oder die eingehenden leer, wuerde nichts uebernommen - dann kein
+// Button (Import-Ergebnis und Duplikatpruefung gleich).
+function zusammenfuehrenMoeglich(ziel,quelle,info){
+ return !!ziel&&!!quelle&&((!ziel.year&&(quelle.year||(info&&info.year)))
+  ||(!ziel.runtime&&(quelle.runtime||(info&&info.runtime))));
+}
 function runtimeHit(f,results){
  const norm=normTitle;
  const words=s=>norm(s).split(' ').filter(w=>w.length>=4&&!['the','der','die','das','und','ein','eine'].includes(w));
@@ -1834,15 +1857,16 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // Verdacht (kein Online-Jahr gefunden/uebernommen) ehrlich als
   // Moeglichkeit formulieren, nicht als bewiesenes Duplikat: Es koennte
   // auch ein gleichnamiger Film eines anderen Jahres sein.
+  const mergeMoeglich=!!vor&&zusammenfuehrenMoeglich(vor,f,info);
   const hinweis=!info?'':info.verdacht?
-   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Online wurde kein Jahr gefunden oder übernommen, deshalb wurde dieser Film nicht hinzugefügt. Bitte prüfen: Ist es derselbe Film, '+(vor?'zusammenführen':'einfach schließen')+'. Ist es ein anderer Film, Jahr von Hand eintragen (✎). Einfaches Schließen fügt ihn nicht hinzu.</div>'
+   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Online wurde kein Jahr gefunden oder übernommen, deshalb wurde dieser Film nicht hinzugefügt. Bitte prüfen: Ist es derselbe Film, '+(mergeMoeglich?'zusammenführen':'einfach schließen')+'. Ist es ein anderer Film, Jahr von Hand eintragen (✎). Einfaches Schließen fügt ihn nicht hinzu.</div>'
    :'';
-  const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>':'';
-  const aktionen=vor?'<button type="button" class="mergeBtn" data-imp-merge="'+f.id+'">Zusammenführen</button>':'';
-  return '<tr'+(aktionen?' class="mitAktionen"':'')+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td class="aplusC">'+aplusCheckbox(f,'data-imp-aplus')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
-   +(aktionen?'<tr class="aktionZeile"><td colspan="5"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'')};
+  const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+')':'')+' – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>':'';
+  const aktionen=mergeMoeglich?'<button type="button" class="mergeBtn" data-imp-merge="'+f.id+'">Zusammenführen</button>':'';
+  return '<tr'+(aktionen?' class="mitAktionen"':'')+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+   +(aktionen?'<tr class="aktionZeile"><td colspan="4"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'')};
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
- const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
+ const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis ohneAplus"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'
@@ -1915,7 +1939,6 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const liste=neu.map(x=>db.films.find(y=>y.id===x.id)||(status.get(x.id)==='duplikat'?x:null)).filter(Boolean);
   ergebnisPopup(liste,kopf,status,titel||'Import-Ergebnis',scroll,vor.id,importKopf,duplikatInfo);
  });
- document.querySelectorAll('[data-imp-aplus]').forEach(c=>c.onchange=()=>{const f=db.films.find(x=>String(x.id)===c.dataset.impAplus)||neu.find(x=>String(x.id)===c.dataset.impAplus);if(f){f.aplus=c.checked;if(db.films.some(x=>x.id===f.id)){save();render()}}});
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.impEdit)||neu.find(x=>String(x.id)===b.dataset.impEdit);
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
   // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
@@ -2001,7 +2024,7 @@ function duplikatePopup(scroll){
   +(aktionen?'<tr class="aktionZeile"><td colspan="5"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'');
  const tabelle=zeilen=>'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
  const loeschBtn=f=>'<button type="button" data-dup-del="'+f.id+'" style="color:#f87171;font-size:14px;padding:6px 8px">Löschen</button>';
- const mergeBtn=(f,ziel,text)=>'<button type="button" class="mergeBtn" data-dup-merge="'+f.id+'|'+ziel.id+'">'+text+'</button>';
+ const mergeBtn=(f,ziel,text)=>zusammenfuehrenMoeglich(ziel,f,null)?'<button type="button" class="mergeBtn" data-dup-merge="'+f.id+'|'+ziel.id+'">'+text+'</button>':'';
  const gruppeDoppelt=g=>'<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ ('+g[0].year+') – '+g.length+' Einträge</h4>'
   +tabelle(g.map((f,i)=>zeile(f,(i>0?mergeBtn(f,g[0],'Zusammenführen'):'')+loeschBtn(f))).join(''));
  const gruppeVerdacht=g=>{
@@ -2011,11 +2034,14 @@ function duplikatePopup(scroll){
   // (wie bei den Online-Kandidaten); ein Eintrag ohne Jahr darf bei
   // mehreren Jahren waehlen, womit er zusammengefuehrt wird.
   const ziel=mitJahr.length?mitJahr.reduce((a,b)=>+a.year<=+b.year?a:b):g[0];
+  const mergeAngeboten=g.some(f=>f.id!==ziel.id&&((!f.year&&mitJahr.length>1)
+   ?mitJahr.some(z=>zusammenfuehrenMoeglich(z,f,null))
+   :zusammenfuehrenMoeglich(ziel,f,null)));
   return '<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ – '
   +(ohneJahr?'Jahr fehlt bei einem Eintrag':'Jahre um 1 auseinander, Laufzeit fast gleich')+'</h4>'
   +'<p class="note">Möglicherweise derselbe Film'
   +(ohneJahr?'':' mit abweichendem Erscheinungsjahr')
-  +'. Bitte prüfen: Ist es derselbe Film, zusammenführen oder den doppelten Eintrag löschen. Ist es ein anderer Film, '
+  +'. Bitte prüfen: Ist es derselbe Film, '+(mergeAngeboten?'zusammenführen oder den doppelten Eintrag löschen':'den doppelten Eintrag löschen')+'. Ist es ein anderer Film, '
   +(ohneJahr?'Jahr von Hand eintragen (✎)':'Einträge stehen lassen')+'.</p>'
   +tabelle(g.map(f=>zeile(f,(f.id===ziel.id?''
      :(!f.year&&mitJahr.length>1
