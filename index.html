@@ -366,7 +366,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 21:18</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 21:21</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1108,8 +1108,8 @@ async function lookupFilm(f){
  return cacheEintrag(detailCache,key,()=>lookupFilmLaden(f),v=>!v||/Suche\?q=|find\/\?q=/.test(v.url));
 }
 async function lookupFilmLaden(f){
- // Teilen nutzt immer den JustWatch-Link (Lex, 19.12.2026: keine
- // IMDb/JustWatch-Auswahl mehr, eigene Info-Seite in der App).
+ // Nur noch Rueckfall fuer das Filmplakat. Teilen nutzt den
+ // IMDb-Link aus der TMDB-IMDb-Nummer (Lex, 19.12.2026).
  // Schnellweg JustWatch: Geratene Adressen (Titel, Titel-Jahr) parallel
  // pruefen. Trifft eine exakt mit passendem Jahr, ist das der Film -
  // ohne Suchkette und ohne JustWatch-Suchseite.
@@ -1148,8 +1148,7 @@ async function lookupFilmLaden(f){
 }
 // Zentrale Ladeanzeige fuer Teilen: sofort sichtbar, damit
 // die Suche nicht wie "nichts passiert/kaputt" wirkt (Lex). Abbrechen
-// meldet der Rueckgabewert; lookupFilm nutzt denselben Cache wie
-// ein zweiter Aufruf desselben Films ist sofort da.
+// meldet der Rueckgabewert.
 function sucheAnzeige(f){
  $('sucheTitel').textContent=f.title+(f.year?' ('+f.year+')':'');
  $('sucheStatus').textContent='Film wird gesucht …';
@@ -1163,14 +1162,45 @@ async function kopiereText(text,info){
  try{await navigator.clipboard.writeText(url);
   await meldung('Link kopiert:\n'+url)}
  catch(e){await meldung('Kopieren nicht möglich. Link:\n'+url)}}
+// Teilen (Lex, 19.12.2026): IMDb-Link direkt aus der IMDb-Nummer,
+// die TMDB in den Details liefert - keine JustWatch-Suche mehr.
+// Auf der Info-Seite sind die Details schon geladen, dann gar
+// keine neue Anfrage. Ohne Schluessel oder ohne IMDb-Nummer eine
+// klare Meldung statt eines Such-Links.
+async function imdbLinkHolen(f){
+ const key=(tmdbSchluessel||'').trim();
+ if(!key)return{found:false,grund:'schluessel'};
+ const idAus=d=>{const id=d&&(d.imdb_id||(d.external_ids&&d.external_ids.imdb_id));
+  return/^tt\d+$/.test(id||'')?id:null};
+ try{
+  let imdbId=(infoFilmId===f.id)?idAus(infoDaten):null;
+  if(!imdbId){
+   const treffer=await tmdbSuche(f.title,f.year||null);
+   if(!treffer||!treffer.found||!treffer.tmdbId||!jahrPasst(treffer.year,f.year))
+    return{found:false,grund:'nicht'};
+   const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
+    {language:'de-DE',append_to_response:'external_ids'});
+   const r=await fetchMitFrist(a.url,a.opts,8000);
+   if(!r.ok)return{found:false,grund:'nicht'};
+   imdbId=idAus(await r.json());
+  }
+  if(!imdbId)return{found:false,grund:'keineNummer'};
+  return{found:true,url:'https://www.imdb.com/title/'+imdbId+'/'};
+ }catch(e){return{found:false,grund:'nicht'}}
+}
 async function shareFilm(f){
  const anzeige=sucheAnzeige(f);
- const info=await lookupFilm(f);
+ const info=await imdbLinkHolen(f);
  if(!anzeige.fertig())return;
  // Teilen streng (Lex, 19.12.2026): Nur ein wirklich identifizierter
- // Film bekommt einen Teilen-/Kopieren-Link. Der Such-Link, den Info
- // als Rueckfall oeffnen darf, wird hier nie geteilt.
- if(!info||!info.found){await meldung('Film nicht gefunden.\n'+f.title+(f.year?' ('+f.year+')':''));return}
+ // Film bekommt einen Teilen-/Kopieren-Link, nie ein Such-Link.
+ if(!info||!info.found){
+  await meldung(info&&info.grund==='schluessel'
+   ?'Teilen nicht möglich.\nBitte zuerst in den Einstellungen einen TMDB-Schlüssel eintragen.'
+   :info&&info.grund==='keineNummer'
+   ?'Kein IMDb-Link gefunden.\n'+f.title+(f.year?' ('+f.year+')':'')
+   :'Film nicht gefunden.\n'+f.title+(f.year?' ('+f.year+')':''));
+  return}
  const text=f.title+' ('+(f.year||'')+')';
  const url=linkSicher(info.url);
  if(navigator.share){
