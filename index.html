@@ -273,7 +273,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 16:34</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 16:47</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1418,17 +1418,25 @@ $('form').addEventListener('submit',async e=>{
 // Schluessel, kein Treffer oder Fehler: null zurueck, dann laufen
 // die bisherigen Quellen unveraendert. V3-API-Key (als Parameter)
 // und V4-Token (als Bearer) werden beide unterstuetzt.
+// Zentrale TMDB-Anmeldung: V3-API-Key als Parameter, V4-Token als
+// Bearer. tmdbAnfrage baut Adresse und Kopfzeilen fuer Suche und
+// Schluessel-Pruefung gleich.
+function tmdbAnfrage(pfad,key,parameter){
+ const v4=key.startsWith('eyJ')||key.includes('.');
+ const qs=new URLSearchParams(parameter||{});
+ if(!v4)qs.set('api_key',key);
+ return{url:'https://api.themoviedb.org/3'+pfad+'?'+qs.toString(),
+  opts:{headers:{accept:'application/json',
+   ...(v4?{Authorization:'Bearer '+key}:{})}}};
+}
 async function tmdbSuche(title,year){
  const key=(tmdbSchluessel||'').trim();if(!key)return null;
  const cacheKey=normTitle(title)+'|'+(year||'');
  return cacheEintrag(tmdbCache,cacheKey,async()=>{
   try{
-   const v4=key.startsWith('eyJ')||key.includes('.');
-   const url='https://api.themoviedb.org/3/search/movie?query='+
-    encodeURIComponent(title)+'&language=de-DE&include_adult=false&page=1'+
-    (v4?'':'&api_key='+encodeURIComponent(key));
-   const r=await fetchMitFrist(url,{headers:{accept:'application/json',
-    ...(v4?{Authorization:'Bearer '+key}:{})}},8000);
+   const a=tmdbAnfrage('/search/movie',key,{query:title,language:'de-DE',
+    include_adult:'false',page:'1'});
+   const r=await fetchMitFrist(a.url,a.opts,8000);
    if(!r.ok)return null;
    const j=await r.json();
    const maxY=new Date().getFullYear()+1;
@@ -2317,6 +2325,21 @@ async function tmdbDropboxAbgleich(){
   }
  }catch(e){/* TMDB ist optional: ohne Abgleich bleibt der lokale Schluessel */}
 }
+// Schluessel-Pruefung beim Speichern (Lex, 19.12.2026): kurze
+// Anfrage an TMDB, damit ein falsch eingefuegter Schluessel nicht
+// still auf die anderen Quellen zurueckfaellt. Ergebnis:
+// 'ok' = funktioniert, 'abgelehnt' = TMDB weist ihn zurueck,
+// 'unpruefbar' = Netzfehler/anderer Fehler, dann wird trotzdem
+// gespeichert und der Hinweis sagt es ehrlich.
+async function tmdbSchluesselPruefen(key){
+ try{
+  const a=tmdbAnfrage('/configuration',key);
+  const r=await fetchMitFrist(a.url,a.opts,8000);
+  if(r.ok)return'ok';
+  if(r.status===401||r.status===403)return'abgelehnt';
+  return'unpruefbar';
+ }catch(e){return'unpruefbar'}
+}
 // TMDB-Popup: Eingeben/Aendern/Loeschen, Speichern lokal und - wenn
 // verbunden - in der Dropbox (tmdb.json).
 function tmdbPopupOeffnen(){
@@ -2332,14 +2355,24 @@ $('tmdbBtn').onclick=tmdbPopupOeffnen;
 $('tmdbClose').onclick=()=>$('tmdbDlg').close();
 $('tmdbSave').onclick=async()=>{
  const key=$('tmdbKey').value.trim();
+ if(!key){tmdbLokalSetzen('');$('tmdbDelete').hidden=true;
+  $('tmdbMsg').textContent='Kein Schlüssel gespeichert.';return}
+ const btn=$('tmdbSave');btn.disabled=true;
+ $('tmdbMsg').textContent='Schlüssel wird geprüft …';
+ const pruefung=await tmdbSchluesselPruefen(key);
  tmdbLokalSetzen(key);
- $('tmdbDelete').hidden=!key;
- if(!key){$('tmdbMsg').textContent='Kein Schlüssel gespeichert.';return}
+ $('tmdbDelete').hidden=false;
+ let ort='lokal auf diesem Gerät';
  if(dbxStore().refreshToken){
   try{await dbxDateiSchreiben(TMDB_DBX_PATH,JSON.stringify({schluessel:key},null,2));
-   $('tmdbMsg').textContent='Schlüssel gespeichert (Dropbox und lokal).';
-  }catch(e){$('tmdbMsg').textContent='Schlüssel lokal gespeichert. Dropbox-Speichern fehlgeschlagen, bitte Verbindung prüfen.'}
- }else $('tmdbMsg').textContent='Schlüssel lokal auf diesem Gerät gespeichert.';
+   ort='Dropbox und lokal';
+  }catch(e){ort='lokal. Dropbox-Speichern fehlgeschlagen, bitte Verbindung prüfen'}
+ }
+ const stand=pruefung==='ok'?'Schlüssel funktioniert.'
+  :pruefung==='abgelehnt'?'Schlüssel wird von TMDB abgelehnt. Bitte prüfen, ob er vollständig eingefügt ist.'
+  :'Schlüssel konnte nicht geprüft werden (keine Verbindung zu TMDB).';
+ $('tmdbMsg').textContent=stand+' Gespeichert ('+ort+').';
+ btn.disabled=false;
 };
 $('tmdbDelete').onclick=async()=>{
  tmdbLokalSetzen('');$('tmdbKey').value='';$('tmdbDelete').hidden=true;
