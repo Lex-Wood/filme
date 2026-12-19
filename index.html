@@ -52,6 +52,11 @@ button.primary{background:var(--accent);color:#082f49;border-color:var(--accent)
 button.abbrechen{background:#b91c1c;color:#fff;border-color:#b91c1c;font-weight:700}
 /* Deaktivierte Buttons (z. B. Fertig/Schliessen waehrend laufender Suche) sichtbar ausgegraut */
 button:disabled{opacity:.45;cursor:not-allowed}
+input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
+/* Waehrend der Filmpruefung sind Listen-Aktionen (Bearbeiten, Verschieben,
+   Info, Filmplakat, Teilen) nicht bedienbar; Abbrechen bleibt in der
+   Such-Leiste erreichbar (Lex, 19.12.2026). */
+html.sucheLaeuft #list button{pointer-events:none;opacity:.45}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;white-space:nowrap}
 th{color:var(--muted);font-size:13px}
@@ -258,7 +263,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 15:37</span></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 15:45</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1596,20 +1601,13 @@ document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c
 // noch dasteht. Laeuft eine Suche, bleibt ihr Fortschritt stehen.
 const ioMsgLoeschen=()=>{if(!sucheLaeuft)$('ioMsg').textContent=''};
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';$('verschiebenBestaetigung').checked=verschiebenBestaetigung;ioMsgLoeschen();zeigeDialog('settings');if(sucheLaeuft)fortschrittSichtbar()};
-$('settingsClose').onclick=()=>{if(sucheLaeuft)return;ioMsgLoeschen();$('settings').close()};
-// Waehrend einer laufenden Filmpruefung darf das Popup nicht verlassen
-// werden (Lex, 19.12.2026): Sonst laeuft die Suche im Hintergrund weiter,
-// ist nicht mehr abbrechbar und das Ergebnis kommt erst am Ende.
-// Fertig/Schliessen sind dann deaktiviert, Esc/Zurueck und Aussen-Klick
-// ebenso gesperrt; "Filmpruefung abbrechen" bleibt erreichbar. Nach Abbruch
-// oder Ende wird wieder freigegeben (sucheUiZuruecksetzen).
-document.querySelectorAll('dialog').forEach(d=>{
- d.addEventListener('cancel',e=>{if(sucheLaeuft)e.preventDefault()});
- d.addEventListener('click',e=>{if(sucheLaeuft&&e.target===d)e.preventDefault()})});
-// Die Rand-Geste am Handy (Android-Zurueck) kann das Popup trotz
-// dieser Sperre schliessen; sie laesst sich aus der Web-App nicht
-// zuverlaessig sperren (Lex, 19.12.2026). Dafuer gibt es die
-// Such-Leiste unten in der Filmliste mit Abbrechen-Knopf.
+$('settingsClose').onclick=()=>{ioMsgLoeschen();$('settings').close()};
+// Waehrend einer laufenden Filmpruefung sind alle anderen Aktionen
+// deaktiviert (zentral in suchePopupSperre), aber kein Popup darf
+// festhaengen (Lex, 19.12.2026): Fertig/Schliessen, Esc/Zurueck und
+// die Rand-Geste schliessen das Popup immer; die Pruefung laeuft
+// weiter und bleibt ueber die Such-Leiste unten in der Filmliste
+// abbrechbar, das Ergebnis kommt am Ende.
 $('settings').addEventListener('close',ioMsgLoeschen);
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
 $('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
@@ -1682,8 +1680,21 @@ function fortschrittSichtbar(){
  requestAnimationFrame(()=>$('ioMsg').scrollIntoView({block:'end'}));
 }
 function suchePopupSperre(){
- $('settingsClose').disabled=sucheLaeuft;
- $('importClose').disabled=sucheLaeuft;
+ // Waehrend der Filmpruefung alle anderen Aktionen deaktivieren
+ // (Lex, 19.12.2026): In den Einstellungen bleiben nur Fortschritt,
+ // "Filmpruefung abbrechen" und Fertig (schliesst das Popup, die
+ // Such-Leiste bleibt) bedienbar; Duplikate, Import/Export, Dropbox
+ // sowie Anzeige/Funktionen aendern sind gesperrt. Analog im
+ // Ergebnis-/Duplikate-Popup (nur Schliessen) und im Bearbeiten-
+ // Dialog (nur Abbrechen) sowie +Film und Listen-Aktionen (CSS).
+ // So kann kein zweites Popup ueber der laufenden Pruefung geoeffnet
+ // werden und festhaengen.
+ const sperren=(sel,ausnahmen)=>document.querySelectorAll(sel).forEach(el=>{
+  el.disabled=sucheLaeuft&&!ausnahmen.includes(el.id)});
+ sperren('#settings button,#settings input,#settings select',['jahrCancel','settingsClose']);
+ sperren('#importDlg button',['importClose']);
+ sperren('#dlg button,#dlg input,#dlg select',['cancelBtn']);
+ $('addBtn').disabled=sucheLaeuft;
  document.documentElement.classList.toggle('sucheLaeuft',sucheLaeuft);
  // Filmpruefungs-Leiste in der Filmliste nur waehrend der Pruefung (hinter einem
  // offenen Popup, sichtbar, wenn die Rand-Geste es geschlossen hat).
@@ -1849,7 +1860,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   +abschnitt('abbruch','⚪','Nicht geprüft – Import abgebrochen',abbruch)
   +abschnitt('gruen','🟢','Filmprüfung bestanden – übernommen',gruen);
  document.querySelectorAll('[data-erg]').forEach(d=>d.ontoggle=()=>{ergebnisOffen[d.dataset.erg]=d.open});
- zeigeDialog('importDlg');
+ zeigeDialog('importDlg');suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.impDetail)||neu.find(f=>String(f.id)===b.dataset.impDetail)));
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.impEdit)||neu.find(x=>String(x.id)===b.dataset.impEdit);
@@ -1953,8 +1964,7 @@ function duplikatePopup(scroll){
    +', '+verdacht.length+(verdacht.length===1?' mögliches Duplikat':' mögliche Duplikate')+'.</p>'
    +abschnitt('🟠','Doppelte Einträge (gleicher Titel + gleiches Jahr)',doppelt,gruppeDoppelt)
    +abschnitt('🟡','Mögliche Duplikate',verdacht,gruppeVerdacht);
- $('importClose').disabled=sucheLaeuft;
- zeigeDialog('importDlg');
+ zeigeDialog('importDlg');suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
  document.querySelectorAll('[data-dup-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.dupDetail)));
  document.querySelectorAll('[data-dup-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.dupEdit);
@@ -1972,8 +1982,8 @@ function duplikatePopup(scroll){
   db.films=db.films.filter(x=>x.id!==f.id);save();render();duplikatePopup(sc);
  });
 }
-$('duplikateBtn').onclick=()=>{duplikatGemerkt=[];duplikatePopup(0)};
-$('importClose').onclick=()=>{if(!sucheLaeuft)$('importDlg').close()};
+$('duplikateBtn').onclick=()=>{if(sucheLaeuft)return;duplikatGemerkt=[];duplikatePopup(0)};
+$('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
  // Vorgelagerte Rueckfrage mit Hinweis auf die zwingende Filmpruefung
