@@ -50,6 +50,16 @@ input[type=search]{flex:1;min-width:140px}
 button{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer}
 button.primary{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:700}
 button.abbrechen{background:#b91c1c;color:#fff;border-color:#b91c1c;font-weight:700}
+/* TMDB-Knopf in den Einstellungen (Lex, 19.12.2026): Aussehen wie die
+   bunte TMDB-Anzeige unter QUELLEN im Vorschlag 2 (Verlauf gruen-blau),
+   genau mittig zwischen Fertig und Version (gleiche Seitenspalten). */
+.tmdbBtn{background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border:0;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em}
+#settings .dialogFuss{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+#tmdbBtn{margin-inline:auto}
+#settings .dialogFuss .note{text-align:right;white-space:nowrap}
+@media(max-width:400px){#settings .dialogFuss{gap:4px}#settings .dialogFuss .note{font-size:10.5px}#settingsClose{padding:8px 10px}.tmdbBtn{padding:6px 9px}}
+.tmdbLogo{display:inline-block;background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em}
+.tmdbAbschnitt{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}
 /* Deaktivierte Buttons (z. B. Fertig/Schliessen waehrend laufender Suche) sichtbar ausgegraut */
 button:disabled{opacity:.45;cursor:not-allowed}
 input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
@@ -263,8 +273,18 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 15:54</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 16:34</span></div>
 </dialog>
+
+<dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
+<label for="tmdbKey" style="display:block;margin:0 0 6px">TMDB-Schlüssel (Dropbox oder lokal)</label>
+<input id="tmdbKey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%" placeholder="Schlüssel einfügen">
+<p class="note">Ohne Schlüssel wird auf andere Quellen zugegriffen.</p>
+<div class="tmdbAbschnitt">QUELLEN</div>
+<span class="tmdbLogo">TMDB</span>
+<p class="note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+<p class="note" id="tmdbMsg"></p>
+<div class="bar"><button id="tmdbSave" class="primary">Speichern</button><button id="tmdbDelete" style="color:#f87171">Löschen</button><button id="tmdbClose" class="abbrechen">Abbrechen</button></div></dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="auswahlDlg" class="lang" style="max-width:min(560px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
@@ -420,7 +440,14 @@ const duplikatVerdacht=(f,status,duplikatInfo,gefunden)=>{
  return true};
 // Sitzungs-Caches: Dieselbe Abfrage (Apple, JustWatch-Seite/-Suche, IMDb)
 // laeuft sonst bei Kette, Detail, Teilen und Plakat mehrfach hintereinander.
-const appleCache=new Map(),jwSeiteCache=new Map(),jwSucheCache=new Map(),imdbCache=new Map();
+const appleCache=new Map(),jwSeiteCache=new Map(),jwSucheCache=new Map(),imdbCache=new Map(),tmdbCache=new Map();
+// TMDB-Schluessel (Lex, 19.12.2026): Jeder Benutzer nutzt seinen
+// eigenen Schluessel. Gespeichert lokal im App-Speicher und, wenn
+// Dropbox verbunden ist, zusaetzlich als tmdb.json im Dropbox-
+// App-Ordner neben der filme.json - so muss er mit Dropbox nur
+// einmal insgesamt, ohne Dropbox einmal pro Geraet eingegeben
+// werden. Nie in der filme.json oder im Export.
+let tmdbSchluessel=(localStorage.getItem('filme-tmdb-schluessel')||'').trim();
 // Fehlgeschlagene/leere Antworten (Drosselung!) duerfen nicht die ganze
 // Sitzung im Cache bleiben: Sonst liefert eine erneute
 // Filmpruefung im selben Lauf dieselben leeren Antworten, ohne die
@@ -1384,7 +1411,67 @@ $('form').addEventListener('submit',async e=>{
 // Gemeinsame Suchkette: Gesucht wird nur das Jahr (Lex, 19.12.2026).
 // Jede Stufe liefert Jahr und ggf. Originaltitel; ohne bekanntes Jahr
 // laufen die Stufen weiter, damit Mehrdeutigkeit erkannt wird.
+// TMDB als erste Stufe der zentralen Filmpruefung (Lex, 19.12.2026):
+// Offizielle Schnittstelle statt Webseiten-Auslesen, eine Suche
+// liefert Titel, Jahr und Plakat. Findet TMDB den Film eindeutig,
+// braucht es keine anderen Quellen mehr (Performance). Kein
+// Schluessel, kein Treffer oder Fehler: null zurueck, dann laufen
+// die bisherigen Quellen unveraendert. V3-API-Key (als Parameter)
+// und V4-Token (als Bearer) werden beide unterstuetzt.
+async function tmdbSuche(title,year){
+ const key=(tmdbSchluessel||'').trim();if(!key)return null;
+ const cacheKey=normTitle(title)+'|'+(year||'');
+ return cacheEintrag(tmdbCache,cacheKey,async()=>{
+  try{
+   const v4=key.startsWith('eyJ')||key.includes('.');
+   const url='https://api.themoviedb.org/3/search/movie?query='+
+    encodeURIComponent(title)+'&language=de-DE&include_adult=false&page=1'+
+    (v4?'':'&api_key='+encodeURIComponent(key));
+   const r=await fetchMitFrist(url,{headers:{accept:'application/json',
+    ...(v4?{Authorization:'Bearer '+key}:{})}},8000);
+   if(!r.ok)return null;
+   const j=await r.json();
+   const maxY=new Date().getFullYear()+1;
+   const treffer=(j.results||[]).map(x=>({x,
+    yr:+(String(x.release_date||'').slice(0,4))||null,
+    exact:titelGleich(x.title,title)||titelGleich(x.original_title,title),
+    passt:titelPasst(x.title,title)||titelPasst(x.original_title,title)}))
+    .filter(t=>t.yr>=1900&&t.yr<=maxY&&(t.exact||t.passt));
+   if(!treffer.length)return null;
+   const exakt=treffer.filter(t=>t.exact);
+   const liste=exakt.length?exakt:treffer;
+   const erg=t=>({found:true,name:t.x.title||title,year:t.yr,ambiguous:false,
+    kandidaten:[],poster:t.x.poster_path?
+     'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null});
+   if(year){
+    // Naechstliegendes Jahr gewinnt; weicht es ab, meldet die
+    // zentrale filmPruefung die Abweichung wie bisher. Nur
+    // Untertitel-Treffer zaehlen mit bekanntem Jahr (+-1), sonst
+    // koennte eine Fortsetzung als der gesuchte Film gelten.
+    const pool=exakt.length?exakt:liste.filter(t=>Math.abs(t.yr-year)<=1);
+    if(!pool.length)return null;
+    pool.sort((a,b)=>Math.abs(a.yr-year)-Math.abs(b.yr-year));
+    return erg(pool[0]);
+   }
+   if(!exakt.length)return null;
+   const kandidaten=kandidatenZusammenfassen(exakt.map(t=>({title:t.x.title||title,
+    year:t.yr,url:'https://www.themoviedb.org/movie/'+t.x.id})));
+   if(kandidaten.length<=1)return erg(exakt[0]);
+   // Klarer Hauptfilm (Stimmenzahl um ein Vielfaches hoeher als
+   // beim naechsten gleichnamigen Film) wird direkt genommen,
+   // sonst Auswahl wie bisher.
+   const sortiert=[...exakt].sort((a,b)=>(b.x.vote_count||0)-(a.x.vote_count||0));
+   const top=sortiert[0];
+   const zweiter=sortiert.find(t=>Math.abs(t.yr-top.yr)>1);
+   if(zweiter&&(top.x.vote_count||0)>=1000&&
+      (top.x.vote_count||0)>(zweiter.x.vote_count||0)*10)return erg(top);
+   return{found:false,name:title,year:null,ambiguous:true,kandidaten};
+  }catch(e){return null}
+ },v=>!v);
+}
 async function sucheFilmDaten(title,year){
+ const tmdb=await tmdbSuche(title,year);
+ if(tmdb)return tmdb;
  const out={found:false,name:title,year:null,ambiguous:false,kandidaten:[]};
  // Kandidaten aller Stufen zentral sammeln (nicht nur JustWatch), damit die
  // Auswahl-Liste auch kommt, wenn z. B. nur Apple/IMDb die Mehrdeutigkeit sehen.
@@ -2182,6 +2269,86 @@ async function dbxSyncNow(){
   dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
 }
+// Generische Dropbox-Dateien im App-Ordner (fuer tmdb.json neben der
+// filme.json), gleiche Technik wie filme.json laden/speichern.
+async function dbxDateiLesen(path){
+ const at=await dbxAccess();if(!at)return null;
+ const r=await fetchMitFrist('https://content.dropboxapi.com/2/files/download',{method:'POST',
+  headers:{Authorization:'Bearer '+at,'Dropbox-API-Arg':JSON.stringify({path})}},15000);
+ if(r.status===409)return{missing:true};
+ if(!r.ok)throw new Error('Dropbox-Laden fehlgeschlagen ('+r.status+')');
+ return{data:await r.json()};
+}
+async function dbxDateiSchreiben(path,inhalt){
+ const at=await dbxAccess();if(!at)throw new Error('Nicht mit Dropbox verbunden.');
+ const r=await fetchMitFrist('https://content.dropboxapi.com/2/files/upload',{method:'POST',
+  headers:{Authorization:'Bearer '+at,'Content-Type':'application/octet-stream',
+   'Dropbox-API-Arg':JSON.stringify({path,mode:'overwrite',mute:true})},
+  body:inhalt},20000);
+ if(!r.ok)throw new Error('Dropbox-Speichern fehlgeschlagen ('+r.status+')');
+}
+async function dbxDateiLoeschen(path){
+ const at=await dbxAccess();if(!at)throw new Error('Nicht mit Dropbox verbunden.');
+ const r=await fetchMitFrist('https://api.dropboxapi.com/2/files/delete_v2',{method:'POST',
+  headers:{Authorization:'Bearer '+at,'Content-Type':'application/json'},
+  body:JSON.stringify({path})},15000);
+ if(!r.ok&&r.status!==409)throw new Error('Dropbox-Löschen fehlgeschlagen ('+r.status+')');
+}
+const TMDB_DBX_PATH='/tmdb.json';
+const tmdbLokalSetzen=key=>{
+ tmdbSchluessel=(key||'').trim();tmdbCache.clear();
+ if(tmdbSchluessel)localStorage.setItem('filme-tmdb-schluessel',tmdbSchluessel);
+ else localStorage.removeItem('filme-tmdb-schluessel');
+};
+// Beim Start und nach dem Verbinden: Schluessel aus der Dropbox
+// lesen (einmal insgesamt eingeben genuegt). Fehlt die Datei dort
+// und liegt lokal einer vor, wird er hochgeladen, damit andere
+// Geraete ihn automatisch bekommen.
+async function tmdbDropboxAbgleich(){
+ if(!dbxStore().refreshToken)return;
+ try{
+  const remote=await dbxDateiLesen(TMDB_DBX_PATH);
+  if(remote&&remote.data){
+   const key=String(remote.data.schluessel||remote.data.key||
+    remote.data.tmdbKey||remote.data.apiKey||remote.data.token||'').trim();
+   if(key&&key!==tmdbSchluessel)tmdbLokalSetzen(key);
+  }else if(remote&&remote.missing&&tmdbSchluessel){
+   await dbxDateiSchreiben(TMDB_DBX_PATH,JSON.stringify({schluessel:tmdbSchluessel},null,2));
+  }
+ }catch(e){/* TMDB ist optional: ohne Abgleich bleibt der lokale Schluessel */}
+}
+// TMDB-Popup: Eingeben/Aendern/Loeschen, Speichern lokal und - wenn
+// verbunden - in der Dropbox (tmdb.json).
+function tmdbPopupOeffnen(){
+ $('tmdbKey').value=tmdbSchluessel;
+ $('tmdbDelete').hidden=!tmdbSchluessel;
+ $('tmdbMsg').textContent=tmdbSchluessel
+  ?(dbxStore().refreshToken?'Schlüssel gespeichert (Dropbox und lokal).'
+    :'Schlüssel lokal auf diesem Gerät gespeichert.')
+  :'';
+ zeigeDialog('tmdbDlg');
+}
+$('tmdbBtn').onclick=tmdbPopupOeffnen;
+$('tmdbClose').onclick=()=>$('tmdbDlg').close();
+$('tmdbSave').onclick=async()=>{
+ const key=$('tmdbKey').value.trim();
+ tmdbLokalSetzen(key);
+ $('tmdbDelete').hidden=!key;
+ if(!key){$('tmdbMsg').textContent='Kein Schlüssel gespeichert.';return}
+ if(dbxStore().refreshToken){
+  try{await dbxDateiSchreiben(TMDB_DBX_PATH,JSON.stringify({schluessel:key},null,2));
+   $('tmdbMsg').textContent='Schlüssel gespeichert (Dropbox und lokal).';
+  }catch(e){$('tmdbMsg').textContent='Schlüssel lokal gespeichert. Dropbox-Speichern fehlgeschlagen, bitte Verbindung prüfen.'}
+ }else $('tmdbMsg').textContent='Schlüssel lokal auf diesem Gerät gespeichert.';
+};
+$('tmdbDelete').onclick=async()=>{
+ tmdbLokalSetzen('');$('tmdbKey').value='';$('tmdbDelete').hidden=true;
+ if(dbxStore().refreshToken){
+  try{await dbxDateiLoeschen(TMDB_DBX_PATH);
+   $('tmdbMsg').textContent='Schlüssel gelöscht (Dropbox und lokal).';
+  }catch(e){$('tmdbMsg').textContent='Schlüssel lokal gelöscht. Dropbox-Löschen fehlgeschlagen, bitte Verbindung prüfen.'}
+ }else $('tmdbMsg').textContent='Schlüssel lokal gelöscht.';
+};
 async function dbxInit(){
  $('dbxConnect').onclick=()=>dbxConnect().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
  $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
@@ -2192,7 +2359,7 @@ async function dbxInit(){
  // Warnung sofort zeigen bzw. automatisch neu synchronisieren,
  // statt erst beim naechsten Speichern oder App-Start.
  window.addEventListener('offline',()=>{if(dbxStore().refreshToken)dbxFehlerMelden()});
- window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
+ window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().then(tmdbDropboxAbgleich).catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
  const code=new URLSearchParams(location.search).get('code');
  if(code){
   history.replaceState(null,'',location.pathname);
@@ -2202,11 +2369,11 @@ async function dbxInit(){
     code_verifier:sessionStorage.getItem('filme-dbx-verifier')||''});
    dbxSet({refreshToken:j.refresh_token,accessToken:j.access_token,
     expiresAt:Date.now()+(j.expires_in||14400)*1000});
-   await dbxSyncNow();
+   await dbxSyncNow();await tmdbDropboxAbgleich();
   }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))}
   return;
  }
- if(dbxStore().refreshToken)await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
+ if(dbxStore().refreshToken){await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});await tmdbDropboxAbgleich()}
 }
 
 // Generische Datenuebernahme: Ein externer Link kann einen Film an die App
