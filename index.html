@@ -261,7 +261,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 04:55</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 05:21</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -728,12 +728,18 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
   // beantworten (Online-Suche-Frage nach der Import-Rueckfrage).
   const nr=++frageNr;
   // „ACHTUNG:“ am Anfang zentral rot hervorheben (Import-Rueckfragen),
-  // der Rest bleibt in normaler Textfarbe.
-  if(text.startsWith('ACHTUNG:')){
-   const rot=document.createElement('span');
-   rot.textContent='ACHTUNG:';rot.style.color='#f87171';rot.style.fontWeight='700';
-   $('frageText').replaceChildren(rot,document.createTextNode(text.slice(8)));
-  }else $('frageText').textContent=text;
+  // der Rest bleibt in normaler Textfarbe. Die Woerter OK (blau) und
+  // Abbrechen (rot) am Zeilenanfang wie die zugehoerigen Buttons
+  // faerben (Lex, 19.12.2026), damit Text und Buttons zusammenpassen.
+  const knoten=[];
+  const farbSpan=(wort,farbe)=>{const sp=document.createElement('span');
+   sp.textContent=wort;sp.style.color=farbe;sp.style.fontWeight='700';return sp};
+  let rest=text;
+  if(rest.startsWith('ACHTUNG:')){knoten.push(farbSpan('ACHTUNG:','#f87171'));rest=rest.slice(8)}
+  rest.split(/(^|\n)(OK|Abbrechen)(?=\s*(?:=|und\b))/).forEach((teil,i,arr)=>{
+   if(teil==='OK'||teil==='Abbrechen')knoten.push(farbSpan(teil,teil==='OK'?'#38bdf8':'#f87171'));
+   else if(teil)knoten.push(document.createTextNode(teil))});
+  $('frageText').replaceChildren(...knoten);
   $('frageNein').style.display=mitAbbrechen?'':'none';
   $('frageJa').textContent=jaText;
   $('frageExtra').style.display=extraText?'':'none';
@@ -1298,18 +1304,24 @@ $('dlg').addEventListener('close',()=>{
  // lassen die bisherige Einstufung unveraendert.
  const neu=r.neu.map(f=>db.films.find(x=>x.id===f.id)||(r.status.get(f.id)==='duplikat'&&!(r.geloescht&&f.id===r.editId)?f:null)).filter(Boolean);
  const bearbeitet=neu.find(f=>f.id===r.editId);
- if(bearbeitet){
+ // Technisch erkennbar, ob im Dialog gespeichert wurde: Nur dann ist
+ // ein ausstehender Verdacht (war nicht in der Datenbank) jetzt in
+ // der Datenbank. Abbrechen laesst ihn ausstehend und zaehlt nichts.
+ const jetztInDb=!!bearbeitet&&db.films.some(x=>x.id===r.editId);
+ if(bearbeitet&&jetztInDb){
   const kernGeaendert=['title','year','runtime'].some(k=>bearbeitet[k]!==r.vorher[k]);
   if(ergebnisOnlineGeprueft===bearbeitet.id&&bearbeitet.year&&bearbeitet.runtime)
    r.status.set(bearbeitet.id,'gruen');
   else if(kernGeaendert&&bearbeitet.year&&bearbeitet.runtime)r.status.set(bearbeitet.id,'ungeprueft');
   else if(kernGeaendert)r.status.set(bearbeitet.id,'gelb');
   if(!r.warInDb&&r.status.get(bearbeitet.id)==='duplikat')r.status.set(bearbeitet.id,bearbeitet.runtime?'ungeprueft':'gelb');
+  if(!r.warInDb&&r.duplikatInfo)r.duplikatInfo.delete(bearbeitet.id);
  }
  ergebnisOnlineGeprueft=null;
  if(r.importKopf){
-  if(bearbeitet&&!r.warInDb){r.importKopf.added++;r.importKopf.skipped--}
-  else if(!bearbeitet&&r.warInDb)r.importKopf.added--;
+  if(jetztInDb&&!r.warInDb){r.importKopf.added++;r.importKopf.skipped=Math.max(0,r.importKopf.skipped-1)}
+  else if(!jetztInDb&&r.warInDb)r.importKopf.added--;
+  $('ioMsg').textContent=importKopfText(r.importKopf.added,r.importKopf.skipped);
  }
  const kopf=r.importKopf?importKopfText(r.importKopf.added,r.importKopf.skipped):r.kopf;
  ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo);
@@ -1760,7 +1772,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // Moeglichkeit formulieren, nicht als bewiesenes Duplikat: Es koennte
   // auch ein gleichnamiger Film eines anderen Jahres sein.
   const hinweis=!info?'':info.verdacht?
-   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Online wurde kein Jahr gefunden oder übernommen, deshalb wurde dieser Film nicht hinzugefügt. Bitte prüfen: Ist es derselbe Film, '+(vor?'zusammenführen':'einfach schließen')+'; ist es ein anderer Film, Jahr von Hand eintragen (✎). Einfaches Schließen fügt ihn nicht hinzu.</div>'
+   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Online wurde kein Jahr gefunden oder übernommen, deshalb wurde dieser Film nicht hinzugefügt. Bitte prüfen: Ist es derselbe Film, '+(vor?'zusammenführen':'einfach schließen')+'. Ist es ein anderer Film, Jahr von Hand eintragen (✎). Einfaches Schließen fügt ihn nicht hinzu.</div>'
    :'';
   const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“ ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+') – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>':'';
   const aktionen=vor?'<button type="button" class="mergeBtn" data-imp-merge="'+f.id+'">Zusammenführen</button>':'';
@@ -1799,7 +1811,8 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    btn.textContent='Online-Suche … '+b+' von '+n+' ('+e+' ergänzt)';});
   if(importKopf){importKopf.added+=erg.hinzugefuegt.length;importKopf.skipped-=erg.hinzugefuegt.length;
    const weg=erg.duplikate.filter(f=>vorherInDb.has(f.id)).length;
-   importKopf.added-=weg;importKopf.skipped+=weg}
+   importKopf.added-=weg;importKopf.skipped+=weg;
+   $('ioMsg').textContent=importKopfText(importKopf.added,importKopf.skipped)}
   erg.status.forEach((v,k)=>status.set(k,v));
   if(erg.duplikatInfo){duplikatInfo=duplikatInfo||new Map();erg.duplikatInfo.forEach((v,k)=>duplikatInfo.set(k,v))}
   const liste=neu.map(f=>db.films.find(x=>x.id===f.id)||(status.get(f.id)==='duplikat'?f:null)).filter(Boolean);
@@ -1935,7 +1948,7 @@ function duplikatePopup(scroll){
   +(ohneJahr?'Jahr fehlt bei einem Eintrag':'Jahre um 1 auseinander, Laufzeit fast gleich')+'</h4>'
   +'<p class="note">Möglicherweise derselbe Film'
   +(ohneJahr?'':' mit abweichendem Erscheinungsjahr')
-  +'. Bitte prüfen: Ist es derselbe Film, zusammenführen oder den doppelten Eintrag löschen; ist es ein anderer Film, '
+  +'. Bitte prüfen: Ist es derselbe Film, zusammenführen oder den doppelten Eintrag löschen. Ist es ein anderer Film, '
   +(ohneJahr?'Jahr von Hand eintragen (✎)':'Einträge stehen lassen')+'.</p>'
   +tabelle(g.map(f=>zeile(f,(f.id===ziel.id?''
      :(!f.year&&mitJahr.length>1
@@ -2017,7 +2030,7 @@ async function importRows(rows){
  // Vollstaendige Filme werden nicht online geprueft (Performance),
  // darum nicht 'gruen' (= korrekt gefunden), sondern 'ungeprueft'.
  neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'ungeprueft'));
- if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit.\nJetzt online suchen (Apple, Wikidata, IMDb, JustWatch, Wikipedia)?\n\nOK = jetzt suchen (möglicherweise mehrere Sekunden pro Film, kann bei sehr vielen Filmen mehrere Stunden dauern).\nAbbrechen = erst importieren und später über den Button im Import-Ergebnis oder in den Einstellungen suchen.\nGefundenes wird laufend gespeichert.\nAbbrechen und Fortsetzen ist jederzeit möglich.')){
+ if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit.\nJetzt online suchen?\n\nOK = jetzt suchen (möglicherweise mehrere Sekunden pro Film, kann bei sehr vielen Filmen mehrere Stunden dauern).\n\nAbbrechen = erst importieren und später über den Button im Import-Ergebnis oder in den Einstellungen suchen.\n\nGefundenes wird laufend gespeichert.\n\nAbbrechen und Fortsetzen ist jederzeit möglich.')){
   // Dieselbe zentrale Ergaenzung wie der Button in den Einstellungen;
   // importierte Eintraege ohne Jahr, deren gefundenes Jahr einen schon
   // vorhandenen Film doppelt, zaehlen als doppelt uebersprungen.
@@ -2044,7 +2057,7 @@ $('runtimeBtn').onclick=async()=>{
  // nachtraeglich sein Jahr bekommen.
  const ohne=db.films.filter(f=>!f.year||!f.runtime);
  if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits Jahr und Laufzeit.';return}
- if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit.\nJetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen sehr lange dauern.\nGefundenes wird laufend gespeichert.\nAbbrechen und später fortsetzen ist möglich.'))return;
+ if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit.\nJetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen sehr lange dauern.\n\nGefundenes wird laufend gespeichert.\n\nAbbrechen und später fortsetzen ist möglich.'))return;
  const erg=await ergaenzeOnline(ohne,null);
  const kopf=erg.ergaenzt+' von '+ohne.length+' Filmen ergänzt'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar)':'')+'.';
  $('ioMsg').textContent=kopf;
