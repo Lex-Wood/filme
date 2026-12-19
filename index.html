@@ -259,7 +259,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 10:07</span></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 10:11</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -999,18 +999,18 @@ async function lookupFilmLaden(f){
   // keine ganze Suchkette. Erst wenn der fehlt (deutscher Titel nur als
   // Alternativtitel bekannt), laeuft die zentrale Identifikation.
   const direkt=await lookupImdb(f);
-  if(direkt&&normTitle(direkt.title)===normTitle(f.title)&&jahrPasst(direkt.year,f.year))return direkt;
+  if(direkt&&normTitle(direkt.title)===normTitle(f.title)&&jahrPasst(direkt.year,f.year))return{...direkt,found:true};
   const id=await identifiziereFilm(f);
   const info=id.imdb||await lookupImdb({title:id.name,year:id.year})||direkt;
-  if(info)return info;
-  return{url:suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),poster:null};
+  if(info)return{...info,found:true};
+  return{url:suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),poster:null,found:false};
  }
  // Schnellweg JustWatch: Geratene Adressen (Titel, Titel-Jahr) parallel
  // pruefen. Trifft eine exakt mit passendem Jahr, ist das der Film -
  // ohne Suchkette und ohne JustWatch-Suchseite.
  const direktSlugs=await justwatchSlugs(f.title,null,f.year,true);
  const direkt=await jwKandidaten(direktSlugs,f.title,null,f.year);
- if(direkt.length)return{url:'https://www.justwatch.com/at/Film/'+direkt[0].slug,poster:direkt[0].poster||null};
+ if(direkt.length)return{url:'https://www.justwatch.com/at/Film/'+direkt[0].slug,poster:direkt[0].poster||null,found:true};
  // Proxy nicht erreichbar: NICHT sofort die geratene Titel-Adresse
  // oeffnen. Die kann es gar nicht geben (nicht existierender
  // Testfilm -> 404 beim Teilen). Erst die zentrale Identifikation
@@ -1019,7 +1019,7 @@ async function lookupFilmLaden(f){
  const id=await identifiziereFilm(f);
  const slugs=await justwatchSlugs(f.title,id.name,id.year||f.year);
  const cand=await jwKandidaten(slugs,f.title,id.name,id.year||f.year);
- if(cand.length)return{url:'https://www.justwatch.com/at/Film/'+cand[0].slug,poster:cand[0].poster||null};
+ if(cand.length)return{url:'https://www.justwatch.com/at/Film/'+cand[0].slug,poster:cand[0].poster||null,found:true};
  // Nur die Pruefung ist am Proxy gescheitert, nicht der Treffer -
  // und nur, wenn die Identifikation den Film wirklich gefunden hat
  // (id.found, Jahr passt). Sonst ist es echtes Nichtgefunden und
@@ -1038,8 +1038,8 @@ async function lookupFilmLaden(f){
  const ungeprueft=(id.found&&slugs.suchTreffer&&proxyFehler&&
   (cand.fehlerSlugs.includes(slugs.suchTreffer)||direkt.fehlerSlugs.includes(slugs.suchTreffer)||
    !suchTrefferGeprueft))?slugs.suchTreffer:null;
- if(ungeprueft)return{url:'https://www.justwatch.com/at/Film/'+ungeprueft,poster:null};
- return{url:suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||'')),poster:null};
+ if(ungeprueft)return{url:'https://www.justwatch.com/at/Film/'+ungeprueft,poster:null,found:true};
+ return{url:suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||'')),poster:null,found:false};
 }
 // Zentrale Ladeanzeige fuer Info und Teilen: sofort sichtbar, damit
 // die Suche nicht wie "nichts passiert/kaputt" wirkt (Lex). Abbrechen
@@ -1062,6 +1062,10 @@ async function shareFilm(f){
  const anzeige=sucheAnzeige(f);
  const info=await lookupFilm(f);
  if(!anzeige.fertig())return;
+ // Teilen streng (Lex, 19.12.2026): Nur ein wirklich identifizierter
+ // Film bekommt einen Teilen-/Kopieren-Link. Der Such-Link, den Info
+ // als Rueckfall oeffnen darf, wird hier nie geteilt.
+ if(!info||!info.found){await meldung('Film nicht gefunden.\n'+f.title+(f.year?' ('+f.year+')':''));return}
  const text=f.title+' ('+(f.year||'')+')';
  const url=linkSicher(info.url);
  if(navigator.share){
