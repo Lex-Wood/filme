@@ -46,6 +46,8 @@ input[type=search]{flex:1;min-width:140px}
 button{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer}
 button.primary{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:700}
 button.abbrechen{background:#b91c1c;color:#fff;border-color:#b91c1c;font-weight:700}
+/* Deaktivierte Buttons (z. B. Fertig/Schliessen waehrend laufender Suche) sichtbar ausgegraut */
+button:disabled{opacity:.45;cursor:not-allowed}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;white-space:nowrap}
 th{color:var(--muted);font-size:13px}
@@ -203,7 +205,7 @@ summary{cursor:pointer;font-weight:600}
 <main>
 <div id="list"></div>
 </main>
-<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre/Laufzeiten online suchen</button></div></dialog>
+<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="note" id="ergebnisSucheMsg" hidden style="margin-top:10px"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre/Laufzeiten online suchen</button><button id="ergebnisCancel" class="abbrechen" hidden>Suche abbrechen</button></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 
 <dialog id="dlg"><form id="form">
@@ -246,7 +248,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
 <details><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Ein Film ohne Jahr, dessen Titel bereits vorhanden ist, wird ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort kann er zusammengeführt oder mit eigenem Jahr von Hand eingetragen werden, einfaches Schließen fügt ihn nicht hinzu. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Ein Film ohne Jahr, dessen Titel bereits vorhanden ist, wird ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort kann er zusammengeführt (nur fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt) oder mit eigenem Jahr von Hand eingetragen werden, einfaches Schließen fügt ihn nicht hinzu. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -261,7 +263,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 05:41</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 05:56</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1584,7 +1586,16 @@ document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c
 // noch dasteht. Laeuft eine Suche, bleibt ihr Fortschritt stehen.
 const ioMsgLoeschen=()=>{if(!sucheLaeuft)$('ioMsg').textContent=''};
 $('settingsBtn').onclick=()=>{$('detailApp').value=db.detailApp||'justwatch';$('verschiebenBestaetigung').checked=verschiebenBestaetigung;ioMsgLoeschen();zeigeDialog('settings')};
-$('settingsClose').onclick=()=>{ioMsgLoeschen();$('settings').close()};
+$('settingsClose').onclick=()=>{if(sucheLaeuft)return;ioMsgLoeschen();$('settings').close()};
+// Waehrend einer laufenden Online-Suche darf das Popup nicht verlassen
+// werden (Lex, 19.12.2026): Sonst laeuft die Suche im Hintergrund weiter,
+// ist nicht mehr abbrechbar und das Ergebnis kommt erst am Ende.
+// Fertig/Schliessen sind dann deaktiviert, Esc/Zurueck und Aussen-Klick
+// ebenso gesperrt; "Suche abbrechen" bleibt erreichbar. Nach Abbruch
+// oder Ende wird wieder freigegeben (sucheUiZuruecksetzen).
+['settings','importDlg'].forEach(id=>{const d=$(id);
+ d.addEventListener('cancel',e=>{if(sucheLaeuft)e.preventDefault()});
+ d.addEventListener('click',e=>{if(sucheLaeuft&&e.target===d)e.preventDefault()})});
 $('settings').addEventListener('close',ioMsgLoeschen);
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
 $('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
@@ -1646,10 +1657,24 @@ const sucheFortschritt=(bearbeitet,gesamt,ergaenzt)=>{
  $('ioMsg').replaceChildren(
   document.createTextNode('Online-Suche … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' ergänzt). '),rot);
 };
+function suchePopupSperre(){
+ $('settingsClose').disabled=sucheLaeuft;
+ $('importClose').disabled=sucheLaeuft;
+}
 function sucheUiZuruecksetzen(text){
- sucheLaeuft=false;$('runtimeCancel').hidden=true;
+ sucheLaeuft=false;$('runtimeCancel').hidden=true;$('ergebnisCancel').hidden=true;
+ $('ergebnisSucheMsg').hidden=true;
  $('runtimeBtn').disabled=false;$('importBtn').disabled=false;
+ suchePopupSperre();
  if(text!=null)$('ioMsg').textContent=text;
+}
+// Zusammenfuehren zentral (Import-Ergebnis UND Duplikatpruefung, Lex,
+// 19.12.2026): Der vorhandene Film erhaelt nur Jahr und Laufzeit des
+// anderen Eintrags, und nur wenn das jeweilige Feld bei ihm leer ist.
+// Vorhandene Werte werden nie ueberschrieben, A+ wird nie veraendert.
+function zusammenfuehren(ziel,quelle,info){
+ if(!ziel.year&&(quelle.year||(info&&info.year)))ziel.year=quelle.year||info.year;
+ if(!ziel.runtime&&(quelle.runtime||(info&&info.runtime)))ziel.runtime=quelle.runtime||info.runtime;
 }
 function runtimeHit(f,results){
  const norm=normTitle;
@@ -1692,6 +1717,12 @@ function runtimeHit(f,results){
 async function ergaenzeOnline(ohne,importIds,onProgress){
  const gen=++sucheGeneration;
  runtimeCancel=false;sucheLaeuft=true;$('runtimeCancel').hidden=false;
+ suchePopupSperre();
+ // Abbrechen muss erreichbar sein: Datensuche-Knoten ggf. oeffnen und
+ // den Button in den sichtbaren Bereich holen (Einstellungen-Popup).
+ const knoten=$('runtimeCancel').closest('details');
+ if(knoten&&!knoten.open)knoten.open=true;
+ if($('settings').open)$('runtimeCancel').scrollIntoView({block:'nearest'});
  sucheFortschritt(0,ohne.length,0);
  if(onProgress)onProgress(0,ohne.length,0);
  $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
@@ -1800,15 +1831,20 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  $('ergebnisSuche').hidden=!offen.length;
  $('ergebnisSuche').disabled=false;
  $('ergebnisSuche').textContent='🔎 Fehlende Jahre/Laufzeiten online suchen';
- $('importClose').disabled=false;
+ $('ergebnisCancel').hidden=true;$('ergebnisSucheMsg').hidden=true;
+ $('importClose').disabled=sucheLaeuft;
  $('ergebnisSuche').onclick=async()=>{
   // Im Ergebnis-Popup bleiben und Fortschritt dort zeigen, statt das
   // Popup zu schliessen und die Einstellungen-Suche dahinter zu
   // zeigen - das wirkte wie ein Abbruch, obwohl nichts abgebrochen war.
   const btn=$('ergebnisSuche');btn.disabled=true;$('importClose').disabled=true;
+  $('ergebnisCancel').hidden=false;$('ergebnisSucheMsg').hidden=false;
   const vorherInDb=new Set(offen.filter(f=>db.films.some(x=>x.id===f.id)).map(f=>f.id));
   const erg=await ergaenzeOnline(offen,new Set(offen.filter(f=>!vorherInDb.has(f.id)).map(f=>f.id)),(b,n,e)=>{
-   btn.textContent='Online-Suche … '+b+' von '+n+' ('+e+' ergänzt)';});
+   btn.textContent='Online-Suche … '+b+' von '+n+' ('+e+' ergänzt)';
+   const rot=document.createElement('span');rot.textContent='App nicht schließen!';
+   rot.style.color='#f87171';rot.style.fontWeight='700';
+   $('ergebnisSucheMsg').replaceChildren(document.createTextNode('Online-Suche … '+b+' von '+n+' ('+e+' ergänzt). '),rot);});
   if(importKopf){importKopf.added+=erg.hinzugefuegt.length;importKopf.skipped-=erg.hinzugefuegt.length;
    const weg=erg.duplikate.filter(f=>vorherInDb.has(f.id)).length;
    importKopf.added-=weg;importKopf.skipped+=weg;
@@ -1837,11 +1873,10 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   if(!f||!vor){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil der vorhandene Film nicht gefunden wurde.');
    ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
   if(!await frage(info.verdacht?
-   '„'+f.title+'“ könnte derselbe Film sein wie der Eintrag in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+'. Zusammenführen? Fehlende Laufzeit / A+ werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.'
-   :'„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Fehlende Laufzeit / A+ werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.')){
+   '„'+f.title+'“ könnte derselbe Film sein wie der Eintrag in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+'. Zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.'
+   :'„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.')){
    ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
-  if(!vor.runtime)vor.runtime=f.runtime||info.runtime||null;
-  if(f.aplus)vor.aplus=true;
+  zusammenfuehren(vor,f,info);
   db.films=db.films.filter(x=>x.id!==f.id);status.delete(f.id);
   if(duplikatInfo)duplikatInfo.delete(f.id);
   save();render();
@@ -1964,7 +1999,7 @@ function duplikatePopup(scroll){
    +', '+verdacht.length+(verdacht.length===1?' mögliches Duplikat':' mögliche Duplikate')+'.</p>'
    +abschnitt('🟠','Doppelte Einträge (gleicher Titel + gleiches Jahr)',doppelt,gruppeDoppelt)
    +abschnitt('🟡','Mögliche Duplikate - Jahr fehlt oder +/-1',verdacht,gruppeVerdacht);
- $('ergebnisSuche').hidden=true;$('importClose').disabled=false;
+ $('ergebnisSuche').hidden=true;$('ergebnisCancel').hidden=true;$('ergebnisSucheMsg').hidden=true;$('importClose').disabled=sucheLaeuft;
  zeigeDialog('importDlg');
  $('importBody').scrollTop=scroll||0;
  document.querySelectorAll('[data-dup-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.dupDetail)));
@@ -1980,10 +2015,9 @@ function duplikatePopup(scroll){
   const f=db.films.find(x=>String(x.id)===fId),ziel=db.films.find(x=>String(x.id)===zielId);
   const sc=$('importBody').scrollTop;$('importDlg').close();
   if(!f||!ziel){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil ein Film nicht gefunden wurde.');duplikatePopup(sc);return}
-  if(!await frage('„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' mit dem Eintrag in „'+KAT[ziel.status]+'“'+(ziel.year?' ('+ziel.year+')':'')+' zusammenführen? Fehlende Laufzeit / A+ werden beim vorhandenen Film ergänzt und dieser doppelte Eintrag wird entfernt.')){
+  if(!await frage('„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' mit dem Eintrag in „'+KAT[ziel.status]+'“'+(ziel.year?' ('+ziel.year+')':'')+' zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser doppelte Eintrag wird entfernt.')){
    duplikatePopup(sc);return}
-  if(!ziel.runtime)ziel.runtime=f.runtime||null;
-  if(f.aplus)ziel.aplus=true;
+  zusammenfuehren(ziel,f,null);
   db.films=db.films.filter(x=>x.id!==f.id);save();render();duplikatePopup(sc);
  });
  document.querySelectorAll('[data-dup-del]').forEach(b=>b.onclick=async()=>{
@@ -1996,7 +2030,8 @@ function duplikatePopup(scroll){
  });
 }
 $('duplikateBtn').onclick=()=>{duplikatGemerkt=[];duplikatePopup(0)};
-$('importClose').onclick=()=>$('importDlg').close();
+$('importClose').onclick=()=>{if(!sucheLaeuft)$('importDlg').close()};
+$('ergebnisCancel').onclick=()=>$('runtimeCancel').click();
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
  // Vorgelagerte Rueckfrage wie bei der Wiederherstellung, nur
