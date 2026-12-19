@@ -286,7 +286,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:49</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 07:34</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -458,11 +458,23 @@ const appleCache=new Map(),jwSeiteCache=new Map(),jwSucheCache=new Map(),imdbCac
 // Dienste erneut zu fragen, und auch + im Ergebnis-Popup faellt auf die
 // Suche zurueck. Erfolge bleiben gemerkt, Fehler nur 15 Sekunden zur
 // Entdopplung innerhalb eines Vorgangs.
+const cacheFehler=[];
 function cacheEintrag(map,key,laden,istFehler){
  if(!map.has(key)){const p=Promise.resolve().then(laden);map.set(key,p);
-  const ablauf=()=>setTimeout(()=>{if(map.get(key)===p)map.delete(key)},15000);
+  const ablauf=()=>{cacheFehler.push([map,key,p]);
+   setTimeout(()=>{if(map.get(key)===p)map.delete(key)},15000)};
   p.then(v=>{if(istFehler(v))ablauf()},ablauf)}
  return map.get(key)}
+// Neue ausdrueckliche Suche (Dialog-Knopf, Import-/Ergebnis-/Einstellungen-
+// Suche): Fehlgeschlagene/leere Antworten und Proxy-Sperren aus einem
+// vorherigen Lauf duerfen nicht wiederverwendet werden. Sonst fand die
+// Suche im Import-Ergebnis Filme nicht, die der Aendern-Dialog kurz
+// danach sofort fand - sie bekam nur die gecachten leeren Antworten
+// und die 5-Minuten-Proxy-Sperre des Bulk-Laufs serviert, statt die
+// Dienste erneut zu fragen (Lex, 19.12.2026). Erfolge bleiben im Cache.
+function cacheFehlerLoeschen(){
+ cacheFehler.splice(0).forEach(([map,key,p])=>{if(map.get(key)===p)map.delete(key)});
+ corsBlockiertBis=0;ersatzBlockiertBis=0}
 // Alle Abfragen ueber den CORS-Proxy (JustWatch-Seiten/-Suche, IMDb)
 // zentral begrenzen: Beim Import liefen sonst drei Filme mal bis zu
 // ca. 18 Kandidaten-Seiten gleichzeitig ueber den Proxy, der dann
@@ -539,10 +551,12 @@ async function appleSuche(title,land,year=null){
  return cacheEintrag(appleCache,key,async()=>{
   // Apple erlaubt nur ca. 20 Suchen/Minute. Bei grossem Import mit
   // drei Filmen parallel kamen sonst leere Antworten und beruehmte
-  // Filme blieben gelb/rot. Deshalb zentral takten und einmal
-  // wiederholen, wenn Apple trotzdem drosselt.
+  // Filme blieben gelb/rot. Deshalb zentral auf 3 Sekunden Abstand
+  // takten (= 20/Minute; die frueheren 1,2 Sekunden waren 50/Minute
+  // und loesten die Drosselung selbst aus) und einmal wiederholen,
+  // wenn Apple trotzdem drosselt.
   const lauf=async versuch=>{
-   const warte=Math.max(0,appleZuletzt+1200-Date.now());
+   const warte=Math.max(0,appleZuletzt+3000-Date.now());
    if(warte)await new Promise(r=>setTimeout(r,warte));
    appleZuletzt=Date.now();
    // entity=movie liefert bei Apple gar keine Treffer mehr (auch fuer
@@ -1564,6 +1578,7 @@ async function sucheFilmDaten(title,year){
 
 $('lookup').onclick=async()=>{
  const t=$('fTitle').value.trim();if(!t){$('lookupMsg').textContent='Bitte zuerst Filmtitel eingeben.';return}
+ cacheFehlerLoeschen();
  $('lookupMsg').textContent='Suche …';
  try{
   const curY=parseInt($('fYearIn').value)||null;
@@ -1781,6 +1796,7 @@ function runtimeHit(f,results){
 async function ergaenzeOnline(ohne,importIds,onProgress){
  const gen=++sucheGeneration;
  runtimeCancel=false;sucheLaeuft=true;$('runtimeCancel').hidden=false;
+ cacheFehlerLoeschen();
  suchePopupSperre();
  // Abbrechen muss erreichbar sein: Datensuche-Knoten ggf. oeffnen und
  // den Button in den sichtbaren Bereich holen (Einstellungen-Popup).
@@ -1791,57 +1807,94 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
  if(onProgress)onProgress(0,ohne.length,0);
  $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
  const status=new Map(),duplikate=[],hinzugefuegt=[],duplikatInfo=new Map();
- let ergaenzt=0,bearbeitet=0,naechster=0;
+ let ergaenzt=0,bearbeitet=0,naechster=0,gesamt=ohne.length;
+ const fortschritt=()=>{if(gen===sucheGeneration&&!runtimeCancel){
+  sucheFortschritt(bearbeitet,gesamt,ergaenzt);
+  if(onProgress)onProgress(bearbeitet,gesamt,ergaenzt)}};
+ // Ein Film, genau wie im Aendern-Dialog: gleiche Funktion
+ // (sucheFilmDaten), gleiche Parameter (Titel, gespeichertes Jahr).
+ // mitAuswahl nur im sequenziellen Wiederholungslauf: Mehrdeutiger
+ // Titel ohne Jahr bekommt dieselbe Auswahl-Liste wie im Dialog,
+ // statt still gelb zu bleiben (30 Days Of Night, Lex 19.12.2026).
+ const bearbeite=async(f,mitAuswahl)=>{
+  try{
+   // Abbrechen wirkt sofort auf die Oberflaeche, auch wenn eine
+   // einzelne Dienst-Abfrage noch haengt.
+   let iv;let m=await Promise.race([sucheFilmDaten(f.title,f.year),
+    new Promise(res=>{iv=setInterval(()=>{if(runtimeCancel||gen!==sucheGeneration){clearInterval(iv);res({found:false,ambiguous:false})}},200)})]);
+   clearInterval(iv);if(gen!==sucheGeneration)return;
+   if(m.ambiguous&&!f.year&&mitAuswahl&&m.kandidaten&&m.kandidaten.length>1&&!runtimeCancel){
+    const wahl=await auswahl(m.kandidaten);
+    if(gen!==sucheGeneration)return;
+    if(wahl){
+     const m2=await sucheFilmDaten(f.title,wahl.year);
+     // Gewaehltes Jahr gilt, wie im Dialog.
+     m={found:true,name:f.title,year:wahl.year,ambiguous:false,
+        runtime:wahl.runtime||(m2.year===wahl.year?m2.runtime:null)};
+    }
+   }
+   const geraten=!!(m.ambiguous&&!f.year);
+   // Ohne Rueckfrage nur uebernehmen, wenn das gefundene Jahr zum
+   // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
+   // anderer Film und seine Daten waeren falsch.
+   if(m.found&&!geraten&&jahrPasst(m.year,f.year)){
+    // Zentrale Duplikat-Regel auch fuer den Online-Fund: Gefundenes
+    // Jahr gleich (sicher) oder um 1 abweichend / Jahr fehlt beim
+    // vorhandenen (moeglich) = Duplikat, Laufzeit egal.
+    const pruef=duplikatPruefung(f.title,f.year||m.year,f.id);
+    if(pruef.sicher||pruef.moeglich.length){
+     if(importIds&&importIds.has(f.id)&&db.films.some(x=>x.id===f.id)){
+      // Importierter Eintrag bleibt nicht in der Datenbank, steht
+      // aber orange im Ergebnis.
+      db.films=db.films.filter(x=>x.id!==f.id);duplikate.push(f);
+     }
+     // Schon vorhandener Film (Einstellungen-Suche): Nicht still
+     // gelb lassen, sondern im Ergebnis als Duplikat anzeigen
+     // (mit Zusammenfuehren-Angebot), sonst wirkt es wie
+     // "nicht gefunden", obwohl Info den Film direkt findet.
+     duplikatVerdacht(f,status,duplikatInfo,{year:f.year||m.year,runtime:m.runtime||f.runtime||null});
+    }else{
+     // Ausstehender Import-Verdacht (noch nicht in der Datenbank),
+     // dessen gefundenes Jahr doch ein anderer Film ist: erst jetzt
+     // wirklich hinzufuegen.
+     if(importIds&&importIds.has(f.id)&&!db.films.some(x=>x.id===f.id)){db.films.push(f);hinzugefuegt.push(f)}
+     const vorher=(f.year?1:0)+(f.runtime?1:0);
+     if(!f.year&&m.year)f.year=m.year;
+     if(!f.runtime&&m.runtime)f.runtime=m.runtime;
+     if((f.year?1:0)+(f.runtime?1:0)>vorher)ergaenzt++;
+     status.set(f.id,(f.year&&f.runtime)?'gruen':'gelb');
+    }
+   }else if(!duplikatVerdacht(f,status,duplikatInfo))
+    status.set(f.id,geraten?'gelb':(m.found?'gelb':'rot'));
+  }catch(e){if(!duplikatVerdacht(f,status,duplikatInfo))status.set(f.id,'gelb')}
+  saveLocal();
+ };
  const arbeiter=async()=>{
   while(naechster<ohne.length&&!runtimeCancel&&gen===sucheGeneration){
    const f=ohne[naechster++];
-   try{
-    // Abbrechen wirkt sofort auf die Oberflaeche, auch wenn eine
-    // einzelne Dienst-Abfrage noch haengt.
-    let iv;const m=await Promise.race([sucheFilmDaten(f.title,f.year),
-     new Promise(res=>{iv=setInterval(()=>{if(runtimeCancel||gen!==sucheGeneration){clearInterval(iv);res({found:false,ambiguous:false})}},200)})]);
-    clearInterval(iv);if(gen!==sucheGeneration)break;
-    const geraten=!!(m.ambiguous&&!f.year);
-    // Ohne Rueckfrage nur uebernehmen, wenn das gefundene Jahr zum
-    // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
-    // anderer Film und seine Daten waeren falsch.
-    if(m.found&&!geraten&&jahrPasst(m.year,f.year)){
-     // Zentrale Duplikat-Regel auch fuer den Online-Fund: Gefundenes
-     // Jahr gleich (sicher) oder um 1 abweichend / Jahr fehlt beim
-     // vorhandenen (moeglich) = Duplikat, Laufzeit egal.
-     const pruef=duplikatPruefung(f.title,f.year||m.year,f.id);
-     if(pruef.sicher||pruef.moeglich.length){
-      if(importIds&&importIds.has(f.id)){
-       // Importierter/ausstehender Eintrag bleibt nicht in der
-       // Datenbank, steht aber orange im Ergebnis.
-       db.films=db.films.filter(x=>x.id!==f.id);duplikate.push(f);
-      }
-      // Schon vorhandener Film (Einstellungen-Suche): Nicht still
-      // gelb lassen, sondern im Ergebnis als Duplikat anzeigen
-      // (mit Zusammenfuehren-Angebot), sonst wirkt es wie
-      // "nicht gefunden", obwohl Info den Film direkt findet.
-      duplikatVerdacht(f,status,duplikatInfo,{year:f.year||m.year,runtime:m.runtime||f.runtime||null});
-     }else{
-      // Ausstehender Import-Verdacht (noch nicht in der Datenbank),
-      // dessen gefundenes Jahr doch ein anderer Film ist: erst jetzt
-      // wirklich hinzufuegen.
-      if(importIds&&importIds.has(f.id)&&!db.films.some(x=>x.id===f.id)){db.films.push(f);hinzugefuegt.push(f)}
-      const vorher=(f.year?1:0)+(f.runtime?1:0);
-      if(!f.year&&m.year)f.year=m.year;
-      if(!f.runtime&&m.runtime)f.runtime=m.runtime;
-      if((f.year?1:0)+(f.runtime?1:0)>vorher)ergaenzt++;
-      status.set(f.id,(f.year&&f.runtime)?'gruen':'gelb');
-     }
-    }else if(!duplikatVerdacht(f,status,duplikatInfo))
-     status.set(f.id,geraten?'gelb':(m.found?'gelb':'rot'));
-   }catch(e){if(!duplikatVerdacht(f,status,duplikatInfo))status.set(f.id,'gelb')}
-   bearbeitet++;saveLocal();
+   await bearbeite(f,false);
+   bearbeitet++;
    if(bearbeitet%25===0)save();
-   if(gen===sucheGeneration&&!runtimeCancel){sucheFortschritt(bearbeitet,ohne.length,ergaenzt);
-    if(onProgress)onProgress(bearbeitet,ohne.length,ergaenzt)}
+   fortschritt();
   }};
  try{
   await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
+  // Wiederholungslauf einzeln nacheinander, wie im Aendern-Dialog:
+  // Im parallelen Bulk-Lauf drosseln Apple/Proxy und liefern leere
+  // Antworten, sodass beruehmte Filme gelb/rot blieben, die der
+  // Dialog kurz danach sofort fand (Lex, 19.12.2026: 30 Days Of
+  // Night, Die Unbestechlichen, E.T.). Fehler-Caches und Proxy-
+  // Sperren vorher loeschen, damit wirklich neu gefragt wird.
+  const offen=ohne.filter(f=>['rot','gelb'].includes(status.get(f.id)));
+  if(offen.length&&!runtimeCancel&&gen===sucheGeneration){
+   cacheFehlerLoeschen();
+   gesamt=ohne.length+offen.length;fortschritt();
+   for(const f of offen){
+    if(runtimeCancel||gen!==sucheGeneration)break;
+    await bearbeite(f,true);
+    bearbeitet++;fortschritt();
+   }
+  }
  }finally{
   ohne.forEach(f=>{if(!status.has(f.id)&&!duplikatVerdacht(f,status,duplikatInfo))status.set(f.id,'gelb')});
   if(gen===sucheGeneration)sucheUiZuruecksetzen(runtimeCancel?'Suche abgebrochen.':'');
