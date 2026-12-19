@@ -38,6 +38,8 @@ main{max-width:980px;margin:auto;padding:8px 12px 90px}
 .tab.wunsch{background:var(--rot)}.tab.verfuegbar{background:var(--gelb);color:#422006}.tab.gesehen{background:var(--gruen)}
 .tab.active{opacity:1;outline:2px solid #fff}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+#lookupAlt button{white-space:nowrap}
+@media(max-width:400px){#lookupAlt{gap:5px}#lookupAlt button{padding:8px 7px;font-size:.92em}}
 input,select{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font-size:15px}
 /* Autofill/Vorschlaege am Handy nicht weiss, sondern im App-Design dunkel */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--card) inset;box-shadow:0 0 0 1000px var(--card) inset;-webkit-text-fill-color:var(--text);caret-color:var(--text);transition:background-color 9999s ease-in-out 0s}
@@ -211,9 +213,8 @@ summary{cursor:pointer;font-weight:600}
 <dialog id="dlg" class="lang"><form id="form">
 <h2 id="dlgTitle" class="dialogKopf" style="margin-top:0">Film</h2><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" required>
-<div class="bar" id="lookupAlt"><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div>
+<div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div>
 <div><label>Jahr</label><input id="fYearIn" type="number" min="1900" max="2100"></div>
-<div class="bar"><button type="button" id="lookup">🔎 Filmprüfung</button><span class="note" id="lookupMsg"></span></div>
 <label>Kategorie</label>
 <select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
 <div class="err" id="formErr"></div></div>
@@ -258,7 +259,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 10:44</span></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 10:56</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1276,7 +1277,7 @@ document.addEventListener('click',e=>{
  if(offeneLeiste&&!e.target.closest('.kopfLeiste,#sortBtn,#filterBtn'))leisteSchliessen()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()});
 
-const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche'};
+const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')};
 let moeglichBestaetigt=null;
 function openDlg(f){moeglichBestaetigt=null;
  lookupAltText();
