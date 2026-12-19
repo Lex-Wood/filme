@@ -60,7 +60,7 @@ main{max-width:980px;margin:auto;padding:8px 12px 90px}
 #lookupAlt{align-items:stretch}
 #lookupAlt button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #lookupGoogle svg{display:block;flex:none}
-@media(max-width:520px){#lookupAlt{gap:5px}#lookupAlt button{padding:8px 6px;font-size:.92em}#lookupAlt .dialogLogoBtn{padding:2px}.dialogLogoBtn .infoImdbLogo{font-size:16px;padding:4px 6px}.dialogLogoBtn .infoJwLogo svg{width:26px;height:19px}.dialogLogoBtn .infoJwLogo span{font-size:9px}}
+@media(max-width:520px){#lookupAlt{gap:5px}#lookupAlt button{padding:8px 6px;font-size:.92em}#lookupAlt .dialogLogoBtn{width:56px;height:38px;padding:0}.dialogLogoBtn .infoImdbLogo{font-size:16px}.dialogLogoBtn .infoJwLogo svg{width:24px;height:17px}.dialogLogoBtn .infoJwLogo span{font-size:8.5px}}
 input,select{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font-size:15px}
 /* Autofill/Vorschlaege am Handy nicht weiss, sondern im App-Design dunkel */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--card) inset;box-shadow:0 0 0 1000px var(--card) inset;-webkit-text-fill-color:var(--text);caret-color:var(--text);transition:background-color 9999s ease-in-out 0s}
@@ -101,11 +101,14 @@ td.aktion{text-align:right}
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
 td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .ergebnis td[data-info]{cursor:pointer}
-.dialogLogoBtn{background:transparent;border-color:transparent;box-shadow:none;padding:2px 4px;display:inline-flex;align-items:center}
+/* IMDb-/JustWatch-Knoepfe gleich gross und mittig (Lex, 19.12.2026):
+   eine gemeinsame Boxgroesse im Dialog und auf der Info-Seite. */
+.dialogLogoBtn{background:transparent;border-color:transparent;box-shadow:none;padding:0;width:66px;height:42px;display:inline-flex;align-items:center;justify-content:center}
+.dialogLogoBtn .infoImdbLogo,.dialogLogoBtn .infoJwLogo{width:100%;height:100%;box-sizing:border-box}
 .dialogLogoBtn .infoImdbLogo{font-size:19px}
-.dialogLogoBtn .infoJwLogo{padding:4px 7px 3px;border-radius:10px}
-.dialogLogoBtn .infoJwLogo svg{width:30px;height:22px}
-.dialogLogoBtn .infoJwLogo span{font-size:10px}
+.dialogLogoBtn .infoJwLogo{padding:3px 4px;border-radius:10px;justify-content:center;gap:1px}
+.dialogLogoBtn .infoJwLogo svg{width:28px;height:20px}
+.dialogLogoBtn .infoJwLogo span{font-size:9.5px}
 /* Trailer-Knopf (Lex, 19.12.2026): rot mit weissem Play-Zeichen,
    zwischen Filmplakat und Teilen, Farbverlauf wie alle Buttons. */
 .trailerBtn{background:var(--verlauf-rot);border-color:#b91c1c;color:#fff}
@@ -271,14 +274,14 @@ summary{cursor:pointer;font-weight:600}
 .infoYoutube{display:block;position:absolute;right:8px;bottom:10px;width:31%;min-width:64px;aspect-ratio:1.45;border:0;border-radius:16%;background:linear-gradient(180deg,#ff3b30,#d90000);box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
 .infoYoutube svg{width:45%;height:70%;fill:#fff;display:block;margin:auto}
 .infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-end;align-self:stretch;gap:10px;padding-top:0}
-.infoImdb{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
-.infoJw{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;color:#f5c518}
-.infoJwLogo{display:flex;flex-direction:column;align-items:center;gap:2px;background:#0b0e14;border-radius:14px;padding:7px 8px 5px;box-shadow:var(--knopf-glanz)}
-.infoJwLogo svg{width:34px;height:26px}
+.infoImdb{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
+.infoJw{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;color:#f5c518;margin-bottom:41px}
+.infoImdbLogo,.infoJwLogo{width:78px;height:54px;box-sizing:border-box}
+.infoJwLogo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#0b0e14;border-radius:14px;padding:5px 6px;box-shadow:var(--knopf-glanz)}
+.infoJwLogo svg{width:34px;height:25px}
 .infoJwLogo span{font-size:11px;font-weight:700;color:#f5c518;line-height:1}
-.infoJwWert{font-size:13px;color:#bbb;margin-top:8px}
-.infoImdbLogo{display:inline-block;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border-radius:5px;padding:5px 9px;font-size:22px;line-height:1;box-shadow:var(--knopf-glanz)}
-.infoImdbWert{font-size:24px;font-weight:700;margin-top:12px;color:#eee}
+.infoImdbLogo{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border-radius:8px;padding:5px 9px;font-size:24px;line-height:1;box-shadow:var(--knopf-glanz)}
+.infoImdbWert{font-size:24px;line-height:1.2;font-weight:700;margin-top:12px;color:#eee}
 .infoKat{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-left:auto}
 .infoKat button{width:52px;height:52px;padding:0;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
 .infoKat button svg{width:28px;height:28px;fill:currentColor}
@@ -297,7 +300,7 @@ summary{cursor:pointer;font-weight:600}
 .infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(16px,2.7vw,24px);padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoRolle{text-align:center;font-size:clamp(16px,2.7vw,23px);padding:12px 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoLaden{padding:28px 22px;font-size:20px;color:#ddd}
-@media(max-width:640px){.infoKopfBild{height:70vw;min-height:0}.infoOberteil{gap:8px;padding:0 8px 10px;background:linear-gradient(#050505 0 48px,#17181a 48px)}.infoPlakatWrap{margin-top:-30vw;flex-basis:34%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoImdb{min-width:52px}.infoJw{min-width:52px}.infoJwLogo{padding:5px 6px 4px;border-radius:11px}.infoJwLogo svg{width:28px;height:21px}.infoJwLogo span{font-size:9.5px}.infoImdbLogo{font-size:18px;padding:4px 7px}.infoImdbWert{font-size:19px;margin-top:9px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:32px;height:32px}.infoTitel{margin-inline:6px;padding:14px 16px;font-size:26px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:15px;padding:7px 9px}.infoRolle{font-size:15px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:15px;padding:8px 12px}.infoWert{font-size:16.5px}}
+@media(max-width:640px){.infoKopfBild{height:70vw;min-height:0}.infoOberteil{gap:8px;padding:0 8px 10px;background:linear-gradient(#050505 0 48px,#17181a 48px)}.infoPlakatWrap{margin-top:-30vw;flex-basis:34%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoImdb{width:58px}.infoJw{width:58px;margin-bottom:32px}.infoImdbLogo,.infoJwLogo{width:58px;height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert{font-size:19px;margin-top:9px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:32px;height:32px}.infoTitel{margin-inline:6px;padding:14px 16px;font-size:26px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:15px;padding:7px 9px}.infoRolle{font-size:15px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:15px;padding:8px 12px}.infoWert{font-size:16.5px}}
 </style>
 </head>
 <body>
@@ -371,7 +374,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:38</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:42</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1395,7 +1398,7 @@ function infoSeiteRendern(f,d){
    <a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:''} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
   <div class="infoAktionen">
    <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
-   <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoJwWert">ansehen</div></button>
+   <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
  <div class="infoTitel">${esc(d.title||f.title)}</div>
