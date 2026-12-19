@@ -261,7 +261,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 05:21</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 05:41</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -736,7 +736,7 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
    sp.textContent=wort;sp.style.color=farbe;sp.style.fontWeight='700';return sp};
   let rest=text;
   if(rest.startsWith('ACHTUNG:')){knoten.push(farbSpan('ACHTUNG:','#f87171'));rest=rest.slice(8)}
-  rest.split(/(^|\n)(OK|Abbrechen)(?=\s*(?:=|und\b))/).forEach((teil,i,arr)=>{
+  rest.split(/(^|\n)(OK|Abbrechen)(?=\s*=)/).forEach((teil,i,arr)=>{
    if(teil==='OK'||teil==='Abbrechen')knoten.push(farbSpan(teil,teil==='OK'?'#38bdf8':'#f87171'));
    else if(teil)knoten.push(document.createTextNode(teil))});
   $('frageText').replaceChildren(...knoten);
@@ -1960,8 +1960,8 @@ function duplikatePopup(scroll){
  $('importDlgTitle').textContent='Duplikate suchen/prüfen';
  $('importBody').innerHTML=(!doppelt.length&&!verdacht.length)
   ?'<p>Keine Duplikate gefunden.</p>'
-  :'<p>'+doppelt.length+' doppelte '+(doppelt.length===1?'Gruppe':'Gruppen')
-   +(verdacht.length?', '+verdacht.length+' mögliche '+(verdacht.length===1?'Gruppe':'Gruppen'):'')+'.</p>'
+  :'<p>'+doppelt.length+(doppelt.length===1?' sicheres Duplikat':' sichere Duplikate')
+   +', '+verdacht.length+(verdacht.length===1?' mögliches Duplikat':' mögliche Duplikate')+'.</p>'
    +abschnitt('🟠','Doppelte Einträge (gleicher Titel + gleiches Jahr)',doppelt,gruppeDoppelt)
    +abschnitt('🟡','Mögliche Duplikate - Jahr fehlt oder +/-1',verdacht,gruppeVerdacht);
  $('ergebnisSuche').hidden=true;$('importClose').disabled=false;
