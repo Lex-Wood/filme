@@ -8,7 +8,20 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--line:#334155;--rot:#dc2626;--gelb:#eab308;--gruen:#16a34a}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--line:#334155;--rot:#dc2626;--gelb:#eab308;--gruen:#16a34a;
+/* Farbverlauf fuer ALLE einfarbigen Buttons (Lex, 19.12.2026), auch
+   kuenftige: Die button-Grundregel unten gibt jedem neuen Button
+   automatisch den neutralen Verlauf, primary (OK/Weiter/Fertig/
+   Speichern) den blauen, abbrechen den roten. Farbige Sonder-Buttons
+   (Kategorien, Verschieben-Pfeile) nutzen dieselben Variablen statt
+   eigener Farbwerte. Nur bewusst transparente Buttons (Info) sind
+   ausgenommen. */
+--verlauf-neutral:linear-gradient(90deg,#3b4c66,#273449 55%,#1b2639);
+--verlauf-blau:linear-gradient(90deg,#7dd3fc,#38bdf8 55%,#0284c7);
+--verlauf-rot:linear-gradient(90deg,#f87171,#dc2626 55%,#991b1b);
+--verlauf-gelb:linear-gradient(90deg,#fde047,#eab308 55%,#ca8a04);
+--verlauf-gruen:linear-gradient(90deg,#4ade80,#16a34a 55%,#166534);
+--knopf-glanz:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35)}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
 #kopf{position:sticky;transform:translateZ(0);top:0;z-index:10;background:var(--bg);padding-top:2px;padding-bottom:2px;border-bottom:1px solid var(--line)}
 #kopf header{transition:padding .2s}
@@ -29,7 +42,7 @@ h1{margin:0;font-size:24px;flex:none}
 @media (min-width:641px){#sortLeiste .leisteOptionen{grid-template-columns:repeat(4,1fr)}}
 #filterLeiste .leisteOptionen{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:50vh;overflow:auto}
 .leisteOptionen button{padding:10px 8px;text-align:center;white-space:nowrap}
-.leisteOptionen button.aktiv{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:700}
+.leisteOptionen button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 @media (max-width:480px){h1{font-size:21px}header{gap:6px;padding:4px 10px}.kopfBtn{width:38px;height:38px}}
 main{max-width:980px;margin:auto;padding:8px 12px 90px}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
@@ -37,11 +50,11 @@ main{max-width:980px;margin:auto;padding:8px 12px 90px}
    schattierter/schimmernder Farbverlauf wie beim TMDB-Knopf,
    in den Grundfarben Rot/Gelb/Gruen. Aktiv bleibt durch volle
    Deckkraft und weissen Rahmen klar erkennbar. */
-.tab{border:0;color:#fff;border-radius:12px;padding:10px 4px;font-size:15px;font-weight:800;letter-spacing:.02em;cursor:pointer;opacity:.45;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tab{border:0;color:#fff;border-radius:12px;padding:10px 4px;font-size:15px;font-weight:800;letter-spacing:.02em;cursor:pointer;opacity:.45;box-shadow:var(--knopf-glanz);text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .tab small{display:block;font-weight:600;font-size:12px}
-.tab.wunsch{background:linear-gradient(90deg,#f87171,#dc2626 55%,#991b1b)}
-.tab.verfuegbar{background:linear-gradient(90deg,#fde047,#eab308 55%,#ca8a04);color:#422006;text-shadow:0 1px 1px rgba(255,255,255,.45)}
-.tab.gesehen{background:linear-gradient(90deg,#4ade80,#16a34a 55%,#166534)}
+.tab.wunsch{background:var(--verlauf-rot)}
+.tab.verfuegbar{background:var(--verlauf-gelb);color:#422006;text-shadow:0 1px 1px rgba(255,255,255,.45)}
+.tab.gesehen{background:var(--verlauf-gruen)}
 .tab.active{opacity:1;outline:2px solid #fff;outline-offset:-2px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
 #lookupAlt{align-items:stretch}
@@ -53,13 +66,13 @@ input,select{background:var(--card);border:1px solid var(--line);color:var(--tex
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--card) inset;box-shadow:0 0 0 1000px var(--card) inset;-webkit-text-fill-color:var(--text);caret-color:var(--text);transition:background-color 9999s ease-in-out 0s}
 input:autofill,select:autofill,textarea:autofill{background:var(--card);color:var(--text)}
 input[type=search]{flex:1;min-width:140px}
-button{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer}
-button.primary{background:var(--accent);color:#082f49;border-color:var(--accent);font-weight:700}
-button.abbrechen{background:#b91c1c;color:#fff;border-color:#b91c1c;font-weight:700}
+button{background:var(--verlauf-neutral);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer;box-shadow:var(--knopf-glanz)}
+button.primary{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
+button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* TMDB-Knopf in den Einstellungen (Lex, 19.12.2026): Aussehen wie die
    bunte TMDB-Anzeige unter QUELLEN im Vorschlag 2 (Verlauf gruen-blau),
    genau mittig zwischen Fertig und Version (gleiche Seitenspalten). */
-.tmdbBtn{background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border:0;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em}
+.tmdbBtn{background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border:0;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em;box-shadow:var(--knopf-glanz);text-shadow:0 1px 1px rgba(255,255,255,.45)}
 #settings .dialogFuss{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
 #tmdbBtn{margin-inline:auto}
 #settings .dialogFuss .note{text-align:right;white-space:nowrap}
@@ -83,10 +96,10 @@ td.aktion{text-align:right}
 .icon{width:34px;height:34px;padding:0;font-size:17px;line-height:1;vertical-align:middle}
 .move{color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .move svg{width:20px;height:20px;fill:currentColor}
-.move.wunsch{background:var(--rot)}.move.verfuegbar{background:var(--gelb);color:#422006}.move.gesehen{background:var(--gruen)}
+.move.wunsch{background:var(--verlauf-rot)}.move.verfuegbar{background:var(--verlauf-gelb);color:#422006}.move.gesehen{background:var(--verlauf-gruen)}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
-.infoBtn{background:transparent;border-color:transparent}
+.infoBtn{background:transparent;border-color:transparent;box-shadow:none}
 .infoBtn svg{width:24px;height:24px;display:block;margin:auto}
 .ergebnis{width:100%;min-width:600px;table-layout:fixed}
 .ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:70%}
@@ -286,7 +299,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 17:11</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 19:03</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
