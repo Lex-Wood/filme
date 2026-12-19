@@ -263,7 +263,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 15:45</span></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 15:49</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1402,23 +1402,12 @@ async function sucheFilmDaten(title,year){
  // Mehrdeutigkeit ueber alle Stufen erkannt wird.
  const done=()=>out.year&&year&&Math.abs(out.year-year)<=1;
  // Schnellweg: Direkte JustWatch-Adresse mit exaktem Titel+Jahr
- // erspart die ganze Kette (Apple/Wikidata/IMDb/Wikipedia nacheinander
+ // erspart die ganze Kette (Wikidata/IMDb/JustWatch/Wikipedia/Apple
  // dauerten sonst ~10 Sekunden pro Film, auch bei beruehmten Filmen).
  if(year){try{const slugs=await justwatchSlugs(title,null,year,true);
   const cand=await jwKandidaten(slugs,title,null,year);
   const hit=cand.find(x=>x.exact&&Math.abs(x.year-year)<=1);
   if(hit){out.found=true;out.year=hit.year;return out}}catch(e){}}
- for(const land of ['AT','US']){if(done())break;
-  const res=await appleSuche(title,land,year||out.year);
-   let hit=null;
-   if(!year&&!out.year){const exact=res.filter(x=>titelGleich(x.trackName,title));
-    const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
-    if(exactYears.size>1){out.ambiguous=true;
-     addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
-      url:suchLink('https://www.imdb.com/find/?q=',x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
-    else hit=exact[0]||null}
-   else hit=jahrHit({title,year:year||out.year||0},res);
-   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear())}
  if(!done()){try{
   const r=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&limit=20&format=json&origin=*');
   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,20);
@@ -1503,6 +1492,24 @@ async function sucheFilmDaten(title,year){
    const coherent=!knownY||!yr||Math.abs(+yr[1]-knownY)<=1||(!out.year&&year)||
     (year&&out.year&&Math.abs(+yr[1]-year)<Math.abs(out.year-year));
    if(yr&&coherent)take(hit.title,yr[1])}catch(e){}}}
+ // Apple zuletzt (Lex, 19.12.2026): Die Taktung (3 s Abstand,
+ // Drosselung) bremste jede Pruefung, obwohl JustWatch/Wikidata/
+ // IMDb/Wikipedia das Jahr meist schon liefern. Apple laeuft nur
+ // noch, wenn danach kein passendes Jahr da ist - oder ohne
+ // Suchjahr bei bereits erkannter Mehrdeutigkeit, damit seine
+ // Kandidaten in der Auswahl nicht fehlen.
+ if(!done()&&(year||!out.year||out.ambiguous))
+ for(const land of ['AT','US']){if(done())break;
+  const res=await appleSuche(title,land,year||out.year);
+   let hit=null;
+   if(!year){const exact=res.filter(x=>titelGleich(x.trackName,title));
+    const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
+    if(exactYears.size>1){out.ambiguous=true;
+     addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
+      url:suchLink('https://www.imdb.com/find/?q=',x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
+    else hit=exact[0]||null}
+   else hit=jahrHit({title,year:year||out.year||0},res);
+   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear())}
  // Endpruefung: Kandidaten zentral zusammenfassen (derselbe Film mit
  // Jahr +-1 ist ein Kandidat, siehe kandidatenZusammenfassen).
  // Bleibt nur ein Kandidat uebrig, ist der Titel nicht mehrdeutig -
