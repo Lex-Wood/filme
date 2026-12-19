@@ -115,7 +115,12 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 }
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
 .fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none;overscroll-behavior:contain}
+html,body{overscroll-behavior-x:none}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;overscroll-behavior-x:none}
+/* Waehrend laufender Suche keine seitliche Wischgeste im Popup
+   (Rand-Wischen schloss es am Handy, Lex 19.12.2026): nur senkrecht
+   scrollen, die Geste geht an die App statt an Browser/Zurueck. */
+html.sucheLaeuft dialog,html.sucheLaeuft #importBody,html.sucheLaeuft .ergTabelle{touch-action:pan-y;overscroll-behavior-x:none}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
@@ -263,7 +268,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 05:56</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:08</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1593,9 +1598,31 @@ $('settingsClose').onclick=()=>{if(sucheLaeuft)return;ioMsgLoeschen();$('setting
 // Fertig/Schliessen sind dann deaktiviert, Esc/Zurueck und Aussen-Klick
 // ebenso gesperrt; "Suche abbrechen" bleibt erreichbar. Nach Abbruch
 // oder Ende wird wieder freigegeben (sucheUiZuruecksetzen).
-['settings','importDlg'].forEach(id=>{const d=$(id);
+document.querySelectorAll('dialog').forEach(d=>{
  d.addEventListener('cancel',e=>{if(sucheLaeuft)e.preventDefault()});
  d.addEventListener('click',e=>{if(sucheLaeuft&&e.target===d)e.preventDefault()})});
+// Rand-Wischen (ganz rechts aussen nach links) ist am Handy die
+// Android-/Chrome-Zurueckgeste, nicht die Kategorie-Geste (die ist in
+// offenen Dialogen schon aus): Sie schloss das Such-Popup trotz Sperre
+// (Lex, 19.12.2026). Zentral waehrend der Suche abfangen: History-Wache
+// (Zurueck landet auf einem Sperr-Eintrag und wird sofort erneuert),
+// Rand-Touchmove seitlich unterbinden, dazu CSS oben
+// (overscroll-behavior-x:none, touch-action:pan-y). Ohne Suche bleibt
+// das normale Verhalten unveraendert.
+let sucheHistoryAktiv=false,randWischStart=null;
+addEventListener('popstate',()=>{if(sucheLaeuft)history.pushState({filmeSucheSperre:1},'')});
+addEventListener('touchstart',e=>{randWischStart=null;
+ if(!sucheLaeuft||e.touches.length!==1)return;
+ const p=e.touches[0];
+ if(p.clientX<28||p.clientX>innerWidth-28)randWischStart={x:p.clientX,y:p.clientY};
+},{passive:true,capture:true});
+addEventListener('touchmove',e=>{
+ if(!sucheLaeuft||!randWischStart||e.touches.length!==1)return;
+ const p=e.touches[0],dx=p.clientX-randWischStart.x,dy=p.clientY-randWischStart.y;
+ if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))e.preventDefault();
+},{passive:false,capture:true});
+addEventListener('touchend',()=>randWischStart=null,{passive:true,capture:true});
+addEventListener('touchcancel',()=>randWischStart=null,{passive:true,capture:true});
 $('settings').addEventListener('close',ioMsgLoeschen);
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
 $('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
@@ -1660,6 +1687,11 @@ const sucheFortschritt=(bearbeitet,gesamt,ergaenzt)=>{
 function suchePopupSperre(){
  $('settingsClose').disabled=sucheLaeuft;
  $('importClose').disabled=sucheLaeuft;
+ document.documentElement.classList.toggle('sucheLaeuft',sucheLaeuft);
+ if(sucheLaeuft&&!sucheHistoryAktiv){sucheHistoryAktiv=true;
+  try{history.pushState({filmeSucheSperre:1},'')}catch(e){}}
+ if(!sucheLaeuft&&sucheHistoryAktiv){sucheHistoryAktiv=false;
+  try{if(history.state&&history.state.filmeSucheSperre)history.replaceState(null,'')}catch(e){}}
 }
 function sucheUiZuruecksetzen(text){
  sucheLaeuft=false;$('runtimeCancel').hidden=true;$('ergebnisCancel').hidden=true;
