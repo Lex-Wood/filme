@@ -257,7 +257,7 @@ summary{cursor:pointer;font-weight:600}
 /* Info-Vollseite (Lex, 19.12.2026): eigene Seite in der App, kein
    Popup, Layout wie Movie Collection: grosses Bild oben, Plakat links
    ueberlappend, schwarze Wert-Bloecke, dunkelgruen-graue Rubrikbalken. */
-#infoSeite{position:fixed;inset:0;z-index:25;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5}
+#infoSeite{position:fixed;inset:0;z-index:25;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:'Roboto Condensed','Arial Narrow','Helvetica Neue Condensed',Roboto,Arial,sans-serif}
 .infoInnen{max-width:980px;margin:auto;background:#202124;min-height:100%}
 .infoKopfBild{position:relative;height:min(70vw,540px);min-height:260px;background:#111 center/cover no-repeat}
 .infoKopfBild::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
@@ -270,7 +270,7 @@ summary{cursor:pointer;font-weight:600}
 .infoPlakatLeer{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;background:#333;color:#bbb;border:2px solid #000;text-align:center;padding:12px}
 .infoYoutube{display:block;position:absolute;right:8px;bottom:10px;width:31%;min-width:64px;aspect-ratio:1.45;border:0;border-radius:16%;background:linear-gradient(180deg,#ff3b30,#d90000);box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
 .infoYoutube svg{width:45%;height:70%;fill:#fff;display:block;margin:auto}
-.infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;padding-top:86px}
+.infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-end;align-self:stretch;gap:10px;padding-top:0}
 .infoImdb{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
 .infoJw{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;color:#f5c518}
 .infoJwLogo{display:flex;flex-direction:column;align-items:center;gap:2px;background:#0b0e14;border-radius:14px;padding:7px 8px 5px;box-shadow:var(--knopf-glanz)}
@@ -279,13 +279,13 @@ summary{cursor:pointer;font-weight:600}
 .infoJwWert{font-size:13px;color:#bbb;margin-top:8px}
 .infoImdbLogo{display:inline-block;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border-radius:5px;padding:5px 9px;font-size:22px;line-height:1;box-shadow:var(--knopf-glanz)}
 .infoImdbWert{font-size:24px;font-weight:700;margin-top:12px;color:#eee}
-.infoKat{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.infoKat{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-left:auto}
 .infoKat button{width:52px;height:52px;padding:0;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
 .infoKat button svg{width:28px;height:28px;fill:currentColor}
-.infoTitel{background:#08090a;margin:6px 8px 0;padding:18px 20px;font-size:clamp(27px,5vw,42px);font-weight:800;font-style:italic}
+.infoTitel{background:#08090a;margin:6px 8px 0;padding:18px 20px;font-size:clamp(25px,4.6vw,38px);font-weight:800;font-style:italic}
 .infoRubrik{margin:12px 8px 0}
-.infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(19px,3.4vw,28px);padding:9px 16px}
-.infoWert{background:#0b0c0d;padding:16px 22px;font-size:clamp(19px,3.4vw,28px);line-height:1.45;white-space:pre-line}
+.infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(17px,3vw,25px);padding:8px 15px}
+.infoWert{background:#0b0c0d;padding:14px 20px;font-size:clamp(17px,3vw,25px);line-height:1.45;white-space:pre-line}
 .infoDoppel{display:grid;grid-template-columns:1.25fr .75fr;gap:0;margin:12px 8px 0}
 .infoDoppel .infoWert{display:flex;align-items:center;min-height:64px}
 .infoDoppel>div:last-child h3,.infoDoppel>div:last-child .infoWert{justify-content:flex-end;text-align:right}
@@ -294,10 +294,10 @@ summary{cursor:pointer;font-weight:600}
 .infoPersonBild{position:relative;aspect-ratio:.82;background:#333;overflow:hidden}
 .infoPersonBild img{width:100%;height:100%;object-fit:cover;display:block}
 .infoPersonLeer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:54px;color:#aaa;background:#333}
-.infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(18px,3vw,27px);padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.infoRolle{text-align:center;font-size:clamp(18px,3vw,26px);padding:12px 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(16px,2.7vw,24px);padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infoRolle{text-align:center;font-size:clamp(16px,2.7vw,23px);padding:12px 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoLaden{padding:28px 22px;font-size:20px;color:#ddd}
-@media(max-width:640px){.infoKopfBild{height:70vw;min-height:250px}.infoOberteil{gap:8px;padding:0 8px 10px;background:linear-gradient(#050505 0 48px,#17181a 48px)}.infoPlakatWrap{margin-top:-132px;flex-basis:34%}.infoAktionen{padding-top:56px;gap:4px;flex-wrap:nowrap}.infoImdb{min-width:52px}.infoJw{min-width:52px}.infoJwLogo{padding:5px 6px 4px;border-radius:11px}.infoJwLogo svg{width:28px;height:21px}.infoJwLogo span{font-size:9.5px}.infoImdbLogo{font-size:18px;padding:4px 7px}.infoImdbWert{font-size:21px;margin-top:9px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:32px;height:32px}.infoTitel{margin-inline:6px;padding:15px 16px;font-size:29px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:17px;padding:7px 9px}.infoRolle{font-size:17px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:16px;padding:8px 12px}.infoWert{font-size:18px}}
+@media(max-width:640px){.infoKopfBild{height:70vw;min-height:0}.infoOberteil{gap:8px;padding:0 8px 10px;background:linear-gradient(#050505 0 48px,#17181a 48px)}.infoPlakatWrap{margin-top:-30vw;flex-basis:34%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoImdb{min-width:52px}.infoJw{min-width:52px}.infoJwLogo{padding:5px 6px 4px;border-radius:11px}.infoJwLogo svg{width:28px;height:21px}.infoJwLogo span{font-size:9.5px}.infoImdbLogo{font-size:18px;padding:4px 7px}.infoImdbWert{font-size:19px;margin-top:9px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:32px;height:32px}.infoTitel{margin-inline:6px;padding:14px 16px;font-size:26px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:15px;padding:7px 9px}.infoRolle{font-size:15px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:15px;padding:8px 12px}.infoWert{font-size:16.5px}}
 </style>
 </head>
 <body>
@@ -371,7 +371,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:33</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:38</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1802,26 +1802,52 @@ async function tmdbSuche(title,year){
  const cacheKey=normTitle(title)+'|'+(year||'');
  return cacheEintrag(tmdbCache,cacheKey,async()=>{
   try{
-   const suchen=async q=>{const a=tmdbAnfrage('/search/movie',key,{query:q,language:'de-DE',
-     include_adult:'false',page:'1'});
+   const suchen=async(q,lang='de-DE',mitJahr=false)=>{const par={query:q,language:lang,
+     include_adult:'false',page:'1'};
+    if(mitJahr&&year)par.primary_release_year=String(year);
+    const a=tmdbAnfrage('/search/movie',key,par);
     const r=await fetchMitFrist(a.url,a.opts,8000);
     return r.ok?(await r.json()).results||[]:null};
    let roh=await suchen(title);
    if(roh===null)return null;
-   // Titelvarianten: Apostroph (Dont -> Don't) und Satzzeichen sonst
-   // findet TMDB manche Filme nicht (Lex, 19.12.2026).
+   // Titelvarianten zentral (Lex, 19.12.2026): Apostroph (Dont ->
+   // Don't), ohne Artikel, englische Suche und Suche mit Jahr -
+   // deutscher Titel wie "Das Leben des Brian" (1979) muss den
+   // Film auch finden, wenn TMDB ihn unter dem Originaltitel
+   // "Monty Python's Life of Brian" fuehrt.
+   const woerter=t=>new Set(ohneArtikel(t).split(' ').filter(w=>w.length>2));
+   const teilmenge=(a,b)=>{const A=woerter(a),B=woerter(b);
+    return A.size&&B.size&&([...A].every(w=>B.has(w))||[...B].every(w=>A.has(w)))};
+   // Deutscher Titel vs. Originaltitel teilen oft nur das
+   // markante Wort ("Brian"): mit passendem Jahr reicht das,
+   // wenn der Film klar der bekannte ist (Stimmenzahl).
+   const markant=(a,b)=>{const A=[...woerter(a)].filter(w=>w.length>4);
+    return A.some(w=>woerter(b).has(w))};
    const passtRoh=liste=>liste.some(x=>titelGleich(x.title,title)||titelGleich(x.original_title,title)||
-    titelPasst(x.title,title)||titelPasst(x.original_title,title));
+    titelPasst(x.title,title)||titelPasst(x.original_title,title)||
+    (year&&Math.abs((+String(x.release_date||'').slice(0,4)||0)-year)<=1&&
+     (teilmenge(x.title,title)||teilmenge(x.original_title,title)||
+     ((x.vote_count||0)>=500&&(markant(x.title,title)||markant(x.original_title,title))))));
    if(!passtRoh(roh)){
     const varianten=[...new Set([title.replace(/\b(don|can|won|isn|aren|didn|doesn|haven|hasn|couldn|shouldn|wouldn|ain)t\b/gi,"$1't"),
-     title.replace(/['’]/g,''),normTitle(title)])].filter(v=>v&&v!==title);
-    for(const v of varianten){const r2=await suchen(v);if(r2&&r2.length){roh=[...roh,...r2];if(passtRoh(roh))break}}}
+     title.replace(/['’]/g,''),normTitle(title),ohneArtikel(title)])].filter(v=>v&&v!==title);
+    const laeufe=[...varianten.map(v=>[v,'de-DE',false]),
+     [title,'en-US',false],[title,'de-DE',true],[title,'en-US',true],
+     ...varianten.map(v=>[v,'en-US',true])];
+    for(const[q,lang,mitJahr]of laeufe){
+     const r2=await suchen(q,lang,mitJahr);
+     if(r2&&r2.length){const ids=new Set(roh.map(x=>x.id));
+      roh=[...roh,...r2.filter(x=>!ids.has(x.id))];
+      if(passtRoh(roh))break}}}
    const j={results:roh};
    const maxY=new Date().getFullYear()+1;
    const treffer=(j.results||[]).map(x=>({x,
     yr:+(String(x.release_date||'').slice(0,4))||null,
     exact:titelGleich(x.title,title)||titelGleich(x.original_title,title),
-    passt:titelPasst(x.title,title)||titelPasst(x.original_title,title)}))
+    passt:titelPasst(x.title,title)||titelPasst(x.original_title,title)||
+     (!!year&&Math.abs((+(String(x.release_date||'').slice(0,4))||0)-year)<=1&&
+      (teilmenge(x.title,title)||teilmenge(x.original_title,title)||
+      ((x.vote_count||0)>=500&&(markant(x.title,title)||markant(x.original_title,title)))))}))
     .filter(t=>t.yr>=1900&&t.yr<=maxY&&(t.exact||t.passt));
    if(!treffer.length)return null;
    const exakt=treffer.filter(t=>t.exact);
