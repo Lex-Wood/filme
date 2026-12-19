@@ -122,13 +122,18 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
  #list .aplus{margin:0}
 }
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
-.fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-html,body{overscroll-behavior-x:none}
-dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;overscroll-behavior-x:none}
-/* Waehrend laufender Suche keine seitliche Wischgeste im Popup
-   (Rand-Wischen schloss es am Handy, Lex 19.12.2026): nur senkrecht
-   scrollen, die Geste geht an die App statt an Browser/Zurueck. */
-html.sucheLaeuft dialog,html.sucheLaeuft #importBody,html.sucheLaeuft .ergTabelle{touch-action:pan-y;overscroll-behavior-x:none}
+.fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:20}
+/* Such-Leiste (Lex, 19.12.2026): Die Android-Randgeste kann ein
+   Popup trotz Sperre schliessen und laesst sich aus einer Web-App
+   nicht zuverlaessig sperren. Deshalb liegt waehrend jeder
+   Online-Suche diese Leiste unten in der Filmliste (hinter einem
+   offenen Popup): Schliesst die Geste das Popup, bleibt Abbrechen
+   hier erreichbar. Der +Film-Button rueckt dafuer nach oben. */
+#sucheLeiste{position:fixed;left:12px;right:12px;bottom:12px;z-index:15;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#sucheLeisteText{flex:1;min-width:0;font-size:14px;line-height:1.35}
+#sucheLeisteCancel{flex:none}
+html.sucheLaeuft .fab{bottom:88px}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
@@ -224,6 +229,7 @@ summary{cursor:pointer;font-weight:600}
 </main>
 <dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="note" id="ergebnisSucheMsg" hidden style="margin-top:10px"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre/Laufzeiten online suchen</button><button id="ergebnisCancel" class="abbrechen" hidden>Suche abbrechen</button></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
+<div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Online-Suche läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Suche abbrechen</button></div>
 
 <dialog id="dlg"><form id="form">
 <h2 id="dlgTitle" style="margin-top:0">Film</h2>
@@ -280,7 +286,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:22</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:28</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1614,28 +1620,10 @@ $('settingsClose').onclick=()=>{if(sucheLaeuft)return;ioMsgLoeschen();$('setting
 document.querySelectorAll('dialog').forEach(d=>{
  d.addEventListener('cancel',e=>{if(sucheLaeuft)e.preventDefault()});
  d.addEventListener('click',e=>{if(sucheLaeuft&&e.target===d)e.preventDefault()})});
-// Rand-Wischen (ganz rechts aussen nach links) ist am Handy die
-// Android-/Chrome-Zurueckgeste, nicht die Kategorie-Geste (die ist in
-// offenen Dialogen schon aus): Sie schloss das Such-Popup trotz Sperre
-// (Lex, 19.12.2026). Zentral waehrend der Suche abfangen: History-Wache
-// (Zurueck landet auf einem Sperr-Eintrag und wird sofort erneuert),
-// Rand-Touchmove seitlich unterbinden, dazu CSS oben
-// (overscroll-behavior-x:none, touch-action:pan-y). Ohne Suche bleibt
-// das normale Verhalten unveraendert.
-let sucheHistoryAktiv=false,randWischStart=null;
-addEventListener('popstate',()=>{if(sucheLaeuft)history.pushState({filmeSucheSperre:1},'')});
-addEventListener('touchstart',e=>{randWischStart=null;
- if(!sucheLaeuft||e.touches.length!==1)return;
- const p=e.touches[0];
- if(p.clientX<28||p.clientX>innerWidth-28)randWischStart={x:p.clientX,y:p.clientY};
-},{passive:true,capture:true});
-addEventListener('touchmove',e=>{
- if(!sucheLaeuft||!randWischStart||e.touches.length!==1)return;
- const p=e.touches[0],dx=p.clientX-randWischStart.x,dy=p.clientY-randWischStart.y;
- if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))e.preventDefault();
-},{passive:false,capture:true});
-addEventListener('touchend',()=>randWischStart=null,{passive:true,capture:true});
-addEventListener('touchcancel',()=>randWischStart=null,{passive:true,capture:true});
+// Die Rand-Geste am Handy (Android-Zurueck) kann das Popup trotz
+// dieser Sperre schliessen; sie laesst sich aus der Web-App nicht
+// zuverlaessig sperren (Lex, 19.12.2026). Dafuer gibt es die
+// Such-Leiste unten in der Filmliste mit Abbrechen-Knopf.
 $('settings').addEventListener('close',ioMsgLoeschen);
 $('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
 $('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
@@ -1696,15 +1684,15 @@ const sucheFortschritt=(bearbeitet,gesamt,ergaenzt)=>{
  rot.textContent='App nicht schließen!';rot.style.color='#f87171';rot.style.fontWeight='700';
  $('ioMsg').replaceChildren(
   document.createTextNode('Online-Suche … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' ergänzt). '),rot);
+ $('sucheLeisteText').textContent='Online-Suche läuft … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' ergänzt)';
 };
 function suchePopupSperre(){
  $('settingsClose').disabled=sucheLaeuft;
  $('importClose').disabled=sucheLaeuft;
  document.documentElement.classList.toggle('sucheLaeuft',sucheLaeuft);
- if(sucheLaeuft&&!sucheHistoryAktiv){sucheHistoryAktiv=true;
-  try{history.pushState({filmeSucheSperre:1},'')}catch(e){}}
- if(!sucheLaeuft&&sucheHistoryAktiv){sucheHistoryAktiv=false;
-  try{if(history.state&&history.state.filmeSucheSperre)history.replaceState(null,'')}catch(e){}}
+ // Such-Leiste in der Filmliste nur waehrend der Suche (hinter einem
+ // offenen Popup, sichtbar, wenn die Rand-Geste es geschlossen hat).
+ $('sucheLeiste').hidden=!sucheLaeuft;
 }
 function sucheUiZuruecksetzen(text){
  sucheLaeuft=false;$('runtimeCancel').hidden=true;$('ergebnisCancel').hidden=true;
@@ -2144,6 +2132,7 @@ async function importRows(rows){
  ergebnisPopup(neu,importKopfText(added,skipped),status,'Import-Ergebnis',0,null,{added,skipped},importDuplikatInfo);
 }
 $('runtimeCancel').onclick=()=>{runtimeCancel=true;sucheGeneration++;sucheUiZuruecksetzen('Suche abgebrochen.')};
+$('sucheLeisteCancel').onclick=()=>$('runtimeCancel').click();
 $('runtimeBtn').onclick=async()=>{
  // Auch Filme ohne Jahr (aber mit Laufzeit) gehoeren hierher, sonst
  // koennte ein beim Import abgelehnter/abgebrochener Eintrag nie
