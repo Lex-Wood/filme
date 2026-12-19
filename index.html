@@ -52,8 +52,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;white-space:nowrap}
 th{color:var(--muted);font-size:13px}
 td.titel{white-space:normal;width:100%}
-/* Fehlendes Jahr/Laufzeit: Filmtitel rot (Lex, 18.12.2026), aber nur
-   fuer eingeblendete Felder - ausgeblendetes Feld macht nicht rot. */
+/* Fehlendes Jahr: Filmtitel rot (Lex, 18.12.2026). */
 td.titel.fehlend{color:#ff6b6b;font-weight:600}
 td.aktion{text-align:right}
 .icon{width:34px;height:34px;padding:0;font-size:17px;line-height:1;vertical-align:middle}
@@ -62,7 +61,9 @@ td.aktion{text-align:right}
 .move.wunsch{background:var(--rot)}.move.verfuegbar{background:var(--gelb);color:#422006}.move.gesehen{background:var(--gruen)}
 /* A+ Checkbox ueberall einheitlich (Lex, 18.12.2026): weiss wenn aus,
    sehr hellblau mit schwarzem Haken wenn an, nicht gelb. Zentral ueber
-   die Klasse aplusBox (Liste, Aendern-Popup, Ergebnis, Einstellungen);
+   die Klasse aplusBox (Liste, Aendern-Popup, Duplikatpruefung).
+   Ausnahme Einstellungen/Anzeige (Lex, 19.12.2026): Dort ist A+ eine
+   normale Checkbox wie die anderen Anzeige-Felder (blau, weisser Haken).
    .aplus ergaenzt nur die Ausrichtung in der Tabelle. */
 .aplusBox{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:none;vertical-align:middle;background:#fff;border:1.5px solid #94a3b8;border-radius:4px;cursor:pointer;position:relative;padding:0;margin:0}
 .aplusBox:checked{background:#dbeafe;border-color:#7dd3fc}
@@ -76,22 +77,20 @@ th.aplusH,td.aplusC{text-align:center;padding-left:2px;padding-right:2px}
 .infoBtn{background:transparent;border-color:transparent}
 .infoBtn svg{width:24px;height:24px;display:block;margin:auto}
 .ergebnis{width:100%;min-width:600px;table-layout:fixed}
-.ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:52%}
-.ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:10%}
-.ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:12%}
-.ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:8%}
-.ergebnis th:nth-child(5),.ergebnis td:nth-child(5){width:18%}
+.ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:62%}
+.ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:12%}
+.ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:8%}
+.ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:18%}
 /* Import-/Such-Ergebnis ohne A+-Spalte (Lex, 19.12.2026): A+ wird
    beim Zusammenfuehren nicht veraendert, die Spalte war dort ohne
    Nutzen; der frei werdende Platz geht an den Filmtitel. Die
    Duplikatpruefung behaelt A+ (Unterscheidung der Eintraege). */
-.ergebnis.ohneAplus th:nth-child(1),.ergebnis.ohneAplus td:nth-child(1){width:60%}
-.ergebnis.ohneAplus th:nth-child(2),.ergebnis.ohneAplus td:nth-child(2){width:10%}
-.ergebnis.ohneAplus th:nth-child(3),.ergebnis.ohneAplus td:nth-child(3){width:12%}
-.ergebnis.ohneAplus th:nth-child(4),.ergebnis.ohneAplus td:nth-child(4){width:18%}
+.ergebnis.ohneAplus th:nth-child(1),.ergebnis.ohneAplus td:nth-child(1){width:70%}
+.ergebnis.ohneAplus th:nth-child(2),.ergebnis.ohneAplus td:nth-child(2){width:12%}
+.ergebnis.ohneAplus th:nth-child(3),.ergebnis.ohneAplus td:nth-child(3){width:18%}
 .ergebnis td:first-child{white-space:normal;overflow-wrap:anywhere}
-/* Alle Zeilenelemente mittig auf gleicher Hoehe (Jahr/Laufzeit / A+/
-   Info/Aendern), Info-Button nicht tiefer (Lex, 18.12.2026) */
+/* Alle Zeilenelemente mittig auf gleicher Hoehe (Jahr/A+/Info/
+   Aendern), Info-Button nicht tiefer (Lex, 18.12.2026) */
 .ergebnis td{vertical-align:middle}
 .ergebnis td:last-child button{vertical-align:middle}
 /* Zusammenfuehren-Button nie mitten im Wort trennen/zweizeilig:
@@ -156,27 +155,24 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .ergAbschnitt>summary{touch-action:manipulation}
 /* Ergebnis-Tabelle im Handy-Hochformat auf Bildschirmbreite passen
    (Lex, 18.12.2026): Filmtitel flexibel schmaler mit Umbruch, Jahr
-   vollstaendig sichtbar, Laufzeit/Info/Aendern ohne seitliches
+   vollstaendig sichtbar, Info/Aendern ohne seitliches
    Scrollen, Ueberschriften vollstaendig. */
 @media (max-width:640px) and (orientation:portrait){
  .ergebnis{min-width:0}
  .ergebnis th,.ergebnis td{padding:7px 3px}
- .ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:40%}
- .ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:13%}
- .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:17%}
- .ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:9%}
- .ergebnis th:nth-child(5),.ergebnis td:nth-child(5){width:21%;white-space:nowrap;text-align:right}
- .ergebnis.ohneAplus th:nth-child(1),.ergebnis.ohneAplus td:nth-child(1){width:49%}
- .ergebnis.ohneAplus th:nth-child(2),.ergebnis.ohneAplus td:nth-child(2){width:13%}
- .ergebnis.ohneAplus th:nth-child(3),.ergebnis.ohneAplus td:nth-child(3){width:17%}
- .ergebnis.ohneAplus th:nth-child(4),.ergebnis.ohneAplus td:nth-child(4){width:21%;white-space:nowrap;text-align:right}
+ .ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:52%}
+ .ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:14%}
+ .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:10%}
+ .ergebnis th:nth-child(4),.ergebnis td:nth-child(4){width:24%;white-space:nowrap;text-align:right}
+ .ergebnis.ohneAplus th:nth-child(1),.ergebnis.ohneAplus td:nth-child(1){width:62%}
+ .ergebnis.ohneAplus th:nth-child(2),.ergebnis.ohneAplus td:nth-child(2){width:14%}
+ .ergebnis.ohneAplus th:nth-child(3),.ergebnis.ohneAplus td:nth-child(3){width:24%;white-space:nowrap;text-align:right}
  .ergebnis .icon{width:28px;height:28px}
  .ergebnis td:last-child button{padding:4px 5px}
  .ergebnis .infoBtn svg{width:22px;height:22px}
 }
 form label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
 form input,form select{width:100%}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .note{color:var(--muted);font-size:13px;line-height:1.5}
 .err{color:#f87171;font-weight:600;min-height:20px}
 details{margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -227,19 +223,16 @@ summary{cursor:pointer;font-weight:600}
 <main>
 <div id="list"></div>
 </main>
-<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="note" id="ergebnisSucheMsg" hidden style="margin-top:10px"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre/Laufzeiten online suchen</button><button id="ergebnisCancel" class="abbrechen" hidden>Suche abbrechen</button></div></dialog>
+<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="note" id="ergebnisSucheMsg" hidden style="margin-top:10px"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre online suchen</button><button id="ergebnisCancel" class="abbrechen" hidden>Suche abbrechen</button></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Online-Suche läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Suche abbrechen</button></div>
 
 <dialog id="dlg"><form id="form">
 <h2 id="dlgTitle" style="margin-top:0">Film</h2>
 <label>Filmtitel *</label><input id="fTitle" required>
-<div class="bar"><button type="button" id="lookup">🔎 Jahr/Laufzeit online suchen</button><span class="note" id="lookupMsg"></span></div>
+<div class="bar"><button type="button" id="lookup">🔎 Jahr online suchen</button><span class="note" id="lookupMsg"></span></div>
 <div class="bar" id="lookupAlt"><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div>
-<div class="grid2">
 <div><label>Jahr *</label><input id="fYearIn" type="number" min="1900" max="2100" required></div>
-<div><label>Laufzeit</label><input id="fRuntimeIn" type="text" placeholder="HH:MM" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
-</div>
 <label>Kategorie</label>
 <select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
 <label class="aplusText" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fA" class="aplusBox"> A+</label>
@@ -271,7 +264,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
 <details><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Mögliche Duplikate (gleicher Titel, Jahr fehlt oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort können sie zusammengeführt werden, wenn dadurch ein fehlendes Jahr oder eine fehlende Laufzeit beim vorhandenen Film ergänzt wird, oder mit anderem Titel/Jahr von Hand eingetragen werden, einfaches Schließen fügt sie nicht hinzu. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, A+, Kategorie und fügt die Filme hinzu (Jahr, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Mögliche Duplikate (gleicher Titel, Jahr fehlt oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort können sie zusammengeführt werden, wenn dadurch ein fehlendes Jahr beim vorhandenen Film ergänzt wird, oder mit anderem Titel/Jahr von Hand eingetragen werden, einfaches Schließen fügt sie nicht hinzu. Filme mit Jahr werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn das Jahr fehlt. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -281,12 +274,12 @@ summary{cursor:pointer;font-weight:600}
 </div></details>
 <details><summary>Datensuche / Prüfungen</summary>
 <div class="ioBar">
-<button id="runtimeBtn"><span class="ioIcon">🔎</span><span class="ioText">Fehlende Jahre/Laufzeiten online suchen</span></button>
-<button id="runtimeCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
+<button id="jahrBtn"><span class="ioIcon">🔎</span><span class="ioText">Fehlende Jahre online suchen</span></button>
+<button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 07:34</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 09:45</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -303,10 +296,10 @@ const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
 const aplusGesetzt=v=>/^(1|true|ja|x|✓)$/i.test(String(v??'').trim());
 const aplusText=f=>f.aplus?'x':'';
 let tab=localStorage.getItem('filme-tab')||'verfuegbar', asc=true, editId=null;
-// Online-Fund des offenen Aendern-Dialogs (nur wenn Jahr UND Laufzeit
-// online gefunden und in die Felder uebernommen wurden) und die beim
-// Speichern daraus folgende Ergebnis-Einstufung "gruen". Rein manuell
-// vervollstaendigt bleibt dagegen "ungeprueft" (blau).
+// Online-Fund des offenen Aendern-Dialogs (Jahr online gefunden und
+// ins Feld uebernommen) und die beim Speichern daraus folgende
+// Ergebnis-Einstufung "gruen". Rein manuell vervollstaendigt bleibt
+// dagegen "ungeprueft" (blau).
 let dialogOnlineFund=null, ergebnisOnlineGeprueft=null;
 // Sortierung und Filter fuer den naechsten Aufruf merken (wie die letzte
 // geoeffnete Rubrik), zentral in render() gespeichert.
@@ -320,9 +313,10 @@ const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
 // Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
 // Aendern-Button, die immer erscheinen.
 const TEILEN_LABEL='Teilen';
-const ANZEIGE_FELDER=[['laufzeit','Laufzeit'],['aplus','A+'],['detail','Info'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen',TEILEN_LABEL]];
+const ANZEIGE_FELDER=[['aplus','A+'],['detail','Info'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen',TEILEN_LABEL]];
 const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
- try{Object.assign(d,JSON.parse(localStorage.getItem('filme-anzeige'))||{})}catch(e){} return d})();
+ try{const alt=JSON.parse(localStorage.getItem('filme-anzeige'))||{};
+  ANZEIGE_FELDER.forEach(([k])=>{if(k in alt)d[k]=!!alt[k]})}catch(e){} return d})();
 const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
 // Bestaetigung beim Verschieben (Lex, 18.12.2026): pro Geraet, bei
 // Erstinstallation standardmaessig angehakt; nur ein ausdruecklich
@@ -332,14 +326,21 @@ async function filmVerschieben(id,st){
  const f=db.films.find(x=>x.id===id);if(!f||f.status===st)return;
  if(verschiebenBestaetigung&&!await frage('Verschieben nach '+KAT[st]))return;
  f.status=st;save();render()}
+// Gespeicherte Felder je Film: Filmtitel, Jahr, A+ und Kategorie.
+// Alles andere aus alten Staenden/Dateien wird beim Laden verworfen,
+// damit es weder angezeigt noch wieder gespeichert wird (Lex,
+// 19.12.2026). Zentral fuer lokalen Stand, Dropbox und Wiederherstellung.
+const filmSaeubern=f=>({id:f.id,title:f.title,year:f.year||null,
+ aplus:aplusGesetzt(f.aplus),status:f.status});
+const filmeSaeubern=liste=>(liste||[]).map(filmSaeubern);
 let db;
 try{
  db=JSON.parse(localStorage.getItem(KEY));
- if(!db){ // alte Version übernehmen, nur die vier Felder behalten
+ if(!db){ // alte Version übernehmen
   const old=JSON.parse(localStorage.getItem(OLDKEY));
-  db=old&&old.films?{films:old.films.map(f=>({id:f.id,title:f.title,year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:'justwatch'}
+  db=old&&old.films?{films:filmeSaeubern(old.films),detailApp:'justwatch'}
                    :{films:[],detailApp:'justwatch'};
- }
+ }else db.films=filmeSaeubern(db.films);
 }catch(e){db={films:[],detailApp:'justwatch'}}
 // Detailanzeige-Einstellung zentral absichern: Nur 'imdb'/'justwatch' sind
 // gueltig. Fehlt der Wert (z. B. aeltere Dropbox-/Sicherungsdatei) oder ist
@@ -354,7 +355,7 @@ const idsNormalisieren=()=>{db.films.forEach(f=>{
  if(f.id==null||f.id==='')f.id='f'+Date.now()+Math.random().toString(36).slice(2,7);
  else f.id=String(f.id)})};
 idsNormalisieren();
-const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const saveLocal=()=>{db.films=filmeSaeubern(db.films);localStorage.setItem(KEY,JSON.stringify(db))};
 let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
  clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Speichern fehlgeschlagen.'))),800)};
@@ -371,9 +372,6 @@ const FILMPLAKAT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:n
 // x ist nur die Schreibweise in Excel/CSV-Dateien. Im Import-/Such-
 // Ergebnis steht keine A+-Spalte mehr (Lex, 19.12.2026).
 const aplusCheckbox=(f,attr)=>'<input type="checkbox" class="aplus aplusBox" '+attr+'="'+f.id+'" '+(f.aplus?'checked':'')+' title="A+">';
-const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
-const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
- if(/^\d+$/.test(s)){const n=+s;return n>0?n:null}return null};
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 // Titelvergleich zentral ohne Gross-/Kleinschreibung, Satzzeichen und
 // Umlaut-Schreibweise (normTitle), damit z. B. "Kevin - Allein zu Haus"
@@ -416,7 +414,7 @@ const titelPasst=(a,b)=>titelGleich(a,b)||
 // Zentrale Jahres-Toleranz: Premiere/Release koennen um 1 Jahr abweichen,
 // mehr Abstand heisst gleichnamiger anderer Film. Ueberall dort anwenden,
 // wo ein Online-Ergebnis ohne Rueckfrage auf einen gespeicherten Film
-// angewendet wird (Detail/Teilen/Plakat, Import, Laufzeit-Suche); der
+// angewendet wird (Detail/Teilen/Plakat, Import, Jahr-Suche); der
 // Aendern-Dialog darf weiter abweichende Jahre vorschlagen, weil dort
 // eine Rueckfrage schuetzt.
 const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
@@ -425,10 +423,9 @@ const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
 // Bearbeiten, Datenuebernahme, Duplikate suchen/pruefen):
 // Sicher = gleicher Titel + gleiches Jahr.
 // Moeglich = gleicher Titel und (Jahr fehlt bei einem der beiden
-// oder die Jahre weichen um 1 ab). Die Laufzeit ist dabei egal -
-// falsche Daten wie American History X 1997 mit 4:05 neben dem
-// korrekten 1998-Eintrag muessen auffallen, auch wenn die Laufzeit
-// deutlich abweicht. Keine Sonderregeln pro Funktion.
+// oder die Jahre weichen um 1 ab) - falsche Daten wie American
+// History X 1997 neben dem korrekten 1998-Eintrag muessen auffallen.
+// Keine Sonderregeln pro Funktion.
 function duplikatPruefung(title,year,ignoreId){
  const gleich=db.films.filter(x=>x.id!==ignoreId&&titelGleich(x.title,title));
  const sicher=gleich.find(x=>year&&x.year&&+x.year===+year)||null;
@@ -436,8 +433,8 @@ function duplikatPruefung(title,year,ignoreId){
  return{sicher,moeglich};
 }
 // Verdacht/Sicher in Status/Info eintragen (zentral fuer Import und
-// Online-Ergaenzung). gefunden = online gefundenes Jahr/Laufzeit,
-// falls vorhanden. Zusammenfuehren nur bei genau einem Kandidaten,
+// Online-Ergaenzung). gefunden = online gefundenes Jahr, falls
+// vorhanden. Zusammenfuehren nur bei genau einem Kandidaten,
 // bei mehreren muss der Benutzer selbst entscheiden, welcher gemeint ist.
 const duplikatVerdacht=(f,status,duplikatInfo,gefunden)=>{
  const jahr=(gefunden&&gefunden.year)||f.year||null;
@@ -446,14 +443,13 @@ const duplikatVerdacht=(f,status,duplikatInfo,gefunden)=>{
  if(!kand.length)return false;
  status.set(f.id,'duplikat');
  duplikatInfo.set(f.id,{verdacht:!pruef.sicher,year:jahr||kand[0].year,
-  runtime:(gefunden&&gefunden.runtime)||null,
   vorhandenId:kand.length===1?kand[0].id:null,kandidatenIds:kand.map(x=>x.id)});
  return true};
 // Sitzungs-Caches: Dieselbe Abfrage (Apple, JustWatch-Seite/-Suche, IMDb)
 // laeuft sonst bei Kette, Detail, Teilen und Plakat mehrfach hintereinander.
 const appleCache=new Map(),jwSeiteCache=new Map(),jwSucheCache=new Map(),imdbCache=new Map();
 // Fehlgeschlagene/leere Antworten (Drosselung!) duerfen nicht die ganze
-// Sitzung im Cache bleiben: Sonst liefert "Fehlende Jahre/Laufzeiten
+// Sitzung im Cache bleiben: Sonst liefert "Fehlende Jahre
 // online suchen" im selben Lauf dieselben leeren Antworten, ohne die
 // Dienste erneut zu fragen, und auch + im Ergebnis-Popup faellt auf die
 // Suche zurueck. Erfolge bleiben gemerkt, Fehler nur 15 Sekunden zur
@@ -563,7 +559,7 @@ async function appleSuche(title,land,year=null){
    // Jurassic Park), und das Jahr im Suchbegriff ebenso wenig. Ohne
    // beides kommen Treffer, davon nur echte Spielfilme behalten
    // (sonst Serienfolgen mit gleichnamigem Titel). Das Jahr pruefen
-   // die Aufrufer zentral ueber runtimeHit/jahrPasst.
+   // die Aufrufer zentral ueber jahrHit/jahrPasst.
    try{const r=await fetchMitFrist('https://itunes.apple.com/search?country='+land+'&limit=50&term='+encodeURIComponent(title));
     if(!r.ok){if(versuch<1){await new Promise(r=>setTimeout(r,5000));return lauf(versuch+1)}return[]}
     const j=await r.json();return (j.results||[]).filter(x=>x.kind==='feature-movie')}
@@ -573,8 +569,8 @@ async function appleSuche(title,land,year=null){
   return p;
  },v=>!v.length);
 }
-// JustWatch-Seiten sind ca. 750 KB gross, gebraucht werden nur Titel,
-// Jahr und Laufzeit im ersten Teil. Antwort deshalb stueckweise lesen
+// JustWatch-Seiten sind ca. 750 KB gross, gebraucht werden nur Titel
+// und Jahr im ersten Teil. Antwort deshalb stueckweise lesen
 // und abbrechen, sobald genug da ist - der volle Download ueber den
 // Proxy war oft der Grund, warum die direkte Suche nichts fand und
 // erst das JustWatch-Suchfeld den Film zeigte (Avatar 2009).
@@ -652,13 +648,10 @@ async function justwatchSeiteLaden(slug){
   // (Avatar/Fargo), waehrend das Plakat ueber Apple direkt kommt.
   if(r.status===404)return null;
   if(!r.ok)return{fehler:true};
-  const html=await antwortText(r,h=>{const y=h.match(/release-year"[^>]*>\s*\(\d{4}\)/);
-   return y&&/property="og:title"/.test(h)&&/>\d{2,3}min</.test(h.slice(y.index))});
+  const html=await antwortText(r,h=>/release-year"[^>]*>\s*\(\d{4}\)/.test(h)&&
+   /property="og:title"/.test(h));
   const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/);
   if(!ym)return{fehler:true};
-  // Laufzeit nur ab dem Titelblock suchen, nicht irgendwo in der Seite
-  // (Empfehlungen anderer Filme stehen ebenfalls im HTML).
-  const mm=html.slice(ym.index).match(/>(\d{2,3})min</);
   const og=html.match(/property="og:image" content="([^"]+)"/);
   const ot=html.match(/property="og:title" content="([^"]+)"/);
   // og:title haengt je nach Titel einen Zusatz an: "X - Film: Jetzt
@@ -666,7 +659,7 @@ async function justwatchSeiteLaden(slug){
   // "Chase - Nichts haelt ihn auf - Online Stream anschauen". Beide
   // Zusaetze zentral abschneiden, sonst erkennt kein Aufrufer den
   // Seitentitel als den gesuchten Film wieder.
-  return{year:+ym[1],runtime:mm?+mm[1]:null,poster:og?og[1]:null,
+  return{year:+ym[1],poster:og?og[1]:null,
    titel:ot?ot[1].replace(/ - (Film:|Online Stream\b|Jetzt online Stream\b).*$/,''):null}}catch(e){return{fehler:true}}}
 // Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
@@ -721,7 +714,7 @@ async function jwKandidaten(slugs,title,altTitle,year){
    if(!seite)return;
    const exact=jwExact(slug,seite,title,altTitle,year);
    if(exact&&jahrPasst(seite.year,year))
-    cand.push({slug,year:seite.year,runtime:seite.runtime,exact,poster:seite.poster})});
+    cand.push({slug,year:seite.year,exact,poster:seite.poster})});
   if(year&&cand.some(c=>c.exact&&c.year===+year))break;
   // Proxy nicht erreichbar: restliche Varianten nicht auch noch
   // durchhaemmern (verlaengert Sperre und Suche), sofort melden.
@@ -833,24 +826,19 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 
 
 // Kandidaten zentral zusammenfassen, egal aus welcher Stufe sie kommen:
-// Gleiches Jahr nur einmal (Eintrag mit Laufzeit gewinnt). Derselbe Film
-// wird von Quellen oft mit um 1 Jahr abweichendem Erscheinungsjahr
-// gemeldet (Premiere Vorjahr, Kinostart im anderen Land Folgejahr, z. B.
-// 28 Days Later 2002/2003) und nahezu gleicher Laufzeit - das ist EIN
-// Kandidat mit dem fruehesten Jahr, keine Auswahl zwischen demselben
-// Film. Echte gleichnamige Filme liegen weiter auseinander oder haben
-// deutlich andere Laufzeiten und bleiben getrennt (Dune 1984/2021).
+// Gleiches Jahr nur einmal. Derselbe Film wird von Quellen oft mit um
+// 1 Jahr abweichendem Erscheinungsjahr gemeldet (Premiere Vorjahr,
+// Kinostart im anderen Land Folgejahr, z. B. 28 Days Later 2002/2003)
+// - das ist EIN Kandidat mit dem fruehesten Jahr, keine Auswahl
+// zwischen demselben Film. Echte gleichnamige Filme liegen weiter
+// auseinander und bleiben getrennt (Dune 1984/2021).
 function kandidatenZusammenfassen(kandidaten){
  const byYear=new Map();
  (kandidaten||[]).filter(k=>k&&k.year).forEach(k=>{
-  const alt=byYear.get(+k.year);
-  if(!alt||(!alt.runtime&&k.runtime))byYear.set(+k.year,{...k,year:+k.year})});
+  if(!byYear.has(+k.year))byYear.set(+k.year,{...k,year:+k.year})});
  const liste=[];
  [...byYear.values()].sort((a,b)=>a.year-b.year).forEach(k=>{
-  const gleich=liste.find(x=>Math.abs(k.year-x.year)<=1&&
-   x.runtime&&k.runtime&&Math.abs(k.runtime-x.runtime)<=5);
-  if(gleich){if(!gleich.runtime)gleich.runtime=k.runtime}
-  else liste.push({...k})});
+  if(!liste.some(x=>Math.abs(k.year-x.year)<=1))liste.push({...k})});
  return liste;
 }
 let auswahlKette=Promise.resolve();
@@ -863,7 +851,7 @@ function auswahl(kandidaten){
   const body=$('auswahlBody');body.innerHTML='';
   liste.forEach(k=>{
    const row=document.createElement('div');row.className='bar';row.style.justifyContent='space-between';
-   const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')'+(k.runtime?' · '+fmtR(k.runtime):'');
+   const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
    const det=document.createElement('button');det.className='icon infoBtn';det.innerHTML=INFO_ICON;det.title=INFO_TOOLTIP;det.setAttribute('aria-label',INFO_LABEL);
    // Dieselbe zentrale Detail-Funktion wie Liste/Import-Ergebnis:
@@ -1002,7 +990,7 @@ async function lookupImdbLaden(f,signal){
  return null;
 }
 // Zentrale Film-Identifikation fuer Detail (+), Teilen und Filmplakat:
-// Dieselbe Suchkette wie "Jahr/Laufzeit online suchen" (sucheFilmDaten),
+// Dieselbe Suchkette wie "Jahr online suchen" (sucheFilmDaten),
 // damit jede Funktion denselben Film findet - auch wenn er nur unter
 // seinem Originaltitel bekannt ist (z. B. "Die letzten Krieger" =
 // "Furious" 2017, den IMDb/Apple unter dem deutschen Titel nicht kennen).
@@ -1020,15 +1008,15 @@ async function identifiziereFilm(f){
   // gleichnamiger Film (Black Lotus 2011 -> Album 2014 / Film 2023)
   // und wird nicht als dieser Eintrag uebernommen.
   if(!jahrPasst(m.year,f.year))
-   return{name:f.title,year:f.year||null,runtime:null,found:false,imdb:null};
+   return{name:f.title,year:f.year||null,found:false,imdb:null};
   let name=m.name||f.title,imdb=null;
-  // Kette kann Jahr/Laufzeit schon vor der IMDb-Stufe gefunden haben,
+  // Kette kann das Jahr schon vor der IMDb-Stufe gefunden haben,
   // ohne den Originaltitel zu kennen. Den dann noch per Aka-Suche holen,
   // damit Detail/Plakat denselben Film treffen wie die Kette.
   if(m.found&&normTitle(name)===normTitle(f.title)&&(m.year||f.year)){
    const aka=await lookupImdb({title:f.title,year:m.year||f.year},{aka:true});
    if(aka&&aka.title){name=aka.title;imdb=aka}}
-  return{name,year:m.year||f.year||null,runtime:m.runtime||null,found:m.found,imdb};
+  return{name,year:m.year||f.year||null,found:m.found,imdb};
  },v=>!v||!v.found);
 }
 const detailCache=new Map();
@@ -1288,9 +1276,9 @@ function render(){
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>kategorieWechseln(b.dataset.tab));
  const einzeilig=!ANZEIGE_FELDER.some(([k])=>anzeige[k]);
- $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}><tr><th>Filmtitel</th><th>Jahr</th>${anzeige.laufzeit?'<th>Laufzeit</th>':''}${anzeige.aplus?'<th class="aplusH">A+</th>':''}<th></th></tr>`+
+ $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}><tr><th>Filmtitel</th><th>Jahr</th>${anzeige.aplus?'<th class="aplusH">A+</th>':''}<th></th></tr>`+
   list.map(f=>`<tr>
-   <td class="titel${(!f.year&&anzeige.jahr!==false)||(!f.runtime&&anzeige.laufzeit)?' fehlend':''}">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>${anzeige.laufzeit?`<td>${fmtR(f.runtime)}</td>`:''}
+   <td class="titel${!f.year?' fehlend':''}">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>
    ${anzeige.aplus?`<td class="aplusC">${aplusCheckbox(f,'data-aplus')}</td>`:''}
    <td class="aktion">
     ${anzeige.detail?`<button class="icon infoBtn" data-detail="${f.id}" title="${INFO_TOOLTIP}" aria-label="${INFO_LABEL}">${INFO_ICON}</button>`:''}
@@ -1319,14 +1307,6 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()});
 
 const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')+'-Suche'};
-// Zentrale Laufzeit-Fehlermeldung: Sobald der Wert gueltig (oder leer)
-// ist - von Hand eingetippt oder online befuellt - verschwindet genau
-// diese Meldung wieder. Andere Meldungen (Pflichtfelder, Duplikat)
-// bleiben unangetastet.
-const LAUFZEIT_FEHLER='Laufzeit bitte im Format HH:MM eingeben (z. B. 1:45) oder als Minuten (z. B. 120).';
-const laufzeitFehlerPruefen=()=>{const rt=$('fRuntimeIn').value.trim();
- if((!rt||parseR(rt))&&$('formErr').textContent===LAUFZEIT_FEHLER)$('formErr').textContent=''};
-$('fRuntimeIn').addEventListener('input',laufzeitFehlerPruefen);
 let moeglichBestaetigt=null;
 function openDlg(f){moeglichBestaetigt=null;
  lookupAltText();
@@ -1334,7 +1314,6 @@ function openDlg(f){moeglichBestaetigt=null;
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
  $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
- $('fRuntimeIn').value=f?.runtime?fmtR(f.runtime):'';
  $('fStatus').value=f?.status||tab;$('fA').checked=!!f?.aplus;
  zeigeDialog('dlg');
 }
@@ -1346,12 +1325,11 @@ $('dlg').addEventListener('close',()=>{
  const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
  // Werte und Status frisch aus dem Bestand: geloeschte Filme fallen
  // aus der Liste. Nur der bearbeitete Film wird neu eingestuft, und
- // zwar in beide Richtungen: Im Dialog online gefunden (Jahr UND
- // Laufzeit, unveraendert gespeichert) = gruen, denn der Film wurde
- // geprueft; von Hand vervollstaendigt = ungeprueft (blau); nach
- // einer Kern-Aenderung unvollstaendig (z. B. Laufzeit geloescht)
- // = gelb. Abbrechen ohne Aenderung und reine A+/Kategorie-Aenderungen
- // lassen die bisherige Einstufung unveraendert.
+ // zwar in beide Richtungen: Im Dialog online gefunden (Jahr,
+ // unveraendert gespeichert) = gruen, denn der Film wurde geprueft;
+ // von Hand vervollstaendigt = ungeprueft (blau); nach einer
+ // Kern-Aenderung ohne Jahr = gelb. Abbrechen ohne Aenderung und
+ // reine A+/Kategorie-Aenderungen lassen die Einstufung unveraendert.
  const neu=r.neu.map(f=>db.films.find(x=>x.id===f.id)||(r.status.get(f.id)==='duplikat'&&!(r.geloescht&&f.id===r.editId)?f:null)).filter(Boolean);
  const bearbeitet=neu.find(f=>f.id===r.editId);
  // Technisch erkennbar, ob im Dialog gespeichert wurde: Nur dann ist
@@ -1359,12 +1337,12 @@ $('dlg').addEventListener('close',()=>{
  // der Datenbank. Abbrechen laesst ihn ausstehend und zaehlt nichts.
  const jetztInDb=!!bearbeitet&&db.films.some(x=>x.id===r.editId);
  if(bearbeitet&&jetztInDb){
-  const kernGeaendert=['title','year','runtime'].some(k=>bearbeitet[k]!==r.vorher[k]);
-  if(ergebnisOnlineGeprueft===bearbeitet.id&&bearbeitet.year&&bearbeitet.runtime)
+  const kernGeaendert=['title','year'].some(k=>bearbeitet[k]!==r.vorher[k]);
+  if(ergebnisOnlineGeprueft===bearbeitet.id&&bearbeitet.year)
    r.status.set(bearbeitet.id,'gruen');
-  else if(kernGeaendert&&bearbeitet.year&&bearbeitet.runtime)r.status.set(bearbeitet.id,'ungeprueft');
+  else if(kernGeaendert&&bearbeitet.year)r.status.set(bearbeitet.id,'ungeprueft');
   else if(kernGeaendert)r.status.set(bearbeitet.id,'gelb');
-  if(!r.warInDb&&r.status.get(bearbeitet.id)==='duplikat')r.status.set(bearbeitet.id,bearbeitet.runtime?'ungeprueft':'gelb');
+  if(!r.warInDb&&r.status.get(bearbeitet.id)==='duplikat')r.status.set(bearbeitet.id,bearbeitet.year?'ungeprueft':'gelb');
   if(!r.warInDb&&r.duplikatInfo)r.duplikatInfo.delete(bearbeitet.id);
  }
  ergebnisOnlineGeprueft=null;
@@ -1381,8 +1359,6 @@ $('form').addEventListener('submit',async e=>{
  e.preventDefault();
  const title=$('fTitle').value.trim(),year=+$('fYearIn').value||null;
  if(!title||!year){$('formErr').textContent='Filmtitel und Jahr sind Pflichtfelder.';return}
- const rt=$('fRuntimeIn').value.trim();
- if(rt&&!parseR(rt)){$('formErr').textContent=LAUFZEIT_FEHLER;return}
  // Zentrale Duplikat-Regel auch beim Hinzufuegen/Bearbeiten: Sicher
  // (gleiches Jahr) ist ein Fehler, moeglich (Jahr fehlt oder weicht
  // um 1 ab) braucht eine ausdrueckliche Bestaetigung. Bei einem schon
@@ -1396,49 +1372,49 @@ $('form').addEventListener('submit',async e=>{
   const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
   if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem speichern?'))return;
  }
- const f={id:editId||('f'+Date.now()),title,year,runtime:parseR($('fRuntimeIn').value),
+ const f={id:editId||('f'+Date.now()),title,year,
           aplus:$('fA').checked,status:$('fStatus').value};
  // Gruen nur, wenn die gespeicherten Werte exakt der Online-Fund sind;
  // danach von Hand geaenderte Werte zaehlen wieder als ungeprueft.
  ergebnisOnlineGeprueft=(editId&&dialogOnlineFund&&titelGleich(title,dialogOnlineFund.title)&&
-  year===dialogOnlineFund.year&&f.runtime===dialogOnlineFund.runtime)?editId:null;
+  year===dialogOnlineFund.year)?editId:null;
  if(editId&&db.films.some(x=>x.id===editId))db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
  tab=f.status;localStorage.setItem('filme-tab',tab);save();$('dlg').close();render();
 });
 
-// Gemeinsame Suchkette: Jede Stufe liefert alle Informationen, die sie hat
-// (Jahr UND Laufzeit); Fehlendes wird aus den folgenden Stufen ergaenzt.
+// Gemeinsame Suchkette: Gesucht wird nur das Jahr (Lex, 19.12.2026).
+// Jede Stufe liefert Jahr und ggf. Originaltitel; ohne bekanntes Jahr
+// laufen die Stufen weiter, damit Mehrdeutigkeit erkannt wird.
 async function sucheFilmDaten(title,year){
- const out={found:false,name:title,year:null,runtime:null,ambiguous:false,kandidaten:[]};
+ const out={found:false,name:title,year:null,ambiguous:false,kandidaten:[]};
  // Kandidaten aller Stufen zentral sammeln (nicht nur JustWatch), damit die
  // Auswahl-Liste auch kommt, wenn z. B. nur Apple/IMDb die Mehrdeutigkeit sehen.
  const addKandidaten=liste=>{(liste||[]).forEach(k=>{if(k&&k.year)out.kandidaten.push(k)})};
- const take=(name,y,r)=>{
+ const take=(name,y)=>{
   const yy=(y&&+y>=1900&&+y<=new Date().getFullYear()+1)?+y:null;
-  const rr=(r&&+r>=1&&+r<=600)?+r:null;
-  if(!yy&&!rr)return;
+  if(!yy)return;
   // Liegt ein spaeterer Treffer naeher am Suchjahr als der bisherige,
-  // ersetzt er ihn als Einheit (Jahr+Laufzeit+Name), damit keine
-  // Laufzeit eines gleichnamigen anderen Films haengen bleibt.
-  if(yy&&year&&out.year&&Math.abs(yy-year)<Math.abs(out.year-year)){
-   out.found=true;out.year=yy;out.runtime=rr;if(name)out.name=name;return}
+  // ersetzt er ihn als Einheit (Jahr+Name), damit kein Jahr eines
+  // gleichnamigen anderen Films haengen bleibt.
+  if(year&&out.year&&Math.abs(yy-year)<Math.abs(out.year-year)){
+   out.found=true;out.year=yy;if(name)out.name=name;return}
   // Treffer eines anderen gleichnamigen Films (Jahr weit weg vom
   // bisherigen und nicht naeher am Suchjahr) gar nicht uebernehmen.
-  if(yy&&out.year&&Math.abs(yy-out.year)>1)return;
+  if(out.year&&Math.abs(yy-out.year)>1)return;
   out.found=true;if(name)out.name=name;
-  if(yy&&!out.year)out.year=yy;
-  if(rr&&!out.runtime)out.runtime=rr};
- // Fertig erst, wenn Jahr+Laufzeit da sind und das Jahr nicht weit vom
- // Suchjahr weg liegt; sonst weitersuchen, ob eine spaetere Stufe einen
- // gleichnamigen Film naeher am Suchjahr hat.
- const done=()=>out.year&&out.runtime&&year&&Math.abs(out.year-year)<=1;
- // Schnellweg: Direkte JustWatch-Adresse mit exaktem Titel+Jahr+Laufzeit
+  if(!out.year)out.year=yy};
+ // Fertig, wenn ein Jahr nahe am Suchjahr gefunden ist; sonst
+ // weitersuchen, ob eine spaetere Stufe einen gleichnamigen Film
+ // naeher am Suchjahr hat. Ohne Suchjahr nie frueh fertig, damit
+ // Mehrdeutigkeit ueber alle Stufen erkannt wird.
+ const done=()=>out.year&&year&&Math.abs(out.year-year)<=1;
+ // Schnellweg: Direkte JustWatch-Adresse mit exaktem Titel+Jahr
  // erspart die ganze Kette (Apple/Wikidata/IMDb/Wikipedia nacheinander
  // dauerten sonst ~10 Sekunden pro Film, auch bei beruehmten Filmen).
  if(year){try{const slugs=await justwatchSlugs(title,null,year,true);
   const cand=await jwKandidaten(slugs,title,null,year);
-  const hit=cand.find(x=>x.exact&&x.runtime&&Math.abs(x.year-year)<=1);
-  if(hit){out.found=true;out.year=hit.year;out.runtime=hit.runtime;return out}}catch(e){}}
+  const hit=cand.find(x=>x.exact&&Math.abs(x.year-year)<=1);
+  if(hit){out.found=true;out.year=hit.year;return out}}catch(e){}}
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land,year||out.year);
    let hit=null;
@@ -1446,11 +1422,10 @@ async function sucheFilmDaten(title,year){
     const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
     if(exactYears.size>1){out.ambiguous=true;
      addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
-      runtime:x.trackTimeMillis?Math.round(x.trackTimeMillis/60000):null,
       url:suchLink('https://www.imdb.com/find/?q=',x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
     else hit=exact[0]||null}
-   else hit=runtimeHit({title,year:year||out.year||0},res);
-   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear(),Math.round(hit.trackTimeMillis/60000))}
+   else hit=jahrHit({title,year:year||out.year||0},res);
+   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear())}
  if(!done()){try{
   const r=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&limit=20&format=json&origin=*');
   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,20);
@@ -1469,43 +1444,34 @@ async function sucheFilmDaten(title,year){
     const filmTypen=['Q11424','Q24869','Q24862','Q506240','Q202866','Q29168811','Q93204','Q229390'];
     if(typen.length&&!typen.some(t=>filmTypen.includes(t)))continue;
     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
-    const dur=c.P2047?.[0]?.mainsnak?.datavalue?.value?.amount;
     // Exakt gleichnamige Filme auch bei groesserem Jahresabstand als
     // Kandidaten behalten (Sortierung unten nimmt den naechstliegenden);
     // Untertitel-Varianten nur mit bekanntem Jahr (+-1), sonst koennte
     // eine Fortsetzung ("Avatar: The Way of Water") als "Avatar" gelten.
-    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,dur,exact,id})}
+    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,exact,id})}
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1){out.ambiguous=true;
     addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,
-     runtime:x.dur?Math.abs(+x.dur):null,url:'https://www.wikidata.org/wiki/'+x.id})))}
-   else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr))||((b.dur?1:0)-(a.dur?1:0)));
-    // Mehrere gleichnamige Eintraege desselben Jahres (Film, Buch,
-    // Spiel): Die Dauer steht oft nur bei einem davon (Jurassic Park
-    // 1993), der erste Kandidat ohne Dauer darf sie nicht verdecken.
-    const mitDauer=cand.find(x=>x.exact&&+x.yr===+cand[0].yr&&x.dur);
-    const dauer=cand[0].dur||(mitDauer&&mitDauer.dur);
-    take(cand[0].name,cand[0].yr,dauer?Math.abs(+dauer):null)}}}catch(e){}}
+     url:'https://www.wikidata.org/wiki/'+x.id})))}
+   else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
+    take(cand[0].name,cand[0].yr)}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||null},out);
-  if(info){take(info.title,info.year,null);
-   if(!out.runtime){const res=await appleSuche(info.title,'US',info.year);
-    const hit=runtimeHit({title:info.title,year:info.year},res);
-    if(hit&&hit.trackTimeMillis)take(null,null,Math.round(hit.trackTimeMillis/60000))}}}
- if(!done()){ // JustWatch-Seite: Laufzeit und Jahr aus dem HTML
+  if(info)take(info.title,info.year)}
+ if(!done()){ // JustWatch-Seite: Jahr aus dem HTML
   const slugs=await justwatchSlugs(title,out.name,year);
   const cand=[];
   // Wie jwKandidaten in kleinen Gruppen statt alle Adressen auf
   // einmal in die Proxy-Warteschlange: Exakter Treffer mit genau
-  // dem Suchjahr + Laufzeit beendet die Stufe, die restlichen
-  // Varianten werden gar nicht erst abgefragt.
+  // dem Suchjahr beendet die Stufe, die restlichen Varianten
+  // werden gar nicht erst abgefragt.
   for(let i=0;i<slugs.length;i+=i?4:1){
    const gruppe=slugs.slice(i,i+(i?4:1));
    const seiten=await Promise.all(gruppe.map(slug=>justwatchSeite(slug)));
    gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite||seite.fehler)return;
     const exact=jwExact(slug,seite,title,out.name,year||out.year);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
-    cand.push({yr:seite.year,mm:seite.runtime,exact,slug})});
-   if(year&&cand.some(c=>c.exact&&c.yr===+year&&c.mm))break}
+    cand.push({yr:seite.year,exact,slug})});
+   if(year&&cand.some(c=>c.exact&&c.yr===+year))break}
   const candYears=new Set(cand.filter(x=>x.exact).map(x=>x.yr).filter(Boolean));
   // Nur ein klarer Hauptfilm (IMDb-Rang, siehe lookupImdb) macht
   // weitere gleichnamige JustWatch-Seiten unkritisch (Cast Away 2000
@@ -1516,16 +1482,16 @@ async function sucheFilmDaten(title,year){
   // mehrdeutig und gehoert in die Auswahl.
   const bestaetigt=out.hauptfilm&&out.year===out.hauptfilmYear&&cand.some(x=>x.exact&&x.yr===out.year);
   if(!year&&!bestaetigt&&(candYears.size>1||(out.year&&cand.some(x=>x.exact&&x.yr!==out.year)))){out.ambiguous=true;
-   const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,runtime:x.mm,url:'https://www.justwatch.com/at/Film/'+x.slug}));
-   if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,runtime:out.runtime,url:suchLink('https://www.justwatch.com/at/Suche?q=',title+' '+out.year)});
+   const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,url:'https://www.justwatch.com/at/Film/'+x.slug}));
+   if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,url:suchLink('https://www.justwatch.com/at/Suche?q=',title+' '+out.year)});
    addKandidaten(liste)}
-  else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr,ex[0].mm)}}
+  else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr)}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetchMitFrist('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
    const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&titelGleich(h.title.replace(/\s*\(.*\)\s*$/,''),title));
    if(!(year||out.year)&&hits.length>1){out.ambiguous=true;
     addKandidaten(hits.map(h=>{const ym=h.title.match(/\((\d{4})/);
-     return ym?{title,year:+ym[1],runtime:null,
+     return ym?{title,year:+ym[1],
       url:'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(h.title.replace(/ /g,'_'))}:null}).filter(Boolean));
     continue}
    const knownY0=year||out.year;
@@ -1538,41 +1504,30 @@ async function sucheFilmDaten(title,year){
    const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
    const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
    const yr=txt.match(/(?:Erscheinungsjahr|release|premiere)[^0-9]{0,40}((?:19|20)\d{2})/i);
-   // Infobox-Felder heissen deutsch "Länge = 126" (ohne Minuten),
-   // englisch "runtime = 127 minutes" - beides muss zaehlen, sonst
-   // bleibt die Laufzeit beruehmter Filme leer, wenn JustWatch ueber
-   // den Proxy gerade nicht erreichbar ist.
-   const dur=txt.match(/(?:Laufzeit|Länge|Dauer|runtime|running time)\s*[:=]\s*(\d{2,3})\b/i)||
-    txt.match(/(?:Laufzeit|Länge|Dauer|runtime|running time|length)[^0-9]{0,30}(\d{2,3})\s*(?:Minuten|minutes|min)/i);
    const knownY=year||out.year;
    // Exakt gleichnamiger Artikel darf auch weiter vom Suchjahr weg
-   // liegen; eine Laufzeit wird aber nur uebernommen, wenn sie zum
-   // bisherigen Jahr passt oder der Artikel naeher am Suchjahr liegt.
+   // liegen, wenn noch kein Jahr gefunden ist oder er naeher liegt.
    const coherent=!knownY||!yr||Math.abs(+yr[1]-knownY)<=1||(!out.year&&year)||
     (year&&out.year&&Math.abs(+yr[1]-year)<Math.abs(out.year-year));
-   if((yr||dur)&&coherent)take(hit.title,yr?yr[1]:null,dur?+dur[1]:null)}catch(e){}}}
+   if(yr&&coherent)take(hit.title,yr[1])}catch(e){}}}
  // Endpruefung: Kandidaten zentral zusammenfassen (derselbe Film mit
- // Jahr +-1 und nahezu gleicher Laufzeit ist ein Kandidat, siehe
- // kandidatenZusammenfassen). Bleibt nur ein Kandidat uebrig, ist der
- // Titel nicht mehrdeutig - auch wenn Apple/Wikidata vorher denselben
- // Film mit abweichendem Erscheinungsjahr gemeldet haben. Dasselbe
- // gilt, wenn nur das gefundene Jahr uebrig bleibt oder es der klare
- // Hauptfilm ist.
+ // Jahr +-1 ist ein Kandidat, siehe kandidatenZusammenfassen).
+ // Bleibt nur ein Kandidat uebrig, ist der Titel nicht mehrdeutig -
+ // auch wenn Apple/Wikidata vorher denselben Film mit abweichendem
+ // Erscheinungsjahr gemeldet haben. Dasselbe gilt, wenn nur das
+ // gefundene Jahr uebrig bleibt oder es der klare Hauptfilm ist.
  out.kandidaten=kandidatenZusammenfassen(out.kandidaten);
  if(out.ambiguous&&out.kandidaten.length<=1){
   out.ambiguous=false;
   const k=out.kandidaten[0];
-  if(k&&!out.year){out.found=true;out.year=k.year;if(!out.runtime)out.runtime=k.runtime||null}
+  if(k&&!out.year){out.found=true;out.year=k.year}
   // Steht das Ergebnis auf dem spaeteren Erscheinungsjahr desselben
   // Films (Apple US 2003 statt Premiere 2002), gilt der
-  // zusammengefasste Kandidat mit dem fruehesten Jahr und seiner
-  // Laufzeit - sonst bliebe 2003/1:54 statt 2002/1:53 stehen.
-  else if(k&&Math.abs(out.year-k.year)<=1&&
-   (!out.runtime||!k.runtime||Math.abs(out.runtime-k.runtime)<=5)){
-   out.year=k.year;if(k.runtime)out.runtime=k.runtime}}
+  // zusammengefasste Kandidat mit dem fruehesten Jahr.
+  else if(k&&Math.abs(out.year-k.year)<=1)out.year=k.year}
  if(out.ambiguous&&out.year&&
     ((out.hauptfilm&&out.year===out.hauptfilmYear)||
-     (out.runtime&&out.kandidaten.every(k=>k.year===out.year))))out.ambiguous=false;
+     out.kandidaten.every(k=>k.year===out.year)))out.ambiguous=false;
  return out;
 }
 
@@ -1590,29 +1545,22 @@ $('lookup').onclick=async()=>{
    const m2=await sucheFilmDaten(t,wahl.year);
    // Gewaehltes Jahr gilt: Liefert die Kette ein anderes Jahr, zaehlen die
    // Daten des ausgewaehlten Kandidaten, nicht die eines gleichnamigen Films.
-   m={found:true,name:t,year:wahl.year,ambiguous:false,
-      runtime:wahl.runtime||(m2.year===wahl.year?m2.runtime:null)};
+   m={found:true,name:t,year:wahl.year,ambiguous:false};
   }
   if(!m.found){$('lookupMsg').textContent=m.ambiguous?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut suchen, oder selbst suchen:':'Nichts gefunden – bitte von Hand ausfüllen oder selbst suchen:';
    lookupAltText();
    return}
-  const foundY=m.year?String(m.year):'',foundR=m.runtime?fmtR(m.runtime):'';
-  const oldY=$('fYearIn').value.trim(),oldR=$('fRuntimeIn').value.trim();
-  const diff=[];
-  if(foundY&&oldY&&foundY!==oldY)diff.push('Jahr: '+oldY+' → '+foundY);
-  if(foundR&&oldR&&foundR!==foundR)diff.push('Laufzeit: '+oldR+' → '+foundR);
-  if(diff.length&&!await frage('Gefunden: '+m.name+'\n\nAbweichende Werte ersetzen?\n'+diff.join('\n')+'\n\nAbbrechen = alte Werte behalten.')){
-   $('lookupMsg').textContent='Alte Werte behalten.';return}
+  const foundY=m.year?String(m.year):'';
+  const oldY=$('fYearIn').value.trim();
+  if(foundY&&oldY&&foundY!==oldY&&!await frage('Gefunden: '+m.name+'\n\nAbweichenden Wert ersetzen?\nJahr: '+oldY+' → '+foundY+'\n\nAbbrechen = alten Wert behalten.')){
+   $('lookupMsg').textContent='Alter Wert behalten.';return}
   if(foundY)$('fYearIn').value=foundY;
-  if(foundR){$('fRuntimeIn').value=foundR;laufzeitFehlerPruefen()}
-  // Vollstaendiger Online-Fund merken (fuer die Gruen-Einstufung im
-  // Ergebnis). Teilfund (nur Jahr oder nur Laufzeit) loescht einen
-  // frueheren Fund, wenn die Felder nicht mehr zu ihm passen.
-  if(foundY&&foundR)dialogOnlineFund={title:t,year:+foundY,runtime:m.runtime};
+  // Online-Fund merken (fuer die Gruen-Einstufung im Ergebnis).
+  if(foundY)dialogOnlineFund={title:t,year:+foundY};
   else if(dialogOnlineFund&&!(titelGleich(t,dialogOnlineFund.title)&&
-   +$('fYearIn').value===dialogOnlineFund.year&&parseR($('fRuntimeIn').value)===dialogOnlineFund.runtime))
+   +$('fYearIn').value===dialogOnlineFund.year))
    dialogOnlineFund=null;
-  $('lookupMsg').textContent='Gefunden: '+m.name+(foundY&&foundR?'':' (nur '+(foundY?'Jahr':'Laufzeit')+')')+(m.ambiguous&&!(foundY&&foundR)?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
+  $('lookupMsg').textContent='Gefunden: '+m.name+(m.ambiguous?' – Titel ist mehrdeutig, bitte Jahr eingeben und erneut suchen.':' – bitte prüfen.');
   lookupAltText();
  }catch(e){$('lookupMsg').textContent=fehlerText(e,'Online-Suche fehlgeschlagen.')}
 };
@@ -1636,9 +1584,7 @@ try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
  else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
 knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
-$('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>k==='aplus'
- ?'<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' class="aplusBox"> <span class="aplusText">'+t+'</span></label>'
- :'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
+$('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
 document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c.dataset.anzeige]=c.checked;anzeigeSpeichern();render()});
 // Statusmeldungen (ioMsg) sind nur fuer den laufenden Vorgang aktuell:
 // Beim Oeffnen und Schliessen der Einstellungen alte Meldungen loeschen,
@@ -1669,13 +1615,13 @@ function download(name,content,type){const a=document.createElement('a');
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
  const name='filme-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
- download(name,JSON.stringify(db,null,2),'application/json');
+ download(name,JSON.stringify({...db,films:filmeSaeubern(db.films)},null,2),'application/json');
  $('ioMsg').textContent=name+' heruntergeladen – an einem sicheren Ort aufbewahren.'};
-// CSV-Export: Fehlende Werte leer lassen (kein Anzeige-Platzhalter wie
-// '–' aus fmtR), sonst erkennt Excel Text statt leerer Zelle.
+// CSV-Export: Fehlende Werte leer lassen (kein Anzeige-Platzhalter),
+// sonst erkennt Excel Text statt leerer Zelle.
 $('exportCsvBtn').onclick=()=>{
- const rows=[['Filmtitel','Jahr','Laufzeit','A+','Kategorie'],
-  ...db.films.map(f=>[f.title,f.year||'',f.runtime?fmtR(f.runtime):'',aplusText(f),KAT[f.status]])];
+ const rows=[['Filmtitel','Jahr','A+','Kategorie'],
+  ...db.films.map(f=>[f.title,f.year||'',aplusText(f),KAT[f.status]])];
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
  download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
@@ -1693,21 +1639,21 @@ function normFilm(o){
   const key=Object.keys(o).find(x=>normH(x)===normH(k));
   if(key&&o[key]!==''&&o[key]!=null)return o[key]}return ''};
  const title=String(g('title','filmtitel','titel','film','name')||'').trim();
- // Plausibilitaet wie in der Online-Suche (Jahr 1900 bis naechstes Jahr,
- // Laufzeit 1-600 Minuten): Unplausibles gilt als fehlend und wird dann
- // online gesucht bzw. gelb ausgewiesen, statt ungeprueft als
- // vollstaendig durchzugehen. Kostet keine Online-Suche.
+ // Plausibilitaet wie in der Online-Suche (Jahr 1900 bis naechstes
+ // Jahr): Unplausibles gilt als fehlend und wird dann online gesucht
+ // bzw. gelb ausgewiesen, statt ungeprueft als vollstaendig
+ // durchzugehen. Kostet keine Online-Suche. Weitere Spalten der
+ // Datei werden ignoriert.
  const yearRoh=parseInt(g('year','jahr'))||null;
  const year=(yearRoh&&yearRoh>=1900&&yearRoh<=new Date().getFullYear()+1)?yearRoh:null;
  if(!title)return null;
  let st=String(g('status','kategorie','rubrik')||'').trim().toLowerCase();
  st=(st==='1'||st.includes('wunsch'))?'wunsch':(st==='2'||st.includes('verf'))?'verfuegbar':
   (st==='3'||st.includes('gesehen'))?'gesehen':null;
- return{id:'f'+Date.now()+Math.random().toString(36).slice(2,7),title,year,
-  runtime:(()=>{const v=g('runtime','laufzeit','dauer');const n=parseFloat(String(v).replace(',','.'));const r=(typeof v==='number'&&v>0&&v<1)?Math.round(v*1440):parseR(v);return (r&&r>=1&&r<=600)?r:null})(),status:st,
+ return{id:'f'+Date.now()+Math.random().toString(36).slice(2,7),title,year,status:st,
   aplus:aplusGesetzt(g('aplus','a+','a plus'))};
 }
-let runtimeCancel=false,sucheLaeuft=false,sucheGeneration=0;
+let sucheAbbrechen=false,sucheLaeuft=false,sucheGeneration=0;
 // Zentrale Ruecksetzung der Such-Oberflaeche: Abbrechen-Button und
 // Fortschritt nur waehrend einer echten Suche sichtbar. Abbrechen wirkt
 // sofort, auch wenn eine Dienst-Abfrage im Hintergrund noch haengt;
@@ -1731,37 +1677,33 @@ function suchePopupSperre(){
  $('sucheLeiste').hidden=!sucheLaeuft;
 }
 function sucheUiZuruecksetzen(text){
- sucheLaeuft=false;$('runtimeCancel').hidden=true;$('ergebnisCancel').hidden=true;
+ sucheLaeuft=false;$('jahrCancel').hidden=true;$('ergebnisCancel').hidden=true;
  $('ergebnisSucheMsg').hidden=true;
- $('runtimeBtn').disabled=false;$('importBtn').disabled=false;
+ $('jahrBtn').disabled=false;$('importBtn').disabled=false;
  suchePopupSperre();
  if(text!=null)$('ioMsg').textContent=text;
 }
 // Zusammenfuehren zentral (Import-Ergebnis UND Duplikatpruefung, Lex,
-// 19.12.2026): Der vorhandene Film erhaelt nur Jahr und Laufzeit des
-// anderen Eintrags, und nur wenn das jeweilige Feld bei ihm leer ist.
-// Vorhandene Werte werden nie ueberschrieben, A+ wird nie veraendert.
+// 19.12.2026): Der vorhandene Film erhaelt nur das Jahr des anderen
+// Eintrags, und nur wenn es bei ihm leer ist. Ein vorhandenes Jahr
+// wird nie ueberschrieben, A+ wird nie veraendert.
 function zusammenfuehren(ziel,quelle,info){
  if(!ziel.year&&(quelle.year||(info&&info.year)))ziel.year=quelle.year||info.year;
- if(!ziel.runtime&&(quelle.runtime||(info&&info.runtime)))ziel.runtime=quelle.runtime||info.runtime;
 }
-// Zusammenfuehren-Button nur anbieten, wenn dabei tatsaechlich etwas
-// uebernommen wuerde (Lex, 19.12.2026): bestehendes Jahr leer und
-// eingehendes Jahr vorhanden ODER bestehende Laufzeit leer und
-// eingehende Laufzeit vorhanden. Sind die bestehenden Felder befuellt
-// oder die eingehenden leer, wuerde nichts uebernommen - dann kein
-// Button (Import-Ergebnis und Duplikatpruefung gleich).
+// Zusammenfuehren-Button nur anbieten, wenn dabei tatsaechlich das
+// Jahr uebernommen wuerde (Lex, 19.12.2026): bestehendes Jahr leer
+// und eingehendes Jahr vorhanden. Sonst kein Button (Import-Ergebnis
+// und Duplikatpruefung gleich).
 function zusammenfuehrenMoeglich(ziel,quelle,info){
- return !!ziel&&!!quelle&&((!ziel.year&&(quelle.year||(info&&info.year)))
-  ||(!ziel.runtime&&(quelle.runtime||(info&&info.runtime))));
+ return !!ziel&&!!quelle&&!ziel.year&&(quelle.year||(info&&info.year));
 }
-function runtimeHit(f,results){
+function jahrHit(f,results){
  const norm=normTitle;
  const words=s=>norm(s).split(' ').filter(w=>w.length>=4&&!['the','der','die','das','und','ein','eine'].includes(w));
  const ft=norm(f.title),fw=words(f.title);
  let best=null,bestScore=-Infinity;
  for(const x of results||[]){
-  if(!x.trackTimeMillis||!x.releaseDate)continue;
+  if(!x.releaseDate)continue;
   const yd=Math.abs(new Date(x.releaseDate).getFullYear()-f.year);
   const xt=norm(x.trackName),xw=words(x.trackName);
   const exact=titelGleich(x.trackName,f.title),contains=titelPasst(x.trackName,f.title);
@@ -1779,7 +1721,7 @@ function runtimeHit(f,results){
  }
  return best;
 }
-// Zentrale Online-Ergaenzung fuer Import UND "Fehlende Jahre/Laufzeiten
+// Zentrale Online-Ergaenzung fuer Import UND "Fehlende Jahre
 // online suchen": dieselbe Suchkette (sucheFilmDaten), drei Filme parallel
 // (Netz-Wartezeiten ueberlappen sich statt sich zu summieren), jeder Fund
 // sofort lokal und alle 25 Filme nach Dropbox gespeichert. Liefert je Film
@@ -1795,20 +1737,20 @@ function runtimeHit(f,results){
 // die uebrigen nicht ab.
 async function ergaenzeOnline(ohne,importIds,onProgress){
  const gen=++sucheGeneration;
- runtimeCancel=false;sucheLaeuft=true;$('runtimeCancel').hidden=false;
+ sucheAbbrechen=false;sucheLaeuft=true;$('jahrCancel').hidden=false;
  cacheFehlerLoeschen();
  suchePopupSperre();
  // Abbrechen muss erreichbar sein: Datensuche-Knoten ggf. oeffnen und
  // den Button in den sichtbaren Bereich holen (Einstellungen-Popup).
- const knoten=$('runtimeCancel').closest('details');
+ const knoten=$('jahrCancel').closest('details');
  if(knoten&&!knoten.open)knoten.open=true;
- if($('settings').open)$('runtimeCancel').scrollIntoView({block:'nearest'});
+ if($('settings').open)$('jahrCancel').scrollIntoView({block:'nearest'});
  sucheFortschritt(0,ohne.length,0);
  if(onProgress)onProgress(0,ohne.length,0);
- $('runtimeBtn').disabled=true;$('importBtn').disabled=true;
+ $('jahrBtn').disabled=true;$('importBtn').disabled=true;
  const status=new Map(),duplikate=[],hinzugefuegt=[],duplikatInfo=new Map();
  let ergaenzt=0,bearbeitet=0,naechster=0,gesamt=ohne.length;
- const fortschritt=()=>{if(gen===sucheGeneration&&!runtimeCancel){
+ const fortschritt=()=>{if(gen===sucheGeneration&&!sucheAbbrechen){
   sucheFortschritt(bearbeitet,gesamt,ergaenzt);
   if(onProgress)onProgress(bearbeitet,gesamt,ergaenzt)}};
  // Ein Film, genau wie im Aendern-Dialog: gleiche Funktion
@@ -1821,16 +1763,15 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
    // Abbrechen wirkt sofort auf die Oberflaeche, auch wenn eine
    // einzelne Dienst-Abfrage noch haengt.
    let iv;let m=await Promise.race([sucheFilmDaten(f.title,f.year),
-    new Promise(res=>{iv=setInterval(()=>{if(runtimeCancel||gen!==sucheGeneration){clearInterval(iv);res({found:false,ambiguous:false})}},200)})]);
+    new Promise(res=>{iv=setInterval(()=>{if(sucheAbbrechen||gen!==sucheGeneration){clearInterval(iv);res({found:false,ambiguous:false})}},200)})]);
    clearInterval(iv);if(gen!==sucheGeneration)return;
-   if(m.ambiguous&&!f.year&&mitAuswahl&&m.kandidaten&&m.kandidaten.length>1&&!runtimeCancel){
+   if(m.ambiguous&&!f.year&&mitAuswahl&&m.kandidaten&&m.kandidaten.length>1&&!sucheAbbrechen){
     const wahl=await auswahl(m.kandidaten);
     if(gen!==sucheGeneration)return;
     if(wahl){
      const m2=await sucheFilmDaten(f.title,wahl.year);
      // Gewaehltes Jahr gilt, wie im Dialog.
-     m={found:true,name:f.title,year:wahl.year,ambiguous:false,
-        runtime:wahl.runtime||(m2.year===wahl.year?m2.runtime:null)};
+     m={found:true,name:f.title,year:wahl.year,ambiguous:false};
     }
    }
    const geraten=!!(m.ambiguous&&!f.year);
@@ -1840,7 +1781,7 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
    if(m.found&&!geraten&&jahrPasst(m.year,f.year)){
     // Zentrale Duplikat-Regel auch fuer den Online-Fund: Gefundenes
     // Jahr gleich (sicher) oder um 1 abweichend / Jahr fehlt beim
-    // vorhandenen (moeglich) = Duplikat, Laufzeit egal.
+    // vorhandenen (moeglich) = Duplikat.
     const pruef=duplikatPruefung(f.title,f.year||m.year,f.id);
     if(pruef.sicher||pruef.moeglich.length){
      if(importIds&&importIds.has(f.id)&&db.films.some(x=>x.id===f.id)){
@@ -1852,17 +1793,14 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
      // gelb lassen, sondern im Ergebnis als Duplikat anzeigen
      // (mit Zusammenfuehren-Angebot), sonst wirkt es wie
      // "nicht gefunden", obwohl Info den Film direkt findet.
-     duplikatVerdacht(f,status,duplikatInfo,{year:f.year||m.year,runtime:m.runtime||f.runtime||null});
+     duplikatVerdacht(f,status,duplikatInfo,{year:f.year||m.year});
     }else{
      // Ausstehender Import-Verdacht (noch nicht in der Datenbank),
      // dessen gefundenes Jahr doch ein anderer Film ist: erst jetzt
      // wirklich hinzufuegen.
      if(importIds&&importIds.has(f.id)&&!db.films.some(x=>x.id===f.id)){db.films.push(f);hinzugefuegt.push(f)}
-     const vorher=(f.year?1:0)+(f.runtime?1:0);
-     if(!f.year&&m.year)f.year=m.year;
-     if(!f.runtime&&m.runtime)f.runtime=m.runtime;
-     if((f.year?1:0)+(f.runtime?1:0)>vorher)ergaenzt++;
-     status.set(f.id,(f.year&&f.runtime)?'gruen':'gelb');
+     if(!f.year&&m.year){f.year=m.year;ergaenzt++}
+     status.set(f.id,f.year?'gruen':'gelb');
     }
    }else if(!duplikatVerdacht(f,status,duplikatInfo))
     status.set(f.id,geraten?'gelb':(m.found?'gelb':'rot'));
@@ -1870,7 +1808,7 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
   saveLocal();
  };
  const arbeiter=async()=>{
-  while(naechster<ohne.length&&!runtimeCancel&&gen===sucheGeneration){
+  while(naechster<ohne.length&&!sucheAbbrechen&&gen===sucheGeneration){
    const f=ohne[naechster++];
    await bearbeite(f,false);
    bearbeitet++;
@@ -1886,28 +1824,28 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
   // Night, Die Unbestechlichen, E.T.). Fehler-Caches und Proxy-
   // Sperren vorher loeschen, damit wirklich neu gefragt wird.
   const offen=ohne.filter(f=>['rot','gelb'].includes(status.get(f.id)));
-  if(offen.length&&!runtimeCancel&&gen===sucheGeneration){
+  if(offen.length&&!sucheAbbrechen&&gen===sucheGeneration){
    cacheFehlerLoeschen();
    gesamt=ohne.length+offen.length;fortschritt();
    for(const f of offen){
-    if(runtimeCancel||gen!==sucheGeneration)break;
+    if(sucheAbbrechen||gen!==sucheGeneration)break;
     await bearbeite(f,true);
     bearbeitet++;fortschritt();
    }
   }
  }finally{
   ohne.forEach(f=>{if(!status.has(f.id)&&!duplikatVerdacht(f,status,duplikatInfo))status.set(f.id,'gelb')});
-  if(gen===sucheGeneration)sucheUiZuruecksetzen(runtimeCancel?'Suche abgebrochen.':'');
+  if(gen===sucheGeneration)sucheUiZuruecksetzen(sucheAbbrechen?'Suche abgebrochen.':'');
   save();render();
  }
- return{status,duplikate,hinzugefuegt,duplikatInfo,ergaenzt,bearbeitet,abgebrochen:runtimeCancel};
+ return{status,duplikate,hinzugefuegt,duplikatInfo,ergaenzt,bearbeitet,abgebrochen:sucheAbbrechen};
 }
 let ergebnisRueckkehr=null;
 // Auf-/zugeklappter Zustand der Ergebnis-Abschnitte, bleibt waehrend
 // des Popups erhalten (auch nach Bearbeiten-Rueckkehr und erneuter Suche).
 let ergebnisOffen={};
 const importKopfText=(added,skipped)=>added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen':'')+'.';
-// Zentrales Ergebnis-Popup fuer Import UND "Fehlende Jahre/Laufzeiten
+// Zentrales Ergebnis-Popup fuer Import UND "Fehlende Jahre
 // online suchen": gleiche Ampel-Abschnitte, gleiche Buttons, gleiche
 // Rueckkehr nach dem Bearbeiten (inkl. Scroll-Position und Markierung
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
@@ -1916,7 +1854,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  const zeile=f=>{const info=status.get(f.id)==='duplikat'&&duplikatInfo?duplikatInfo.get(f.id):null;
   const vor=info?db.films.find(x=>x.id===info.vorhandenId):null;
   const kand=info&&info.kandidatenIds?info.kandidatenIds.map(id=>db.films.find(x=>x.id===id)).filter(Boolean):[];
-  const kandText=kand.map(x=>'„'+esc(x.title)+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+(x.runtime?' · '+fmtR(x.runtime):'')+')':' (ohne Jahr)')).join(', ');
+  const kandText=kand.map(x=>'„'+esc(x.title)+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
   // Verdacht (kein Online-Jahr gefunden/uebernommen) ehrlich als
   // Moeglichkeit formulieren, nicht als bewiesenes Duplikat: Es koennte
   // auch ein gleichnamiger Film eines anderen Jahres sein.
@@ -1925,20 +1863,20 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const hinweis=!info?'':info.verdacht?
    '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+(mergeMoeglich?'zusammenführen':'einfach schließen')+'. Ist es ein anderer Film, Titel oder Jahr von Hand ändern (✎).'+(inDb?'':' Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
    :'';
-  const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+')':'')+' – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>':'';
+  const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>':'';
   const aktionen=mergeMoeglich?'<button type="button" class="mergeBtn" data-imp-merge="'+f.id+'">Zusammenführen</button>':'';
-  return '<tr'+(aktionen?' class="mitAktionen"':'')+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
-   +(aktionen?'<tr class="aktionZeile"><td colspan="4"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'')};
+  return '<tr'+(aktionen?' class="mitAktionen"':'')+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+'</td><td>'+(f.year||'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+   +(aktionen?'<tr class="aktionZeile"><td colspan="3"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'')};
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
- const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis ohneAplus"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
+ const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis ohneAplus"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),ungeprueft=neu.filter(f=>status.get(f.id)==='ungeprueft'),gruen=neu.filter(f=>status.get(f.id)==='gruen');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'
   +abschnitt('rot','🔴','Nicht online gefunden',rot)
-  +abschnitt('gelb','🟡','Jahr oder Laufzeit fehlt',gelb)
+  +abschnitt('gelb','🟡','Jahr fehlt',gelb)
   +abschnitt('duplikat','🟠','Bereits vorhanden – nicht ergänzt',duplikat)
   +abschnitt('ungeprueft','🔵','Vollständig übernommen – nicht online geprüft',ungeprueft)
-  +abschnitt('gruen','🟢','Korrekt gefunden (Jahr und Laufzeit)',gruen);
+  +abschnitt('gruen','🟢','Korrekt gefunden (Jahr)',gruen);
  document.querySelectorAll('[data-erg]').forEach(d=>d.ontoggle=()=>{ergebnisOffen[d.dataset.erg]=d.open});
  zeigeDialog('importDlg');
  $('importBody').scrollTop=scroll||0;
@@ -1950,7 +1888,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   .map(f=>db.films.find(x=>x.id===f.id)||f);
  $('ergebnisSuche').hidden=!offen.length;
  $('ergebnisSuche').disabled=false;
- $('ergebnisSuche').textContent='🔎 Fehlende Jahre/Laufzeiten online suchen';
+ $('ergebnisSuche').textContent='🔎 Fehlende Jahre online suchen';
  $('ergebnisCancel').hidden=true;$('ergebnisSucheMsg').hidden=true;
  $('importClose').disabled=sucheLaeuft;
  $('ergebnisSuche').onclick=async()=>{
@@ -1975,9 +1913,9 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // Kopfzeile neu zaehlen statt den alten Stand (z. B. "32 von 63
   // ergaenzt, Suche abgebrochen") stehen zu lassen, obwohl der
   // zweite Lauf weitere Filme ergaenzt hat.
-  const voll=liste.filter(f=>f.year&&f.runtime).length;
+  const voll=liste.filter(f=>f.year).length;
   const neuerKopf=importKopf?importKopfText(importKopf.added,importKopf.skipped):
-   voll+' von '+liste.length+' Filmen vollständig (Jahr und Laufzeit)'+(erg.abgebrochen?' – Suche abgebrochen, jederzeit fortsetzbar':'')+'.';
+   voll+' von '+liste.length+' Filmen mit Jahr'+(erg.abgebrochen?' – Suche abgebrochen, jederzeit fortsetzbar':'')+'.';
   ergebnisPopup(liste,neuerKopf,status,titel||'Import-Ergebnis',0,null,importKopf,duplikatInfo);
  };
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.impDetail)||neu.find(f=>String(f.id)===b.dataset.impDetail)));
@@ -1993,8 +1931,8 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   if(!f||!vor){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil der vorhandene Film nicht gefunden wurde.');
    ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
   if(!await frage(info.verdacht?
-   '„'+f.title+'“ könnte derselbe Film sein wie der Eintrag in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' (Jahr fehlt oder weicht um 1 ab). Zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser Eintrag wird entfernt.'
-   :'„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.')){
+   '„'+f.title+'“ könnte derselbe Film sein wie der Eintrag in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' (Jahr fehlt oder weicht um 1 ab). Zusammenführen? Das fehlende Jahr wird beim vorhandenen Film ergänzt und dieser Eintrag wird entfernt.'
+   :'„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Das fehlende Jahr wird beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.')){
    ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
   zusammenfuehren(vor,f,info);
   db.films=db.films.filter(x=>x.id!==f.id);status.delete(f.id);
@@ -2018,7 +1956,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
 // Zahlen im Titel zaehlen mit, also John Wick 1/2/3 sind verschieden)
 // plus gleiches Jahr = Duplikat. Verdacht = zentrale Moeglich-Regel
 // (duplikatPruefung): gleicher Titel, Jahr fehlt oder weicht um 1 ab,
-// Laufzeit egal - Ketten wie 2022/2023/2024 bilden eine Gruppe.
+// Ketten wie 2022/2023/2024 bilden eine Gruppe.
 // Jahre weiter auseinander sind kein Duplikat (Dune 1984/2021).
 // Fehlt das Jahr, ist ein gleichnamiger
 // Eintrag ebenfalls nur ein Verdacht.
@@ -2035,7 +1973,7 @@ function duplikateFinden(){
   if(!nachTitel.has(k))nachTitel.set(k,[]);nachTitel.get(k).push(f)});
  const doppelt=[],verdacht=[];
  // Verdacht-Kante = zentrale Moeglich-Regel: Jahr fehlt bei einem
- // der beiden oder Jahre um 1 auseinander, Laufzeit egal.
+ // der beiden oder Jahre um 1 auseinander.
  const verdachtKante=(a,b)=>(!a.year||!b.year)
   ||Math.abs(+a.year-+b.year)===1;
  nachTitel.forEach(liste=>{
@@ -2079,11 +2017,11 @@ function duplikatePopup(scroll){
  const{doppelt,verdacht}=duplikateFinden();
  const zeile=(f,aktionen)=>'<tr'+(aktionen?' class="mitAktionen"':'')+'><td>'+esc(f.title)
   +'<div class="note">'+KAT[f.status]+'</div>'
-  +'</td><td>'+(f.year||'–')+'</td><td>'+(f.runtime?fmtR(f.runtime):'–')
+  +'</td><td>'+(f.year||'–')
   +'</td><td class="aplusC">'+aplusCheckbox(f,'data-dup-aplus')
   +'</td><td><button class="icon infoBtn" data-dup-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-dup-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
-  +(aktionen?'<tr class="aktionZeile"><td colspan="5"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'');
- const tabelle=zeilen=>'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th>Laufzeit</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
+  +(aktionen?'<tr class="aktionZeile"><td colspan="4"><div class="mergeAktionen">'+aktionen+'</div></td></tr>':'');
+ const tabelle=zeilen=>'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th class="aplusH">A+</th><th></th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
  const loeschBtn=f=>'<button type="button" data-dup-del="'+f.id+'" style="color:#f87171;font-size:14px;padding:6px 8px">Löschen</button>';
  const mergeBtn=(f,ziel,text)=>zusammenfuehrenMoeglich(ziel,f,null)?'<button type="button" class="mergeBtn" data-dup-merge="'+f.id+'|'+ziel.id+'">'+text+'</button>':'';
  const gruppeDoppelt=g=>'<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ ('+g[0].year+') – '+g.length+' Einträge</h4>'
@@ -2134,7 +2072,7 @@ function duplikatePopup(scroll){
   const f=db.films.find(x=>String(x.id)===fId),ziel=db.films.find(x=>String(x.id)===zielId);
   const sc=$('importBody').scrollTop;$('importDlg').close();
   if(!f||!ziel){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil ein Film nicht gefunden wurde.');duplikatePopup(sc);return}
-  if(!await frage('„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' mit dem Eintrag in „'+KAT[ziel.status]+'“'+(ziel.year?' ('+ziel.year+')':'')+' zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser doppelte Eintrag wird entfernt.')){
+  if(!await frage('„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' mit dem Eintrag in „'+KAT[ziel.status]+'“'+(ziel.year?' ('+ziel.year+')':'')+' zusammenführen? Das fehlende Jahr wird beim vorhandenen Film ergänzt und dieser doppelte Eintrag wird entfernt.')){
    duplikatePopup(sc);return}
   zusammenfuehren(ziel,f,null);
   db.films=db.films.filter(x=>x.id!==f.id);save();render();duplikatePopup(sc);
@@ -2150,7 +2088,7 @@ function duplikatePopup(scroll){
 }
 $('duplikateBtn').onclick=()=>{duplikatGemerkt=[];duplikatePopup(0)};
 $('importClose').onclick=()=>{if(!sucheLaeuft)$('importDlg').close()};
-$('ergebnisCancel').onclick=()=>$('runtimeCancel').click();
+$('ergebnisCancel').onclick=()=>$('jahrCancel').click();
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
  // Vorgelagerte Rueckfrage wie bei der Wiederherstellung, nur
@@ -2167,7 +2105,7 @@ async function importRows(rows){
  const status=new Map();const importDuplikatInfo=new Map();
  filme.forEach(f=>{
   // Zentrale Duplikat-Regel: Sicher (gleiches Jahr) wird uebersprungen.
-  // Moeglich (Jahr fehlt oder weicht um 1 ab, Laufzeit egal, auch eben
+  // Moeglich (Jahr fehlt oder weicht um 1 ab, auch eben
   // erst aus derselben Datei) wird NICHT in die Datenbank gelegt, sonst
   // entsteht bei jedem erneuten Import ein weiteres Duplikat, obwohl
   // das Ergebnis orange "nicht ergaenzt" sagt (Lex, 19.12.2026). Der
@@ -2177,18 +2115,18 @@ async function importRows(rows){
   const pruef=duplikatPruefung(f.title,f.year,null);
   if(pruef.sicher)skipped++;
   else if(pruef.moeglich.length){
-   if(ausstehend.some(x=>titelGleich(x.title,f.title)&&(x.year||null)===(f.year||null)&&(x.runtime||null)===(f.runtime||null)&&!!x.aplus===!!f.aplus&&x.status===f.status))skipped++;
+   if(ausstehend.some(x=>titelGleich(x.title,f.title)&&(x.year||null)===(f.year||null)&&!!x.aplus===!!f.aplus&&x.status===f.status))skipped++;
    else{ausstehend.push(f);neu.push(f);skipped++;duplikatVerdacht(f,status,importDuplikatInfo)}}
   else{db.films.push(f);neu.push(f);added++}});
  save();render();
  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.');
- const ohne=neu.filter(f=>!f.year||!f.runtime);
- // Vollstaendige Filme werden nicht online geprueft (Performance),
- // darum nicht 'gruen' (= korrekt gefunden), sondern 'ungeprueft'.
- // Ausstehende moegliche Duplikate bleiben orange, auch wenn sie
- // vollstaendig sind (American History X 1997, 4:05).
- neu.filter(f=>f.year&&f.runtime&&!ausstehend.some(x=>x.id===f.id)).forEach(f=>status.set(f.id,'ungeprueft'));
- if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit.\nJetzt online suchen?\n\nOK = jetzt suchen (möglicherweise mehrere Sekunden pro Film, kann bei sehr vielen Filmen mehrere Stunden dauern).\n\nAbbrechen = erst importieren und später über den Button im Import-Ergebnis oder in den Einstellungen suchen.\n\nGefundenes wird laufend gespeichert.\n\nAbbrechen und Fortsetzen ist jederzeit möglich.')){
+ const ohne=neu.filter(f=>!f.year);
+ // Filme mit Jahr werden nicht online geprueft (Performance), darum
+ // nicht 'gruen' (= korrekt gefunden), sondern 'ungeprueft'.
+ // Ausstehende moegliche Duplikate bleiben orange, auch mit Jahr
+ // (American History X 1997).
+ neu.filter(f=>f.year&&!ausstehend.some(x=>x.id===f.id)).forEach(f=>status.set(f.id,'ungeprueft'));
+ if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr.\nJetzt online suchen?\n\nOK = jetzt suchen (möglicherweise mehrere Sekunden pro Film, kann bei sehr vielen Filmen mehrere Stunden dauern).\n\nAbbrechen = erst importieren und später über den Button im Import-Ergebnis oder in den Einstellungen suchen.\n\nGefundenes wird laufend gespeichert.\n\nAbbrechen und Fortsetzen ist jederzeit möglich.')){
   // Dieselbe zentrale Ergaenzung wie der Button in den Einstellungen;
   // importierte Eintraege ohne Jahr, deren gefundenes Jahr einen schon
   // vorhandenen Film doppelt, zaehlen als doppelt uebersprungen.
@@ -2203,20 +2141,17 @@ async function importRows(rows){
    const wegNeu=erg.duplikate.filter(f=>!ausstehend.some(x=>x.id===f.id)).length;
    added-=wegNeu;skipped+=wegNeu;
   }
-  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.')+(erg.abgebrochen?' Online-Suche abgebrochen – fehlende Jahre/Laufzeiten jederzeit über den Button in den Einstellungen fortsetzbar.':'');
+  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.')+(erg.abgebrochen?' Online-Suche abgebrochen – fehlende Jahre jederzeit über den Button in den Einstellungen fortsetzbar.':'');
  }else{
   ohne.forEach(f=>{if(!duplikatVerdacht(f,status,importDuplikatInfo))status.set(f.id,'gelb')})}
  ergebnisPopup(neu,importKopfText(added,skipped),status,'Import-Ergebnis',0,null,{added,skipped},importDuplikatInfo);
 }
-$('runtimeCancel').onclick=()=>{runtimeCancel=true;sucheGeneration++;sucheUiZuruecksetzen('Suche abgebrochen.')};
-$('sucheLeisteCancel').onclick=()=>$('runtimeCancel').click();
-$('runtimeBtn').onclick=async()=>{
- // Auch Filme ohne Jahr (aber mit Laufzeit) gehoeren hierher, sonst
- // koennte ein beim Import abgelehnter/abgebrochener Eintrag nie
- // nachtraeglich sein Jahr bekommen.
- const ohne=db.films.filter(f=>!f.year||!f.runtime);
- if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits Jahr und Laufzeit.';return}
- if(!await frage(ohne.length+' Filme haben kein Jahr und/oder keine Laufzeit.\nJetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen sehr lange dauern.\n\nGefundenes wird laufend gespeichert.\n\nAbbrechen und später fortsetzen ist möglich.'))return;
+$('jahrCancel').onclick=()=>{sucheAbbrechen=true;sucheGeneration++;sucheUiZuruecksetzen('Suche abgebrochen.')};
+$('sucheLeisteCancel').onclick=()=>$('jahrCancel').click();
+$('jahrBtn').onclick=async()=>{
+ const ohne=db.films.filter(f=>!f.year);
+ if(!ohne.length){$('ioMsg').textContent='Alle Filme haben bereits ein Jahr.';return}
+ if(!await frage(ohne.length+' Filme haben kein Jahr.\nJetzt online suchen?\n\nPro Film werden mehrere Dienste gefragt, das kann bei vielen Filmen sehr lange dauern.\n\nGefundenes wird laufend gespeichert.\n\nAbbrechen und später fortsetzen ist möglich.'))return;
  const erg=await ergaenzeOnline(ohne,null);
  const kopf=erg.ergaenzt+' von '+ohne.length+' Filmen ergänzt'+(erg.abgebrochen?' (Suche abgebrochen – jederzeit fortsetzbar)':'')+'.';
  $('ioMsg').textContent=kopf;
@@ -2252,8 +2187,8 @@ $('file').onchange=async e=>{
    if(Array.isArray(j.films)){
     if(db.films.length&&!await frage('ACHTUNG: Filme werden überschrieben!\n\nWiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
-    else{db={films:j.films.map(f=>({id:f.id||('f'+Math.random().toString(36).slice(2)),title:f.title,
-     year:f.year,runtime:f.runtime,aplus:aplusGesetzt(f.aplus),status:f.status})),detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
+    else{db={films:filmeSaeubern(j.films.map(f=>({...f,id:f.id||('f'+Math.random().toString(36).slice(2))}))),
+     detailApp:gueltigeDetailApp(j.detailApp,db.detailApp)};
      idsNormalisieren();save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
    else await importRows(Array.isArray(j)?j:[j]);
   }else if(/\.csv$/i.test(file.name)){await importRows(parseCSV(await dateiText(file)))}
@@ -2349,7 +2284,7 @@ async function dbxUpload(force){
    const r=await fetchMitFrist('https://content.dropboxapi.com/2/files/upload',{method:'POST',
     headers:{Authorization:'Bearer '+at,'Content-Type':'application/octet-stream',
      'Dropbox-API-Arg':JSON.stringify({path:DBX_PATH,mode,mute:true})},
-    body:JSON.stringify(db,null,2)},20000);
+    body:JSON.stringify({...db,films:filmeSaeubern(db.films)},null,2)},20000);
    if(r.status===409){ // anderes Geraet war schneller: laden, zusammenfuehren, erneut speichern
     const remote=await dbxDownload();
     if(remote&&remote.data){dbxRev=remote.rev;mergeRemote(remote.data)}
@@ -2367,7 +2302,7 @@ async function dbxUpload(force){
 }
 function mergeRemote(remote){
  const key=f=>normT(f.title)+'|'+f.year;
- const map=new Map((remote.films||[]).map(f=>[key(f),f]));
+ const map=new Map(filmeSaeubern(remote.films).map(f=>[key(f),f]));
  db.films.forEach(f=>{if(!map.has(key(f)))map.set(key(f),f)});
  db={films:[...map.values()],detailApp:gueltigeDetailApp(remote.detailApp,db.detailApp),updatedAt:Date.now()};
  idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
@@ -2378,7 +2313,7 @@ async function dbxSyncNow(){
  if(remote.missing){await dbxUpload(true);return}
  dbxRev=remote.rev;
  if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
-  db={films:remote.data.films||[],detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
+  db={films:filmeSaeubern(remote.data.films),detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
   idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
   dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
@@ -2411,18 +2346,17 @@ async function dbxInit(){
 }
 
 // Generische Datenuebernahme: Ein externer Link kann einen Film an die App
-// uebergeben, z. B. https://lex-wood.github.io/filme/?uebernahme=1&titel=...&jahr=...&laufzeit=95
-// (laufzeit in Minuten oder H:MM; optional kategorie=wunsch|verfuegbar|gesehen, aplus=x; aplus=1 bleibt gueltig).
-// Der Film wird vorausgefuellt angezeigt bzw. nach Rueckfrage in die Ziel-
-// kategorie verschoben; gespeichert wird erst durch den Benutzer.
-// Gespeichert werden weiterhin nur die vier Felder; der Link traegt keine
-// zusaetzlichen Daten in die Datenbank ein. Erst nach dem Dropbox-Abgleich
-// auswerten, damit ein aelterer lokaler Stand nichts ueberschreibt.
+// uebergeben, z. B. https://lex-wood.github.io/filme/?uebernahme=1&titel=...&jahr=...
+// (optional kategorie=wunsch|verfuegbar|gesehen, aplus=x; aplus=1 bleibt
+// gueltig). Unbekannte Zusatz-Parameter alter Links werden ignoriert,
+// damit solche Links nicht brechen. Der Film wird vorausgefuellt angezeigt
+// bzw. nach Rueckfrage in die Zielkategorie verschoben; gespeichert wird
+// erst durch den Benutzer. Erst nach dem Dropbox-Abgleich auswerten,
+// damit ein aelterer lokaler Stand nichts ueberschreibt.
 async function datenUebernahme(){
  const p=new URLSearchParams(location.search);
  if(p.get('uebernahme')!=='1'&&p.get('prime')!=='1')return; // prime=1: alter Link, bleibt gueltig
  const title=(p.get('titel')||'').trim(),year=+p.get('jahr')||null;
- const runtime=parseR(p.get('laufzeit')||'');
  const ziel=['wunsch','verfuegbar','gesehen'].includes(p.get('kategorie'))?p.get('kategorie'):'verfuegbar';
  const aplus=aplusGesetzt(p.get('aplus'));
  history.replaceState(null,'',location.pathname); // Neuladen loest nichts erneut aus
@@ -2433,7 +2367,7 @@ async function datenUebernahme(){
   if(d.status===ziel){tab=ziel;localStorage.setItem('filme-tab',tab);render();
    await meldung(`„${title}“ (${year}) steht bereits in „${KAT[ziel]}“.`);return}
   if(await frage(`„${title}“ (${year}) steht in „${KAT[d.status]}“. Nach „${KAT[ziel]}“ verschieben?`)){
-   d.status=ziel;if(!d.runtime&&runtime)d.runtime=runtime;if(aplus)d.aplus=true;
+   d.status=ziel;if(aplus)d.aplus=true;
    tab=ziel;localStorage.setItem('filme-tab',tab);save();render();
   }
   return;
@@ -2450,7 +2384,6 @@ async function datenUebernahme(){
  openDlg(null);
  if(pruef.moeglich.length)moeglichBestaetigt=title+'|'+year;
  $('fTitle').value=title;$('fYearIn').value=year;
- $('fRuntimeIn').value=runtime?fmtR(runtime):'';laufzeitFehlerPruefen();
  $('fStatus').value=ziel;$('fA').checked=aplus;
  $('dlgTitle').textContent='Film übernehmen';
 }
