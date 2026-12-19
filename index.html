@@ -255,19 +255,24 @@ summary{cursor:pointer;font-weight:600}
    ueberlappend, schwarze Wert-Bloecke, dunkelgruen-graue Rubrikbalken. */
 #infoSeite{position:fixed;inset:0;z-index:25;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5}
 .infoInnen{max-width:980px;margin:auto;background:#202124;min-height:100%}
-.infoKopfBild{position:relative;height:min(56vw,430px);min-height:210px;background:#111 center/cover no-repeat}
+.infoKopfBild{position:relative;height:min(62vw,460px);min-height:230px;background:#111 center/cover no-repeat}
 .infoKopfBild::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .infoNav{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;padding:14px 16px}
 .infoNav button{background:transparent;border:0;box-shadow:none;color:#fff;width:48px;height:48px;padding:6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
 .infoNav svg{width:34px;height:34px;fill:currentColor;display:block}
-.infoOberteil{position:relative;display:flex;gap:18px;padding:0 22px 18px;background:linear-gradient(#050505 0 92px,#17181a 92px)}
-.infoPlakatWrap{position:relative;align-self:flex-start;flex:0 0 33%;max-width:320px;margin-top:-118px;z-index:2}
+.infoOberteil{position:relative;display:flex;gap:16px;padding:0 14px 14px;background:linear-gradient(#050505 0 58px,#17181a 58px)}
+.infoPlakatWrap{position:relative;align-self:flex-start;flex:0 0 34%;max-width:320px;margin-top:-126px;z-index:2}
 .infoPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border:2px solid #000;background:#333}
 .infoPlakatLeer{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;background:#333;color:#bbb;border:2px solid #000;text-align:center;padding:12px}
 .infoYoutube{display:block;position:absolute;right:8px;bottom:10px;width:31%;min-width:64px;aspect-ratio:1.45;border:0;border-radius:16%;background:linear-gradient(180deg,#ff3b30,#d90000);box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
 .infoYoutube svg{width:45%;height:70%;fill:#fff;display:block;margin:auto}
-.infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-start;gap:14px;padding-top:112px}
-.infoImdb{flex:none;text-align:center;min-width:76px}
+.infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding-top:66px}
+.infoImdb{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
+.infoJw{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;color:#f5c518}
+.infoJwLogo{display:flex;flex-direction:column;align-items:center;gap:2px;background:#0b0e14;border-radius:14px;padding:7px 8px 5px;box-shadow:var(--knopf-glanz)}
+.infoJwLogo svg{width:34px;height:26px}
+.infoJwLogo span{font-size:11px;font-weight:700;color:#f5c518;line-height:1}
+.infoJwWert{font-size:13px;color:#bbb;margin-top:8px}
 .infoImdbLogo{display:inline-block;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border-radius:5px;padding:5px 9px;font-size:22px;line-height:1;box-shadow:var(--knopf-glanz)}
 .infoImdbWert{font-size:24px;font-weight:700;margin-top:12px;color:#eee}
 .infoKat{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-left:auto}
@@ -288,7 +293,7 @@ summary{cursor:pointer;font-weight:600}
 .infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(18px,3vw,27px);padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoRolle{text-align:center;font-size:clamp(18px,3vw,26px);padding:12px 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoLaden{padding:28px 22px;font-size:20px;color:#ddd}
-@media(max-width:640px){.infoKopfBild{height:52vw;min-height:190px}.infoOberteil{gap:12px;padding:0 12px 14px;background:linear-gradient(#050505 0 72px,#17181a 72px)}.infoPlakatWrap{margin-top:-92px}.infoAktionen{padding-top:84px;gap:8px}.infoImdb{min-width:62px}.infoImdbLogo{font-size:18px}.infoImdbWert{font-size:20px}.infoKat{gap:6px}.infoKat button{width:36px;height:36px}.infoPlakatWrap{flex-basis:30%}.infoImdb{min-width:56px}.infoImdbLogo{font-size:16px;padding:4px 6px}.infoKat{gap:4px}.infoTitel{margin-inline:6px;padding:16px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:43%}.infoRubrik>h3,.infoDoppel h3{font-size:16px;padding:8px 12px}.infoWert{font-size:18px}}
+@media(max-width:640px){.infoKopfBild{height:62vw;min-height:215px}.infoOberteil{gap:10px;padding:0 10px 12px;background:linear-gradient(#050505 0 50px,#17181a 50px)}.infoPlakatWrap{margin-top:-104px;flex-basis:33%}.infoAktionen{padding-top:56px;gap:4px;flex-wrap:nowrap}.infoImdb{min-width:50px}.infoJw{min-width:50px}.infoJwLogo{padding:5px 6px 4px;border-radius:11px}.infoJwLogo svg{width:28px;height:21px}.infoJwLogo span{font-size:9.5px}.infoImdbLogo{font-size:17px;padding:4px 7px}.infoImdbWert{font-size:20px;margin-top:8px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:30px;height:30px}.infoTitel{margin-inline:6px;padding:16px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:43%}.infoRubrik>h3,.infoDoppel h3{font-size:16px;padding:8px 12px}.infoWert{font-size:18px}}
 </style>
 </head>
 <body>
@@ -362,7 +367,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:04</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:19</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -471,8 +476,8 @@ const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 // Duplikat-Regel selbst steht zentral bei duplikatPruefung.
 
 
-const mkSlug=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const normTitle=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const mkSlug=t=>String(t||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const normTitle=s=>String(s||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 // Zentrale Such-Links (JustWatch/IMDb/Google, Info und Teilen):
 // Leerzeichen als + statt %20. WhatsApp loest %20 beim Teilen in
 // echte Leerzeichen auf und erkennt dann nur das erste Wort als
@@ -1355,13 +1360,22 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 async function imdbWertungHolen(imdbId){
  if(!imdbId)return null;
+ const zahl=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0&&n<=10?n.toFixed(1).replace('.',','):null};
+ // 1) IMDb-Daten ueber api.imdbapi.dev (echte IMDb-Wertung, direkt).
+ try{const r=await fetchMitFrist('https://api.imdbapi.dev/titles/'+imdbId,{},7000);
+  if(r.ok){const j=await r.json();const w=zahl(j&&j.rating&&j.rating.aggregateRating);if(w)return w}}catch(e){}
+ // 2) Dieselbe Quelle ueber den Proxy (falls direkte Abfrage blockiert).
+ try{const r=await proxyFetch('https://proxy.cors.dev/https://api.imdbapi.dev/titles/'+imdbId);
+  if(r.ok){const j=await r.json();const w=zahl(j&&j.rating&&j.rating.aggregateRating);if(w)return w}}catch(e){}
+ // 3) IMDb-Seite selbst ueber den Proxy auslesen.
  try{
   const r=await Promise.race([proxyFetch('https://proxy.cors.dev/https://www.imdb.com/title/'+imdbId+'/'),
    new Promise((_,rej)=>setTimeout(()=>rej(new Error('frist')),7000))]);
   const t=await r.text();
   const m=t.match(/"aggregateRating"\s*:\s*\{[^}]*"ratingValue"\s*:\s*"?([0-9]+(?:[.,][0-9]+)?)/)||
+          t.match(/"ratingsSummary"\s*:\s*\{[^}]*"aggregateRating"\s*:\s*"?([0-9]+(?:[.,][0-9]+)?)/)||
           t.match(/"ratingValue"\s*:\s*"?([0-9]+(?:[.,][0-9]+)?)/);
-  return m?m[1].replace('.',','):null;
+  return m?zahl(m[1]):null;
  }catch(e){return null}}
 function infoSeiteRendern(f,d){
  const poster=d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null;
@@ -1378,7 +1392,8 @@ function infoSeiteRendern(f,d){
   <div class="infoPlakatWrap">${poster?`<img class="infoPlakat" src="${poster}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat</div>'}
    <a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:''} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
   <div class="infoAktionen">
-   <div class="infoImdb"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">--</div></div>
+   <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
+   <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoJwWert">ansehen</div></button>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
  <div class="infoTitel">${esc(d.title||f.title)}</div>
@@ -1395,14 +1410,25 @@ function infoSeiteRendern(f,d){
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
  $('infoTrailer').onclick=async e=>{
   if(!infoTrailerUrl){e.preventDefault();await meldung('Kein Trailer gefunden.')}};
- const logo=document.querySelector('.infoImdbLogo');
- if(imdbId){logo.style.cursor='pointer';logo.title='IMDb öffnen';
-  logo.onclick=()=>window.open('https://www.imdb.com/title/'+imdbId+'/','_blank','noopener')}
+ const imdbBtn=$('infoImdbBtn');
+ imdbBtn.onclick=()=>window.open(imdbId?'https://www.imdb.com/title/'+imdbId+'/':
+  suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),'_blank','noopener');
+ $('infoJwBtn').onclick=async()=>{
+  // JustWatch-Filmseite ueber die zentrale Suche finden, sonst Suche.
+  const ziel=window.open('about:blank','_blank');
+  try{const slugs=await justwatchSlugs(f.title,d.original_title||d.title,f.year,true);
+   const cand=await jwKandidaten(slugs,f.title,d.original_title||d.title,f.year);
+   const url=cand.length?'https://www.justwatch.com/at/Film/'+cand[0].slug:
+    suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||''));
+   if(ziel)ziel.location=url;else window.open(url,'_blank','noopener');
+  }catch(e){const url=suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||''));
+   if(ziel)ziel.location=url;else window.open(url,'_blank','noopener')}};
  infoAktionenVerdrahten(f);
  // Echte IMDb-Wertung nachladen (nie TMDB-Wertung als IMDb zeigen);
  // ohne Treffer bleibt ehrlich -- wie im Screenshot.
  if(imdbId)imdbWertungHolen(imdbId).then(w=>{
-  const el=$('infoImdbWert');if(el&&w&&infoFilmId===f.id)el.textContent=w});
+  const el=$('infoImdbWert');if(el&&infoFilmId===f.id)el.textContent=w||'--'});
+ else{const el=$('infoImdbWert');if(el)el.textContent='--'}
 }
 async function infoSeiteOeffnen(f){
  if(!f)return;
@@ -1541,7 +1567,7 @@ addEventListener('resize',suchPlatzhalter);
 // Kachel-Plakate: nur sichtbare Kacheln laden (IntersectionObserver),
 // Ergebnis lokal zwischenspeichern (nicht in filme.json/Dropbox),
 // Platzhalter ohne Schluessel oder ohne Plakat.
-const plakatCache=(()=>{try{return JSON.parse(localStorage.getItem('filme-plakat-cache'))||{}}catch(e){return{}}})();
+const plakatCache=(()=>{try{const c=JSON.parse(localStorage.getItem('filme-plakat-cache'))||{};Object.keys(c).forEach(k=>{if(!c[k])delete c[k]});return c}catch(e){return{}}})();
 const plakatCacheSpeichern=()=>{try{localStorage.setItem('filme-plakat-cache',JSON.stringify(plakatCache))}catch(e){}};
 let kachelObserver=null,kachelWarteschlange=[],kachelLaeuft=0;
 function kachelPlakatLaden(el){
@@ -1561,10 +1587,10 @@ function kachelPlakatLaden(el){
  kachelWarteschlange.push(async()=>{
   const treffer=await tmdbSuche(f.title,f.year||null).catch(()=>null);
   const url=treffer&&treffer.poster?treffer.poster.replace('/w500','/w342'):null;
-  // Nur echte Antworten merken; bei Fehler (null ohne Treffer trotz
-  // Schluessel) ebenfalls, damit nicht bei jedem Scrollen neu gesucht
-  // wird. Neuer Schluessel leert den Zwischenspeicher (tmdbLokalSetzen).
-  plakatCache[schluessel]=url;plakatCacheSpeichern();zeigen(url);
+  // Nur gefundene Plakate merken: Ein Nicht-Treffer (Apostroph im
+  // Titel, voruebergehender Fehler) darf nicht dauerhaft als leer
+  // gespeichert bleiben (Lex, 19.12.2026, Dont be afraid...).
+  if(url){plakatCache[schluessel]=url;plakatCacheSpeichern()}zeigen(url);
  });
  kachelPumpe();
 }
@@ -1777,11 +1803,21 @@ async function tmdbSuche(title,year){
  const cacheKey=normTitle(title)+'|'+(year||'');
  return cacheEintrag(tmdbCache,cacheKey,async()=>{
   try{
-   const a=tmdbAnfrage('/search/movie',key,{query:title,language:'de-DE',
-    include_adult:'false',page:'1'});
-   const r=await fetchMitFrist(a.url,a.opts,8000);
-   if(!r.ok)return null;
-   const j=await r.json();
+   const suchen=async q=>{const a=tmdbAnfrage('/search/movie',key,{query:q,language:'de-DE',
+     include_adult:'false',page:'1'});
+    const r=await fetchMitFrist(a.url,a.opts,8000);
+    return r.ok?(await r.json()).results||[]:null};
+   let roh=await suchen(title);
+   if(roh===null)return null;
+   // Titelvarianten: Apostroph (Dont -> Don't) und Satzzeichen sonst
+   // findet TMDB manche Filme nicht (Lex, 19.12.2026).
+   const passtRoh=liste=>liste.some(x=>titelGleich(x.title,title)||titelGleich(x.original_title,title)||
+    titelPasst(x.title,title)||titelPasst(x.original_title,title));
+   if(!passtRoh(roh)){
+    const varianten=[...new Set([title.replace(/\b(don|can|won|isn|aren|didn|doesn|haven|hasn|couldn|shouldn|wouldn|ain)t\b/gi,"$1't"),
+     title.replace(/['’]/g,''),normTitle(title)])].filter(v=>v&&v!==title);
+    for(const v of varianten){const r2=await suchen(v);if(r2&&r2.length){roh=[...roh,...r2];if(passtRoh(roh))break}}}
+   const j={results:roh};
    const maxY=new Date().getFullYear()+1;
    const treffer=(j.results||[]).map(x=>({x,
     yr:+(String(x.release_date||'').slice(0,4))||null,
