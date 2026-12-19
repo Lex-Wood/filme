@@ -271,7 +271,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
 </details>
 <details><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Ein Film ohne Jahr, dessen Titel bereits vorhanden ist, wird ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort kann er zusammengeführt werden, wenn dadurch ein fehlendes Jahr oder eine fehlende Laufzeit beim vorhandenen Film ergänzt wird, oder mit eigenem Jahr von Hand eingetragen werden, einfaches Schließen fügt ihn nicht hinzu. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Für eine komplette Sicherung Daten und Programm sichern.</p><p class="note">Wiederherstellung: Programm-ZIP entpacken und die Programm-Dateien wieder auf GitHub Pages (oder einen anderen Webspace) legen, dann hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Laufzeit, A+, Kategorie und fügt die Filme hinzu (Jahr, Laufzeit, Kategorie und A+ dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt; A+ mit x kennzeichnen, leer bedeutet kein A+; Laufzeit im Format HH:MM oder Minuten); doppelte Filme (gleicher Titel + gleiches Jahr, auch wenn das Jahr erst online gefunden wird) werden dabei übersprungen. Mögliche Duplikate (gleicher Titel, Jahr fehlt oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern im Import-Ergebnis orange als möglicherweise bereits vorhanden gezeigt; dort können sie zusammengeführt werden, wenn dadurch ein fehlendes Jahr oder eine fehlende Laufzeit beim vorhandenen Film ergänzt wird, oder mit anderem Titel/Jahr von Hand eingetragen werden, einfaches Schließen fügt sie nicht hinzu. Filme mit Jahr und Laufzeit werden ohne Online-Prüfung übernommen (im Import-Ergebnis blau als „nicht online geprüft“ ausgewiesen, nicht als korrekt gefunden); online gesucht wird nur, wenn Jahr oder Laufzeit fehlt. Unplausible Werte (Jahr vor 1900 oder in ferner Zukunft, Laufzeit über 10 Stunden) gelten dabei als fehlend.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung und ersetzt den aktuellen Bestand – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -286,7 +286,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:28</span></div>
+<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 06:49</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -375,11 +375,10 @@ const fmtR=m=>m?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'–';
 const parseR=s=>{s=String(s||'').trim();const hm=s.match(/^(\d+):([0-5]\d)$/);if(hm)return +hm[1]*60+ +hm[2];
  if(/^\d+$/.test(s)){const n=+s;return n>0?n:null}return null};
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
-// Duplikat = gleicher Titel + gleiches Jahr. Titelvergleich zentral ohne
-// Gross-/Kleinschreibung, Satzzeichen und Umlaut-Schreibweise (normTitle),
-// damit z. B. "Kevin - Allein zu Haus" und "Kevin – Allein zu Haus" nicht
-// als zwei Filme durchgehen - im Dialog, Import und bei der Datenuebernahme.
-const dup=(title,year,ignoreId)=>db.films.find(f=>f.id!==ignoreId&&normTitle(f.title)===normTitle(title)&&+f.year===+year);
+// Titelvergleich zentral ohne Gross-/Kleinschreibung, Satzzeichen und
+// Umlaut-Schreibweise (normTitle), damit z. B. "Kevin - Allein zu Haus"
+// und "Kevin – Allein zu Haus" nicht als zwei Filme durchgehen - die
+// Duplikat-Regel selbst steht zentral bei duplikatPruefung.
 
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -421,23 +420,33 @@ const titelPasst=(a,b)=>titelGleich(a,b)||
 // Aendern-Dialog darf weiter abweichende Jahre vorschlagen, weil dort
 // eine Rueckfrage schuetzt.
 const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
-// Duplikat-Verdacht zentral, unabhaengig vom Online-Fund: Ein Eintrag
-// ohne Jahr, zu dem es schon einen gleichnamigen Film MIT Jahr gibt,
-// ist sehr wahrscheinlich derselbe Film doppelt (z. B. Misery ohne Jahr
-// neben Misery 1990). Das muss im Ergebnis sichtbar sein, auch wenn die
-// Online-Suche auf diesem Geraet kein Jahr findet (Proxy gesperrt,
-// mehrdeutig, Fehler) - sonst bleibt er kommentarlos gelb und wirkt wie
-// "nicht gefunden", obwohl Info ihn direkt findet. Mit Jahr zaehlt nur
-// ein gleichnamiger Eintrag mit demselben Jahr als Verdacht, ein
-// gleichnamiger Film eines anderen Jahres kann ein anderer Film sein.
-const duplikatKandidaten=f=>db.films.filter(x=>x.id!==f.id&&titelGleich(x.title,f.title)&&(!f.year||(x.year&&+x.year===+f.year)));
-// Verdacht in Status/Info eintragen (zentral fuer Online-Ergaenzung und
-// Import ohne Suche). Zusammenfuehren nur bei genau einem Kandidaten,
+// Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
+// egal bei welcher Funktion (Import, Online-Suche, Hinzufuegen,
+// Bearbeiten, Datenuebernahme, Duplikate suchen/pruefen):
+// Sicher = gleicher Titel + gleiches Jahr.
+// Moeglich = gleicher Titel und (Jahr fehlt bei einem der beiden
+// oder die Jahre weichen um 1 ab). Die Laufzeit ist dabei egal -
+// falsche Daten wie American History X 1997 mit 4:05 neben dem
+// korrekten 1998-Eintrag muessen auffallen, auch wenn die Laufzeit
+// deutlich abweicht. Keine Sonderregeln pro Funktion.
+function duplikatPruefung(title,year,ignoreId){
+ const gleich=db.films.filter(x=>x.id!==ignoreId&&titelGleich(x.title,title));
+ const sicher=gleich.find(x=>year&&x.year&&+x.year===+year)||null;
+ const moeglich=gleich.filter(x=>x!==sicher&&(!year||!x.year||Math.abs(+x.year-+year)===1));
+ return{sicher,moeglich};
+}
+// Verdacht/Sicher in Status/Info eintragen (zentral fuer Import und
+// Online-Ergaenzung). gefunden = online gefundenes Jahr/Laufzeit,
+// falls vorhanden. Zusammenfuehren nur bei genau einem Kandidaten,
 // bei mehreren muss der Benutzer selbst entscheiden, welcher gemeint ist.
-const duplikatVerdacht=(f,status,duplikatInfo)=>{
- const kand=duplikatKandidaten(f);if(!kand.length)return false;
+const duplikatVerdacht=(f,status,duplikatInfo,gefunden)=>{
+ const jahr=(gefunden&&gefunden.year)||f.year||null;
+ const pruef=duplikatPruefung(f.title,jahr,f.id);
+ const kand=pruef.sicher?[pruef.sicher]:pruef.moeglich;
+ if(!kand.length)return false;
  status.set(f.id,'duplikat');
- duplikatInfo.set(f.id,{verdacht:true,year:kand[0].year,runtime:null,
+ duplikatInfo.set(f.id,{verdacht:!pruef.sicher,year:jahr||kand[0].year,
+  runtime:(gefunden&&gefunden.runtime)||null,
   vorhandenId:kand.length===1?kand[0].id:null,kandidatenIds:kand.map(x=>x.id)});
  return true};
 // Sitzungs-Caches: Dieselbe Abfrage (Apple, JustWatch-Seite/-Suche, IMDb)
@@ -1304,7 +1313,8 @@ const LAUFZEIT_FEHLER='Laufzeit bitte im Format HH:MM eingeben (z. B. 1:45) oder
 const laufzeitFehlerPruefen=()=>{const rt=$('fRuntimeIn').value.trim();
  if((!rt||parseR(rt))&&$('formErr').textContent===LAUFZEIT_FEHLER)$('formErr').textContent=''};
 $('fRuntimeIn').addEventListener('input',laufzeitFehlerPruefen);
-function openDlg(f){
+let moeglichBestaetigt=null;
+function openDlg(f){moeglichBestaetigt=null;
  lookupAltText();
  dialogOnlineFund=null;ergebnisOnlineGeprueft=null;
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
@@ -1353,14 +1363,25 @@ $('dlg').addEventListener('close',()=>{
  ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo);
 });
 $('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);if(ergebnisRueckkehr&&ergebnisRueckkehr.editId===editId)ergebnisRueckkehr.geloescht=true;save();$('dlg').close();render()}};
-$('form').addEventListener('submit',e=>{
+$('form').addEventListener('submit',async e=>{
  e.preventDefault();
  const title=$('fTitle').value.trim(),year=+$('fYearIn').value||null;
  if(!title||!year){$('formErr').textContent='Filmtitel und Jahr sind Pflichtfelder.';return}
  const rt=$('fRuntimeIn').value.trim();
  if(rt&&!parseR(rt)){$('formErr').textContent=LAUFZEIT_FEHLER;return}
- const d=dup(title,year,editId);
- if(d){$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[d.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
+ // Zentrale Duplikat-Regel auch beim Hinzufuegen/Bearbeiten: Sicher
+ // (gleiches Jahr) ist ein Fehler, moeglich (Jahr fehlt oder weicht
+ // um 1 ab) braucht eine ausdrueckliche Bestaetigung. Bei einem schon
+ // gespeicherten Film mit unveraendertem Titel/Jahr wird nicht bei
+ // jedem Speichern erneut gefragt - es entsteht kein neues Duplikat.
+ const pruef=duplikatPruefung(title,year,editId);
+ if(pruef.sicher){$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[pruef.sicher.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
+ const bestand=editId?db.films.find(x=>x.id===editId):null;
+ const unveraendert=bestand&&titelGleich(bestand.title,title)&&+bestand.year===year;
+ if(pruef.moeglich.length&&!unveraendert&&moeglichBestaetigt!==title+'|'+year){
+  const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
+  if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem speichern?'))return;
+ }
  const f={id:editId||('f'+Date.now()),title,year,runtime:parseR($('fRuntimeIn').value),
           aplus:$('fA').checked,status:$('fStatus').value};
  // Gruen nur, wenn die gespeicherten Werte exakt der Online-Fund sind;
@@ -1785,20 +1806,21 @@ async function ergaenzeOnline(ohne,importIds,onProgress){
     // gespeicherten passt (jahrPasst), sonst ist es ein gleichnamiger
     // anderer Film und seine Daten waeren falsch.
     if(m.found&&!geraten&&jahrPasst(m.year,f.year)){
-     const vorhanden=(!f.year&&m.year)?dup(f.title,m.year,f.id):null;
-     if(vorhanden){
+     // Zentrale Duplikat-Regel auch fuer den Online-Fund: Gefundenes
+     // Jahr gleich (sicher) oder um 1 abweichend / Jahr fehlt beim
+     // vorhandenen (moeglich) = Duplikat, Laufzeit egal.
+     const pruef=duplikatPruefung(f.title,f.year||m.year,f.id);
+     if(pruef.sicher||pruef.moeglich.length){
       if(importIds&&importIds.has(f.id)){
+       // Importierter/ausstehender Eintrag bleibt nicht in der
+       // Datenbank, steht aber orange im Ergebnis.
        db.films=db.films.filter(x=>x.id!==f.id);duplikate.push(f);
-       status.set(f.id,'duplikat');
-       duplikatInfo.set(f.id,{year:m.year,runtime:m.runtime||f.runtime||null,vorhandenId:vorhanden.id});
-      }else{
-       // Schon vorhandener Film mit gefundenem Jahr: Nicht still
-       // gelb lassen, sondern im Ergebnis als Duplikat anzeigen
-       // (mit Zusammenfuehren-Angebot), sonst wirkt es wie
-       // "nicht gefunden", obwohl Info den Film direkt findet.
-       status.set(f.id,'duplikat');
-       duplikatInfo.set(f.id,{year:m.year,runtime:m.runtime||null,vorhandenId:vorhanden.id});
       }
+      // Schon vorhandener Film (Einstellungen-Suche): Nicht still
+      // gelb lassen, sondern im Ergebnis als Duplikat anzeigen
+      // (mit Zusammenfuehren-Angebot), sonst wirkt es wie
+      // "nicht gefunden", obwohl Info den Film direkt findet.
+      duplikatVerdacht(f,status,duplikatInfo,{year:f.year||m.year,runtime:m.runtime||f.runtime||null});
      }else{
       // Ausstehender Import-Verdacht (noch nicht in der Datenbank),
       // dessen gefundenes Jahr doch ein anderer Film ist: erst jetzt
@@ -1846,8 +1868,9 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // Moeglichkeit formulieren, nicht als bewiesenes Duplikat: Es koennte
   // auch ein gleichnamiger Film eines anderen Jahres sein.
   const mergeMoeglich=!!vor&&zusammenfuehrenMoeglich(vor,f,info);
+  const inDb=db.films.some(x=>x.id===f.id);
   const hinweis=!info?'':info.verdacht?
-   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Online wurde kein Jahr gefunden oder übernommen, deshalb wurde dieser Film nicht hinzugefügt. Bitte prüfen: Ist es derselbe Film, '+(mergeMoeglich?'zusammenführen':'einfach schließen')+'. Ist es ein anderer Film, Jahr von Hand eintragen (✎). Einfaches Schließen fügt ihn nicht hinzu.</div>'
+   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+(mergeMoeglich?'zusammenführen':'einfach schließen')+'. Ist es ein anderer Film, Titel oder Jahr von Hand ändern (✎).'+(inDb?'':' Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
    :'';
   const hinweis2=info&&!info.verdacht?'<div class="note">Gefunden: '+info.year+(info.runtime?' · '+fmtR(info.runtime):'')+'. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+(vor.runtime?' · '+fmtR(vor.runtime):'')+')':'')+' – deshalb nicht ergänzt.':'Bereits vorhanden – deshalb nicht ergänzt.')+'</div>':'';
   const aktionen=mergeMoeglich?'<button type="button" class="mergeBtn" data-imp-merge="'+f.id+'">Zusammenführen</button>':'';
@@ -1917,7 +1940,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   if(!f||!vor){await meldung('Zusammenführen ist für diesen Eintrag nicht möglich, weil der vorhandene Film nicht gefunden wurde.');
    ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
   if(!await frage(info.verdacht?
-   '„'+f.title+'“ könnte derselbe Film sein wie der Eintrag in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+'. Zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.'
+   '„'+f.title+'“ könnte derselbe Film sein wie der Eintrag in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' (Jahr fehlt oder weicht um 1 ab). Zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser Eintrag wird entfernt.'
    :'„'+f.title+'“ ('+info.year+') ist bereits in „'+KAT[vor.status]+'“ vorhanden. Zusammenführen? Fehlendes Jahr und fehlende Laufzeit werden beim vorhandenen Film ergänzt und dieser unvollständige Eintrag wird entfernt.')){
    ergebnisPopup(neu,kopf,status,titel||'Import-Ergebnis',scroll,null,importKopf,duplikatInfo);return}
   zusammenfuehren(vor,f,info);
@@ -1940,13 +1963,11 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
 // Pruefungen": Kriterien wie bei den bisherigen Pruefungen im Programm -
 // gleicher Titel (zentrale Titel-Normalisierung titelGleich/ohneArtikel,
 // Zahlen im Titel zaehlen mit, also John Wick 1/2/3 sind verschieden)
-// plus gleiches Jahr = Duplikat. Verdacht (wie bei der Zusammenfassung
-// der Online-Kandidaten, kandidatenZusammenfassen): gleicher Titel mit
-// Jahr +-1 und gleicher/nahe Laufzeit (<=5 Min.) ist moeglicherweise
-// derselbe Film mit abweichendem Erscheinungsjahr (Premiere/Kinostart
-// in anderem Land) - Ketten wie 2022/2023/2024 bilden eine Gruppe.
-// Jahre weiter auseinander oder deutlich andere Laufzeit sind kein
-// Duplikat (Dune 1984/2021). Fehlt das Jahr, ist ein gleichnamiger
+// plus gleiches Jahr = Duplikat. Verdacht = zentrale Moeglich-Regel
+// (duplikatPruefung): gleicher Titel, Jahr fehlt oder weicht um 1 ab,
+// Laufzeit egal - Ketten wie 2022/2023/2024 bilden eine Gruppe.
+// Jahre weiter auseinander sind kein Duplikat (Dune 1984/2021).
+// Fehlt das Jahr, ist ein gleichnamiger
 // Eintrag ebenfalls nur ein Verdacht.
 let duplikatRueckkehr=null;
 // Verdacht-Gruppen dieser Popup-Sitzung merken: Wird bei einer Kette
@@ -1960,11 +1981,10 @@ function duplikateFinden(){
  db.films.forEach(f=>{const k=ohneArtikel(f.title);
   if(!nachTitel.has(k))nachTitel.set(k,[]);nachTitel.get(k).push(f)});
  const doppelt=[],verdacht=[];
- // Verdacht-Kante zwischen zwei gleichnamigen Eintraegen: Jahr fehlt
- // bei einem, oder Jahre um 1 auseinander bei fast gleicher Laufzeit.
+ // Verdacht-Kante = zentrale Moeglich-Regel: Jahr fehlt bei einem
+ // der beiden oder Jahre um 1 auseinander, Laufzeit egal.
  const verdachtKante=(a,b)=>(!a.year||!b.year)
-  ||(Math.abs(+a.year-+b.year)===1&&a.runtime&&b.runtime
-     &&Math.abs(a.runtime-b.runtime)<=5);
+  ||Math.abs(+a.year-+b.year)===1;
  nachTitel.forEach(liste=>{
   const nachJahr=new Map();
   liste.filter(f=>f.year).forEach(f=>{const k=+f.year;
@@ -2026,7 +2046,7 @@ function duplikatePopup(scroll){
    ?mitJahr.some(z=>zusammenfuehrenMoeglich(z,f,null))
    :zusammenfuehrenMoeglich(ziel,f,null)));
   return '<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ – '
-  +(ohneJahr?'Jahr fehlt bei einem Eintrag':'Jahre um 1 auseinander, Laufzeit fast gleich')+'</h4>'
+  +(ohneJahr?'Jahr fehlt bei einem Eintrag':'Jahr weicht um 1 ab')+'</h4>'
   +'<p class="note">Möglicherweise derselbe Film'
   +(ohneJahr?'':' mit abweichendem Erscheinungsjahr')
   +'. Bitte prüfen: Ist es derselbe Film, '+(mergeAngeboten?'zusammenführen oder den doppelten Eintrag löschen':'den doppelten Eintrag löschen')+'. Ist es ein anderer Film, '
@@ -2091,33 +2111,37 @@ async function importRows(rows){
   ohneKat.forEach(f=>f.status=kat);
  }
  let added=0,skipped=0;let neu=[];const ausstehend=[];
+ const status=new Map();const importDuplikatInfo=new Map();
  filme.forEach(f=>{
-  if(f.year&&dup(f.title,f.year,null))skipped++;
-  // Ohne Jahr, aber gleicher Titel schon vorhanden (auch eben erst aus
-  // derselben Datei): NICHT in die Datenbank legen, sonst entsteht bei
-  // jedem erneuten Import ein weiteres Duplikat, obwohl das Ergebnis
-  // orange "nicht ergaenzt" sagt (Lex, 19.12.2026). Der Film bleibt
-  // nur als ausstehender Eintrag im Ergebnis-Popup: Zusammenfuehren
-  // ergaenzt den vorhandenen, Bearbeiten mit eigenem Jahr nimmt ihn
-  // auf, Schliessen fuegt nichts hinzu.
-  else if(!f.year&&db.films.some(x=>titelGleich(x.title,f.title))){
-   if(ausstehend.some(x=>titelGleich(x.title,f.title)&&(x.runtime||null)===(f.runtime||null)&&!!x.aplus===!!f.aplus&&x.status===f.status))skipped++;
-   else{ausstehend.push(f);neu.push(f);skipped++}}
+  // Zentrale Duplikat-Regel: Sicher (gleiches Jahr) wird uebersprungen.
+  // Moeglich (Jahr fehlt oder weicht um 1 ab, Laufzeit egal, auch eben
+  // erst aus derselben Datei) wird NICHT in die Datenbank gelegt, sonst
+  // entsteht bei jedem erneuten Import ein weiteres Duplikat, obwohl
+  // das Ergebnis orange "nicht ergaenzt" sagt (Lex, 19.12.2026). Der
+  // Film bleibt nur als ausstehender Eintrag im Ergebnis-Popup:
+  // Zusammenfuehren ergaenzt den vorhandenen, Bearbeiten mit anderem
+  // Titel/Jahr nimmt ihn auf, Schliessen fuegt nichts hinzu.
+  const pruef=duplikatPruefung(f.title,f.year,null);
+  if(pruef.sicher)skipped++;
+  else if(pruef.moeglich.length){
+   if(ausstehend.some(x=>titelGleich(x.title,f.title)&&(x.year||null)===(f.year||null)&&(x.runtime||null)===(f.runtime||null)&&!!x.aplus===!!f.aplus&&x.status===f.status))skipped++;
+   else{ausstehend.push(f);neu.push(f);skipped++;duplikatVerdacht(f,status,importDuplikatInfo)}}
   else{db.films.push(f);neu.push(f);added++}});
  save();render();
  $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.');
- const status=new Map();let importDuplikatInfo=null;
  const ohne=neu.filter(f=>!f.year||!f.runtime);
  // Vollstaendige Filme werden nicht online geprueft (Performance),
  // darum nicht 'gruen' (= korrekt gefunden), sondern 'ungeprueft'.
- neu.filter(f=>f.year&&f.runtime).forEach(f=>status.set(f.id,'ungeprueft'));
+ // Ausstehende moegliche Duplikate bleiben orange, auch wenn sie
+ // vollstaendig sind (American History X 1997, 4:05).
+ neu.filter(f=>f.year&&f.runtime&&!ausstehend.some(x=>x.id===f.id)).forEach(f=>status.set(f.id,'ungeprueft'));
  if(ohne.length&&await frage(ohne.length+' importierte Filme haben kein Jahr und/oder keine Laufzeit.\nJetzt online suchen?\n\nOK = jetzt suchen (möglicherweise mehrere Sekunden pro Film, kann bei sehr vielen Filmen mehrere Stunden dauern).\n\nAbbrechen = erst importieren und später über den Button im Import-Ergebnis oder in den Einstellungen suchen.\n\nGefundenes wird laufend gespeichert.\n\nAbbrechen und Fortsetzen ist jederzeit möglich.')){
   // Dieselbe zentrale Ergaenzung wie der Button in den Einstellungen;
   // importierte Eintraege ohne Jahr, deren gefundenes Jahr einen schon
   // vorhandenen Film doppelt, zaehlen als doppelt uebersprungen.
   const erg=await ergaenzeOnline(ohne,new Set(neu.map(f=>f.id)));
   added+=erg.hinzugefuegt.length;skipped-=erg.hinzugefuegt.length;
-  erg.status.forEach((v,k)=>status.set(k,v));importDuplikatInfo=erg.duplikatInfo;
+  erg.status.forEach((v,k)=>status.set(k,v));erg.duplikatInfo.forEach((v,k)=>importDuplikatInfo.set(k,v));
   if(erg.duplikate.length){
    // Duplikate bleiben im Ergebnis stehen (orange, Zusammenfuehren
    // moeglich), sind aber nicht in der Datenbank.
@@ -2127,7 +2151,7 @@ async function importRows(rows){
    added-=wegNeu;skipped+=wegNeu;
   }
   $('ioMsg').textContent=added+' Filme importiert'+(skipped?', '+skipped+' doppelte übersprungen.':'.')+(erg.abgebrochen?' Online-Suche abgebrochen – fehlende Jahre/Laufzeiten jederzeit über den Button in den Einstellungen fortsetzbar.':'');
- }else{importDuplikatInfo=new Map();
+ }else{
   ohne.forEach(f=>{if(!duplikatVerdacht(f,status,importDuplikatInfo))status.set(f.id,'gelb')})}
  ergebnisPopup(neu,importKopfText(added,skipped),status,'Import-Ergebnis',0,null,{added,skipped},importDuplikatInfo);
 }
@@ -2350,7 +2374,8 @@ async function datenUebernahme(){
  const aplus=aplusGesetzt(p.get('aplus'));
  history.replaceState(null,'',location.pathname); // Neuladen loest nichts erneut aus
  if(!title||!year)return;
- const d=dup(title,year,null);
+ const pruef=duplikatPruefung(title,year,null);
+ const d=pruef.sicher;
  if(d){
   if(d.status===ziel){tab=ziel;localStorage.setItem('filme-tab',tab);render();
    await meldung(`„${title}“ (${year}) steht bereits in „${KAT[ziel]}“.`);return}
@@ -2360,9 +2385,17 @@ async function datenUebernahme(){
   }
   return;
  }
+ // Moegliches Duplikat (Jahr fehlt oder weicht um 1 ab): erst fragen,
+ // Abbrechen uebernimmt nichts. Die Bestaetigung gilt dann auch fuer
+ // das Speichern im Dialog, damit nicht doppelt gefragt wird.
+ if(pruef.moeglich.length){
+  const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
+  if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem übernehmen?'))return;
+ }
  // Neuer Film: Dialog vorausgefuellt oeffnen, Lex bestaetigt mit „Speichern“
  // und kann vorher noch korrigieren (z. B. A+ setzen).
  openDlg(null);
+ if(pruef.moeglich.length)moeglichBestaetigt=title+'|'+year;
  $('fTitle').value=title;$('fYearIn').value=year;
  $('fRuntimeIn').value=runtime?fmtR(runtime):'';laufzeitFehlerPruefen();
  $('fStatus').value=ziel;$('fA').checked=aplus;
