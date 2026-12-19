@@ -286,7 +286,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 17:08</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 17:11</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1978,8 +1978,14 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // Umweg ueber den Bearbeiten-Dialog; Duplikatpruefung zentral
   // wie ueberall, Ergebnis wird danach aktualisiert.
   const jahrBtn=st==='gelb'&&f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-   ?'<div style="margin-top:6px"><button data-imp-jahr="'+f.id+'" title="Mit gefundenem Jahr speichern">Jahr ändern</button></div>':'';
-  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+hinweis3+jahrBtn+'</td><td>'+(f.year||'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+   ?'<button data-imp-jahr="'+f.id+'" title="Mit gefundenem Jahr speichern">Jahr ändern</button> ':'';
+  // Ausstehende Eintraege (nicht in der Datenbank) direkt aus dem
+  // Ergebnis entfernen koennen (Lex, 19.12.2026), zentral fuer alle
+  // nicht uebernommenen Rubriken: rot, gelb, orange, Abbruch.
+  const loeschBtn=!inDb&&st&&st!=='gruen'
+   ?'<button data-imp-loeschen="'+f.id+'" title="Nicht speichern">Löschen</button>':'';
+  const aktionen=(jahrBtn||loeschBtn)?'<div style="margin-top:6px">'+jahrBtn+loeschBtn+'</div>':'';
+  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td>'+(f.year||'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
@@ -1995,6 +2001,16 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  zeigeDialog('importDlg');suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.impDetail)||neu.find(f=>String(f.id)===b.dataset.impDetail)));
+ const kopfAktualisieren=(infoMap,highlight)=>{
+  if(importKopf){
+   importKopf.added=neu.filter(x=>status.get(x.id)==='gruen').length;
+   importKopf.skipped=neu.filter(x=>status.get(x.id)==='duplikat').length;
+   importKopf.offen=neu.length-importKopf.added-importKopf.skipped;
+   if(!neu.some(x=>status.get(x.id)==='abbruch'))importKopf.abgebrochen=false;
+   $('ioMsg').textContent=importKopfText(importKopf);
+  }
+  ergebnisPopup(neu,importKopf?importKopfText(importKopf):kopf,status,titel,$('importBody').scrollTop,highlight,importKopf,infoMap);
+ };
  document.querySelectorAll('[data-imp-jahr]').forEach(b=>b.onclick=()=>{
   const f=neu.find(x=>String(x.id)===b.dataset.impJahr);
   if(!f||!f._pruefJahr)return;
@@ -2007,14 +2023,16 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    status.set(f.id,'gruen');infoMap.delete(f.id);
   }
   save();render();
-  if(importKopf){
-   importKopf.added=neu.filter(x=>status.get(x.id)==='gruen').length;
-   importKopf.skipped=neu.filter(x=>status.get(x.id)==='duplikat').length;
-   importKopf.offen=neu.length-importKopf.added-importKopf.skipped;
-   if(!neu.some(x=>status.get(x.id)==='abbruch'))importKopf.abgebrochen=false;
-   $('ioMsg').textContent=importKopfText(importKopf);
-  }
-  ergebnisPopup(neu,importKopf?importKopfText(importKopf):kopf,status,titel,$('importBody').scrollTop,f.id,importKopf,infoMap);
+  kopfAktualisieren(infoMap,f.id);
+ });
+ document.querySelectorAll('[data-imp-loeschen]').forEach(b=>b.onclick=()=>{
+  const i=neu.findIndex(x=>String(x.id)===b.dataset.impLoeschen);
+  if(i<0)return;
+  const f=neu[i];
+  if(db.films.some(x=>x.id===f.id))return;
+  neu.splice(i,1);status.delete(f.id);
+  const infoMap=duplikatInfo||new Map();infoMap.delete(f.id);
+  kopfAktualisieren(infoMap,null);
  });
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.impEdit)||neu.find(x=>String(x.id)===b.dataset.impEdit);
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
