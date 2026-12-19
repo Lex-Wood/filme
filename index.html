@@ -236,6 +236,20 @@ summary{cursor:pointer;font-weight:600}
  #list table.einzeilig .icon{flex:0 0 30px;width:30px}
 }
 
+/* Kacheldarstellung (Lex, 19.12.2026): Plakat-Kacheln wie Movie
+   Collection, Hochformat 3 nebeneinander, Querformat 5, Titel
+   kursiv in dunkler Leiste unten, gekuerzt. Klick oeffnet Info. */
+.kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (orientation:landscape){.kacheln{grid-template-columns:repeat(5,1fr)}}
+.kachel{padding:0;border:0;border-radius:6px;overflow:hidden;background:#2b2f36;box-shadow:0 2px 8px rgba(0,0,0,.45);text-align:center;display:flex;flex-direction:column}
+.kachelPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#333}
+.kachelLeer{width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#334155,#1e293b);color:#94a3b8;padding:8px}
+.kachelLeer svg{width:34%;max-width:54px;height:auto;fill:#64748b}
+.kachelLeer span{font-size:13px}
+.kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kachelTitel.fehlend{color:#ff6b6b}
+.darstellung label{display:block;margin:8px 0}
+
 /* Info-Vollseite (Lex, 19.12.2026): eigene Seite in der App, kein
    Popup, Layout wie Movie Collection: grosses Bild oben, Plakat links
    ueberlappend, schwarze Wert-Bloecke, dunkelgruen-graue Rubrikbalken. */
@@ -310,7 +324,11 @@ summary{cursor:pointer;font-weight:600}
 
 <dialog id="settings" class="lang"><h2 class="dialogKopf" style="margin-top:0">Einstellungen</h2><div class="dialogMitte" id="settingsBody">
 <details><summary>Anzeige</summary>
-<p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
+<div class="darstellung" id="darstellungBox">
+<label><input type="radio" name="darstellung" value="kachel" style="width:auto"> Kacheldarstellung</label>
+<label><input type="radio" name="darstellung" value="liste" style="width:auto"> Listendarstellung</label>
+</div>
+<p class="note">Welche Felder und Funktionen in der Listendarstellung angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
 <details><summary>Funktionen</summary>
 <details><summary style="font-size:.92em;font-weight:600">Informationen</summary>
@@ -344,7 +362,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 19:54</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:04</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -387,6 +405,10 @@ const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true
  try{const alt=JSON.parse(localStorage.getItem('filme-anzeige'))||{};
   ANZEIGE_FELDER.forEach(([k])=>{if(k in alt)d[k]=!!alt[k]})}catch(e){} return d})();
 const anzeigeSpeichern=()=>localStorage.setItem('filme-anzeige',JSON.stringify(anzeige));
+// Darstellung (Lex, 19.12.2026): Kacheln sind Standard, auch wenn
+// noch keine Wahl gespeichert ist; nur ausdruecklich 'liste' zeigt
+// die bisherige Liste. Pro Geraet gespeichert.
+let darstellung=localStorage.getItem('filme-darstellung')==='liste'?'liste':'kachel';
 // Bestaetigung beim Verschieben (Lex, 18.12.2026): pro Geraet, bei
 // Erstinstallation standardmaessig angehakt; nur ein ausdruecklich
 // gespeichertes '0' schaltet sie aus. Zentral fuer beide Pfeile.
@@ -1516,6 +1538,51 @@ function kopfAktualisieren(){
 }
 function suchPlatzhalter(){$('q').placeholder=innerWidth<=480?'Suchen':'Nach Filmtitel suchen'}
 addEventListener('resize',suchPlatzhalter);
+// Kachel-Plakate: nur sichtbare Kacheln laden (IntersectionObserver),
+// Ergebnis lokal zwischenspeichern (nicht in filme.json/Dropbox),
+// Platzhalter ohne Schluessel oder ohne Plakat.
+const plakatCache=(()=>{try{return JSON.parse(localStorage.getItem('filme-plakat-cache'))||{}}catch(e){return{}}})();
+const plakatCacheSpeichern=()=>{try{localStorage.setItem('filme-plakat-cache',JSON.stringify(plakatCache))}catch(e){}};
+let kachelObserver=null,kachelWarteschlange=[],kachelLaeuft=0;
+function kachelPlakatLaden(el){
+ const f=db.films.find(x=>x.id===el.dataset.kachel);if(!f)return;
+ const schluessel=f.title.toLowerCase()+'|'+(f.year||'');
+ const zeigen=url=>{
+  if(!el.isConnected)return;
+  const alt=el.querySelector('.kachelLeer,.kachelPlakat');if(!alt)return;
+  if(url){const img=document.createElement('img');img.className='kachelPlakat';
+   img.alt='Filmplakat';img.loading='lazy';img.src=url;
+   img.onerror=()=>{const d=document.createElement('div');d.className='kachelLeer';
+    d.innerHTML=FILMPLAKAT_ICON+'<span>'+(f.year||'')+'</span>';img.replaceWith(d)};
+   alt.replaceWith(img)}
+ };
+ if(schluessel in plakatCache){zeigen(plakatCache[schluessel]);return}
+ if(!(tmdbSchluessel||'').trim())return;
+ kachelWarteschlange.push(async()=>{
+  const treffer=await tmdbSuche(f.title,f.year||null).catch(()=>null);
+  const url=treffer&&treffer.poster?treffer.poster.replace('/w500','/w342'):null;
+  // Nur echte Antworten merken; bei Fehler (null ohne Treffer trotz
+  // Schluessel) ebenfalls, damit nicht bei jedem Scrollen neu gesucht
+  // wird. Neuer Schluessel leert den Zwischenspeicher (tmdbLokalSetzen).
+  plakatCache[schluessel]=url;plakatCacheSpeichern();zeigen(url);
+ });
+ kachelPumpe();
+}
+function kachelPumpe(){
+ while(kachelLaeuft<4&&kachelWarteschlange.length){
+  const arbeit=kachelWarteschlange.shift();kachelLaeuft++;
+  arbeit().catch(()=>{}).finally(()=>{kachelLaeuft--;kachelPumpe()});
+ }
+}
+function kachelnBeobachten(){
+ if(kachelObserver)kachelObserver.disconnect();
+ kachelWarteschlange=[];
+ kachelObserver=new IntersectionObserver(eintraege=>{
+  eintraege.forEach(e=>{if(e.isIntersecting){kachelObserver.unobserve(e.target);
+   kachelPlakatLaden(e.target)}});
+ },{rootMargin:'300px'});
+ document.querySelectorAll('[data-kachel]').forEach(el=>kachelObserver.observe(el));
+}
 function render(){
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  if(filterJahr&&years.length&&!years.map(String).includes(filterJahr))filterJahr='';
@@ -1541,6 +1608,18 @@ function render(){
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>kategorieWechseln(b.dataset.tab));
  const einzeilig=!ANZEIGE_FELDER.some(([k])=>anzeige[k]);
+ if(darstellung==='kachel'){
+  $('list').innerHTML=list.length?'<div class="kacheln">'+list.map(f=>
+   `<button class="kachel" data-kachel="${f.id}" title="${esc(f.title)}${f.year?' ('+f.year+')':''}" aria-label="${esc(f.title)}">
+     <span class="kachelLeer">${FILMPLAKAT_ICON}<span>${f.year||''}</span></span>
+     <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
+    </button>`).join('')+'</div>'
+   :'<div class="empty">Keine Filme hier.</div>';
+  document.querySelectorAll('[data-kachel]').forEach(b=>b.onclick=()=>
+   infoSeiteOeffnen(db.films.find(f=>f.id===b.dataset.kachel)));
+  kachelnBeobachten();
+  return;
+ }
  $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}>`+
   list.map(f=>`<tr>
    <td class="titel${!f.year?' fehlend':''}">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>
@@ -1970,6 +2049,10 @@ knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
 $('anzeigeBox').innerHTML=ANZEIGE_FELDER.map(([k,t])=>'<label><input type="checkbox" data-anzeige="'+k+'" '+(anzeige[k]?'checked':'')+' style="width:auto"> '+t+'</label>').join('');
 document.querySelectorAll('[data-anzeige]').forEach(c=>c.onchange=()=>{anzeige[c.dataset.anzeige]=c.checked;anzeigeSpeichern();render()});
+document.querySelectorAll('input[name="darstellung"]').forEach(r=>{
+ r.checked=r.value===darstellung;
+ r.onchange=()=>{if(r.checked){darstellung=r.value;
+  localStorage.setItem('filme-darstellung',darstellung);render()}}});
 // Statusmeldungen (ioMsg) sind nur fuer den laufenden Vorgang aktuell:
 // Beim Oeffnen und Schliessen der Einstellungen alte Meldungen loeschen,
 // damit z. B. "0 von 2 Filmen ergaenzt" nicht beim naechsten Besuch
@@ -2614,6 +2697,8 @@ async function dbxDateiLoeschen(path){
 const TMDB_DBX_PATH='/tmdb.json';
 const tmdbLokalSetzen=key=>{
  tmdbSchluessel=(key||'').trim();tmdbCache.clear();
+ Object.keys(plakatCache).forEach(k=>delete plakatCache[k]);plakatCacheSpeichern();
+ if(typeof render==='function')render();
  if(tmdbSchluessel)localStorage.setItem('filme-tmdb-schluessel',tmdbSchluessel);
  else localStorage.removeItem('filme-tmdb-schluessel');
 };
