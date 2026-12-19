@@ -147,10 +147,17 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
    seitlich scrollen (overflow-y:hidden, sonst wird sie rechnerisch
    auch ein senkrechter Scroller) und laesst senkrechtes Wischen an den
    Inhaltsbereich durch. */
-#importDlg[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
-#importBody:focus{outline:none}
-#importBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding-right:2px}
-#importDlg .bar{flex:none}
+/* Lange Popups zentral (Lex, 19.12.2026): Ueberschrift oben und
+   Buttons unten bleiben fix, nur der Mittelteil (.dialogMitte)
+   scrollt. Gilt fuer Einstellungen, Import-/Such-Ergebnis,
+   Duplikate, Auswahl, Filmplakat und Aendern-Dialog. Kurze
+   Dialoge (frageDlg, sucheDlg) bleiben unveraendert. */
+dialog.lang[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
+dialog.lang>.dialogKopf,dialog.lang>.dialogFuss{flex:none}
+dialog.lang .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding-right:2px}
+dialog.lang .dialogMitte:focus{outline:none}
+#dlg form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#dlg form>.dialogKopf,#dlg form>.dialogFuss{flex:none}
 .ergTabelle{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .ergAbschnitt>summary{touch-action:manipulation}
 /* Ergebnis-Tabelle im Handy-Hochformat auf Bildschirmbreite passen
@@ -223,12 +230,12 @@ summary{cursor:pointer;font-weight:600}
 <main>
 <div id="list"></div>
 </main>
-<dialog id="importDlg" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" style="margin-top:0">Import-Ergebnis</h2><div id="importBody"></div><div class="note" id="ergebnisSucheMsg" hidden style="margin-top:10px"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre online suchen</button><button id="ergebnisCancel" class="abbrechen" hidden>Suche abbrechen</button></div></dialog>
+<dialog id="importDlg" class="lang" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" class="dialogKopf" style="margin-top:0">Import-Ergebnis</h2><div id="importBody" class="dialogMitte"></div><div class="dialogFuss"><div class="note" id="ergebnisSucheMsg" hidden style="margin-top:10px"></div><div class="bar"><button id="importClose" class="primary">Schließen</button><button id="ergebnisSuche" hidden>🔎 Fehlende Jahre suchen</button><button id="ergebnisCancel" class="abbrechen" hidden>Suche abbrechen</button></div></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Online-Suche läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Suche abbrechen</button></div>
 
-<dialog id="dlg"><form id="form">
-<h2 id="dlgTitle" style="margin-top:0">Film</h2>
+<dialog id="dlg" class="lang"><form id="form">
+<h2 id="dlgTitle" class="dialogKopf" style="margin-top:0">Film</h2><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" required>
 <div class="bar"><button type="button" id="lookup">🔎 Jahr online suchen</button><span class="note" id="lookupMsg"></span></div>
 <div class="bar" id="lookupAlt"><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div>
@@ -236,13 +243,13 @@ summary{cursor:pointer;font-weight:600}
 <label>Kategorie</label>
 <select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
 <label class="aplusText" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fA" class="aplusBox"> A+</label>
-<div class="err" id="formErr"></div>
-<div class="bar"><button class="primary" type="submit">Speichern</button>
+<div class="err" id="formErr"></div></div>
+<div class="bar dialogFuss"><button class="primary" type="submit">Speichern</button>
 <button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button>
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings"><h2 style="margin-top:0">Einstellungen</h2>
+<dialog id="settings" class="lang"><h2 class="dialogKopf" style="margin-top:0">Einstellungen</h2><div class="dialogMitte" id="settingsBody">
 <details><summary>Anzeige</summary>
 <p class="note">Welche Felder und Funktionen in der Filmliste angezeigt werden. Filmtitel, Jahr und Ändern werden immer angezeigt.</p>
 <div class="anzeige" id="anzeigeBox"></div></details>
@@ -274,18 +281,18 @@ summary{cursor:pointer;font-weight:600}
 </div></details>
 <details><summary>Datensuche / Prüfungen</summary>
 <div class="ioBar">
-<button id="jahrBtn"><span class="ioIcon">🔎</span><span class="ioText">Fehlende Jahre online suchen</span></button>
+<button id="jahrBtn"><span class="ioIcon">🔎</span><span class="ioText">Fehlende Jahre suchen</span></button>
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Suche abbrechen</span></button>
-<button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate suchen/prüfen</span></button>
+<button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
-<div class="note" id="ioMsg" style="margin:4px 2px"></div>
-<div class="bar" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 09:45</span></div>
+<div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 09:52</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
-<dialog id="auswahlDlg" style="max-width:min(560px,94vw)"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p><div id="auswahlBody"></div><div class="bar" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
+<dialog id="auswahlDlg" class="lang" style="max-width:min(560px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
 <dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar" style="justify-content:center"><button id="sucheCancel" class="abbrechen">Abbrechen</button></div></dialog>
-<dialog id="posterDlg"><h3 id="posterTitle" style="margin-top:0"></h3><div id="posterBody"></div><div class="bar" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
+<dialog id="posterDlg" class="lang"><h3 id="posterTitle" class="dialogKopf" style="margin-top:0"></h3><div id="posterBody" class="dialogMitte"></div><div class="bar dialogFuss" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
 const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
@@ -420,7 +427,7 @@ const titelPasst=(a,b)=>titelGleich(a,b)||
 const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
 // Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
 // egal bei welcher Funktion (Import, Online-Suche, Hinzufuegen,
-// Bearbeiten, Datenuebernahme, Duplikate suchen/pruefen):
+// Bearbeiten, Datenuebernahme, Duplikate pruefen):
 // Sicher = gleicher Titel + gleiches Jahr.
 // Moeglich = gleicher Titel und (Jahr fehlt bei einem der beiden
 // oder die Jahre weichen um 1 ab) - falsche Daten wie American
@@ -1888,7 +1895,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   .map(f=>db.films.find(x=>x.id===f.id)||f);
  $('ergebnisSuche').hidden=!offen.length;
  $('ergebnisSuche').disabled=false;
- $('ergebnisSuche').textContent='🔎 Fehlende Jahre online suchen';
+ $('ergebnisSuche').textContent='🔎 Fehlende Jahre suchen';
  $('ergebnisCancel').hidden=true;$('ergebnisSucheMsg').hidden=true;
  $('importClose').disabled=sucheLaeuft;
  $('ergebnisSuche').onclick=async()=>{
@@ -1950,7 +1957,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   $('importDlg').close();openDlg(f)});
 }
 
-// Duplikate suchen/pruefen (Lex, 18.12.2026), Bereich "Datensuche /
+// Duplikate pruefen (Lex, 18.12.2026), Bereich "Datensuche /
 // Pruefungen": Kriterien wie bei den bisherigen Pruefungen im Programm -
 // gleicher Titel (zentrale Titel-Normalisierung titelGleich/ohneArtikel,
 // Zahlen im Titel zaehlen mit, also John Wick 1/2/3 sind verschieden)
@@ -2049,7 +2056,7 @@ function duplikatePopup(scroll){
  const abschnitt=(icon,t,gruppen,fn)=>gruppen.length
   ?'<details class="ergAbschnitt" open><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+gruppen.length+')</summary>'
    +gruppen.map(fn).join('')+'</details>':'';
- $('importDlgTitle').textContent='Duplikate suchen/prüfen';
+ $('importDlgTitle').textContent='Duplikate prüfen';
  $('importBody').innerHTML=(!doppelt.length&&!verdacht.length)
   ?'<p>Keine Duplikate gefunden.</p>'
   :'<p>'+doppelt.length+(doppelt.length===1?' sicheres Duplikat':' sichere Duplikate')
