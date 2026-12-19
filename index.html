@@ -128,10 +128,12 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
    Buttons unten bleiben fix, nur der Mittelteil (.dialogMitte)
    scrollt. Gilt fuer Einstellungen, Import-/Such-Ergebnis,
    Duplikate, Auswahl, Filmplakat und Aendern-Dialog. Kurze
-   Dialoge (frageDlg, sucheDlg) bleiben unveraendert. */
+   Dialoge (frageDlg, sucheDlg) bleiben unveraendert. Innenabstand
+   rundum, damit der Fokus-Rahmen von Eingabefeldern/Auswahlfeldern
+   am Rand des scrollenden Mittelteils nicht abgeschnitten wird. */
 dialog.lang[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
 dialog.lang>.dialogKopf,dialog.lang>.dialogFuss{flex:none}
-dialog.lang .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding-right:2px}
+dialog.lang .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding:3px 5px}
 dialog.lang .dialogMitte:focus{outline:none}
 #dlg form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #dlg form>.dialogKopf,#dlg form>.dialogFuss{flex:none}
@@ -258,7 +260,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 09:56</span></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 09:58</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
