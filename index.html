@@ -60,7 +60,7 @@ main{max-width:980px;margin:auto;padding:8px 12px 90px}
 #lookupAlt{align-items:stretch}
 #lookupAlt button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #lookupGoogle svg{display:block;flex:none}
-@media(max-width:400px){#lookupAlt{gap:5px}#lookupAlt button{padding:8px 7px;font-size:.92em}}
+@media(max-width:520px){#lookupAlt{gap:5px}#lookupAlt button{padding:8px 6px;font-size:.92em}#lookupAlt .dialogLogoBtn{padding:2px}.dialogLogoBtn .infoImdbLogo{font-size:16px;padding:4px 6px}.dialogLogoBtn .infoJwLogo svg{width:26px;height:19px}.dialogLogoBtn .infoJwLogo span{font-size:9px}}
 input,select{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font-size:15px}
 /* Autofill/Vorschlaege am Handy nicht weiss, sondern im App-Design dunkel */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--card) inset;box-shadow:0 0 0 1000px var(--card) inset;-webkit-text-fill-color:var(--text);caret-color:var(--text);transition:background-color 9999s ease-in-out 0s}
@@ -83,7 +83,7 @@ button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;f
 button:disabled{opacity:.45;cursor:not-allowed}
 input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 /* Waehrend der Filmpruefung sind Listen-Aktionen (Bearbeiten, Verschieben,
-   Info, Filmplakat, Trailer, Teilen) nicht bedienbar; Abbrechen bleibt in der
+   Filmplakat, Trailer, Teilen) nicht bedienbar; Abbrechen bleibt in der
    Such-Leiste erreichbar (Lex, 19.12.2026). */
 html.sucheLaeuft #list button{pointer-events:none;opacity:.45}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -99,8 +99,13 @@ td.aktion{text-align:right}
 .move.wunsch{background:var(--verlauf-rot)}.move.verfuegbar{background:var(--verlauf-gelb);color:#422006}.move.gesehen{background:var(--verlauf-gruen)}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
-.infoBtn{background:transparent;border-color:transparent;box-shadow:none}
-.infoBtn svg{width:24px;height:24px;display:block;margin:auto}
+td.titel[data-info],td.jahr[data-info]{cursor:pointer}
+.ergebnis td[data-info]{cursor:pointer}
+.dialogLogoBtn{background:transparent;border-color:transparent;box-shadow:none;padding:2px 4px;display:inline-flex;align-items:center}
+.dialogLogoBtn .infoImdbLogo{font-size:19px}
+.dialogLogoBtn .infoJwLogo{padding:4px 7px 3px;border-radius:10px}
+.dialogLogoBtn .infoJwLogo svg{width:30px;height:22px}
+.dialogLogoBtn .infoJwLogo span{font-size:10px}
 /* Trailer-Knopf (Lex, 19.12.2026): rot mit weissem Play-Zeichen,
    zwischen Filmplakat und Teilen, Farbverlauf wie alle Buttons. */
 .trailerBtn{background:var(--verlauf-rot);border-color:#b91c1c;color:#fff}
@@ -110,7 +115,7 @@ td.aktion{text-align:right}
 .ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:12%}
 .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:18%}
 .ergebnis td:first-child{white-space:normal;overflow-wrap:anywhere}
-/* Alle Zeilenelemente mittig auf gleicher Hoehe (Jahr/Info/
+/* Alle Zeilenelemente mittig auf gleicher Hoehe (Jahr/
    Aendern), Info-Button nicht tiefer (Lex, 18.12.2026) */
 .ergebnis td{vertical-align:middle}
 .ergebnis td:last-child button{vertical-align:middle}
@@ -186,7 +191,7 @@ dialog.lang .dialogMitte:focus{outline:none}
 .ergAbschnitt>summary{touch-action:manipulation}
 /* Ergebnis-Tabelle im Handy-Hochformat auf Bildschirmbreite passen
    (Lex, 18.12.2026): Filmtitel flexibel schmaler mit Umbruch, Jahr
-   vollstaendig sichtbar, Info/Aendern ohne seitliches
+   vollstaendig sichtbar, Aendern ohne seitliches
    Scrollen, Ueberschriften vollstaendig. */
 @media (max-width:640px) and (orientation:portrait){
  .ergebnis{min-width:0}
@@ -196,7 +201,6 @@ dialog.lang .dialogMitte:focus{outline:none}
  .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:24%;white-space:nowrap;text-align:right}
  .ergebnis .icon{width:28px;height:28px}
  .ergebnis td:last-child button{padding:4px 5px}
- .ergebnis .infoBtn svg{width:22px;height:22px}
 }
 form label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
 form input,form select{width:100%}
@@ -255,18 +259,18 @@ summary{cursor:pointer;font-weight:600}
    ueberlappend, schwarze Wert-Bloecke, dunkelgruen-graue Rubrikbalken. */
 #infoSeite{position:fixed;inset:0;z-index:25;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5}
 .infoInnen{max-width:980px;margin:auto;background:#202124;min-height:100%}
-.infoKopfBild{position:relative;height:min(62vw,460px);min-height:230px;background:#111 center/cover no-repeat}
+.infoKopfBild{position:relative;height:min(70vw,540px);min-height:260px;background:#111 center/cover no-repeat}
 .infoKopfBild::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .infoNav{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;padding:14px 16px}
 .infoNav button{background:transparent;border:0;box-shadow:none;color:#fff;width:48px;height:48px;padding:6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
 .infoNav svg{width:34px;height:34px;fill:currentColor;display:block}
-.infoOberteil{position:relative;display:flex;gap:16px;padding:0 14px 14px;background:linear-gradient(#050505 0 58px,#17181a 58px)}
-.infoPlakatWrap{position:relative;align-self:flex-start;flex:0 0 34%;max-width:320px;margin-top:-126px;z-index:2}
+.infoOberteil{position:relative;display:flex;gap:14px;padding:0 12px 12px;background:linear-gradient(#050505 0 74px,#17181a 74px)}
+.infoPlakatWrap{position:relative;align-self:flex-start;flex:0 0 34%;max-width:340px;margin-top:-150px;z-index:2}
 .infoPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border:2px solid #000;background:#333}
 .infoPlakatLeer{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;background:#333;color:#bbb;border:2px solid #000;text-align:center;padding:12px}
 .infoYoutube{display:block;position:absolute;right:8px;bottom:10px;width:31%;min-width:64px;aspect-ratio:1.45;border:0;border-radius:16%;background:linear-gradient(180deg,#ff3b30,#d90000);box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
 .infoYoutube svg{width:45%;height:70%;fill:#fff;display:block;margin:auto}
-.infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding-top:66px}
+.infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;padding-top:86px}
 .infoImdb{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
 .infoJw{flex:none;text-align:center;min-width:70px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;color:#f5c518}
 .infoJwLogo{display:flex;flex-direction:column;align-items:center;gap:2px;background:#0b0e14;border-radius:14px;padding:7px 8px 5px;box-shadow:var(--knopf-glanz)}
@@ -278,22 +282,22 @@ summary{cursor:pointer;font-weight:600}
 .infoKat{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-left:auto}
 .infoKat button{width:52px;height:52px;padding:0;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
 .infoKat button svg{width:28px;height:28px;fill:currentColor}
-.infoTitel{background:#08090a;margin:8px 10px 0;padding:20px 22px;font-size:clamp(27px,5vw,42px);font-weight:800;font-style:italic}
-.infoRubrik{margin:14px 10px 0}
+.infoTitel{background:#08090a;margin:6px 8px 0;padding:18px 20px;font-size:clamp(27px,5vw,42px);font-weight:800;font-style:italic}
+.infoRubrik{margin:12px 8px 0}
 .infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(19px,3.4vw,28px);padding:9px 16px}
 .infoWert{background:#0b0c0d;padding:16px 22px;font-size:clamp(19px,3.4vw,28px);line-height:1.45;white-space:pre-line}
-.infoDoppel{display:grid;grid-template-columns:1.25fr .75fr;gap:0;margin:14px 10px 0}
+.infoDoppel{display:grid;grid-template-columns:1.25fr .75fr;gap:0;margin:12px 8px 0}
 .infoDoppel .infoWert{display:flex;align-items:center;min-height:64px}
 .infoDoppel>div:last-child h3,.infoDoppel>div:last-child .infoWert{justify-content:flex-end;text-align:right}
 .infoDarsteller{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;padding:14px 4px 8px;background:#202124;scrollbar-width:thin}
-.infoPerson{flex:0 0 31%;max-width:270px;min-width:150px}
+.infoPerson{flex:0 0 31%;max-width:270px;min-width:120px}
 .infoPersonBild{position:relative;aspect-ratio:.82;background:#333;overflow:hidden}
 .infoPersonBild img{width:100%;height:100%;object-fit:cover;display:block}
 .infoPersonLeer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:54px;color:#aaa;background:#333}
 .infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(18px,3vw,27px);padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoRolle{text-align:center;font-size:clamp(18px,3vw,26px);padding:12px 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoLaden{padding:28px 22px;font-size:20px;color:#ddd}
-@media(max-width:640px){.infoKopfBild{height:62vw;min-height:215px}.infoOberteil{gap:10px;padding:0 10px 12px;background:linear-gradient(#050505 0 50px,#17181a 50px)}.infoPlakatWrap{margin-top:-104px;flex-basis:33%}.infoAktionen{padding-top:56px;gap:4px;flex-wrap:nowrap}.infoImdb{min-width:50px}.infoJw{min-width:50px}.infoJwLogo{padding:5px 6px 4px;border-radius:11px}.infoJwLogo svg{width:28px;height:21px}.infoJwLogo span{font-size:9.5px}.infoImdbLogo{font-size:17px;padding:4px 7px}.infoImdbWert{font-size:20px;margin-top:8px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:30px;height:30px}.infoTitel{margin-inline:6px;padding:16px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:43%}.infoRubrik>h3,.infoDoppel h3{font-size:16px;padding:8px 12px}.infoWert{font-size:18px}}
+@media(max-width:640px){.infoKopfBild{height:70vw;min-height:250px}.infoOberteil{gap:8px;padding:0 8px 10px;background:linear-gradient(#050505 0 48px,#17181a 48px)}.infoPlakatWrap{margin-top:-132px;flex-basis:34%}.infoAktionen{padding-top:56px;gap:4px;flex-wrap:nowrap}.infoImdb{min-width:52px}.infoJw{min-width:52px}.infoJwLogo{padding:5px 6px 4px;border-radius:11px}.infoJwLogo svg{width:28px;height:21px}.infoJwLogo span{font-size:9.5px}.infoImdbLogo{font-size:18px;padding:4px 7px}.infoImdbWert{font-size:21px;margin-top:9px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:32px;height:32px}.infoTitel{margin-inline:6px;padding:15px 16px;font-size:29px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:17px;padding:7px 9px}.infoRolle{font-size:17px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:16px;padding:8px 12px}.infoWert{font-size:18px}}
 </style>
 </head>
 <body>
@@ -317,7 +321,7 @@ summary{cursor:pointer;font-weight:600}
 <dialog id="dlg" class="lang"><form id="form">
 <h2 id="dlgTitle" class="dialogKopf" style="margin-top:0">Film</h2><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" required>
-<div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupDetailSearch">🔎</button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div>
+<div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupImdb" class="dialogLogoBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button><button type="button" id="lookupJw" class="dialogLogoBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div>
 <div><label>Jahr</label><input id="fYearIn" type="number" min="1900" max="2100"></div>
 <label>Kategorie</label>
 <select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
@@ -337,7 +341,7 @@ summary{cursor:pointer;font-weight:600}
 <div class="anzeige" id="anzeigeBox"></div></details>
 <details><summary>Funktionen</summary>
 <details><summary style="font-size:.92em;font-weight:600">Informationen</summary>
-<p class="note">Welche App/Website wird für Teilen und die Suche im Bearbeiten-Dialog verwendet? Info öffnet die Detailseite in der App.</p>
+<p class="note">Welche App/Website wird für Teilen verwendet? Die Detailseite öffnet sich in der App über Filmtitel oder Jahr.</p>
 <select id="detailApp" style="width:100%">
 <option value="justwatch">JustWatch</option>
 <option value="imdb">IMDb</option>
@@ -367,7 +371,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:19</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:33</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -405,7 +409,7 @@ const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
 // Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
 // Aendern-Button, die immer erscheinen.
 const TEILEN_LABEL='Teilen';
-const ANZEIGE_FELDER=[['detail','Info'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['trailer','Trailer'],['teilen',TEILEN_LABEL]];
+const ANZEIGE_FELDER=[['pfeile','Kategorie-Pfeile'],['trailer','Trailer'],['poster','Filmplakat'],['teilen',TEILEN_LABEL]];
 const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
  try{const alt=JSON.parse(localStorage.getItem('filme-anzeige'))||{};
   ANZEIGE_FELDER.forEach(([k])=>{if(k in alt)d[k]=!!alt[k]})}catch(e){} return d})();
@@ -461,8 +465,6 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const abweichungHtml=(gefunden,wort,angegeben,rest)=>'Filmprüfung: Gefundenes Jahr <strong>'+esc(gefunden)+'</strong> weicht vom '+wort+' Jahr '+esc(angegeben)+' ab'+rest;
 // Info-Zeichen zentral (testweise statt +): blauer Kreis, weisses i,
 // transparenter Hintergrund, gleiche Groesse an allen Stellen.
-const INFO_LABEL='Info',INFO_TOOLTIP='Detailinformationen';
-const INFO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0284c7"/><circle cx="12" cy="7.2" r="1.9" fill="#fff"/><path d="M10.2 10.2h3.6v8.3h-3.6zM8.8 18.5h6.4v1.7H8.8z" fill="#fff"/></svg>';
 // Filmplakat-Zeichen zentral (Lex, 18.12.2026): Bild-Symbol
 // (Rechteck mit Sonne und Berg) statt Filmrolle, ueberall gleich.
 const FILMPLAKAT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4 17.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5.5"/></svg>';
@@ -958,13 +960,7 @@ function auswahl(kandidaten){
    const row=document.createElement('div');row.className='bar';row.style.justifyContent='space-between';
    const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
-   const det=document.createElement('button');det.className='icon infoBtn';det.innerHTML=INFO_ICON;det.title=INFO_TOOLTIP;det.setAttribute('aria-label',INFO_LABEL);
-   // Dieselbe zentrale Detail-Funktion wie Liste/Import-Ergebnis:
-   // respektiert die Detailanzeige-Einstellung und oeffnet das Fenster
-   // sofort beim Tippen (erst nach der Filmpruefung wuerde der
-   // Popup-Blocker das Oeffnen oft verhindern).
-   det.onclick=()=>detail({title:k.title,year:k.year});
-   row.append(btn,det);body.append(row);
+   row.append(btn);body.append(row);
   });
   $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
   $('auswahlDlg').oncancel=()=>antw(null);
@@ -1178,10 +1174,10 @@ async function lookupFilmLaden(f){
  if(ungeprueft)return{url:'https://www.justwatch.com/at/Film/'+ungeprueft,poster:null,found:true};
  return{url:suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||'')),poster:null,found:false};
 }
-// Zentrale Ladeanzeige fuer Info und Teilen: sofort sichtbar, damit
+// Zentrale Ladeanzeige fuer Teilen: sofort sichtbar, damit
 // die Suche nicht wie "nichts passiert/kaputt" wirkt (Lex). Abbrechen
 // meldet der Rueckgabewert; lookupFilm nutzt denselben Cache wie
-// Info, ein zweiter Aufruf desselben Films ist sofort da.
+// ein zweiter Aufruf desselben Films ist sofort da.
 function sucheAnzeige(f){
  $('sucheTitel').textContent=f.title+(f.year?' ('+f.year+')':'');
  $('sucheStatus').textContent='Film wird gesucht …';
@@ -1192,9 +1188,9 @@ function sucheAnzeige(f){
 // Zentral kopieren mit Rueckmeldung im App-Design.
 async function kopiereText(text,info){
  const url=linkSicher(info.url);
- try{await navigator.clipboard.writeText(text+' '+url);
-  await meldung('Text und Link kopiert:\n'+text+'\n'+url)}
- catch(e){await meldung('Kopieren nicht möglich. Text und Link:\n'+text+' '+url)}}
+ try{await navigator.clipboard.writeText(url);
+  await meldung('Link kopiert:\n'+url)}
+ catch(e){await meldung('Kopieren nicht möglich. Link:\n'+url)}}
 async function shareFilm(f){
  const anzeige=sucheAnzeige(f);
  const info=await lookupFilm(f);
@@ -1206,7 +1202,7 @@ async function shareFilm(f){
  const text=f.title+' ('+(f.year||'')+')';
  const url=linkSicher(info.url);
  if(navigator.share){
-  try{await navigator.share({title:text,text,url});return}
+  try{await navigator.share({title:text,url});return}
   catch(e){if(e.name==='AbortError')return;
    // Lange Suche: Nutzer-Aktivierung fuer den Teilen-Dialog ist
    // abgelaufen (NotAllowedError). Statt Kopieren-Popup mit
@@ -1214,7 +1210,7 @@ async function shareFilm(f){
    const wahl=await frage('Film gefunden:\n'+text+'\n'+url,true,'Teilen','Kopieren');
    if(wahl==='extra'){await kopiereText(text,info);return}
    if(wahl){
-    try{await navigator.share({title:text,text,url});return}
+    try{await navigator.share({title:text,url});return}
     catch(e2){if(e2.name==='AbortError')return}}
    else return}}
  const wahl=await frage('Film gefunden:\n'+text+'\n'+url,true,'Kopieren');
@@ -1361,13 +1357,19 @@ document.addEventListener('touchend',e=>{
 async function imdbWertungHolen(imdbId){
  if(!imdbId)return null;
  const zahl=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0&&n<=10?n.toFixed(1).replace('.',','):null};
- // 1) IMDb-Daten ueber api.imdbapi.dev (echte IMDb-Wertung, direkt).
+ // 1) Agregarr (echte IMDb-Wertung, CORS offen, live geprueft
+ // 19.12.2026: tt1190080 -> 5.9). api.imdbapi.dev war nicht
+ // erreichbar, deshalb nur noch Rueckfall.
+ try{const r=await fetchMitFrist('https://api.agregarr.org/api/ratings?id='+encodeURIComponent(imdbId),{},7000);
+  if(r.ok){const j=await r.json();const e=Array.isArray(j)?j.find(x=>x&&x.imdbId===imdbId)||j[0]:j;
+   const w=zahl(e&&e.rating);if(w)return w}}catch(e){}
+ // 2) IMDb-Daten ueber api.imdbapi.dev (echte IMDb-Wertung, direkt).
  try{const r=await fetchMitFrist('https://api.imdbapi.dev/titles/'+imdbId,{},7000);
   if(r.ok){const j=await r.json();const w=zahl(j&&j.rating&&j.rating.aggregateRating);if(w)return w}}catch(e){}
- // 2) Dieselbe Quelle ueber den Proxy (falls direkte Abfrage blockiert).
+ // 3) Dieselbe Quelle ueber den Proxy (falls direkte Abfrage blockiert).
  try{const r=await proxyFetch('https://proxy.cors.dev/https://api.imdbapi.dev/titles/'+imdbId);
   if(r.ok){const j=await r.json();const w=zahl(j&&j.rating&&j.rating.aggregateRating);if(w)return w}}catch(e){}
- // 3) IMDb-Seite selbst ueber den Proxy auslesen.
+ // 4) IMDb-Seite selbst ueber den Proxy auslesen.
  try{
   const r=await Promise.race([proxyFetch('https://proxy.cors.dev/https://www.imdb.com/title/'+imdbId+'/'),
    new Promise((_,rej)=>setTimeout(()=>rej(new Error('frist')),7000))]);
@@ -1648,13 +1650,12 @@ function render(){
  }
  $('list').innerHTML=list.length?`<table${einzeilig?' class="einzeilig"':''}>`+
   list.map(f=>`<tr>
-   <td class="titel${!f.year?' fehlend':''}">${esc(f.title)}</td><td class="jahr">${f.year||'–'}</td>
+   <td class="titel${!f.year?' fehlend':''}" data-info="${f.id}" title="Detailinformationen">${esc(f.title)}</td><td class="jahr" data-info="${f.id}" title="Detailinformationen">${f.year||'–'}</td>
    <td class="aktion">
-    ${anzeige.detail?`<button class="icon infoBtn" data-detail="${f.id}" title="${INFO_TOOLTIP}" aria-label="${INFO_LABEL}">${INFO_ICON}</button>`:''}
     ${anzeige.pfeile?Object.keys(KAT).filter(k=>k!==f.status).map(k=>
      `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' '):''}
-    ${anzeige.poster?`<button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat">${FILMPLAKAT_ICON}</button>`:''}
     ${anzeige.trailer?`<button class="icon trailerBtn" data-trailer="${f.id}" title="Trailer" aria-label="Trailer">${TRAILER_ICON}</button>`:''}
+    ${anzeige.poster?`<button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat">${FILMPLAKAT_ICON}</button>`:''}
     ${anzeige.teilen?`<button class="icon" data-share="${f.id}" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>`:''}
     <button class="icon" data-edit="${f.id}" title="Bearbeiten" aria-label="Bearbeiten">✎</button>
    </td></tr>`).join('')+'</table>'
@@ -1665,7 +1666,7 @@ function render(){
  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareFilm(db.films.find(f=>f.id===b.dataset.share)));
  document.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>showPoster(db.films.find(f=>f.id===b.dataset.poster)));
  document.querySelectorAll('[data-trailer]').forEach(b=>b.onclick=()=>showTrailer(db.films.find(f=>f.id===b.dataset.trailer)));
- document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>infoSeiteOeffnen(db.films.find(f=>f.id===b.dataset.detail)));
+ document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>infoSeiteOeffnen(db.films.find(f=>f.id===b.dataset.info)));
 }
 $('q').addEventListener('input',render);
 $('sortBtn').onclick=()=>leisteZeigen('sort');
@@ -1676,10 +1677,8 @@ document.addEventListener('click',e=>{
  if(offeneLeiste&&!e.target.closest('.kopfLeiste,#sortBtn,#filterBtn'))leisteSchliessen()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()});
 
-const lookupAltText=()=>{$('lookupDetailSearch').textContent='🔎 '+(db.detailApp==='imdb'?'IMDb':'JustWatch')};
 let moeglichBestaetigt=null;
 function openDlg(f){moeglichBestaetigt=null;
- lookupAltText();
  dialogOnlineFund=null;ergebnisOnlineGeprueft=null;
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
  $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
@@ -2055,19 +2054,42 @@ $('lookup').onclick=async()=>{
     :p.grund==='auswahl'?'Auswahl abgebrochen – keine Änderung.'
     :p.grund==='mehrdeutig'?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut prüfen, oder selbst suchen:'
     :'Film nicht gefunden – bitte Titel und Jahr prüfen oder selbst suchen:';
-   lookupAltText();return}
+   return}
   $('fYearIn').value=p.year;
   dialogOnlineFund={title:t,year:p.year};
   $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+p.year+') – bitte prüfen.';
-  lookupAltText();
- }catch(e){$('lookupMsg').textContent=fehlerText(e,'Filmprüfung fehlgeschlagen.')}
+  }catch(e){$('lookupMsg').textContent=fehlerText(e,'Filmprüfung fehlgeschlagen.')}
 };
 // Derselbe zentrale Weg wie der + Button in der Liste: direkt zum Film,
 // wenn er eindeutig gefunden wird, sonst zur Suche des eingestellten
 // Dienstes. Vorher ging es immer nur auf die Ergebnisseite.
-$('lookupDetailSearch').onclick=()=>{const t=dialogTitel();if(!t)return;
+// IMDb-/JustWatch-Bilder im Dialog wie auf der Info-Seite: Klick
+// oeffnet die Filmseite, sonst die Suche mit Titel+Jahr.
+async function dialogDetailOeffnen(app){
+ const t=dialogTitel();if(!t)return;
  const y=parseInt($('fYearIn').value)||null;
- detail({title:t,year:y})};
+ const ziel=window.open('about:blank','_blank');
+ const suche=app==='imdb'?suchLink('https://www.imdb.com/find/?q=',t+' '+(y||''))
+  :suchLink('https://www.justwatch.com/at/Suche?q=',t+' '+(y||''));
+ let url=suche;
+ try{
+  if(app==='justwatch'){
+   const slugs=await justwatchSlugs(t,null,y,true);
+   const cand=await jwKandidaten(slugs,t,null,y);
+   if(cand.length)url='https://www.justwatch.com/at/Film/'+cand[0].slug;
+  }else if((tmdbSchluessel||'').trim()){
+   const tr=await tmdbSuche(t,y);
+   if(tr&&tr.found&&tr.tmdbId){
+    const a=tmdbAnfrage('/movie/'+tr.tmdbId,tmdbSchluessel.trim(),{append_to_response:'external_ids'});
+    const r=await fetchMitFrist(a.url,a.opts,8000);
+    if(r.ok){const d=await r.json();const id=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id);
+     if(id)url='https://www.imdb.com/title/'+id+'/'}}
+  }
+ }catch(e){}
+ if(ziel)ziel.location=url;else window.open(url,'_blank','noopener');
+}
+$('lookupImdb').onclick=()=>dialogDetailOeffnen('imdb');
+$('lookupJw').onclick=()=>dialogDetailOeffnen('justwatch');
 $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
  const y=$('fYearIn').value.trim();
  window.open(suchLink('https://www.google.com/search?q=',t+' '+y),'_blank','noopener')};
@@ -2103,7 +2125,7 @@ $('settingsClose').onclick=()=>{ioMsgLoeschen();$('settings').close()};
 // weiter und bleibt ueber die Such-Leiste unten in der Filmliste
 // abbrechbar, das Ergebnis kommt am Ende.
 $('settings').addEventListener('close',ioMsgLoeschen);
-$('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save();lookupAltText()};
+$('detailApp').onchange=()=>{db.detailApp=gueltigeDetailApp($('detailApp').value,db.detailApp);save()};
 $('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
 
 function download(name,content,type){const a=document.createElement('a');
@@ -2353,7 +2375,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const loeschBtn=!inDb&&st&&st!=='gruen'
    ?'<button data-imp-loeschen="'+f.id+'" title="Nicht speichern">Löschen</button>':'';
   const aktionen=(jahrBtn||loeschBtn)?'<div style="margin-top:6px">'+jahrBtn+loeschBtn+'</div>':'';
-  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td>'+(f.year||'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td data-imp-info="'+f.id+'" title="Detailinformationen">'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td data-imp-info="'+f.id+'" title="Detailinformationen">'+(f.year||'–')+'</td><td><button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
@@ -2368,7 +2390,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  document.querySelectorAll('[data-erg]').forEach(d=>d.ontoggle=()=>{ergebnisOffen[d.dataset.erg]=d.open});
  zeigeDialog('importDlg');suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
- document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.impDetail)||neu.find(f=>String(f.id)===b.dataset.impDetail)));
+ document.querySelectorAll('[data-imp-info]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;infoSeiteOeffnen(db.films.find(f=>String(f.id)===b.dataset.impInfo)||neu.find(f=>String(f.id)===b.dataset.impInfo))});
  const kopfAktualisieren=(infoMap,highlight)=>{
   if(importKopf){
    importKopf.added=neu.filter(x=>status.get(x.id)==='gruen').length;
@@ -2470,16 +2492,16 @@ function duplikateFinden(){
  return{doppelt:doppelt.sort(sortG),verdacht:verdacht.sort(sortG)};
 }
 // Praesentation aehnlich dem Import-Ergebnis-Popup (gleiches Dialog-
-// Fenster, gleiche Tabelle, Info/Aendern je Zeile), zusaetzlich
+// Fenster, gleiche Tabelle, Aendern je Zeile), zusaetzlich
 // Kategorie unter dem Titel und Loeschen je Eintrag,
 // jeweils mit Rueckfrage im App-Design. Hintergrund-Scroll-Sperre
 // gilt zentral fuer jeden Dialog (dialogScrollSperre).
 function duplikatePopup(scroll){
  const{doppelt,verdacht}=duplikateFinden();
- const zeile=(f,aktionen)=>'<tr'+(aktionen?' class="mitAktionen"':'')+'><td>'+esc(f.title)
+ const zeile=(f,aktionen)=>'<tr'+(aktionen?' class="mitAktionen"':'')+'><td data-dup-info="'+f.id+'" title="Detailinformationen">'+esc(f.title)
   +'<div class="note">'+KAT[f.status]+'</div>'
-  +'</td><td>'+(f.year||'–')
-  +'</td><td><button class="icon infoBtn" data-dup-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-dup-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+  +'</td><td data-dup-info="'+f.id+'" title="Detailinformationen">'+(f.year||'–')
+  +'</td><td><button data-dup-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
   +(aktionen?'<tr class="aktionZeile"><td colspan="3"><div class="ergAktionen">'+aktionen+'</div></td></tr>':'');
  const tabelle=zeilen=>'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
  const loeschBtn=f=>'<button type="button" data-dup-del="'+f.id+'" style="color:#f87171;font-size:14px;padding:6px 8px">Löschen</button>';
@@ -2505,7 +2527,7 @@ function duplikatePopup(scroll){
    +abschnitt('🟡','Mögliche Duplikate',verdacht,gruppeVerdacht);
  zeigeDialog('importDlg');suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
- document.querySelectorAll('[data-dup-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.dupDetail)));
+ document.querySelectorAll('[data-dup-info]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;infoSeiteOeffnen(db.films.find(f=>String(f.id)===b.dataset.dupInfo))});
  document.querySelectorAll('[data-dup-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.dupEdit);
   if(!f)return;duplikatRueckkehr={scroll:$('importBody').scrollTop};
   $('importDlg').close();openDlg(f)});
@@ -2692,7 +2714,7 @@ function mergeRemote(remote){
  const map=new Map(filmeSaeubern(remote.films).map(f=>[key(f),f]));
  db.films.forEach(f=>{if(!map.has(key(f)))map.set(key(f),f)});
  db={films:[...map.values()],detailApp:gueltigeDetailApp(remote.detailApp,db.detailApp),updatedAt:Date.now()};
- idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
+ idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;
 }
 async function dbxSyncNow(){
  const remote=await dbxDownload();
@@ -2701,7 +2723,7 @@ async function dbxSyncNow(){
  dbxRev=remote.rev;
  if((remote.data.updatedAt||0)>=(db.updatedAt||0)){
   db={films:filmeSaeubern(remote.data.films),detailApp:gueltigeDetailApp(remote.data.detailApp,db.detailApp),updatedAt:remote.data.updatedAt||0};
-  idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;lookupAltText();
+  idsNormalisieren();saveLocal();render();$('detailApp').value=db.detailApp;
   dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
 }
