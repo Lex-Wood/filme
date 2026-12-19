@@ -83,7 +83,7 @@ button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;f
 button:disabled{opacity:.45;cursor:not-allowed}
 input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 /* Waehrend der Filmpruefung sind Listen-Aktionen (Bearbeiten, Verschieben,
-   Info, Filmplakat, Teilen) nicht bedienbar; Abbrechen bleibt in der
+   Info, Filmplakat, Trailer, Teilen) nicht bedienbar; Abbrechen bleibt in der
    Such-Leiste erreichbar (Lex, 19.12.2026). */
 html.sucheLaeuft #list button{pointer-events:none;opacity:.45}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -101,6 +101,10 @@ td.aktion{text-align:right}
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
 .infoBtn{background:transparent;border-color:transparent;box-shadow:none}
 .infoBtn svg{width:24px;height:24px;display:block;margin:auto}
+/* Trailer-Knopf (Lex, 19.12.2026): rot mit weissem Play-Zeichen,
+   zwischen Filmplakat und Teilen, Farbverlauf wie alle Buttons. */
+.trailerBtn{background:var(--verlauf-rot);border-color:#b91c1c;color:#fff}
+.trailerBtn svg{width:18px;height:18px;display:block;margin:auto;fill:#fff}
 .ergebnis{width:100%;min-width:600px;table-layout:fixed}
 .ergebnis th:nth-child(1),.ergebnis td:nth-child(1){width:70%}
 .ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:12%}
@@ -299,7 +303,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 19:24</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 19:42</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -337,7 +341,7 @@ const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
 // Abwaehlbar sind alle Felder/Funktionen ausser Filmtitel, Jahr und
 // Aendern-Button, die immer erscheinen.
 const TEILEN_LABEL='Teilen';
-const ANZEIGE_FELDER=[['detail','Info'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['teilen',TEILEN_LABEL]];
+const ANZEIGE_FELDER=[['detail','Info'],['pfeile','Kategorie-Pfeile'],['poster','Filmplakat'],['trailer','Trailer'],['teilen',TEILEN_LABEL]];
 const anzeige=(()=>{const d=Object.fromEntries(ANZEIGE_FELDER.map(([k])=>[k,true]));
  try{const alt=JSON.parse(localStorage.getItem('filme-anzeige'))||{};
   ANZEIGE_FELDER.forEach(([k])=>{if(k in alt)d[k]=!!alt[k]})}catch(e){} return d})();
@@ -394,6 +398,9 @@ const INFO_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 // Filmplakat-Zeichen zentral (Lex, 18.12.2026): Bild-Symbol
 // (Rechteck mit Sonne und Berg) statt Filmrolle, ueberall gleich.
 const FILMPLAKAT_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4 17.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5.5"/></svg>';
+// Trailer-Zeichen zentral (Lex, 19.12.2026): weisses Play-Dreieck
+// auf rotem Knopf, in der Filmzeile zwischen Filmplakat und Teilen.
+const TRAILER_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 // Titelvergleich zentral ohne Gross-/Kleinschreibung, Satzzeichen und
 // Umlaut-Schreibweise (normTitle), damit z. B. "Kevin - Allein zu Haus"
@@ -1145,6 +1152,41 @@ async function shareFilm(f){
  const wahl=await frage('Film gefunden:\n'+text+'\n'+url,true,'Kopieren');
  if(wahl)await kopiereText(text,info);
 }
+
+// Trailer (Lex, 19.12.2026): Mit dem eigenen TMDB-Schluessel frisch
+// suchen (Suche + Videos), nichts davon speichern. Auswahl zentral:
+// nur echte Trailer auf YouTube, Deutsch vor Englisch, offiziell vor
+// inoffiziell, neuere zuerst. Ohne Schluessel oder ohne Trailer eine
+// kurze Meldung im App-Design statt eines toten Links.
+function trailerAuswahl(videos){
+ const rang=v=>v&&v.iso_639_1==='de'?0:v&&v.iso_639_1==='en'?1:2;
+ const liste=(videos||[]).filter(v=>v&&v.site==='YouTube'&&v.type==='Trailer'&&v.key);
+ liste.sort((a,b)=>rang(a)-rang(b)||((b.official?1:0)-(a.official?1:0))||
+  String(b.published_at||'').localeCompare(String(a.published_at||'')));
+ return liste[0]||null}
+async function showTrailer(f){
+ if(!f)return;
+ const key=(tmdbSchluessel||'').trim();
+ if(!key){await meldung('Kein Trailer gefunden.\nBitte zuerst in den Einstellungen einen TMDB-Schlüssel eintragen.');return}
+ const anzeige=sucheAnzeige(f);
+ let url=null;
+ try{
+  const treffer=await tmdbSuche(f.title,f.year||null);
+  // Nur derselbe Film: eindeutig gefunden und Jahr passend (+-1 wie
+  // ueberall, Premiere/Kinostart). Mehrdeutig oder weit daneben ist
+  // ein anderer gleichnamiger Film, dafuer keinen Trailer oeffnen.
+  if(treffer&&treffer.found&&treffer.tmdbId&&jahrPasst(treffer.year,f.year)){
+   const a=tmdbAnfrage('/movie/'+treffer.tmdbId+'/videos',key,
+    {language:'de-DE',include_video_language:'de,en'});
+   const r=await fetchMitFrist(a.url,a.opts,8000);
+   if(r.ok){const j=await r.json();const v=trailerAuswahl(j.results);
+    if(v)url='https://www.youtube.com/watch?v='+encodeURIComponent(v.key)}}
+ }catch(e){url=null}
+ if(!anzeige.fertig())return;
+ if(!url){await meldung('Kein Trailer gefunden.');return}
+ const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';
+ document.body.appendChild(a);a.click();a.remove();
+}
 async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
@@ -1319,6 +1361,7 @@ function render(){
     ${anzeige.pfeile?Object.keys(KAT).filter(k=>k!==f.status).map(k=>
      `<button class="icon move ${k}" data-move="${f.id}|${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>'}</button>`).join(' '):''}
     ${anzeige.poster?`<button class="icon" data-poster="${f.id}" title="Filmplakat" aria-label="Filmplakat">${FILMPLAKAT_ICON}</button>`:''}
+    ${anzeige.trailer?`<button class="icon trailerBtn" data-trailer="${f.id}" title="Trailer" aria-label="Trailer">${TRAILER_ICON}</button>`:''}
     ${anzeige.teilen?`<button class="icon" data-share="${f.id}" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>`:''}
     <button class="icon" data-edit="${f.id}" title="Bearbeiten" aria-label="Bearbeiten">✎</button>
    </td></tr>`).join('')+'</table>'
@@ -1328,6 +1371,7 @@ function render(){
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openDlg(db.films.find(f=>f.id===b.dataset.edit)));
  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareFilm(db.films.find(f=>f.id===b.dataset.share)));
  document.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>showPoster(db.films.find(f=>f.id===b.dataset.poster)));
+ document.querySelectorAll('[data-trailer]').forEach(b=>b.onclick=()=>showTrailer(db.films.find(f=>f.id===b.dataset.trailer)));
  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>f.id===b.dataset.detail)));
 }
 $('q').addEventListener('input',render);
@@ -1479,7 +1523,7 @@ async function tmdbSuche(title,year){
    if(!treffer.length)return null;
    const exakt=treffer.filter(t=>t.exact);
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,name:t.x.title||title,year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,name:t.x.title||title,year:t.yr,ambiguous:false,
     kandidaten:[],poster:t.x.poster_path?
      'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null});
    if(year){
