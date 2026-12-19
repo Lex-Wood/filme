@@ -286,7 +286,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 17:06</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 17:08</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1973,7 +1973,13 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
      ?'<div class="note">Filmprüfung: Gefundenes Jahr '+f._pruefJahr+' weicht vom angegebenen Jahr '+f.year+' ab – nicht übernommen. Bitte prüfen und ggf. korrigieren (✎), beim Speichern wird erneut geprüft.</div>'
      :'<div class="note">Filmprüfung: Jahr nicht eindeutig gefunden – nicht übernommen. Bitte Jahr eintragen und bearbeiten (✎), beim Speichern wird erneut geprüft.</div>')
    :'';
-  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+hinweis3+'</td><td>'+(f.year||'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
+  // Gelb mit gefundenem, abweichendem Jahr (Lex, 19.12.2026):
+  // "Jahr aendern" uebernimmt das gefundene Jahr direkt, ohne
+  // Umweg ueber den Bearbeiten-Dialog; Duplikatpruefung zentral
+  // wie ueberall, Ergebnis wird danach aktualisiert.
+  const jahrBtn=st==='gelb'&&f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
+   ?'<div style="margin-top:6px"><button data-imp-jahr="'+f.id+'" title="Mit gefundenem Jahr speichern">Jahr ändern</button></div>':'';
+  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td>'+esc(f.title)+hinweis+hinweis2+hinweis3+jahrBtn+'</td><td>'+(f.year||'–')+'</td><td><button class="icon infoBtn" data-imp-detail="'+f.id+'" title="'+INFO_TOOLTIP+'" aria-label="'+INFO_LABEL+'">'+INFO_ICON+'</button> <button data-imp-edit="'+f.id+'" title="Bearbeiten">✎</button></td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
@@ -1989,6 +1995,27 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  zeigeDialog('importDlg');suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
  document.querySelectorAll('[data-imp-detail]').forEach(b=>b.onclick=()=>detail(db.films.find(f=>String(f.id)===b.dataset.impDetail)||neu.find(f=>String(f.id)===b.dataset.impDetail)));
+ document.querySelectorAll('[data-imp-jahr]').forEach(b=>b.onclick=()=>{
+  const f=neu.find(x=>String(x.id)===b.dataset.impJahr);
+  if(!f||!f._pruefJahr)return;
+  f.year=+f._pruefJahr;
+  const infoMap=duplikatInfo||new Map();
+  if(duplikatVerdacht(f,status,infoMap,{year:f.year,geprueft:true})){
+   // Orange: nicht in die Datenbank, bleibt im Ergebnis stehen.
+  }else{
+   if(!db.films.some(x=>x.id===f.id))db.films.push(f);
+   status.set(f.id,'gruen');infoMap.delete(f.id);
+  }
+  save();render();
+  if(importKopf){
+   importKopf.added=neu.filter(x=>status.get(x.id)==='gruen').length;
+   importKopf.skipped=neu.filter(x=>status.get(x.id)==='duplikat').length;
+   importKopf.offen=neu.length-importKopf.added-importKopf.skipped;
+   if(!neu.some(x=>status.get(x.id)==='abbruch'))importKopf.abgebrochen=false;
+   $('ioMsg').textContent=importKopfText(importKopf);
+  }
+  ergebnisPopup(neu,importKopf?importKopfText(importKopf):kopf,status,titel,$('importBody').scrollTop,f.id,importKopf,infoMap);
+ });
  document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.impEdit)||neu.find(x=>String(x.id)===b.dataset.impEdit);
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
   // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
