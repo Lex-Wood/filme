@@ -132,11 +132,13 @@ td.aktion{text-align:right}
 html.sucheLaeuft .fab{bottom:88px}
 dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:92vh;overflow:auto;overflow-anchor:none;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.6)}
-/* Kategorie-Popup schmaeler (Lex, 19.12.2026): nur so breit, dass
-   die beiden Beschreibungssaetze jeweils in zwei Zeilen passen.
-   Am Handy unveraendert fast volle Breite (94vw). Die Filmauswahl
-   im selben Popup behaelt ihre breitere Form. */
-@media(min-width:641px){#auswahlDlg.kategorieWahl{width:320px}#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre-line}}
+/* Kategorie-Popup (Lex, 19.12.2026): zwei Zeilen gesamt, je Zeile
+   ein Satz, Umbruch dazwischen. Am PC so breit, dass jeder Satz in
+   eine Zeile passt; am Handy fast volle Breite (94vw), dort darf
+   ein Satz notfalls umbrechen. Die Filmauswahl im selben Popup
+   behaelt ihre breitere Form. */
+#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre-line}
+@media(min-width:641px){#auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,600px)}#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre}}
 /* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
    jeden Dialog; die Scrollposition wird dabei festgehalten und beim
@@ -284,7 +286,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 17:03</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 17:06</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -894,7 +896,7 @@ function kategorieFragen(anzahl){
   $('auswahlDlg').classList.add('kategorieWahl');
   $('auswahlTitel').textContent='Kategorie wählen';
   $('auswahlNote').textContent=anzahl+(anzahl===1?' Film hat':' Filme haben')+
-   ' keine Kategorie\nin der Datei.\nIn welche Kategorie '+(anzahl===1?'soll er':'sollen sie')+'\nimportiert werden?';
+   ' keine Kategorie in der Datei.\nIn welche Kategorie '+(anzahl===1?'soll er':'sollen sie')+' importiert werden?';
   const body=$('auswahlBody');body.innerHTML='';
   Object.entries(KAT).forEach(([wert,name])=>{
    const btn=document.createElement('button');
