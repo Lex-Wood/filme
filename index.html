@@ -262,16 +262,20 @@ summary{cursor:pointer;font-weight:600}
    ueberlappend, schwarze Wert-Bloecke, dunkelgruen-graue Rubrikbalken. */
 #infoSeite{position:fixed;inset:0;z-index:25;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:'Roboto Condensed','Arial Narrow','Helvetica Neue Condensed',Roboto,Arial,sans-serif}
 .infoInnen{max-width:980px;margin:auto;background:#202124;min-height:100%}
-.infoKopfBild{position:relative;height:min(70vw,540px);min-height:260px;background:#111 center/cover no-repeat}
+.infoKopfBild{position:relative;height:min(58vw,460px);min-height:220px;background:#111 center/cover no-repeat}
 .infoKopfBild::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .infoNav{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;padding:14px 16px}
 .infoNav button{background:transparent;border:0;box-shadow:none;color:#fff;width:48px;height:48px;padding:6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
 .infoNav svg{width:34px;height:34px;fill:currentColor;display:block}
-.infoOberteil{position:relative;display:flex;gap:14px;padding:0 12px 12px;background:linear-gradient(#050505 0 74px,#17181a 74px)}
-.infoPlakatWrap{position:relative;align-self:flex-start;flex:0 0 34%;max-width:340px;margin-top:-150px;z-index:2}
+.infoOberteil{position:relative;display:flex;gap:10px;padding:0 10px 6px;background:linear-gradient(#050505 0 44px,#17181a 44px)}
+.infoLogos{position:absolute;left:calc(34% + 22px);right:96px;bottom:6px;z-index:3;display:flex;gap:8px;align-items:flex-start}
+.infoLogos .infoImdb,.infoLogos .infoJw{flex:1 1 0;width:auto;max-width:130px;margin:0}
+.infoLogos .infoImdbLogo,.infoLogos .infoJwLogo{width:100%}
+.infoLogos .infoImdbWert{margin-top:3px;text-shadow:0 1px 4px #000}
+.infoPlakatWrap{position:relative;align-self:flex-start;flex:0 0 34%;max-width:260px;margin-top:-90px;z-index:2}
 .infoPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border:2px solid #000;background:#333}
 .infoPlakatLeer{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;background:#333;color:#bbb;border:2px solid #000;text-align:center;padding:12px}
-.infoYoutube{display:block;position:absolute;right:8px;bottom:10px;width:31%;min-width:64px;aspect-ratio:1.45;border:0;border-radius:16%;background:linear-gradient(180deg,#ff3b30,#d90000);box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
+.infoYoutube{display:block;position:absolute;right:10px;bottom:10px;width:76px;z-index:3;aspect-ratio:1.45;border:0;border-radius:16%;background:linear-gradient(180deg,#ff3b30,#d90000);box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
 .infoYoutube svg{width:45%;height:70%;fill:#fff;display:block;margin:auto}
 .infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-end;align-self:stretch;gap:10px;padding-top:0}
 .infoImdb{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
@@ -283,24 +287,24 @@ summary{cursor:pointer;font-weight:600}
 .infoImdbLogo{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border-radius:8px;padding:5px 9px;font-size:24px;line-height:1;box-shadow:var(--knopf-glanz)}
 .infoImdbWert{font-size:24px;line-height:1.2;font-weight:700;margin-top:12px;color:#eee}
 .infoKat{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-left:auto}
-.infoKat button{width:52px;height:52px;padding:0;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
+.infoKat button{width:56px;height:56px;padding:0;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
 .infoKat button svg{width:28px;height:28px;fill:currentColor}
-.infoTitel{background:#08090a;margin:6px 8px 0;padding:18px 20px;font-size:clamp(25px,4.6vw,38px);font-weight:800;font-style:italic}
-.infoRubrik{margin:12px 8px 0}
-.infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(17px,3vw,25px);padding:8px 15px}
-.infoWert{background:#0b0c0d;padding:14px 20px;font-size:clamp(17px,3vw,25px);line-height:1.45;white-space:pre-line}
-.infoDoppel{display:grid;grid-template-columns:1.25fr .75fr;gap:0;margin:12px 8px 0}
-.infoDoppel .infoWert{display:flex;align-items:center;min-height:64px}
+.infoTitel{background:#08090a;margin:4px 6px 0;padding:9px 14px;font-size:clamp(19px,3.4vw,27px);font-weight:800;font-style:italic}
+.infoRubrik{margin:6px 6px 0}
+.infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(13px,2.2vw,18px);padding:5px 12px}
+.infoWert{background:#0b0c0d;padding:8px 14px;font-size:clamp(14px,2.4vw,19px);line-height:1.35;white-space:pre-line}
+.infoDoppel{display:grid;grid-template-columns:1.25fr .75fr;gap:0;margin:6px 6px 0}
+.infoDoppel .infoWert{display:flex;align-items:center;min-height:0}
 .infoDoppel>div:last-child h3,.infoDoppel>div:last-child .infoWert{justify-content:flex-end;text-align:right}
-.infoDarsteller{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;padding:14px 4px 8px;background:#202124;scrollbar-width:thin}
+.infoDarsteller{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:8px 4px 4px;background:#202124;scrollbar-width:thin}
 .infoPerson{flex:0 0 31%;max-width:270px;min-width:120px}
 .infoPersonBild{position:relative;aspect-ratio:.82;background:#333;overflow:hidden}
 .infoPersonBild img{width:100%;height:100%;object-fit:cover;display:block}
 .infoPersonLeer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:54px;color:#aaa;background:#333}
-.infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(16px,2.7vw,24px);padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.infoRolle{text-align:center;font-size:clamp(16px,2.7vw,23px);padding:12px 4px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(13px,2.2vw,18px);padding:5px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infoRolle{text-align:center;font-size:clamp(13px,2.2vw,18px);padding:6px 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoLaden{padding:28px 22px;font-size:20px;color:#ddd}
-@media(max-width:640px){.infoKopfBild{height:70vw;min-height:0}.infoOberteil{gap:8px;padding:0 8px 10px;background:linear-gradient(#050505 0 48px,#17181a 48px)}.infoPlakatWrap{margin-top:-30vw;flex-basis:34%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoImdb{width:58px}.infoJw{width:58px;margin-bottom:32px}.infoImdbLogo,.infoJwLogo{width:58px;height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert{font-size:19px;margin-top:9px}.infoKat{gap:3px;margin-left:auto}.infoKat button{width:32px;height:32px}.infoTitel{margin-inline:6px;padding:14px 16px;font-size:26px}.infoRubrik,.infoDoppel{margin-inline:6px}.infoWert{padding:13px 16px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:15px;padding:7px 9px}.infoRolle{font-size:15px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:15px;padding:8px 12px}.infoWert{font-size:16.5px}}
+@media(max-width:640px){.infoKopfBild{height:56vw;min-height:0}.infoOberteil{gap:6px;padding:0 6px 5px;background:linear-gradient(#050505 0 30px,#17181a 30px)}.infoPlakatWrap{margin-top:-23vw;flex-basis:32%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoLogos{left:calc(32% + 14px);right:82px;bottom:4px;gap:6px}.infoYoutube{width:64px;right:8px;bottom:8px}.infoImdbLogo,.infoJwLogo{height:38px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert{font-size:16px;margin-top:2px}.infoKat{gap:6px;margin-left:auto}.infoKat button{width:46px;height:46px}.infoTitel{margin-inline:4px;padding:8px 12px;font-size:20px}.infoRubrik,.infoDoppel{margin-inline:4px;margin-top:5px}.infoWert{padding:7px 12px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:13px;padding:5px 8px}.infoRolle{font-size:13px;padding:5px 3px 2px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:13px;padding:5px 10px}.infoWert{font-size:14.5px}}
 </style>
 </head>
 <body>
@@ -374,7 +378,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:46</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 19.12.2026 – 20:57</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1392,13 +1396,13 @@ function infoSeiteRendern(f,d){
  $('infoInnen').innerHTML=`
  <div class="infoKopfBild" ${backdrop?`style="background-image:url('${backdrop}')"`:''}>
   <div class="infoNav"><button id="infoZurueck" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
-  <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div></div>
+  <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div><div class="infoLogos">   <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
+   <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>
+</div><a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
  <div class="infoOberteil">
   <div class="infoPlakatWrap">${poster?`<img class="infoPlakat" src="${poster}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat</div>'}
-   <a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:''} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
+</div>
   <div class="infoAktionen">
-   <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
-   <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
  <div class="infoTitel">${esc(d.title||f.title)}</div>
