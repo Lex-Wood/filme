@@ -263,7 +263,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 15:49</span></div>
+<div class="bar dialogFuss" style="flex-wrap:nowrap;justify-content:space-between"><button id="settingsClose" class="primary">Fertig</button><span class="note" style="text-align:right">Version 19.12.2026 – 15:54</span></div>
 </dialog>
 
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
@@ -1292,6 +1292,12 @@ function openDlg(f){moeglichBestaetigt=null;
  $('fStatus').value=f?.status||tab;
  zeigeDialog('dlg');
 }
+// Meldungen im Dialog gelten nur fuer den geprueften Stand: Aendert
+// Lex Titel oder Jahr, sind graue und rote Filmpruefungs-Meldung
+// veraltet (sie zeigten sonst noch das alte Jahr, z. B. aus der
+// Importdatei) und werden zentral geloescht (Lex, 19.12.2026).
+const dialogMeldungLoeschen=()=>{$('lookupMsg').textContent='';$('formErr').textContent=''};
+['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',dialogMeldungLoeschen));
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{
@@ -1562,6 +1568,9 @@ const dialogTitel=()=>{const t=$('fTitle').value.trim();
 $('lookup').onclick=async()=>{
  const t=dialogTitel();if(!t)return;
  cacheFehlerLoeschen();
+ // Alte rote Meldung vom Speichern nicht stehen lassen: Geprueft
+ // wird der aktuelle Dialog-Stand (Titel/Jahr wie jetzt eingegeben).
+ $('formErr').textContent='';
  $('lookupMsg').textContent='Filmprüfung läuft …';
  try{
   const curY=parseInt($('fYearIn').value)||null;
