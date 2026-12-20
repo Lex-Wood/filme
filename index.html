@@ -309,7 +309,7 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoNav button{background:transparent;border:0;box-shadow:none;color:#fff;width:48px;height:48px;padding:6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
 .infoNav svg{width:34px;height:34px;fill:currentColor;display:block}
 .infoOberteil{position:relative;display:flex;gap:10px;padding:0 10px 4px;background:linear-gradient(#050505 0 24px,#17181a 24px)}
-.infoLogos{position:absolute;left:calc(34% + 22px);right:10px;bottom:-14px;z-index:3;display:flex;gap:10px;align-items:stretch}
+.infoLogos{position:absolute;left:calc(34% + 22px);right:10px;top:-40px;z-index:3;display:flex;gap:10px;align-items:stretch}
 .infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{flex:1 1 0;width:auto;max-width:170px;height:54px;margin:0;position:relative}
 .infoLogos .infoImdbWert{position:absolute;top:calc(100% + 3px);left:0;right:0}
 .infoLogos .infoImdbLogo,.infoLogos .infoJwLogo{width:100%}
@@ -386,8 +386,13 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 .personFilmTitel{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(13px,2.2vw,18px);padding:5px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .personFilmJahr{text-align:center;font-size:clamp(13px,2.2vw,18px);padding:6px 4px 2px;color:#ddd}
 @media(max-width:640px){.personOberteil{gap:10px}.personFoto,.personFotoLeer{flex-basis:42%}.personDaten{padding-top:10px}.personBio{margin-inline:4px}.personFilm{flex-basis:31%}}
-@media(orientation:landscape) and (max-height:500px){.infoKopfBild{height:72vh;min-height:0}.infoLogos{left:calc(24% + 16px);right:8px;bottom:-12px;gap:8px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:42px;max-width:none}.infoImdbLogo,.infoJwLogo{height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:19px;padding:4px}.infoImdbWert{font-size:17px}.infoYoutube svg{width:27px;height:27px}.infoPlakatWrap{flex-basis:24%;margin-top:-32vh}.infoKat{gap:6px}.infoKat button{height:40px}}
-@media(max-width:640px){.infoKopfBild{height:56vw;min-height:0}.infoOberteil{gap:6px;padding:0 6px 4px;background:linear-gradient(#050505 0 16px,#17181a 16px)}.infoPlakatWrap{margin-top:-23vw;flex-basis:32%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoLogos{left:calc(32% + 12px);right:6px;bottom:-12px;gap:6px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:40px;max-width:none}.infoYoutube svg{width:26px;height:26px}.infoImdbLogo,.infoJwLogo{height:40px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert{font-size:16px;margin-top:2px}.infoKat,.katWahl{gap:5px}.infoKat button,.katWahl button{height:40px;font-size:11px;letter-spacing:0}.infoTitel{margin-inline:4px;padding:8px 12px;font-size:20px}.infoRubrik,.infoDoppel{margin-inline:4px;margin-top:5px}.infoWert{padding:7px 12px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:13px;padding:5px 8px}.infoRolle{font-size:13px;padding:5px 3px 2px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:13px;padding:5px 10px}.infoWert{font-size:14.5px}}
+@media(orientation:landscape) and (max-height:500px){.infoKopfBild{height:72vh;min-height:0}.infoLogos{left:calc(24% + 16px);right:8px;gap:8px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:42px;max-width:none}.infoImdbLogo,.infoJwLogo{height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:19px;padding:4px}.infoImdbWert{font-size:17px}.infoYoutube svg{width:27px;height:27px}.infoPlakatWrap{flex-basis:24%;margin-top:-32vh}.infoKat{gap:6px}.infoKat button{height:40px}}
+@media(max-width:640px){.infoKopfBild{height:56vw;min-height:0}.infoOberteil{gap:6px;padding:0 6px 4px;background:linear-gradient(#050505 0 16px,#17181a 16px)}.infoPlakatWrap{margin-top:-23vw;flex-basis:32%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoLogos{left:calc(32% + 12px);right:6px;top:-28px;gap:6px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:40px;max-width:none}.infoYoutube svg{width:26px;height:26px}.infoImdbLogo,.infoJwLogo{height:40px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert{font-size:16px;margin-top:2px}.infoKat,.katWahl{gap:5px}.infoKat button,.katWahl button{height:40px;font-size:11px;letter-spacing:0}.infoTitel{margin-inline:4px;padding:8px 12px;font-size:20px}.infoRubrik,.infoDoppel{margin-inline:4px;margin-top:5px}.infoWert{padding:7px 12px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:13px;padding:5px 8px}.infoRolle{font-size:13px;padding:5px 3px 2px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:13px;padding:5px 10px}.infoWert{font-size:14.5px}}
+/* Querformat/PC (Lex, 20.12.2026): genug Platz im schwarzen Bereich,
+   IMDb/JustWatch/YouTube wandern nach unten oberhalb der Kategorien,
+   mehr Backdrop sichtbar. Hochformat (Handy) unveraendert. */
+@media(orientation:landscape),(min-width:641px){.infoAktionen{flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px}.infoLogos{position:static;left:auto;right:auto;top:auto;width:100%;margin-bottom:32px}.infoKat{flex:none}}
+@media(orientation:landscape) and (max-height:500px){.infoLogos{margin-bottom:24px}}
 </style>
 </head>
 <body>
@@ -443,7 +448,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 08:31</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 08:37</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1766,13 +1771,14 @@ function infoSeiteRendern(f,d){
  $('infoInnen').innerHTML=`
  <div class="infoKopfBild" ${backdrop?`style="background-image:url('${backdrop}')"`:''}>
   <div class="infoNav"><button id="infoZurueck" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
-  <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div><div class="infoLogos">   <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
-   <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>
-<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div></div>
+  <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div></div>
  <div class="infoOberteil">
   <div class="infoPlakatWrap">${poster?`<img class="infoPlakat" src="${poster}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat</div>'}
 </div>
   <div class="infoAktionen">
+   <div class="infoLogos">   <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
+   <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>
+<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
  <div class="infoTitel"><span class="infoTitelText">${esc(d.title||f.title)}</span>${d.original_title&&!titelGleich(d.original_title,d.title||f.title)?`<div class="infoOriginalTitel">(${esc(d.original_title)})</div>`:''}</div>
