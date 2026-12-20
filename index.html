@@ -196,6 +196,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    ein Satz notfalls umbrechen. Die Filmauswahl im selben Popup
    behaelt ihre breitere Form. */
 #auswahlDlg.kategorieWahl #auswahlNote{white-space:pre-line}
+.auswahlFilm{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.auswahlFilm img{width:40px;height:60px;object-fit:cover;border-radius:4px;flex:none}.auswahlFilm .keinPlakat{width:40px;height:60px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border-radius:4px}
 @media(min-width:641px){#auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,600px)}#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre}}
 /* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
@@ -418,7 +419,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:23</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:33</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -994,26 +995,27 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // zwischen demselben Film. Echte gleichnamige Filme liegen weiter
 // auseinander und bleiben getrennt (Dune 1984/2021).
 function kandidatenZusammenfassen(kandidaten){
- const byYear=new Map();
- (kandidaten||[]).filter(k=>k&&k.year).forEach(k=>{
-  if(!byYear.has(+k.year))byYear.set(+k.year,{...k,year:+k.year})});
  const liste=[];
- [...byYear.values()].sort((a,b)=>a.year-b.year).forEach(k=>{
-  if(!liste.some(x=>Math.abs(k.year-x.year)<=1))liste.push({...k})});
+ (kandidaten||[]).filter(k=>k&&k.year).forEach(k=>{
+  const t=normTitle(k.title||'');
+  if(!liste.some(x=>normTitle(x.title||'')===t&&Math.abs(+k.year-x.year)<=1))
+   liste.push({...k,year:+k.year})});
  return liste;
 }
 let auswahlKette=Promise.resolve();
-function auswahl(kandidaten){
+function auswahl(kandidaten,ueberschrift){
  const lauf=()=>new Promise(res=>{
   const liste=kandidatenZusammenfassen(kandidaten);
   let beantwortet=false;const antw=v=>{if(!beantwortet){beantwortet=true;res(v)}};
   $('auswahlDlg').classList.remove('kategorieWahl');
-  $('auswahlTitel').textContent='Mehrere Filme mit diesem Titel';
+  $('auswahlTitel').textContent=ueberschrift||'Mehrere Filme mit diesem Titel';
   $('auswahlNote').textContent='Bitte den richtigen Film auswählen:';
   const body=$('auswahlBody');body.innerHTML='';
   liste.forEach(k=>{
    const row=document.createElement('div');row.className='bar';row.style.justifyContent='space-between';
-   const btn=document.createElement('button');btn.textContent=k.title+' ('+k.year+')';
+   const btn=document.createElement('button');btn.className='auswahlFilm';
+   btn.innerHTML=(k.poster?'<img src="'+k.poster+'" alt="">':'<span class="keinPlakat">🎬</span>')+
+    '<span>'+String(k.title).replace(/</g,'&lt;')+' ('+k.year+')</span>';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
    row.append(btn);body.append(row);
   });
@@ -2386,7 +2388,7 @@ $('form').addEventListener('submit',async e=>{
  $('formErr').textContent='';$('jahrUebernehmen').hidden=true;$('lookupMsg').textContent='Filmprüfung läuft …';
  cacheFehlerLoeschen();
  let p;
- try{p=await filmPruefung(title,year,true)}
+ try{p=await filmPruefung(title,year,true,true)}
  catch(err){$('lookupMsg').textContent='';$('formErr').textContent=fehlerText(err,'Filmprüfung fehlgeschlagen.');return}
  if(!p.ok){
   $('lookupMsg').textContent='';
@@ -2686,7 +2688,62 @@ async function sucheFilmDaten(title,year){
 // sondern als nicht bestanden zurueckgegeben (ausstehend/bearbeiten).
 // Mehrdeutigkeit ohne Jahr: Auswahl wie bisher, Abbruch = nicht
 // bestanden. Duplikatpruefung bleibt zentral duplikatPruefung.
-async function filmPruefung(title,year,mitAuswahl=true){
+
+// Teilname im Dialog (Lex, 20.12.2026): Nur ein Teil des Titels
+// eingegeben -> Auswahl passender Filme mit Jahr und Plakat,
+// Wahl uebernimmt Titel und Jahr. TMDB zuerst, sonst IMDb-Vorschlaege
+// und Apple. Import bleibt unveraendert (kein Teilname dort).
+async function teilnameKandidaten(title,year){
+ const woerter=normTitle(title).split(' ').filter(Boolean);
+ const passt=t=>{const n=normTitle(t);return n.includes(normTitle(title))||
+  woerter.every(w=>n.split(' ').some(x=>x.startsWith(w)))};
+ const maxY=new Date().getFullYear()+1;
+ const gueltig=k=>k.title&&k.year>=1900&&k.year<=maxY&&passt(k.title)&&
+  (!year||Math.abs(k.year-year)<=1);
+ let liste=[];
+ const key=(tmdbSchluessel||'').trim();
+ if(key){
+  for(const lang of ['de-DE','en-US']){
+   try{const a=tmdbAnfrage('/search/movie',key,{query:title,language:lang,include_adult:'false',page:'1'});
+    const r=await fetchMitFrist(a.url,a.opts,8000);
+    if(r.ok){const j=await r.json();
+     liste.push(...(j.results||[]).map(x=>({title:x.title||x.original_title,
+      year:+(String(x.release_date||'').slice(0,4))||null,
+      poster:x.poster_path?'https://image.tmdb.org/t/p/w185'+x.poster_path:null,
+      rang:-(x.popularity||0)})))}}catch(e){}
+   if(liste.filter(gueltig).length>=5)break}
+ }
+ if(!liste.filter(gueltig).length){
+  try{const inner='https://v3.sg.media-imdb.com/suggestion/'+
+    encodeURIComponent((title[0]||'a').toLowerCase())+'/'+
+    encodeURIComponent(title.toLowerCase())+'.json';
+   const r=await proxyFetch('https://proxy.cors.dev/'+inner);
+   const j=await r.json();
+   liste.push(...(j.d||[]).filter(h=>['movie','tvMovie'].includes(h.qid))
+    .map((h,i)=>({title:h.l,year:h.y||null,poster:h.i?h.i.imageUrl:null,rang:i})))}catch(e){}
+ }
+ if(!liste.filter(gueltig).length){
+  try{const res=await appleSuche(title,'AT',year);
+   liste.push(...res.map((x,i)=>({title:x.trackName,
+    year:new Date(x.releaseDate).getFullYear(),
+    poster:(x.artworkUrl100||'').replace('100x100','200x300')||null,rang:i})))}catch(e){}
+ }
+ liste=kandidatenZusammenfassen(liste.filter(gueltig)
+  .sort((a,b)=>(a.rang||0)-(b.rang||0)));
+ return liste.slice(0,20);
+}
+async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
+ if(teilname&&mitAuswahl){
+  const kandidaten=await teilnameKandidaten(title,year||null);
+  const voll=kandidaten.some(k=>normTitle(k.title)===normTitle(title));
+  if(kandidaten.length&&!voll){
+   const wahl=await auswahl(kandidaten,'Film auswählen');
+   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
+   if(year&&+wahl.year!==+year)
+    return{ok:false,status:'gelb',grund:'abweichung',name:wahl.title,year:wahl.year,poster:wahl.poster||null};
+   return{ok:true,status:'gruen',name:wahl.title,year:wahl.year,poster:wahl.poster||null};
+  }
+ }
  let m=await sucheFilmDaten(title,year||null);
  if(m.ambiguous&&!year&&mitAuswahl&&m.kandidaten&&m.kandidaten.length>1){
   const wahl=await auswahl(m.kandidaten);
@@ -2716,7 +2773,7 @@ $('lookup').onclick=async()=>{
  $('lookupMsg').textContent='Filmprüfung läuft …';
  try{
   const curY=parseInt($('fYearIn').value)||null;
-  const p=await filmPruefung(t,curY,true);
+  const p=await filmPruefung(t,curY,true,true);
   if(!p.ok){
    if(p.grund==='abweichung'){dialogAbweichungAnzeigen(p,'lookupMsg','.');return}
    if(p.poster)dialogPlakatZeigen(p.poster);else if(p.grund!=='auswahl')dialogPlakatZeigen(null);
