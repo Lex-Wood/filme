@@ -387,7 +387,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:12</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:15</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1279,27 +1279,48 @@ async function shareFilm(f){
 // kurze Meldung im App-Design statt eines toten Links.
 const trailerSucheUrl=(titel,jahr)=>suchLink('https://www.youtube.com/results?search_query=',
  titel+' '+(jahr||'')+' Trailer deutsch');
-function trailerAuswahl(videos){
+function trailerKandidaten(videos){
  const rang=v=>v&&v.iso_639_1==='de'?0:v&&v.iso_639_1==='en'?1:2;
  // Echte Trailer zuerst; gibt es keine (alte Filme oft nur Teaser
  // oder ohne Sprachangabe), Teaser als Rueckfall statt leer.
+ const alle=[];
  for(const typ of['Trailer','Teaser']){
   const liste=(videos||[]).filter(v=>v&&v.site==='YouTube'&&v.type===typ&&v.key);
-  if(!liste.length)continue;
   liste.sort((a,b)=>rang(a)-rang(b)||((b.official?1:0)-(a.official?1:0))||
    String(b.published_at||'').localeCompare(String(a.published_at||'')));
-  return liste[0]}
- return null}
+  alle.push(...liste)}
+ return alle}
+function trailerAuswahl(videos){return trailerKandidaten(videos)[0]||null}
+// TMDB kennt auch laengst geloeschte/private YouTube-Videos (Lex,
+// 20.12.2026, Der Name der Rose: leerer Schirm, "Video nicht
+// gefunden"). Deshalb jeden Direktlink vor dem Oeffnen pruefen:
+// Das Vorschaubild existiert nur bei lebenden Videos (200), bei
+// toten kommt 404. Pruefung selbst fehlgeschlagen (Netz) heisst
+// nicht tot, dann lieber den Direktlink oeffnen als die Suche.
+const youtubeLebtCache=new Map();
+async function youtubeLebt(key){
+ if(youtubeLebtCache.has(key))return youtubeLebtCache.get(key);
+ let lebt=true;
+ try{const r=await fetchMitFrist(
+   'https://i.ytimg.com/vi/'+encodeURIComponent(key)+'/hqdefault.jpg',null,4000);
+  if(r.status===404)lebt=false}catch(e){}
+ youtubeLebtCache.set(key,lebt);return lebt}
+// Erster lebender Kandidat gewinnt; sind alle tot oder gibt es
+// keine, YouTube-Suche statt totem Direktlink.
+async function trailerUrlAusVideos(f,videos){
+ for(const v of trailerKandidaten(videos).slice(0,6)){
+  if(await youtubeLebt(v.key))
+   return 'https://www.youtube.com/watch?v='+encodeURIComponent(v.key)}
+ return trailerSucheUrl(f.title,f.year)}
 // Trailer-URL zentral: TMDB-Videos inkl. ohne Sprachangabe (null),
-// sonst YouTube-Suche. Gilt fuer Listen-Knopf und Info-Seite gleich,
-// damit z. B. Der Name der Rose nicht leer ausgeht.
+// Direktlink nur geprueft lebend, sonst YouTube-Suche. Gilt fuer
+// Listen-Knopf und Info-Seite gleich.
 async function trailerUrl(f,tmdbId,key){
  if(tmdbId&&key){
   try{const a=tmdbAnfrage('/movie/'+tmdbId+'/videos',key,
     {language:'de-DE',include_video_language:'de,en,null'});
    const r=await fetchMitFrist(a.url,a.opts,8000);
-   if(r.ok){const v=trailerAuswahl((await r.json()).results);
-    if(v)return 'https://www.youtube.com/watch?v='+encodeURIComponent(v.key)}}catch(e){}}
+   if(r.ok)return await trailerUrlAusVideos(f,(await r.json()).results)}catch(e){}}
  return trailerSucheUrl(f.title,f.year)}
 async function showTrailer(f){
  if(!f)return;
@@ -1694,9 +1715,13 @@ async function infoSeiteOeffnen(f){
    const r2=await fetchMitFrist(a2.url,a2.opts,8000);
    if(r2.ok){const d2=await r2.json();d.overview=d2.overview||''}}catch(e){}}
   infoDaten=d;
-  const v=trailerAuswahl(d.videos&&d.videos.results);
-  infoTrailerUrl=v?'https://www.youtube.com/watch?v='+encodeURIComponent(v.key):trailerSucheUrl(f.title,f.year);
+  // Erst die Suche (nie tot), Direktlink erst nach Lebend-Pruefung
+  // des TMDB-Videos einsetzen, sonst bleibt es bei der Suche.
+  infoTrailerUrl=trailerSucheUrl(f.title,f.year);
   infoSeiteRendern(db.films.find(x=>x.id===f.id)||f,d);
+  trailerUrlAusVideos(f,d.videos&&d.videos.results).then(url=>{
+   if(infoFilmId!==f.id)return;infoTrailerUrl=url;
+   const el=$('infoTrailer');if(el)el.href=url});
  }catch(e){
   if(infoFilmId!==f.id)return;
   try{
