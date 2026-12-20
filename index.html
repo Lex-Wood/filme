@@ -433,7 +433,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 07:06</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 07:28</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2284,6 +2284,9 @@ let moeglichBestaetigt=null;
 // gespeichert wird erst beim naechsten Speichern - dann ohne
 // erneute Auswahl fuer denselben Titel+Jahr.
 let auswahlBestaetigt=null;
+// Nach Speichern aus der Info-Seite diese vollstaendig neu laden
+// (Lex, 20.12.2026): sonst Mischung aus altem und neuem Film.
+let infoNachDialogId=null;
 // Dialog-Plakat zentral fuer Hinzufuegen, Aendern und Datenuebernahme
 // (Lex, 20.12.2026): rechts oben, sobald verfuegbar; wechselt mit
 // Titel/Jahr und mit dem von der Filmpruefung gefundenen Film.
@@ -2348,7 +2351,7 @@ function dialogKategorieSetzen(wert){
   `<button type="button" class="move ${k}${k===dialogKategorie?' active':''}" data-dialog-kat="${k}" title="${KAT[k]}" aria-label="${KAT[k]}" aria-pressed="${k===dialogKategorie}">${KAT[k]}</button>`).join('');
  document.querySelectorAll('[data-dialog-kat]').forEach(b=>b.onclick=()=>dialogKategorieSetzen(b.dataset.dialogKat));
 }
-function openDlg(f){moeglichBestaetigt=null;auswahlBestaetigt=null;
+function openDlg(f){moeglichBestaetigt=null;auswahlBestaetigt=null;infoNachDialogId=null;
  dialogOnlineFund=null;ergebnisOnlineGeprueft=null;
  editId=f?f.id:null;const inDb=!!f&&db.films.some(x=>x.id===f.id);
  $('dlgTitle').textContent=inDb?'Film bearbeiten':'Film hinzufügen';
@@ -2370,8 +2373,16 @@ $('jahrUebernehmen').onclick=()=>{const j=$('jahrUebernehmen').dataset.jahr;if(!
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{
- if(infoFilmId&&!$('infoSeite').hidden){const f=db.films.find(x=>x.id===infoFilmId);
-  if(f)infoAktionenAktualisieren(f);
+ if(infoFilmId&&!$('infoSeite').hidden){
+  // Gespeicherter (ggf. komplett neuer) Film: Info-Seite vollstaendig
+  // neu laden, damit Plakat, Hintergrund, Inhalt und Kategorien alle
+  // zum neuen Film gehoeren und keine Mischung entsteht.
+  const zielId=infoNachDialogId;infoNachDialogId=null;
+  const f=db.films.find(x=>x.id===(zielId||infoFilmId));
+  if(f&&zielId){const oben=seitenStapel[seitenStapel.length-1];
+   if(oben&&oben.typ==='film')oben.film={...f};
+   infoSeiteOeffnen(f,true)}
+  else if(f)infoAktionenAktualisieren(f);
   else if(infoFilm&&!infoFilm.status)infoAktionenAktualisieren(infoFilm);
   else infoSeiteSchliessen(true)}
  if(!ergebnisRueckkehr)return;
@@ -2454,9 +2465,21 @@ $('form').addEventListener('submit',async e=>{
   const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
   if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem speichern?'))return;
  }
- const f={id:editId||('f'+Date.now()),title,year,status:dialogKategorie};
+ // Komplett anderer Film beim Bearbeiten (Lex, 20.12.2026): nicht
+ // einfach ohne Kommentar ueberschreiben. Erkennen: Titel nicht
+ // gleich/passend oder Jahr weit abweichend (Schreibweise- und
+ // kleine Jahrkorrekturen desselben Films fragen nicht).
+ let beideBehalten=false;
+ if(bestand&&!(titelGleich(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)
+    &&!(titelPasst(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)){
+  const antwort=await frage('Neuer Film erkannt: \u201e'+title+'\u201c ('+year+') statt des urspr\u00fcnglichen Films \u201e'+bestand.title+'\u201c'+(bestand.year?' ('+bestand.year+')':'')+'.\n\nWas soll mit dem urspr\u00fcnglichen Film passieren?',true,'Ersetzen','Beide behalten');
+  if(!antwort)return;
+  beideBehalten=antwort==='extra';
+ }
+ const f={id:beideBehalten?('f'+Date.now()):(editId||('f'+Date.now())),title,year,status:dialogKategorie};
  ergebnisOnlineGeprueft=f.id;dialogOnlineFund={title,year};
- if(editId&&db.films.some(x=>x.id===editId))db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
+ if(!beideBehalten&&editId&&db.films.some(x=>x.id===editId))db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
+ if(infoFilmId&&!$('infoSeite').hidden)infoNachDialogId=f.id;
  // Kategorie im Dialog geaendert: Hauptliste bleibt auf der
  // urspruenglichen Kategorie (Lex, 20.12.2026), kein Sprung
  // in die Zielkategorie. Gilt fuer Hinzufuegen, Bearbeiten
