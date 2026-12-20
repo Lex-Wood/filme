@@ -139,7 +139,7 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
    eingetragenem bzw. von der Filmpruefung gefundenem Film. */
 .dialogKopfFilm{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .dialogKopfFilm h2{margin:0;min-width:0}
-#dlgPoster{width:64px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:#333}
+#dlgPoster{width:64px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:#333;cursor:pointer}
 #jahrUebernehmen{margin-top:8px}
 @media(max-width:400px){#dlgPoster{width:54px}}
 /* Trailer-Knopf (Lex, 19.12.2026): rot mit weissem Play-Zeichen,
@@ -395,7 +395,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Filmprüfung abbrechen</button></div>
 
 <dialog id="dlg" class="lang"><form id="form" autocomplete="off">
-<div class="dialogKopf dialogKopfFilm"><h2 id="dlgTitle">Film</h2><img id="dlgPoster" alt="Filmplakat" hidden></div><div class="dialogMitte">
+<div class="dialogKopf dialogKopfFilm"><h2 id="dlgTitle">Film</h2><img id="dlgPoster" alt="Filmplakat" title="Filmplakat vergrößern" hidden></div><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" name="filme-titel-kein-autofill" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
 <div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupImdb" class="dialogLogoBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button><button type="button" id="lookupJw" class="dialogLogoBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div><button type="button" id="jahrUebernehmen" class="primary" hidden>Jahr übernehmen</button>
 <div><label>Jahr</label><input id="fYearIn" name="filme-jahr-kein-autofill" type="number" inputmode="numeric" min="1900" max="2100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"></div>
@@ -425,7 +425,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:44</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:46</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1473,12 +1473,21 @@ async function plakatQuelle(f){
  if(url)plakatMerken(f,url);
  return url;
 }
+// Grosse Plakat-Ansicht zentral (Lex, 20.12.2026): dasselbe Popup
+// fuer Filmplakat-Knopf in der Liste und Klick auf das Plakat
+// rechts oben im Dialog.
+function plakatGrossZeigen(url,titel){
+ $('posterTitle').textContent=titel||'Filmplakat';
+ const gross=url?url.replace('/w342','/w780').replace('/w500','/w780'):null;
+ $('posterBody').innerHTML=gross?'<img src="'+gross+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
+ zeigeDialog('posterDlg');
+}
 async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  zeigeDialog('posterDlg');
  const poster=await plakatQuelle(f);
- $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
+ if($('posterDlg').open)plakatGrossZeigen(poster,f.title+' ('+(f.year||'')+')');
 }
 
 
@@ -2275,6 +2284,10 @@ function dialogPlakatZeigen(url){
  img.onerror=()=>{img.hidden=true};
  img.src=url.replace('/w500','/w342');img.hidden=false;
 }
+$('dlgPoster').onclick=()=>{const img=$('dlgPoster');
+ if(img.hidden||!img.src)return;
+ const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
+ plakatGrossZeigen(img.src,t+(y?' ('+y+')':''))};
 async function dialogPlakatAktualisieren(){
  const lauf=++dialogPlakatLauf;
  const title=$('fTitle').value.trim(),year=parseInt($('fYearIn').value)||null;
