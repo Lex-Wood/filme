@@ -425,7 +425,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:46</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:48</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2736,15 +2736,30 @@ async function teilnameKandidaten(title,year){
       rang:-(x.popularity||0)})))}}catch(e){}
    if(liste.filter(gueltig).length>=5)break}
  }
- if(!liste.filter(gueltig).length){
-  try{const inner='https://v3.sg.media-imdb.com/suggestion/'+
-    encodeURIComponent((title[0]||'a').toLowerCase())+'/'+
-    encodeURIComponent(title.toLowerCase())+'.json';
-   const r=await proxyFetch('https://proxy.cors.dev/'+inner);
-   const j=await r.json();
-   liste.push(...(j.d||[]).filter(h=>['movie','tvMovie'].includes(h.qid))
-    .map((h,i)=>({title:h.l,year:h.y||null,poster:h.i?h.i.imageUrl:null,rang:i})))}catch(e){}
- }
+ // IMDb-Titel immer ergaenzend (Lex, 20.12.2026): TMDB liefert
+ // Fortsetzungen teils nur unter dem Grundtitel ("Rambo" 1985),
+ // IMDb kennt den vollen Titel ("Rambo II - Der Auftrag",
+ // "John Rambo" 2008). Gleiches Jahr (+-1): der laengere,
+ // genauere Titel gewinnt, Plakat bleibt von TMDB. Fehlende
+ // Teile, die nur IMDb kennt, werden ergaenzt.
+ try{const inner='https://v3.sg.media-imdb.com/suggestion/'+
+   encodeURIComponent((title[0]||'a').toLowerCase())+'/'+
+   encodeURIComponent(title.toLowerCase())+'.json';
+  const r=await proxyFetch('https://proxy.cors.dev/'+inner);
+  const j=await r.json();
+  const imdb=(j.d||[]).filter(h=>['movie','tvMovie'].includes(h.qid))
+   .map((h,i)=>({title:h.l,year:h.y||null,poster:h.i?h.i.imageUrl:null,rang:i}))
+   .filter(gueltig);
+  imdb.forEach(k=>{
+   const vorhanden=liste.find(x=>gueltig(x)&&Math.abs(x.year-k.year)<=1&&
+    (normTitle(k.title).startsWith(normTitle(x.title))||
+     normTitle(x.title).startsWith(normTitle(k.title))||
+     normTitle(x.title)===normTitle(title)));
+   if(!vorhanden){liste.push(k);return}
+   if(normTitle(k.title).length>normTitle(vorhanden.title).length){
+    vorhanden.title=k.title;vorhanden.year=k.year}
+   if(!vorhanden.poster&&k.poster)vorhanden.poster=k.poster});
+ }catch(e){}
  if(!liste.filter(gueltig).length){
   try{const res=await appleSuche(title,'AT',year);
    liste.push(...res.map((x,i)=>({title:x.trackName,
