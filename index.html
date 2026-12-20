@@ -79,7 +79,7 @@ body.zieht .tab{opacity:.9}
 .aktionsLeiste{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
 .aktionsLeiste>button{width:100%;min-width:0;padding-left:4px;padding-right:4px;text-align:center}
 .aktionsLeiste>.aktionsPlatz{visibility:hidden;pointer-events:none}
-.aktionsLeiste>.aktionsRechts{grid-column:3}
+.aktionsLeiste>.aktionsRechts{grid-column:3} .dbxAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch} .dbxAktionen>button{width:100%;min-width:0;white-space:normal;line-height:1.15}
 #lookupAlt{align-items:stretch}
 #lookupAlt button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #lookupGoogle svg{display:block;flex:none}
@@ -484,14 +484,15 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 13:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 14:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
 <div style="margin:0 0 6px">Dropbox-Synchronisation</div>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird filme.json automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
-<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren. Speichern verbindet mit Dropbox bzw. synchronisiert den aktuellen Stand.</p>
+<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren. Mit den Schaltflächen unten verbinden bzw. synchronisieren.</p>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung prüfen</label>
+<div class="bar dbxAktionen"><button id="dbxConnect" class="primary">Mit Dropbox verbinden</button><button id="dbxSync">Jetzt synchronisieren</button></div>
 <div class="bar aktionsLeiste"><button id="dbxSave" class="primary">Speichern</button><button id="dbxDisconnect" style="color:#f87171">Trennen</button><button id="dbxClose" class="abbrechen">Abbrechen</button></div></dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -3834,11 +3835,16 @@ $('tmdbDelete').onclick=async()=>{
   }catch(e){$('tmdbMsg').textContent='Schlüssel lokal gelöscht. Dropbox-Löschen fehlgeschlagen, bitte Verbindung prüfen.'}
  }else $('tmdbMsg').textContent='Schlüssel lokal gelöscht.';
 };
-// Dropbox-Popup wie TMDB-Popup (Lex, 20.12.2026): Speichern uebernimmt
-// die Checkbox und verbindet (nicht verbunden) bzw. synchronisiert
-// (verbunden), Trennen loest die Verbindung, Abbrechen verwirft eine
-// geaenderte Checkbox. Trennen fehlt ohne Verbindung als Platzhalter,
-// damit Speichern/Abbrechen an derselben Stelle stehen.
+// Dropbox-Popup wie TMDB-Popup (Lex, 20.12.2026): Die frueheren
+// Schaltflaechen "Mit Dropbox verbinden" und "Jetzt synchronisieren"
+// stehen wieder im Popup; darunter Speichern/Trennen/Abbrechen im
+// Blocksatz. Speichern uebernimmt die Checkbox und verbindet (nicht
+// verbunden) bzw. synchronisiert (verbunden), Trennen loest die
+// Verbindung, Abbrechen verwirft eine geaenderte Checkbox. Trennen
+// fehlt ohne Verbindung als Platzhalter, damit Speichern/Abbrechen
+// an derselben Stelle stehen. Verbinden/Synchronisieren speichern
+// die Checkbox vorher mit, damit sie beim Weiterleiten zu Dropbox
+// bzw. nach der Synchronisation nicht verloren geht.
 function dbxPopupOeffnen(){
  $('dbxSichern').checked=localStorage.getItem('filme-dropbox-sichern')!=='0';
  aktionsPlatz($('dbxDisconnect'),!!dbxStore().refreshToken);
@@ -3851,20 +3857,21 @@ $('dbxBtn').onclick=dbxPopupOeffnen;
 $('dbxClose').onclick=()=>$('dbxDlg').close();
 $('dbxDlg').addEventListener('close',()=>dbxWarnung());
 $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxPending=false;dbxFehler=false;tmdbAbgleichOffen=false;aktionsPlatz($('dbxDisconnect'),false);dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
-$('dbxSave').onclick=async()=>{
- localStorage.setItem('filme-dropbox-sichern',$('dbxSichern').checked?'1':'0');dbxWarnung();
- if(!dbxStore().refreshToken){
-  try{await dbxConnect()}catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))}
-  return;
- }
- document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=true);
- dbxMsg('Synchronisation läuft …');
- try{await dbxSyncNow();await tmdbDropboxAbgleich();
-  document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=el.classList.contains('aktionsPlatz'));
-  setTimeout(()=>$('dbxDlg').close(),900);
- }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'));
-  document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=el.classList.contains('aktionsPlatz'))}
-};
+function dbxCheckboxSpeichern(){localStorage.setItem('filme-dropbox-sichern',$('dbxSichern').checked?'1':'0');dbxWarnung()}
+function dbxPopupSperren(sperren){document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=sperren||el.classList.contains('aktionsPlatz'))}
+async function dbxVerbindenStarten(){
+ dbxCheckboxSpeichern();dbxPopupSperren(true);
+ try{await dbxConnect()}catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'));dbxPopupSperren(false)}
+}
+async function dbxJetztSynchronisieren(schliessen){
+ dbxCheckboxSpeichern();dbxPopupSperren(true);dbxMsg('Synchronisation läuft …');
+ try{await dbxSyncNow();await tmdbDropboxAbgleich();dbxPopupSperren(false);
+  if(schliessen)setTimeout(()=>$('dbxDlg').close(),900);
+ }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'));dbxPopupSperren(false)}
+}
+$('dbxConnect').onclick=dbxVerbindenStarten;
+$('dbxSync').onclick=()=>dbxJetztSynchronisieren(false);
+$('dbxSave').onclick=()=>dbxStore().refreshToken?dbxJetztSynchronisieren(true):dbxVerbindenStarten();
 async function dbxInit(){
  dbxWarnung();
  // Verbindung bricht waehrend der Benutzung ab / kommt zurueck:
