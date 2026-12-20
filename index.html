@@ -56,6 +56,15 @@ main{max-width:980px;margin:auto;padding:8px 12px 90px}
 .tab.verfuegbar{background:var(--verlauf-gelb);color:#422006;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 .tab.gesehen{background:var(--verlauf-gruen)}
 .tab.active{opacity:1;outline:2px solid #fff;outline-offset:-2px}
+/* Langdruck-Ziehen (Lex, 20.12.2026): Film auf Kategorie-Knopf
+   ziehen, Ziel wird hervorgehoben. */
+body.zieht{user-select:none;-webkit-user-select:none}
+body.zieht .tab{opacity:.9}
+.tab.ziehZiel{opacity:1;outline:3px solid #fff;outline-offset:-3px;transform:scale(1.05)}
+.ziehKlon{position:fixed;z-index:200;pointer-events:none;opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.6);border-radius:8px}
+.ziehChip{background:var(--card2);color:var(--text);padding:10px 14px;font-weight:700;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ziehQuelle{opacity:.35}
+.kachel,#list tr{-webkit-touch-callout:none}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
 #lookupAlt{align-items:stretch}
 #lookupAlt button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;line-height:1}
@@ -73,7 +82,15 @@ button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;f
    bunte TMDB-Anzeige unter QUELLEN im Vorschlag 2 (Verlauf gruen-blau),
    genau mittig zwischen Fertig und Version (gleiche Seitenspalten). */
 .tmdbBtn{background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border:0;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em;box-shadow:var(--knopf-glanz);text-shadow:0 1px 1px rgba(255,255,255,.45)}
-#settings .dialogFuss{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+/* Einstellungen eigene Seite statt Popup (Lex, 20.12.2026):
+   Zurueck-Pfeil oben, Android-Zurueck ueber Verlauf, Fusszeile mit
+   Fertig/TMDB/Version bleibt unten stehen. */
+#settings{position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.settingsInnen{max-width:980px;margin:auto;padding:8px 12px 16px;min-height:100%;display:flex;flex-direction:column}
+.settingsKopf{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;padding:6px 0}
+.settingsKopf h2{margin:0;font-size:22px}
+#settingsBody{flex:1}
+#settings .dialogFuss{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
 #tmdbBtn{margin-inline:auto}
 #settings .dialogFuss .note{text-align:right;white-space:nowrap}
 @media(max-width:400px){#settings .dialogFuss{gap:4px}#settings .dialogFuss .note{font-size:10.5px}#settingsClose{padding:8px 10px}.tmdbBtn{padding:6px 9px}}
@@ -305,7 +322,7 @@ summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <div id="kopf"><div class="kopfInnen">
-<header><h1>Filme</h1><input type="search" id="q" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><button id="sortBtn" class="kopfBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button id="filterBtn" class="kopfBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg><span id="filterJahr" hidden></span></button><button id="darstellungBtn" class="kopfBtn" title="Darstellung" aria-label="Darstellung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><button id="settingsBtn" class="kopfBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
+<header><h1>Filme</h1><input type="search" id="q" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><button id="sortBtn" class="kopfBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button id="filterBtn" class="kopfBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg><span id="filterJahr" hidden></span></button><button id="darstellungBtn" class="kopfBtn" title="Darstellung" aria-label="Darstellung" aria-haspopup="true" aria-expanded="false"><svg id="darstellungIconKachel" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><svg id="darstellungIconListe" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 6h16v2.6H4zM4 10.7h16v2.6H4zM4 15.4h16V18H4z"/></svg></button><button id="settingsBtn" class="kopfBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
 <div id="dbxWarn" hidden>Keine Dropbox Verbindung! In den Einstellungen verbinden.</div>
 <div id="sortLeiste" class="kopfLeiste" hidden><div class="leisteOptionen">
 <button data-sort="title" data-asc="1">A-Z</button><button data-sort="title" data-asc="0">Z-A</button><button data-sort="year" data-asc="1">Jahr ↑</button><button data-sort="year" data-asc="0">Jahr ↓</button>
@@ -337,7 +354,7 @@ summary{cursor:pointer;font-weight:600}
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
 </form></dialog>
 
-<dialog id="settings" class="lang"><h2 class="dialogKopf" style="margin-top:0">Einstellungen</h2><div class="dialogMitte" id="settingsBody">
+<section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details><summary>Funktionen</summary>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="verschiebenBestaetigung" style="width:auto"> Bestätigung beim Verschieben von Filmen</label>
 </details>
@@ -362,8 +379,8 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:27</span></div>
-</dialog>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:32</span></div>
+</div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
 <label for="tmdbKey" style="display:block;margin:0 0 6px">TMDB-Schlüssel (Dropbox oder lokal)</label>
@@ -1338,7 +1355,7 @@ function infoSeiteSchliessen(ohneVerlauf){
  if(infoVerlaufAktiv&&!ohneVerlauf){infoVerlaufAktiv=false;history.back()}
  else infoVerlaufAktiv=false;
  render()}
-addEventListener('popstate',()=>{if(infoVerlaufAktiv){infoVerlaufAktiv=false;infoSeiteSchliessen(true)}});
+addEventListener('popstate',()=>{if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;settingsSchliessen(true)}else if(infoVerlaufAktiv){infoVerlaufAktiv=false;infoSeiteSchliessen(true)}});
 // Zurueck auch per Wischen von beiden Seitenraendern (Lex).
 let infoWisch=null;
 document.addEventListener('touchstart',e=>{
@@ -1493,7 +1510,7 @@ function kategorieWechseln(ziel){
 let wischStart=null,wischKlickSperreBis=0;
 addEventListener('touchstart',e=>{
  wischStart=null;
- if(e.touches.length!==1||document.querySelector('dialog[open]')||!$('infoSeite').hidden)return;
+ if(e.touches.length!==1||document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('settings').hidden)return;
  const t=e.target;
  if(t.closest('a,input:not([type=checkbox]):not([type=radio]),select,textarea,[contenteditable],dialog,.kopfLeiste'))return;
  for(let el=t;el&&el!==document.body;el=el.parentElement){
@@ -1508,7 +1525,7 @@ addEventListener('touchend',e=>{
  const p=e.changedTouches[0],dx=p.clientX-wischStart.x,dy=p.clientY-wischStart.y;
  const dauer=Date.now()-wischStart.zeit;wischStart=null;
  if(dauer>1000||Math.abs(dx)<60||Math.abs(dx)<=2*Math.abs(dy))return;
- if(document.querySelector('dialog[open]')||!$('infoSeite').hidden)return;
+ if(document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('settings').hidden)return;
  // Klare Wischbewegung: folgenden Klick unterdruecken, auch an den
  // Kategorie-Enden, damit z. B. kein Verschiebe-Knopf ausgeloest wird.
  e.preventDefault();
@@ -1517,9 +1534,83 @@ addEventListener('touchend',e=>{
  kategorieWechseln(reihenfolge[i+(dx<0?1:-1)]);
 },{passive:false});
 addEventListener('click',e=>{
+ // Klicks in Dialogen nie sperren: Die Bestaetigung nach dem Ziehen
+ // muss sofort bedienbar sein (Lex, 20.12.2026).
+ if(e.target.closest&&e.target.closest('dialog'))return;
  if(Date.now()<wischKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
 },true);
 addEventListener('touchcancel',()=>wischStart=null,{passive:true});
+// Langdruck-Ziehen (Lex, 20.12.2026): Kachel oder Listen-Zeile lange
+// druecken und auf einen Kategorie-Knopf ziehen. Kurzes Tippen bleibt
+// Klick (Info), Bewegen vor dem Langdruck bleibt Scrollen/Wischen,
+// Knoepfe in der Liste bleiben Knoepfe. Loslassen auf einer anderen
+// Kategorie verschiebt ueber das zentrale filmVerschieben(), also mit
+// der eingestellten Bestaetigung.
+let zieh=null;
+function ziehAufraeumen(){
+ if(!zieh)return;clearTimeout(zieh.timer);
+ if(zieh.klon)zieh.klon.remove();
+ if(zieh.quelle)zieh.quelle.classList.remove('ziehQuelle');
+ document.querySelectorAll('.tab.ziehZiel').forEach(t=>t.classList.remove('ziehZiel'));
+ document.body.classList.remove('zieht');zieh=null;
+}
+function ziehZielBei(x,y){
+ const el=document.elementFromPoint(x,y);
+ return el?el.closest('[data-tab]'):null;
+}
+$('list').addEventListener('pointerdown',e=>{
+ if(e.button>0||sucheLaeuft||document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('settings').hidden)return;
+ const kachel=e.target.closest('[data-kachel]');
+ const zeile=kachel?null:e.target.closest('#list tr');
+ if(zeile&&e.target.closest('button'))return;
+ const quelle=kachel||zeile;if(!quelle)return;
+ const id=kachel?kachel.dataset.kachel:(zeile.querySelector('[data-info]')||{}).dataset?.info;
+ const film=db.films.find(f=>f.id===id);if(!film)return;
+ ziehAufraeumen();
+ zieh={id,film,quelle,x:e.clientX,y:e.clientY,aktiv:false,klon:null,
+  timer:setTimeout(()=>{
+   if(!zieh)return;zieh.aktiv=true;wischStart=null;
+   document.body.classList.add('zieht');quelle.classList.add('ziehQuelle');
+   let klon;
+   if(kachel){klon=kachel.cloneNode(true);klon.removeAttribute('data-kachel');
+    klon.style.width=Math.min(130,kachel.getBoundingClientRect().width)+'px'}
+   else{klon=document.createElement('div');klon.className='ziehChip';
+    klon.textContent=film.title+(film.year?' ('+film.year+')':'')}
+   klon.classList.add('ziehKlon');document.body.appendChild(klon);zieh.klon=klon;
+   ziehBewegen(zieh.x,zieh.y);
+   if(navigator.vibrate)navigator.vibrate(30);
+  },450)};
+});
+function ziehBewegen(x,y){
+ if(!zieh||!zieh.aktiv)return;
+ const k=zieh.klon,r=k.getBoundingClientRect();
+ k.style.left=(x-r.width/2)+'px';k.style.top=(y-r.height/2)+'px';
+ const ziel=ziehZielBei(x,y);
+ document.querySelectorAll('.tab').forEach(t=>
+  t.classList.toggle('ziehZiel',t===ziel&&t.dataset.tab!==zieh.film.status));
+}
+addEventListener('pointermove',e=>{
+ if(!zieh)return;
+ if(!zieh.aktiv){
+  if(Math.hypot(e.clientX-zieh.x,e.clientY-zieh.y)>12)ziehAufraeumen();
+  return;
+ }
+ e.preventDefault();zieh.x=e.clientX;zieh.y=e.clientY;ziehBewegen(e.clientX,e.clientY);
+},{passive:false});
+addEventListener('touchmove',e=>{if(zieh&&zieh.aktiv)e.preventDefault()},{passive:false});
+function ziehEnde(e){
+ if(!zieh)return;
+ const warAktiv=zieh.aktiv,id=zieh.id,film=zieh.film;
+ const ziel=warAktiv?ziehZielBei(e.clientX,e.clientY):null;
+ ziehAufraeumen();
+ if(warAktiv){
+  wischStart=null;wischKlickSperreBis=Date.now()+600;
+  if(ziel&&ziel.dataset.tab!==film.status)filmVerschieben(id,ziel.dataset.tab);
+ }
+}
+addEventListener('pointerup',ziehEnde);
+addEventListener('pointercancel',()=>ziehAufraeumen());
+$('list').addEventListener('contextmenu',e=>{if(zieh)e.preventDefault()});
 addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140){k.classList.add('mini');leisteSchliessen()}else if(scrollY<40)k.classList.remove('mini')},{passive:true});
 // Sortier-/Filter-Leisten unter dem Header (Lex, 18.12.2026): kein
 // Dialog, kein OK - ein Tipp uebernimmt sofort und schliesst. Nur eine
@@ -1551,6 +1642,10 @@ function kopfAktualisieren(){
   b.classList.toggle('aktiv',b.dataset.sort===sortierung&&(b.dataset.asc==='1')===asc));
  document.querySelectorAll('[data-darstellung]').forEach(b=>
   b.classList.toggle('aktiv',b.dataset.darstellung===darstellung));
+ // Knopf-Symbol zeigt die aktuelle Darstellung (Lex, 20.12.2026):
+ // Kacheln = vier Quadrate, Liste = drei Striche.
+ $('darstellungIconKachel').toggleAttribute('hidden',darstellung!=='kachel');
+ $('darstellungIconListe').toggleAttribute('hidden',darstellung!=='liste');
 }
 function suchPlatzhalter(){$('q').placeholder=innerWidth<=480?'Suchen':'Nach Filmtitel suchen'}
 addEventListener('resize',suchPlatzhalter);
@@ -2127,15 +2222,29 @@ knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
 // damit z. B. "0 von 2 Filmen ergaenzt" nicht beim naechsten Besuch
 // noch dasteht. Laeuft eine Suche, bleibt ihr Fortschritt stehen.
 const ioMsgLoeschen=()=>{if(!sucheLaeuft)$('ioMsg').textContent=''};
-$('settingsBtn').onclick=()=>{$('verschiebenBestaetigung').checked=verschiebenBestaetigung;ioMsgLoeschen();zeigeDialog('settings');if(sucheLaeuft)fortschrittSichtbar()};
-$('settingsClose').onclick=()=>{ioMsgLoeschen();$('settings').close()};
+let settingsVerlaufAktiv=false;
+function settingsOeffnen(){
+ $('verschiebenBestaetigung').checked=verschiebenBestaetigung;ioMsgLoeschen();
+ $('settings').hidden=false;$('settings').scrollTop=0;
+ document.body.style.overflow='hidden';
+ try{history.pushState({settingsSeite:true},'');settingsVerlaufAktiv=true}catch(e){settingsVerlaufAktiv=false}
+ if(sucheLaeuft)fortschrittSichtbar();
+}
+function settingsSchliessen(ohneVerlauf){
+ if($('settings').hidden)return;
+ $('settings').hidden=true;document.body.style.overflow='';ioMsgLoeschen();
+ if(settingsVerlaufAktiv&&!ohneVerlauf){settingsVerlaufAktiv=false;history.back()}
+ else settingsVerlaufAktiv=false;
+}
+$('settingsBtn').onclick=settingsOeffnen;
+$('settingsClose').onclick=()=>settingsSchliessen();
+$('settingsZurueck').onclick=()=>settingsSchliessen();
 // Waehrend einer laufenden Filmpruefung sind alle anderen Aktionen
 // deaktiviert (zentral in suchePopupSperre), aber kein Popup darf
 // festhaengen (Lex, 19.12.2026): Fertig/Schliessen, Esc/Zurueck und
 // die Rand-Geste schliessen das Popup immer; die Pruefung laeuft
 // weiter und bleibt ueber die Such-Leiste unten in der Filmliste
 // abbrechbar, das Ergebnis kommt am Ende.
-$('settings').addEventListener('close',ioMsgLoeschen);
 $('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
 
 function download(name,content,type){const a=document.createElement('a');
@@ -2196,7 +2305,7 @@ const sucheFortschritt=(bearbeitet,gesamt,ergaenzt)=>{
 // der Einstellungs-Seite steht sie sonst unterhalb des sichtbaren
 // Bereichs und man sieht sie erst nach manuellem Blaettern.
 function fortschrittSichtbar(){
- if(!$('settings').open)return;
+ if($('settings').hidden)return;
  const knoten=$('jahrCancel').closest('details');
  if(knoten&&!knoten.open)knoten.open=true;
  requestAnimationFrame(()=>$('ioMsg').scrollIntoView({block:'end'}));
@@ -2204,7 +2313,7 @@ function fortschrittSichtbar(){
 function suchePopupSperre(){
  // Waehrend der Filmpruefung alle anderen Aktionen deaktivieren
  // (Lex, 19.12.2026): In den Einstellungen bleiben nur Fortschritt,
- // "Filmpruefung abbrechen" und Fertig (schliesst das Popup, die
+ // "Filmpruefung abbrechen" und Fertig (schliesst die Seite, die
  // Such-Leiste bleibt) bedienbar; Duplikate, Import/Export, Dropbox
  // sowie Funktionen aendern sind gesperrt. Analog im
  // Ergebnis-/Duplikate-Popup (nur Schliessen) und im Bearbeiten-
@@ -2213,7 +2322,7 @@ function suchePopupSperre(){
  // werden und festhaengen.
  const sperren=(sel,ausnahmen)=>document.querySelectorAll(sel).forEach(el=>{
   el.disabled=sucheLaeuft&&!ausnahmen.includes(el.id)});
- sperren('#settings button,#settings input,#settings select',['jahrCancel','settingsClose']);
+ sperren('#settings button,#settings input,#settings select',['jahrCancel','settingsClose','settingsZurueck']);
  sperren('#importDlg button',['importClose']);
  sperren('#dlg button,#dlg input,#dlg select',['cancelBtn']);
  $('addBtn').disabled=sucheLaeuft;
