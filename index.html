@@ -280,16 +280,19 @@ dialog.lang .dialogMitte:focus{outline:none}
 #dlg .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding:3px 5px}
 #dlg .dialogFuss{background:var(--bg);margin:0;padding:10px 0 4px}
 @media (max-width:520px) and (orientation:portrait){
- #dlg .dialogKopf{padding-bottom:4px}
- #dlg .dialogKopfFilm h2{font-size:20px}
- #dlg .kopfBtn{width:36px;height:36px}
- #dlgPoster{width:48px}
- #dlg form label{margin:8px 0 3px;font-size:13px}
- #dlg input{padding:8px}
- #dlg .bar{margin:7px 0}
- #lookupMsg{line-height:1.35}
+ #dlg .dialogKopf{padding-bottom:2px}
+ #dlg .dialogKopfFilm h2{font-size:19px}
+ #dlg .kopfBtn{width:34px;height:34px}
+ #dlgPoster{width:42px}
+ #dlg form label{margin:6px 0 2px;font-size:13px}
+ #dlg input{padding:7px 8px}
+ #dlg .bar{margin:6px 0}
+ #lookupAlt button{padding:7px 6px}
+ #lookupMsg{line-height:1.3;font-size:13px}
+ #dlg .katWahl button{height:38px}
  #dlg .err:empty{min-height:0}
- #dlg .dialogFuss{padding-top:8px}
+ #dlg .dialogFuss{padding-top:7px}
+ #dlg .dialogFuss button{padding-top:8px;padding-bottom:8px}
 }
 /* Import-Ergebnis eigene Seite statt Popup (Lex, 20.12.2026),
    analog Anlegen/Aendern: Zurueck-Pfeil oben, Android-Zurueck/Esc
@@ -478,25 +481,25 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
    zusaetzlich die Safe-Area ein. Gilt fuer Hauptseite, Einstellungen,
    Anlegen/Aendern/Uebernahme, Import-Ergebnis, Info, Person und
    alle Popups. */
-:root{--safe-oben:env(safe-area-inset-top,0px);--safe-unten:env(safe-area-inset-bottom,0px);--safe-links:env(safe-area-inset-left,0px);--safe-rechts:env(safe-area-inset-right,0px)}
+:root{--safe-oben:env(safe-area-inset-top,0px);--safe-unten:env(safe-area-inset-bottom,0px);--safe-links:env(safe-area-inset-left,0px);--safe-rechts:env(safe-area-inset-right,0px);--sicht-oben:0px;--sicht-hoehe:100dvh}
 html{min-height:100%}
-body{min-height:100vh;min-height:100svh;min-height:100dvh;padding-bottom:var(--safe-unten)}
+body{min-height:100vh;min-height:100svh;min-height:var(--sicht-hoehe);padding-bottom:var(--safe-unten)}
 #kopf{padding-top:calc(2px + var(--safe-oben));padding-left:var(--safe-links);padding-right:var(--safe-rechts)}
 main{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:calc(96px + var(--safe-unten))}
-#settings,#dlg,#importSeite,#infoSeite,#personSeite{top:0;right:0;bottom:auto;left:0;width:100%;height:100vh;height:100svh;height:100dvh;max-height:100vh;max-height:100svh;max-height:100dvh}
+#settings,#dlg,#importSeite,#infoSeite,#personSeite{top:var(--sicht-oben);right:0;bottom:auto;left:0;width:100%;height:100vh;height:100svh;height:var(--sicht-hoehe);max-height:100vh;max-height:100svh;max-height:var(--sicht-hoehe)}
 .settingsInnen,.dlgInnen,.importInnen{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:0}
 .settingsKopf,#dlg .dialogKopf,#importSeite .dialogKopf{padding-top:calc(6px + var(--safe-oben))}
 #settings .dialogFuss,#dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(4px + var(--safe-unten))}
 .infoNav{padding-top:calc(14px + var(--safe-oben));padding-left:max(16px,var(--safe-links));padding-right:max(16px,var(--safe-rechts))}
 .infoInnen,.personInnen{padding-left:var(--safe-links);padding-right:var(--safe-rechts);padding-bottom:var(--safe-unten)}
 .personKopf{padding-top:calc(10px + var(--safe-oben));padding-left:max(14px,var(--safe-links));padding-right:max(14px,var(--safe-rechts))}
-.fab{right:calc(18px + var(--safe-rechts));bottom:calc(18px + var(--safe-unten))}
-#sucheLeiste{left:calc(12px + var(--safe-links));right:calc(12px + var(--safe-rechts));bottom:calc(12px + var(--safe-unten))}
-html.sucheLaeuft .fab{bottom:calc(88px + var(--safe-unten))}
-dialog{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 24px)}
-dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 24px)}
-#posterDlg{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 16px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 16px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 16px)}
-#posterDlg img{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 148px)}
+.fab{right:calc(18px + var(--safe-rechts));bottom:calc(100dvh - var(--sicht-hoehe) + 18px + var(--safe-unten))}
+#sucheLeiste{left:calc(12px + var(--safe-links));right:calc(12px + var(--safe-rechts));bottom:calc(100dvh - var(--sicht-hoehe) + 12px + var(--safe-unten))}
+html.sucheLaeuft .fab{bottom:calc(100dvh - var(--sicht-hoehe) + 88px + var(--safe-unten))}
+dialog{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(var(--sicht-hoehe) - var(--safe-oben) - var(--safe-unten) - 24px)}
+dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(var(--sicht-hoehe) - var(--safe-oben) - var(--safe-unten) - 24px)}
+#posterDlg{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 16px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 16px);max-height:calc(var(--sicht-hoehe) - var(--safe-oben) - var(--safe-unten) - 16px)}
+#posterDlg img{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(var(--sicht-hoehe) - var(--safe-oben) - var(--safe-unten) - 148px)}
 #filterLeiste .leisteOptionen{max-height:50vh;max-height:50dvh}
 @media(orientation:landscape) and (max-height:500px){
  #dlg .dialogKopf,#importSeite .dialogKopf{padding-top:calc(2px + var(--safe-oben))}
@@ -553,7 +556,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 19:59</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 20:00</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -583,6 +586,23 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <dialog id="posterDlg" class="lang"><h3 id="posterTitle" class="dialogKopf" style="margin-top:0"></h3><div id="posterBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button class="aktionsRechts" onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
+// Sichtbare Hoehe zentral (Lex, 20.12.2026, iPhone): 100dvh ist in
+// Safari/installierter PWA groesser als der wirklich sichtbare
+// Bereich (Safari-Leiste/Home-Indikator), die Fusszeile lag unten
+// abgeschnitten und die Seite musste scrollen. visualViewport
+// liefert die echte sichtbare Hoehe und Oberkante; alle Vollseiten
+// und Popups nutzen sie ueber --sicht-hoehe/--sicht-oben und
+// aktualisieren sich bei Drehen, Leisten- und Tastaturwechsel.
+const sichtHoeheSetzen=()=>{const vv=window.visualViewport;
+ const h=vv&&vv.height?vv.height:window.innerHeight;
+ const o=vv&&vv.offsetTop?vv.offsetTop:0;
+ if(h>0){document.documentElement.style.setProperty('--sicht-hoehe',h+'px');
+ document.documentElement.style.setProperty('--sicht-oben',o+'px')}};
+sichtHoeheSetzen();
+if(window.visualViewport){visualViewport.addEventListener('resize',sichtHoeheSetzen);
+ visualViewport.addEventListener('scroll',sichtHoeheSetzen)}
+window.addEventListener('resize',sichtHoeheSetzen);
+window.addEventListener('orientationchange',()=>setTimeout(sichtHoeheSetzen,60));
 const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
 let tab=['wunsch','verfuegbar','gesehen'].includes(localStorage.getItem('filme-tab'))?localStorage.getItem('filme-tab'):'verfuegbar', asc=true, editId=null;
 // Sortierung und Filter fuer den naechsten Aufruf merken (wie die letzte
