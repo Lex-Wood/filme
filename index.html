@@ -386,13 +386,13 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:58</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:02</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
 <label for="tmdbKey" style="display:block;margin:0 0 6px">TMDB-Schlüssel (Dropbox oder lokal)</label>
 <input id="tmdbKey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%" placeholder="Schlüssel einfügen">
-<p class="note">Ohne Schlüssel wird auf andere Quellen zugegriffen.</p>
+<p class="note" id="tmdbStatus"></p><p class="note">Ohne Schlüssel wird auf andere Quellen zugegriffen.</p>
 <div class="tmdbAbschnitt">QUELLEN</div>
 <span class="tmdbLogo">TMDB</span>
 <p class="note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
@@ -2962,20 +2962,23 @@ async function tmdbSchluesselPruefen(key){
 // TMDB-Popup: Eingeben/Aendern/Loeschen, Speichern lokal und - wenn
 // verbunden - in der Dropbox (tmdb.json).
 function tmdbPopupOeffnen(){
- $('tmdbKey').value=tmdbSchluessel;
+ // Gespeicherter Schluessel nur maskiert als Status, Eingabefeld leer
+ // fuer einen neuen (Lex, 20.12.2026): Leer speichern = unveraendert
+ // schliessen, neuer Schluessel schliesst nach der Meldung.
+ $('tmdbKey').value='';
+ $('tmdbKey').placeholder=tmdbSchluessel?'Neuen Schlüssel einfügen (leer = unverändert)':'Schlüssel einfügen';
  $('tmdbDelete').hidden=!tmdbSchluessel;
- $('tmdbMsg').textContent=tmdbSchluessel
-  ?(dbxStore().refreshToken?'Schlüssel gespeichert (Dropbox und lokal).'
-    :'Schlüssel lokal auf diesem Gerät gespeichert.')
-  :'';
+ $('tmdbStatus').textContent=tmdbSchluessel
+  ?'Gespeicherter Schlüssel: ••••••••'+tmdbSchluessel.slice(-4)+' ('+(dbxStore().refreshToken?'Dropbox und lokal':'lokal auf diesem Gerät')+').'
+  :'Kein Schlüssel gespeichert.';
+ $('tmdbMsg').textContent='';
  zeigeDialog('tmdbDlg');
 }
 $('tmdbBtn').onclick=tmdbPopupOeffnen;
 $('tmdbClose').onclick=()=>$('tmdbDlg').close();
 $('tmdbSave').onclick=async()=>{
  const key=$('tmdbKey').value.trim();
- if(!key){tmdbLokalSetzen('');$('tmdbDelete').hidden=true;
-  $('tmdbMsg').textContent='Kein Schlüssel gespeichert.';return}
+ if(!key||key===tmdbSchluessel){$('tmdbDlg').close();return}
  const btn=$('tmdbSave');btn.disabled=true;
  $('tmdbMsg').textContent='Schlüssel wird geprüft …';
  const pruefung=await tmdbSchluesselPruefen(key);
@@ -2992,6 +2995,7 @@ $('tmdbSave').onclick=async()=>{
   :'Schlüssel konnte nicht geprüft werden (keine Verbindung zu TMDB).';
  $('tmdbMsg').textContent=stand+' Gespeichert ('+ort+').';
  btn.disabled=false;
+ if(pruefung==='ok')setTimeout(()=>$('tmdbDlg').close(),900);
 };
 $('tmdbDelete').onclick=async()=>{
  tmdbLokalSetzen('');$('tmdbKey').value='';$('tmdbDelete').hidden=true;
