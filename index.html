@@ -155,7 +155,7 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
    Aendern), Info-Button nicht tiefer (Lex, 18.12.2026) */
 .ergebnis td{vertical-align:middle}
 .ergebnis td:last-child button{vertical-align:middle}
-/* Aktionszeile (Loeschen) in Ergebnis-/Duplikat-Tabellen */
+/* Aktionszeile (Loeschen) in der Ergebnis-Tabelle */
 .ergAktionen{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ergebnis tr.mitAktionen td{border-bottom:none;padding-top:5px;padding-bottom:5px}
 .ergebnis tr.aktionZeile td{padding-top:0;white-space:normal}
@@ -213,7 +213,7 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 /* Lange Popups zentral (Lex, 19.12.2026): Ueberschrift oben und
    Buttons unten bleiben fix, nur der Mittelteil (.dialogMitte)
    scrollt. Gilt fuer Einstellungen, Import-/Such-Ergebnis,
-   Duplikate, Auswahl, Filmplakat und Aendern-Dialog. Kurze
+   Auswahl, Filmplakat und Aendern-Dialog. Kurze
    Dialoge (frageDlg, sucheDlg) bleiben unveraendert. Innenabstand
    rundum, damit der Fokus-Rahmen von Eingabefeldern/Auswahlfeldern
    am Rand des scrollenden Mittelteils nicht abgeschnitten wird. */
@@ -387,14 +387,10 @@ summary{cursor:pointer;font-weight:600}
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
 <button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span><span class="ioText">Datei importieren (.json/.csv/.xlsx)</span></button>
 <input type="file" id="file" accept="*/*" hidden>
-</div></details>
-<details><summary>Prüfungen</summary>
-<div class="ioBar">
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
-<button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:43</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:53</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -502,7 +498,7 @@ const FILMPLAKAT_ICON='<img class="filmplakatIcon" alt="" aria-hidden="true" src
 // auf rotem Knopf, in der Filmzeile zwischen Filmplakat und Teilen.
 const TRAILER_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 // Aendern-Bild zentral (Lex, 19.12.2026), ueberall gleich:
-// Liste, Info-Seite, Import-Ergebnis und Duplikate.
+// Liste, Info-Seite und Import-Ergebnis.
 const AENDERN_ICON='<svg class="aendernIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fde047" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 // Titelvergleich zentral ohne Gross-/Kleinschreibung, Satzzeichen und
@@ -553,7 +549,7 @@ const titelPasst=(a,b)=>titelGleich(a,b)||
 const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
 // Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
 // egal bei welcher Funktion (Import, Filmpruefung, Hinzufuegen,
-// Bearbeiten, Datenuebernahme, Duplikate pruefen):
+// Bearbeiten, Datenuebernahme):
 // Sicher = gleicher Titel + gleiches Jahr.
 // Moeglich = gleicher Titel und (Jahr fehlt bei einem der beiden
 // oder die Jahre weichen um 1 ab) - falsche Daten wie American
@@ -2070,7 +2066,6 @@ $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{
  if(infoFilmId&&!$('infoSeite').hidden){const f=db.films.find(x=>x.id===infoFilmId);if(!f)infoSeiteSchliessen(true);else infoAktionenAktualisieren(f)}
- if(duplikatRueckkehr){const sc=duplikatRueckkehr.scroll;duplikatRueckkehr=null;duplikatePopup(sc);return}
  if(!ergebnisRueckkehr)return;
  const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
  // Alle Ergebnis-Eintraege bleiben erhalten, auch ausstehende
@@ -2605,9 +2600,9 @@ function suchePopupSperre(){
  // Waehrend der Filmpruefung alle anderen Aktionen deaktivieren
  // (Lex, 19.12.2026): In den Einstellungen bleiben nur Fortschritt,
  // "Filmpruefung abbrechen" und Zurueck (schliesst die Seite, die
- // Such-Leiste bleibt) bedienbar; Duplikate, Import/Export, Dropbox
+ // Such-Leiste bleibt) bedienbar; Import/Export, Dropbox
  // sowie Funktionen aendern sind gesperrt. Analog im
- // Ergebnis-/Duplikate-Popup (nur Schliessen) und im Bearbeiten-
+ // Ergebnis-Popup (nur Schliessen) und im Bearbeiten-
  // Dialog (nur Abbrechen) sowie +Film und Listen-Aktionen (CSS).
  // So kann kein zweites Popup ueber der laufenden Pruefung geoeffnet
  // werden und festhaengen.
@@ -2839,117 +2834,6 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   $('importDlg').close();openDlg(f)});
 }
 
-// Duplikate pruefen (Lex, 18.12.2026), Bereich "Datensuche /
-// Pruefungen": Kriterien wie bei den bisherigen Pruefungen im Programm -
-// gleicher Titel (zentrale Titel-Normalisierung titelGleich/ohneArtikel,
-// Zahlen im Titel zaehlen mit, also John Wick 1/2/3 sind verschieden)
-// plus gleiches Jahr = Duplikat. Verdacht = zentrale Moeglich-Regel
-// (duplikatPruefung): gleicher Titel, Jahr fehlt oder weicht um 1 ab,
-// Ketten wie 2022/2023/2024 bilden eine Gruppe.
-// Jahre weiter auseinander sind kein Duplikat (Dune 1984/2021).
-// Fehlt das Jahr, ist ein gleichnamiger
-// Eintrag ebenfalls nur ein Verdacht.
-let duplikatRueckkehr=null;
-// Verdacht-Gruppen dieser Popup-Sitzung merken: Wird bei einer Kette
-// (2022/2023/2024) das mittlere Glied zusammengefuehrt, sind die
-// restlichen Jahre 2 auseinander und faenden sich sonst nicht mehr -
-// als Gruppe erkannt bleiben sie aber verdaechtig, bis das Popup
-// geschlossen und frisch geoeffnet wird.
-let duplikatGemerkt=[];
-function duplikateFinden(){
- const nachTitel=new Map();
- db.films.forEach(f=>{const k=ohneArtikel(f.title);
-  if(!nachTitel.has(k))nachTitel.set(k,[]);nachTitel.get(k).push(f)});
- const doppelt=[],verdacht=[];
- // Verdacht-Kante = zentrale Moeglich-Regel: Jahr fehlt bei einem
- // der beiden oder Jahre um 1 auseinander.
- const verdachtKante=(a,b)=>(!a.year||!b.year)
-  ||Math.abs(+a.year-+b.year)===1;
- nachTitel.forEach(liste=>{
-  const nachJahr=new Map();
-  liste.filter(f=>f.year).forEach(f=>{const k=+f.year;
-   if(!nachJahr.has(k))nachJahr.set(k,[]);nachJahr.get(k).push(f)});
-  nachJahr.forEach(g=>{if(g.length>1)doppelt.push(g)});
-  // Verdacht-Gruppen als zusammenhaengende Ketten ueber Verdacht-
-  // Kanten (2022-2023-2024 = eine Gruppe). Reine Gleichjahr-Duplikate
-  // haben keine Verdacht-Kante und stehen nur oben bei "doppelt".
-  const rest=new Set(liste);
-  liste.forEach(start=>{
-   if(!rest.has(start))return;
-   const gruppe=[],stapel=[start];rest.delete(start);
-   while(stapel.length){const f=stapel.pop();gruppe.push(f);
-    [...rest].forEach(x=>{if(verdachtKante(f,x)){rest.delete(x);stapel.push(x)}})}
-   if(gruppe.length>1)verdacht.push(gruppe.sort((a,b)=>
-    (+a.year||9999)-(+b.year||9999)));
-  });
- });
- // Gemerkte Gruppen dieser Sitzung wieder einmischen (siehe oben).
- duplikatGemerkt.forEach(ids=>{
-  const rest=ids.map(id=>db.films.find(f=>f.id===id)).filter(Boolean);
-  if(rest.length<2)return;
-  const drin=new Set(rest.map(f=>f.id));
-  for(let i=verdacht.length-1;i>=0;i--)
-   if(verdacht[i].some(f=>drin.has(f.id))){
-    verdacht[i].forEach(f=>{if(!drin.has(f.id)){drin.add(f.id);rest.push(f)}});
-    verdacht.splice(i,1)}
-  verdacht.push(rest.sort((a,b)=>(+a.year||9999)-(+b.year||9999)))});
- duplikatGemerkt=verdacht.map(g=>g.map(f=>f.id));
- const sortG=(a,b)=>a[0].title.localeCompare(b[0].title,'de');
- return{doppelt:doppelt.sort(sortG),verdacht:verdacht.sort(sortG)};
-}
-// Praesentation aehnlich dem Import-Ergebnis-Popup (gleiches Dialog-
-// Fenster, gleiche Tabelle, Aendern je Zeile), zusaetzlich
-// Kategorie unter dem Titel und Loeschen je Eintrag,
-// jeweils mit Rueckfrage im App-Design. Hintergrund-Scroll-Sperre
-// gilt zentral fuer jeden Dialog (dialogScrollSperre).
-function duplikatePopup(scroll){
- const{doppelt,verdacht}=duplikateFinden();
- const zeile=(f,aktionen)=>'<tr'+(aktionen?' class="mitAktionen"':'')+'><td data-dup-info="'+f.id+'" title="Detailinformationen">'+esc(f.title)
-  +'<div class="note">'+KAT[f.status]+'</div>'
-  +'</td><td data-dup-info="'+f.id+'" title="Detailinformationen">'+(f.year||'–')
-  +'</td><td><button class="aendernBtn" data-dup-edit="'+f.id+'" title="Bearbeiten" aria-label="Bearbeiten">'+AENDERN_ICON+'</button></td></tr>'
-  +(aktionen?'<tr class="aktionZeile"><td colspan="3"><div class="ergAktionen">'+aktionen+'</div></td></tr>':'');
- const tabelle=zeilen=>'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+zeilen+'</tbody></table></div>';
- const loeschBtn=f=>'<button type="button" data-dup-del="'+f.id+'" style="color:#f87171;font-size:14px;padding:6px 8px">Löschen</button>';
- const gruppeDoppelt=g=>'<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ ('+g[0].year+') – '+g.length+' Einträge</h4>'
-  +tabelle(g.map(f=>zeile(f,loeschBtn(f))).join(''));
- const gruppeVerdacht=g=>{
-  const ohneJahr=g.some(f=>!f.year);
-  return '<h4 style="margin:14px 0 6px">„'+esc(g[0].title)+'“ – '
-  +(ohneJahr?'Jahr fehlt bei einem Eintrag':'Jahr weicht um 1 ab')+'</h4>'
-  +'<p class="note">Möglicherweise derselbe Film'
-  +(ohneJahr?'':' mit abweichendem Erscheinungsjahr')
-  +'. Bitte prüfen: Ist es derselbe Film, den doppelten Eintrag löschen. Ist es ein anderer Film, Filmtitel ändern.</p>'
-  +tabelle(g.map(f=>zeile(f,loeschBtn(f))).join(''))};
- const abschnitt=(icon,t,gruppen,fn)=>gruppen.length
-  ?'<details class="ergAbschnitt" open><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+gruppen.length+')</summary>'
-   +gruppen.map(fn).join('')+'</details>':'';
- $('importDlgTitle').textContent='Duplikate prüfen';
- $('importBody').innerHTML=(!doppelt.length&&!verdacht.length)
-  ?'<p>Keine Duplikate gefunden.</p>'
-  :'<p>'+doppelt.length+(doppelt.length===1?' sicheres Duplikat':' sichere Duplikate')
-   +', '+verdacht.length+(verdacht.length===1?' mögliches Duplikat':' mögliche Duplikate')+'.</p>'
-   +abschnitt('🟠','Doppelte Einträge (gleicher Titel + gleiches Jahr)',doppelt,gruppeDoppelt)
-   +abschnitt('🟡','Mögliche Duplikate',verdacht,gruppeVerdacht);
- zeigeDialog('importDlg');suchePopupSperre();
- $('importBody').scrollTop=scroll||0;
- document.querySelectorAll('[data-dup-info]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;infoSeiteOeffnen(db.films.find(f=>String(f.id)===b.dataset.dupInfo))});
- document.querySelectorAll('[data-dup-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.dupEdit);
-  if(!f)return;duplikatRueckkehr={scroll:$('importBody').scrollTop};
-  $('importDlg').close();openDlg(f)});
- // Rueckfrage nicht ueber dem offenen Ergebnis-Dialog zeigen (auf dem
- // Handy nicht sichtbar):
- // Popup vorher schliessen, danach frisch geprueft neu zeigen.
- document.querySelectorAll('[data-dup-del]').forEach(b=>b.onclick=async()=>{
-  const f=db.films.find(x=>String(x.id)===b.dataset.dupDel);
-  const sc=$('importBody').scrollTop;$('importDlg').close();
-  if(!f){duplikatePopup(sc);return}
-  if(!await frage('Doppelten Eintrag löschen?\n\n„'+f.title+'“'+(f.year?' ('+f.year+')':'')+' in „'+KAT[f.status]+'“ wird entfernt.')){
-   duplikatePopup(sc);return}
-  db.films=db.films.filter(x=>x.id!==f.id);save();render();duplikatePopup(sc);
- });
-}
-$('duplikateBtn').onclick=()=>{if(sucheLaeuft)return;duplikatGemerkt=[];duplikatePopup(0)};
 $('importClose').onclick=()=>$('importDlg').close();
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
