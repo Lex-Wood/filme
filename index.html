@@ -284,7 +284,12 @@ summary{cursor:pointer;font-weight:600}
 @media (orientation:landscape){.kacheln{grid-template-columns:repeat(5,1fr)}}
 .kachel{padding:0;border:0;border-radius:6px;overflow:hidden;background:#2b2f36;box-shadow:0 2px 8px rgba(0,0,0,.45);text-align:center;display:flex;flex-direction:column}
 .kachelPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#333}
-.kachelLeer{width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#334155,#1e293b);color:#94a3b8;padding:8px}
+.kachelLeer{width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(160deg,#334155,#1e293b);color:#94a3b8;padding:8px;box-sizing:border-box}
+/* Jahr-Badge rechts unten im Plakat (Lex, 20.12.2026): grauer
+   Grund wie Titelbalken, Abstand zum Rand, nur Haupt-Kacheln.
+   Wrapper bleibt beim Plakat-Nachladen stehen, Badge bleibt. */
+.kachelBild{position:relative;display:block;width:100%}
+.kachelJahr{position:absolute;right:7px;bottom:7px;background:#3a3f47;color:#f5f5f5;font-size:12.5px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
 .kachelLeer .filmplakatIcon{width:54px;height:54px;object-fit:contain}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -450,7 +455,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 08:42</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 09:21</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2207,7 +2212,7 @@ function kachelPlakatLaden(el){
   if(url){const img=document.createElement('img');img.className='kachelPlakat';
    img.alt='Filmplakat';img.loading='lazy';img.src=url;
    img.onerror=async()=>{const d=document.createElement('div');d.className='kachelLeer';
-    d.innerHTML=FILMPLAKAT_ICON+'<span>'+(f.year||'')+'</span>';img.replaceWith(d);
+    d.innerHTML=FILMPLAKAT_ICON;img.replaceWith(d);
     if(plakatCache[schluessel]===url){delete plakatCache[schluessel];plakatCacheSpeichern();
      const neu=await plakatQuelle(f).catch(()=>null);
      if(neu&&neu!==url&&el.isConnected){const alt2=el.querySelector('.kachelLeer');
@@ -2267,7 +2272,7 @@ function render(){
  if(darstellung==='kachel'){
   $('list').innerHTML=list.length?'<div class="kacheln">'+list.map(f=>
    `<button class="kachel" data-kachel="${f.id}" title="${esc(f.title)}${f.year?' ('+f.year+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelLeer">${FILMPLAKAT_ICON}<span>${f.year||''}</span></span>
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${f.year?`<span class="kachelJahr">${f.year}</span>`:''}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
     </button>`).join('')+'</div>'
    :'<div class="empty">Keine Filme hier.</div>';
