@@ -64,7 +64,9 @@ body.zieht .tab{opacity:.9}
 .ziehKlon{position:fixed;z-index:200;pointer-events:none;opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.6);border-radius:8px}
 .ziehChip{background:var(--card2);color:var(--text);padding:10px 14px;font-weight:700;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ziehQuelle{opacity:.35}
-.kachel,#list tr{-webkit-touch-callout:none}
+.kachel,#list tr{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#list img{-webkit-user-drag:none;user-drag:none}
+@media(hover:hover) and (pointer:fine){#list .kachel,#list tr{cursor:grab}body.zieht #list .kachel,body.zieht #list tr{cursor:grabbing}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
 #lookupAlt{align-items:stretch}
 #lookupAlt button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;line-height:1}
@@ -441,7 +443,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 08:23</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 08:31</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2061,11 +2063,14 @@ addEventListener('click',e=>{
  if(Date.now()<wischKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
 },true);
 addEventListener('touchcancel',()=>wischStart=null,{passive:true});
-// Langdruck-Ziehen (Lex, 20.12.2026): Kachel oder Listen-Zeile lange
-// druecken und auf einen Kategorie-Knopf ziehen. Kurzes Tippen bleibt
-// Klick (Info), Bewegen vor dem Langdruck bleibt Scrollen/Wischen,
-// Knoepfe in der Liste bleiben Knoepfe. Loslassen auf einer anderen
-// Kategorie verschiebt sofort ueber das zentrale filmVerschieben().
+// Ziehen auf Kategorie-Knopf (Lex, 20.12.2026), zentral fuer Kachel
+// und Listen-Zeile: Touch wie bisher per Langdruck (Bewegen vorher
+// bleibt Scrollen/Wischen), Maus am PC dagegen sofort beim Ziehen mit
+// gedrueckter Taste - sonst startet der Browser sein eigenes
+// Bild-/Text-Ziehen mit Verbots-Symbol (Lex, 20.12.2026). Kurzes
+// Tippen/Klicken bleibt Klick (Info), Knoepfe in der Liste bleiben
+// Knoepfe. Loslassen auf einer anderen Kategorie verschiebt sofort
+// ueber das zentrale filmVerschieben().
 let zieh=null;
 function ziehAufraeumen(){
  if(!zieh)return;clearTimeout(zieh.timer);
@@ -2087,20 +2092,23 @@ $('list').addEventListener('pointerdown',e=>{
  const id=kachel?kachel.dataset.kachel:(zeile.querySelector('[data-info]')||{}).dataset?.info;
  const film=db.films.find(f=>f.id===id);if(!film)return;
  ziehAufraeumen();
- zieh={id,film,quelle,x:e.clientX,y:e.clientY,aktiv:false,klon:null,
-  timer:setTimeout(()=>{
-   if(!zieh)return;zieh.aktiv=true;wischStart=null;
-   document.body.classList.add('zieht');quelle.classList.add('ziehQuelle');
-   let klon;
-   if(kachel){klon=kachel.cloneNode(true);klon.removeAttribute('data-kachel');
-    klon.style.width=Math.min(130,kachel.getBoundingClientRect().width)+'px'}
-   else{klon=document.createElement('div');klon.className='ziehChip';
-    klon.textContent=film.title+(film.year?' ('+film.year+')':'')}
-   klon.classList.add('ziehKlon');document.body.appendChild(klon);zieh.klon=klon;
-   ziehBewegen(zieh.x,zieh.y);
-   if(navigator.vibrate)navigator.vibrate(30);
-  },450)};
+ zieh={id,film,quelle,kachel,x:e.clientX,y:e.clientY,aktiv:false,klon:null,
+  maus:e.pointerType==='mouse',
+  timer:e.pointerType==='mouse'?null:setTimeout(ziehAktivieren,450)};
 });
+function ziehAktivieren(){
+ if(!zieh||zieh.aktiv)return;zieh.aktiv=true;wischStart=null;
+ clearTimeout(zieh.timer);
+ document.body.classList.add('zieht');zieh.quelle.classList.add('ziehQuelle');
+ let klon;
+ if(zieh.kachel){klon=zieh.kachel.cloneNode(true);klon.removeAttribute('data-kachel');
+  klon.style.width=Math.min(130,zieh.kachel.getBoundingClientRect().width)+'px'}
+ else{klon=document.createElement('div');klon.className='ziehChip';
+  klon.textContent=zieh.film.title+(zieh.film.year?' ('+zieh.film.year+')':'')}
+ klon.classList.add('ziehKlon');document.body.appendChild(klon);zieh.klon=klon;
+ ziehBewegen(zieh.x,zieh.y);
+ if(!zieh.maus&&navigator.vibrate)navigator.vibrate(30);
+}
 function ziehBewegen(x,y){
  if(!zieh||!zieh.aktiv)return;
  const k=zieh.klon,r=k.getBoundingClientRect();
@@ -2112,11 +2120,18 @@ function ziehBewegen(x,y){
 addEventListener('pointermove',e=>{
  if(!zieh)return;
  if(!zieh.aktiv){
-  if(Math.hypot(e.clientX-zieh.x,e.clientY-zieh.y)>12)ziehAufraeumen();
+  const distanz=Math.hypot(e.clientX-zieh.x,e.clientY-zieh.y);
+  // Maus: ab kleiner Schwelle sofort ziehen (kein Langdruck noetig),
+  // Touch unveraendert: Bewegen vor Langdruck bricht ab (Scrollen).
+  if(zieh.maus&&distanz>6){e.preventDefault();zieh.x=e.clientX;zieh.y=e.clientY;ziehAktivieren()}
+  else if(!zieh.maus&&distanz>12)ziehAufraeumen();
   return;
  }
  e.preventDefault();zieh.x=e.clientX;zieh.y=e.clientY;ziehBewegen(e.clientX,e.clientY);
 },{passive:false});
+// Eigenes Ziehen des Browsers (Bild/Text) in der Liste nie starten,
+// sonst Verbots-Symbol statt App-Ziehen (Lex, 20.12.2026).
+$('list').addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('touchmove',e=>{if(zieh&&zieh.aktiv)e.preventDefault()},{passive:false});
 function ziehEnde(e){
  if(!zieh)return;
