@@ -261,15 +261,31 @@ dialog.lang .dialogMitte:focus{outline:none}
    20.12.2026), analog Einstellungen: Zurueck-Pfeil oben,
    Android-Zurueck/Esc = Abbrechen, Speichern/Abbrechen unten
    stehen, nur die Mitte scrollt bei Bedarf. */
-#dlg{position:fixed;inset:0;z-index:29;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
-.dlgInnen{max-width:720px;margin:auto;padding:8px 12px 16px;min-height:100%;display:flex;flex-direction:column}
+#dlg{position:fixed;inset:0;z-index:29;background:var(--bg);overflow:hidden;overscroll-behavior:contain}
+.dlgInnen{max-width:720px;margin:auto;padding:0 12px;height:100%;min-height:0;display:flex;flex-direction:column}
 #dlg form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #dlg form>.dialogKopf,#dlg form>.dialogFuss{flex:none}
-#dlg .dialogKopf{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0;align-items:center}
+#dlg .dialogKopf{z-index:2;background:var(--bg);padding:6px 0;align-items:center}
 .dlgKopfLinks{display:flex;align-items:center;gap:10px;min-width:0}
 #dlg .dialogKopfFilm h2{font-size:22px}
-#dlg .dialogMitte{flex:1 1 auto;padding:3px 5px}
-#dlg .dialogFuss{position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
+/* Nur die Mitte scrollt, Kopf und Speichern/Abbrechen bleiben immer
+   voll sichtbar (Lex, 20.12.2026, iPhone): Die zusaetzliche Zeile
+   "Filmpruefung bestanden" darf die Seite nicht so gross machen,
+   dass die Buttons unten abgeschnitten werden. */
+#dlg .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding:3px 5px}
+#dlg .dialogFuss{background:var(--bg);margin:0;padding:10px 0 4px}
+@media (max-width:520px) and (orientation:portrait){
+ #dlg .dialogKopf{padding-bottom:4px}
+ #dlg .dialogKopfFilm h2{font-size:20px}
+ #dlg .kopfBtn{width:36px;height:36px}
+ #dlgPoster{width:48px}
+ #dlg form label{margin:8px 0 3px;font-size:13px}
+ #dlg input{padding:8px}
+ #dlg .bar{margin:7px 0}
+ #lookupMsg{line-height:1.35}
+ #dlg .err:empty{min-height:0}
+ #dlg .dialogFuss{padding-top:8px}
+}
 /* Import-Ergebnis eigene Seite statt Popup (Lex, 20.12.2026),
    analog Anlegen/Aendern: Zurueck-Pfeil oben, Android-Zurueck/Esc
    = Schliessen, Schliessen unten stehen, nur die Mitte scrollt. */
@@ -532,7 +548,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 19:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 19:55</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
