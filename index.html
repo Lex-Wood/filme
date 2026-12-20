@@ -233,8 +233,23 @@ dialog.lang[open]{display:flex;flex-direction:column;overflow:hidden;max-height:
 dialog.lang>.dialogKopf,dialog.lang>.dialogFuss{flex:none}
 dialog.lang .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding:3px 5px}
 dialog.lang .dialogMitte:focus{outline:none}
+/* Anlegen/Aendern/Uebernahme eigene Seite statt Popup (Lex,
+   20.12.2026), analog Einstellungen: Zurueck-Pfeil oben,
+   Android-Zurueck/Esc = Abbrechen, Speichern/Abbrechen unten
+   stehen, nur die Mitte scrollt bei Bedarf. */
+#dlg{position:fixed;inset:0;z-index:28;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.dlgInnen{max-width:720px;margin:auto;padding:8px 12px 16px;min-height:100%;display:flex;flex-direction:column}
 #dlg form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #dlg form>.dialogKopf,#dlg form>.dialogFuss{flex:none}
+#dlg .dialogKopf{position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0;align-items:center}
+.dlgKopfLinks{display:flex;align-items:center;gap:10px;min-width:0}
+#dlg .dialogKopfFilm h2{font-size:22px}
+#dlg .dialogMitte{flex:1 1 auto;padding:3px 5px}
+#dlg .dialogFuss{position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
+@media (orientation:landscape) and (max-height:500px){
+ #dlg .dialogKopf{padding:2px 0}#dlg .dialogKopfFilm h2{font-size:19px}
+ #dlgPoster{width:42px}#dlg form label{margin:6px 0 3px}
+ #dlg .dialogFuss{padding:6px 0 2px}}
 .ergTabelle{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .ergAbschnitt>summary{touch-action:manipulation}
 /* Ergebnis-Tabelle im Handy-Hochformat auf Bildschirmbreite passen
@@ -421,8 +436,8 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button class="fab primary" id="addBtn">＋ Film</button>
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Filmprüfung abbrechen</button></div>
 
-<dialog id="dlg" class="lang"><form id="form" novalidate autocomplete="off">
-<div class="dialogKopf dialogKopfFilm"><h2 id="dlgTitle">Film</h2><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden></div><div class="dialogMitte">
+<section id="dlg" hidden aria-label="Film"><div class="dlgInnen"><form id="form" novalidate autocomplete="off">
+<div class="dialogKopf dialogKopfFilm"><div class="dlgKopfLinks"><button type="button" id="dlgZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="dlgTitle">Film</h2></div><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden></div><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" name="filme-titel-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
 <div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupImdb" class="dialogLogoBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button><button type="button" id="lookupJw" class="dialogLogoBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div><button type="button" id="jahrUebernehmen" class="primary" hidden>Jahr übernehmen</button>
 <div><label>Jahr</label><input id="fYearIn" name="filme-jahr-kein-autofill" type="number" inputmode="numeric" min="1900" max="2100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"></div>
@@ -432,7 +447,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <div class="bar dialogFuss"><button class="primary" type="submit">Speichern</button>
 <button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button>
 <button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
-</form></dialog>
+</form></div></section>
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details><summary>Dropbox-Synchronisation</summary>
@@ -452,7 +467,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 11:32</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 11:39</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1663,6 +1678,8 @@ function infoSeiteSchliessen(ohneVerlauf){
  if(seitenStapel.length){history.back();return}
  seitenSchliessen()}
 addEventListener('popstate',()=>{
+ if(dialogVerlaufIgnorieren){dialogVerlaufIgnorieren=false;return}
+ if(dialogOffen()){dialogVerlaufAktiv=false;dialogAbbrechen(true);return}
  if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;settingsSchliessen(true);return}
  if(!seitenStapel.length)return;
  seitenStapel.pop();
@@ -1675,7 +1692,7 @@ addEventListener('popstate',()=>{
 let infoWisch=null;
 document.addEventListener('touchstart',e=>{
  infoWisch=null;
- if(($('infoSeite').hidden&&$('personSeite').hidden)||e.touches.length!==1||document.querySelector('dialog[open]'))return;
+ if(($('infoSeite').hidden&&$('personSeite').hidden)||e.touches.length!==1||document.querySelector('dialog[open]')||dialogOffen())return;
  const x=e.touches[0].clientX;
  if(x<28||x>innerWidth-28)infoWisch={x,y:e.touches[0].clientY,zeit:Date.now()};
 },{passive:true});
@@ -2115,7 +2132,7 @@ function kategorieWechseln(ziel){
 let wischStart=null,wischKlickSperreBis=0;
 addEventListener('touchstart',e=>{
  wischStart=null;
- if(e.touches.length!==1||document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden)return;
+ if(e.touches.length!==1||document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden||dialogOffen())return;
  const t=e.target;
  if(t.closest('a,input:not([type=checkbox]):not([type=radio]),select,textarea,[contenteditable],dialog,.kopfLeiste'))return;
  for(let el=t;el&&el!==document.body;el=el.parentElement){
@@ -2130,7 +2147,7 @@ addEventListener('touchend',e=>{
  const p=e.changedTouches[0],dx=p.clientX-wischStart.x,dy=p.clientY-wischStart.y;
  const dauer=Date.now()-wischStart.zeit;wischStart=null;
  if(dauer>1000||Math.abs(dx)<60||Math.abs(dx)<=2*Math.abs(dy))return;
- if(document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden)return;
+ if(document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden||dialogOffen())return;
  // Klare Wischbewegung: folgenden Klick unterdruecken, auch an den
  // Kategorie-Enden, damit z. B. kein Verschiebe-Knopf ausgeloest wird.
  e.preventDefault();
@@ -2165,7 +2182,7 @@ function ziehZielBei(x,y){
  return el?el.closest('[data-tab]'):null;
 }
 $('list').addEventListener('pointerdown',e=>{
- if(e.button>0||sucheLaeuft||document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden)return;
+ if(e.button>0||sucheLaeuft||document.querySelector('dialog[open]')||!$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden||dialogOffen())return;
  const kachel=e.target.closest('[data-kachel]');
  const zeile=kachel?null:e.target.closest('#list tr');
  if(zeile&&e.target.closest('button'))return;
@@ -2405,7 +2422,7 @@ let dialogPlakatLauf=0,dialogPlakatTimer=null;
 // Detailseite, sobald ein Plakat da ist (Lex, 20.12.2026) - nie
 // ins Plakat-Popup. Ohne Identifizierung gelten Titel/Jahr aus
 // dem Dialog, die Detailseite sucht den Film dann selbst.
-let dialogIdentifiziert=null,dialogRueckkehr=null,dialogZuInfo=false;
+let dialogIdentifiziert=null,dialogRueckkehr=null;
 function dialogIdentifiziertSetzen(film){
  dialogIdentifiziert=film&&film.title&&film.year?
   {title:film.title,year:+film.year,tmdbId:film.tmdbId||null}:null;
@@ -2424,6 +2441,29 @@ function dialogPlakatZeigen(url,film){
  img.onerror=()=>{img.hidden=true};
  img.src=url.replace('/w500','/w342');img.hidden=false;
 }
+// Anlegen/Aendern/Uebernahme als ganze Seite (Lex, 20.12.2026):
+// zentral oeffnen/schliessen wie Einstellungen, Android-Zurueck
+// ueber Verlauf, Zurueck-Pfeil/Abbrechen/Esc gleich. Rueckfragen,
+// Auswahl und Plakat bleiben Popups darueber.
+let dialogVerlaufAktiv=false,dialogVerlaufIgnorieren=false;
+const dialogOffen=()=>!$('dlg').hidden;
+function dialogSeiteOeffnen(){
+ $('dlg').hidden=false;$('dlg').scrollTop=0;
+ document.body.style.overflow='hidden';
+ if(!dialogVerlaufAktiv){
+  try{history.pushState({dialogSeite:true},'');dialogVerlaufAktiv=true}
+  catch(e){dialogVerlaufAktiv=false}}}
+function dialogSeiteSchliessen(ohneVerlauf){
+ if($('dlg').hidden)return;
+ $('dlg').hidden=true;
+ if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden)
+  document.body.style.overflow='';
+ nachDialogSchliessen();
+ if(dialogVerlaufAktiv&&!ohneVerlauf){
+  dialogVerlaufAktiv=false;dialogVerlaufIgnorieren=true;history.back()}
+ else if(ohneVerlauf)dialogVerlaufAktiv=false}
+function dialogAbbrechen(ohneVerlauf){
+ dialogLauf++;dialogSperre(false);dialogSeiteSchliessen(ohneVerlauf)}
 function dialogWiederOeffnen(r){
  const bestand=r.editId?db.films.find(x=>x.id===r.editId):null;
  openDlg(bestand||null);
@@ -2458,10 +2498,13 @@ $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
   ergebnisInfoRueckkehr={neu:r.neu,kopf:r.kopf,status:r.status,
    titel:r.titel,scroll:r.scroll||0,importKopf:r.importKopf,duplikatInfo:r.duplikatInfo};
  }
- dialogLauf++;dialogZuInfo=true;$('dlg').close();dialogZuInfo=false;
+ dialogLauf++;$('dlg').hidden=true;
  // Bearbeiten von der Detailseite aus und derselbe Film: nur
- // zurueck auf die schon offene Detailseite, kein zweiter Stapel.
- if(infoOffen&&infoFilmId===film.id){infoAktionenAktualisieren(film);return}
+ // zurueck auf die schon offene Detailseite, kein zweiter Stapel;
+ // den Verlauf-Eintrag der Dialog-Seite dabei verbrauchen.
+ if(infoOffen&&infoFilmId===film.id){
+  if(dialogVerlaufAktiv){dialogVerlaufAktiv=false;dialogVerlaufIgnorieren=true;history.back()}
+  infoAktionenAktualisieren(film);return}
  infoSeiteOeffnen(film)};
 async function dialogPlakatAktualisieren(){
  const lauf=++dialogPlakatLauf;
@@ -2475,7 +2518,7 @@ async function dialogPlakatAktualisieren(){
   // Ohne Schluessel direkt die Rueckfall-Suche (sie prueft Titel/
   // Jahr zentral), nicht den Cache-Kurzschluss von plakatQuelle().
   const url=await plakatFinden({title,year}).catch(()=>null);
-  if(lauf!==dialogPlakatLauf||!$('dlg').open)return;
+  if(lauf!==dialogPlakatLauf||!dialogOffen())return;
   // Ohne eingegebenes Jahr ist die Passung nicht nachweisbar,
   // dann bleibt das Plakat weg, bis die Filmpruefung das Jahr setzt.
   if(url&&year){plakatCache[schluessel]=url;plakatCacheSpeichern();
@@ -2483,7 +2526,7 @@ async function dialogPlakatAktualisieren(){
   return;
  }
  const treffer=await tmdbSuche(title,year).catch(()=>null);
- if(lauf!==dialogPlakatLauf||!$('dlg').open)return;
+ if(lauf!==dialogPlakatLauf||!dialogOffen())return;
  // Beim blossen Eintragen nur ein passender Film (Jahr gleich oder
  // +-1); ein weiter abweichendes gefundenes Jahr zeigt erst die
  // Filmpruefung samt "Jahr uebernehmen" an.
@@ -2522,7 +2565,7 @@ function dialogKategorieSetzen(wert){
 function dialogSperre(an){
  dialogLaeuft=an;
  document.querySelectorAll('#dlg button,#dlg input').forEach(el=>{
-  el.disabled=an&&el.id!=='cancelBtn'})}
+  el.disabled=an&&el.id!=='cancelBtn'&&el.id!=='dlgZurueck'})}
 function openDlg(f){dialogLauf++;dialogSperre(false);
  moeglichBestaetigt=null;auswahlBestaetigt=null;infoNachDialogId=null;
  editId=f?f.id:null;const inDb=!!f&&db.films.some(x=>x.id===f.id);
@@ -2534,7 +2577,7 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
  dialogKategorieSetzen(f?.status||tab);
  $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
  dialogIdentifiziertSetzen(f&&f.title&&f.year?f:null);
- zeigeDialog('dlg');dialogPlakatAktualisieren();
+ dialogSeiteOeffnen();dialogPlakatAktualisieren();
 }
 // Meldungen im Dialog gelten nur fuer den geprueften Stand: Aendert
 // Lex Titel oder Jahr, sind graue und rote Filmpruefungs-Meldung
@@ -2544,9 +2587,11 @@ const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;dialogIdentifiziertSetze
 ['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',()=>{dialogMeldungLoeschen();dialogPlakatPlanen()}));
 $('jahrUebernehmen').onclick=()=>{const j=$('jahrUebernehmen').dataset.jahr;if(!j)return;$('fYearIn').value=j;$('jahrUebernehmen').hidden=true;$('lookup').click()};
 $('addBtn').onclick=()=>openDlg(null);
-$('cancelBtn').onclick=()=>{dialogLauf++;dialogSperre(false);$('dlg').close()};
-$('dlg').addEventListener('close',()=>{
- if(dialogZuInfo)return;
+$('cancelBtn').onclick=()=>dialogAbbrechen();
+$('dlgZurueck').onclick=()=>dialogAbbrechen();
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&dialogOffen()&&!document.querySelector('dialog[open]'))dialogAbbrechen()});
+function nachDialogSchliessen(){
  if(infoFilmId&&!$('infoSeite').hidden){
   // Gespeicherter (ggf. komplett neuer) Film: Info-Seite vollstaendig
   // neu laden, damit Plakat, Hintergrund, Inhalt und Kategorien alle
@@ -2594,8 +2639,8 @@ $('dlg').addEventListener('close',()=>{
  }
  const kopf=r.importKopf?importKopfText(r.importKopf):r.kopf;
  ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo);
-});
-$('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);if(ergebnisRueckkehr&&ergebnisRueckkehr.editId===editId)ergebnisRueckkehr.geloescht=true;save();$('dlg').close();render()}};
+}
+$('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);if(ergebnisRueckkehr&&ergebnisRueckkehr.editId===editId)ergebnisRueckkehr.geloescht=true;save();dialogSeiteSchliessen();render()}};
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();if(dialogLaeuft)return;
  const lauf=++dialogLauf;
@@ -2614,7 +2659,7 @@ $('form').addEventListener('submit',async e=>{
  let p;
  try{p=await filmPruefung(title,year,true,auswahlBestaetigt!==title+'|'+year)}
  catch(err){if(lauf!==dialogLauf)return;dialogSperre(false);$('lookupMsg').textContent='';$('formErr').textContent=fehlerText(err,'Filmprüfung fehlgeschlagen.');return}
- if(lauf!==dialogLauf||!$('dlg').open)return;
+ if(lauf!==dialogLauf||!dialogOffen())return;
  if(!p.ok){
   $('lookupMsg').textContent='';
   if(p.grund==='abweichung')dialogAbweichungAnzeigen(p,'formErr','. Gespeichert wird erst nach bestandener Filmprüfung.');
@@ -2655,7 +2700,7 @@ $('form').addEventListener('submit',async e=>{
   if(!antwort){dialogSperre(false);return}
   beideBehalten=antwort==='extra';
  }
- if(lauf!==dialogLauf||!$('dlg').open)return;
+ if(lauf!==dialogLauf||!dialogOffen())return;
  const pruef2=duplikatPruefung(title,year,editId);
  if(pruef2.sicher){dialogSperre(false);$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[pruef2.sicher.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
  const f={id:beideBehalten?('f'+Date.now()):(editId||('f'+Date.now())),title,year,status:dialogKategorie};
@@ -2665,7 +2710,7 @@ $('form').addEventListener('submit',async e=>{
  // urspruenglichen Kategorie (Lex, 20.12.2026), kein Sprung
  // in die Zielkategorie. Gilt fuer Hinzufuegen, Bearbeiten
  // und Datenuebernahme (zentraler Dialog).
- dialogSperre(false);save();$('dlg').close();render();
+ dialogSperre(false);save();dialogSeiteSchliessen();render();
 });
 
 // Gemeinsame Suchkette: Gesucht wird nur das Jahr (Lex, 19.12.2026).
@@ -3058,7 +3103,7 @@ $('lookup').onclick=async()=>{
  try{
   const curY=parseInt($('fYearIn').value)||null;
   const p=await filmPruefung(t,curY,true,true);
-  if(lauf!==dialogLauf||!$('dlg').open)return;dialogSperre(false);
+  if(lauf!==dialogLauf||!dialogOffen())return;dialogSperre(false);
   if(!p.ok){
    dialogIdentifiziertSetzen(null);
    if(p.grund==='abweichung'){dialogAbweichungAnzeigen(p,'lookupMsg','.');return}
@@ -3224,7 +3269,7 @@ function suchePopupSperre(){
   el.disabled=sucheLaeuft&&!ausnahmen.includes(el.id)});
  sperren('#settings button,#settings input,#settings select',['jahrCancel','settingsZurueck']);
  sperren('#importDlg button',['importClose']);
- sperren('#dlg button,#dlg input,#dlg select',['cancelBtn']);
+ sperren('#dlg button,#dlg input,#dlg select',['cancelBtn','dlgZurueck']);
  $('addBtn').disabled=sucheLaeuft;
  document.documentElement.classList.toggle('sucheLaeuft',sucheLaeuft);
  // Filmpruefungs-Leiste in der Filmliste nur waehrend der Pruefung (hinter einem
