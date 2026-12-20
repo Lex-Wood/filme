@@ -93,8 +93,14 @@ button.primary{background:var(--verlauf-blau);color:#082f49;border-color:var(--a
 button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* TMDB-Knopf in den Einstellungen (Lex, 19.12.2026): Aussehen wie die
    bunte TMDB-Anzeige unter QUELLEN im Vorschlag 2 (Verlauf gruen-blau),
-   ganz links in der Fusszeile, Version rechts (Lex, 20.12.2026). */
-.tmdbBtn{background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border:0;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em;box-shadow:var(--knopf-glanz);text-shadow:0 1px 1px rgba(255,255,255,.45)}
+   ganz links in der Fusszeile. Dropbox-Schaltflaeche mit Icon ganz
+   rechts, Programmversion genau mittig (Lex, 20.12.2026): gleiche
+   Seitenspalten im Raster, damit die Version unabhaengig von den
+   Knopfbreiten exakt in der Mitte steht. */
+.tmdbBtn{background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border:0;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em;box-shadow:var(--knopf-glanz);text-shadow:0 1px 1px rgba(255,255,255,.45);justify-self:start}
+.dbxBtn{background:transparent;border:0;box-shadow:none;padding:0;width:42px;height:38px;justify-self:end;line-height:0}
+.dbxBtn svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}
+#settings .versionText{text-align:center;white-space:nowrap;justify-self:center}
 /* Einstellungen eigene Seite statt Popup (Lex, 20.12.2026):
    Zurueck-Pfeil oben, Android-Zurueck ueber Verlauf, Fusszeile mit
    TMDB/Version bleibt unten stehen; Zurueck oben reicht, Einstellungen wirken sofort. */
@@ -103,11 +109,10 @@ button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;f
 .settingsKopf{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;padding:6px 0}
 .settingsKopf h2{margin:0;font-size:22px}
 #settingsBody{flex:1}
-#settings .dialogFuss{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
-#settings .dialogFuss .note{text-align:right;white-space:nowrap}
-@media(max-width:400px){#settings .dialogFuss{gap:4px}#settings .dialogFuss .note{font-size:10.5px}.tmdbBtn{padding:6px 9px}}
+#settings .dialogFuss{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
+@media(max-width:400px){#settings .dialogFuss{gap:4px}#settings .versionText{font-size:10.5px}.tmdbBtn{padding:6px 9px}.dbxBtn{width:38px;height:34px}}
 .tmdbLogo{display:inline-block;background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em}
-.tmdbAbschnitt{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}
+.dialogAbschnitt{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}
 /* Deaktivierte Buttons (z. B. Schliessen waehrend laufender Suche) sichtbar ausgegraut */
 button:disabled{opacity:.45;cursor:not-allowed}
 input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
@@ -462,14 +467,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 </form></div></section>
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
-<details><summary>Dropbox-Synchronisation</summary>
-<p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
-<label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung prüfen</label>
-<div class="bar"><button id="dbxConnect">Mit Dropbox verbinden</button>
-<button id="dbxSync">Jetzt synchronisieren</button>
-<button id="dbxDisconnect" style="color:#f87171">Trennen</button></div>
-</details>
-<details><summary>Import / Export / Sicherung</summary>
+<details open><summary>Import / Export / Sicherung</summary>
 <details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; nicht gefundene, mehrdeutige oder mit abweichendem Jahr stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
@@ -479,16 +477,23 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 13:04</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note versionText">Version 20.12.2026 – 13:21</span><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
-<dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
+<dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
+<div style="margin:0 0 6px">Dropbox-Synchronisation</div>
+<p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird filme.json automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
+<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren. Speichern verbindet mit Dropbox bzw. synchronisiert den aktuellen Stand.</p>
+<label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung prüfen</label>
+<div class="bar aktionsLeiste"><button id="dbxSave" class="primary">Speichern</button><button id="dbxDisconnect" style="color:#f87171">Trennen</button><button id="dbxClose" class="abbrechen">Abbrechen</button></div></dialog>
+
+<dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">DATENSUCHE</div>
 <label for="tmdbKey" style="display:block;margin:0 0 6px">TMDB-Schlüssel (Dropbox oder lokal)</label>
 <input id="tmdbKey" name="filme-tmdb-kein-autofill" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" style="width:100%" placeholder="Schlüssel einfügen">
 <p class="note" id="tmdbStatus"></p>
 <p class="note">Ohne Schlüssel wird auf andere Quellen zugegriffen. Angaben können dann unvollständiger sein und Trailer nur als YouTube-Suche geöffnet werden.</p>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="tmdbPruefen" style="width:auto"> TMDB-Schlüssel prüfen</label>
-<div class="tmdbAbschnitt">QUELLEN</div>
+<div class="dialogAbschnitt">QUELLEN</div>
 <span class="tmdbLogo">TMDB</span>
 <p class="note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 <p class="note" id="tmdbMsg"></p>
@@ -3153,7 +3158,9 @@ const knotenName=d=>d.querySelector('summary')?.textContent.trim()||'';
 // eingefuegter Knoten wuerde sonst alle gespeicherten Zustaende
 // verschieben. Alte Liste (Reihenfolge) wird noch gelesen.
 try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
- if(Array.isArray(offen))knotenListe().forEach((d,i)=>{if(i<offen.length)d.open=!!offen[i]});
+ // Alte Reihenfolge war Dropbox/Import/Beschreibung; Dropbox ist jetzt
+ // ein Popup, also Import/Beschreibung aus den Positionen 2/3 lesen.
+ if(Array.isArray(offen)&&offen.length>=3)knotenListe().forEach((d,i)=>{d.open=!!offen[i+1]});
  else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
 knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
@@ -3567,7 +3574,8 @@ $('file').onchange=async e=>{
    files.content.read + files.content.write, Redirect URI = diese Seitenadresse. */
 const DROPBOX_APP_KEY='84mpjxjgi92o44a';
 const DBX_PATH='/filme.json';
-const dbxMsg=t=>{const el=$('dbxStatus');if(el)el.textContent=t};
+let dbxLetzteMeldung='';
+const dbxMsg=t=>{dbxLetzteMeldung=t;const el=$('dbxStatus');if(el)el.textContent=t};
 // "Dropbox Verbindung prüfen" / "TMDB-Schlüssel prüfen" (Lex,
 // 20.12.2026): Ist die jeweilige Checkbox gesetzt, ist eine
 // Dropbox-Verbindung immer erwuenscht - fehlt sie (oder schlaegt die
@@ -3589,7 +3597,7 @@ const dbxWarnung=()=>{
  const sichern=localStorage.getItem('filme-dropbox-sichern')!=='0';
  const verbunden=!!dbxStore().refreshToken&&!dbxFehler;
  const el=$('dbxWarn');if(el)el.hidden=!(sichern&&!verbunden);
- const cb=$('dbxSichern');if(cb)cb.checked=sichern;
+ const cb=$('dbxSichern');if(cb&&!$('dbxDlg').open)cb.checked=sichern;
  const tmdbPruefen=localStorage.getItem('filme-tmdb-pruefen')!=='0';
  const tw=$('tmdbWarn');if(tw)tw.hidden=!(tmdbPruefen&&!tmdbAbgleichOffen&&!(tmdbSchluessel||'').trim());
  const tcb=$('tmdbPruefen');if(tcb)tcb.checked=tmdbPruefen;
@@ -3816,11 +3824,38 @@ $('tmdbDelete').onclick=async()=>{
   }catch(e){$('tmdbMsg').textContent='Schlüssel lokal gelöscht. Dropbox-Löschen fehlgeschlagen, bitte Verbindung prüfen.'}
  }else $('tmdbMsg').textContent='Schlüssel lokal gelöscht.';
 };
+// Dropbox-Popup wie TMDB-Popup (Lex, 20.12.2026): Speichern uebernimmt
+// die Checkbox und verbindet (nicht verbunden) bzw. synchronisiert
+// (verbunden), Trennen loest die Verbindung, Abbrechen verwirft eine
+// geaenderte Checkbox. Trennen fehlt ohne Verbindung als Platzhalter,
+// damit Speichern/Abbrechen an derselben Stelle stehen.
+function dbxPopupOeffnen(){
+ $('dbxSichern').checked=localStorage.getItem('filme-dropbox-sichern')!=='0';
+ aktionsPlatz($('dbxDisconnect'),!!dbxStore().refreshToken);
+ $('dbxStatus').textContent=dbxLetzteMeldung||(dbxStore().refreshToken
+  ?'Mit Dropbox verbunden. filme.json wird automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.'
+  :'Nicht verbunden. Nach dem Verbinden wird filme.json automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.');
+ zeigeDialog('dbxDlg');
+}
+$('dbxBtn').onclick=dbxPopupOeffnen;
+$('dbxClose').onclick=()=>$('dbxDlg').close();
+$('dbxDlg').addEventListener('close',()=>dbxWarnung());
+$('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxPending=false;dbxFehler=false;tmdbAbgleichOffen=false;aktionsPlatz($('dbxDisconnect'),false);dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
+$('dbxSave').onclick=async()=>{
+ localStorage.setItem('filme-dropbox-sichern',$('dbxSichern').checked?'1':'0');dbxWarnung();
+ if(!dbxStore().refreshToken){
+  try{await dbxConnect()}catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))}
+  return;
+ }
+ document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=true);
+ dbxMsg('Synchronisation läuft …');
+ try{await dbxSyncNow();await tmdbDropboxAbgleich();
+  document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=el.classList.contains('aktionsPlatz'));
+  setTimeout(()=>$('dbxDlg').close(),900);
+ }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'));
+  document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=el.classList.contains('aktionsPlatz'))}
+};
 async function dbxInit(){
- $('dbxConnect').onclick=()=>dbxConnect().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
- $('dbxSync').onclick=()=>dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});
- $('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');dbxRev=null;dbxPending=false;dbxFehler=false;tmdbAbgleichOffen=false;dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
- $('dbxSichern').onchange=e=>{localStorage.setItem('filme-dropbox-sichern',e.target.checked?'1':'0');dbxWarnung()};
  dbxWarnung();
  // Verbindung bricht waehrend der Benutzung ab / kommt zurueck:
  // Warnung sofort zeigen bzw. automatisch neu synchronisieren,
