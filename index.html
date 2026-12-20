@@ -467,7 +467,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 12:28</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 12:42</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2545,12 +2545,11 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
  $('dlgTitle').textContent=inDb?'Film bearbeiten':'Film hinzufügen';
  $('delBtn').style.display=inDb?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
- // Keine Kategorie vorgewaehlt (Lex, 20.12.2026): Neuer Film
- // bzw. Film nicht in der Datenbank startet ohne Hervorhebung,
- // auch nicht mit der Kategorie der Ausgangsliste. Nur ein
- // vorhandener Film behaelt seine Kategorie. Speichern verlangt
- // eine ausdrueckliche Kategorie-Auswahl.
- dialogKategorieSetzen(inDb?f.status:null);
+ // Urspruengliche Kategorie-Hervorhebung (Lex, 20.12.2026):
+ // Neuer Film startet mit der Kategorie der Ausgangsliste
+ // vorgewaehlt, vorhandener Film mit seiner eigenen Kategorie,
+ // Datenuebernahme setzt danach die Link-Kategorie.
+ dialogKategorieSetzen(inDb?f.status:(f?.status||tab));
  $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
  dialogIdentifiziertSetzen(f&&f.title&&f.year?f:null);
  dialogSeiteOeffnen();dialogPlakatAktualisieren();
