@@ -433,7 +433,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 07:28</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 08:02</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -3590,8 +3590,20 @@ async function dbxInit(){
 // damit ein aelterer lokaler Stand nichts ueberschreibt.
 async function datenUebernahme(){
  const p=new URLSearchParams(location.search);
- if(p.get('uebernahme')!=='1'&&p.get('prime')!=='1')return; // prime=1: alter Link, bleibt gueltig
  const title=(p.get('titel')||'').trim(),year=+p.get('jahr')||null;
+ // Info-Deep-Link (Lex, 20.12.2026): z. B. Startseite Prime-Tabelle,
+ // IMDb-Wertung antippen oeffnet die Filme App mit der Detailseite
+ // dieses Films statt IMDb. Vorhandener Eintrag wird geoeffnet,
+ // sonst temporaerer Film mit ausgegrauten Kategorien (Speichern
+ // per Kategorie-Klick wie ueber die Personen-Seite).
+ if(p.get('info')==='1'){
+  history.replaceState(null,'',location.pathname);
+  if(!title)return;
+  const d=year?duplikatPruefung(title,year,null).sicher:null;
+  infoSeiteOeffnen(d||{id:'tmp-'+normTitle(title)+'-'+(year||''),title,year,status:tab});
+  return;
+ }
+ if(p.get('uebernahme')!=='1'&&p.get('prime')!=='1')return; // prime=1: alter Link, bleibt gueltig
  const ziel=['wunsch','verfuegbar','gesehen'].includes(p.get('kategorie'))?p.get('kategorie'):'verfuegbar';
  history.replaceState(null,'',location.pathname); // Neuladen loest nichts erneut aus
  if(!title)return;
