@@ -452,7 +452,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 11:15</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 11:23</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1653,7 +1653,11 @@ function seitenSchliessen(){
  seitenStapel=[];
  document.body.style.overflow='';render();
  if(ergebnisInfoRueckkehr){const r=ergebnisInfoRueckkehr;ergebnisInfoRueckkehr=null;
-  ergebnisPopup(r.neu,r.kopf,r.status,r.titel,r.scroll,null,r.importKopf,r.duplikatInfo)}}
+  ergebnisPopup(r.neu,r.kopf,r.status,r.titel,r.scroll,null,r.importKopf,r.duplikatInfo);return}
+ // Vom Dialog-Plakat auf die Detailseite verzweigt (Lex,
+ // 20.12.2026): Zurueck oeffnet den Dialog mit demselben Stand
+ // wieder, nichts geht verloren.
+ if(dialogRueckkehr){const r=dialogRueckkehr;dialogRueckkehr=null;dialogWiederOeffnen(r)}}
 function infoSeiteSchliessen(ohneVerlauf){
  if(ohneVerlauf){seitenSchliessen();return}
  if(seitenStapel.length){history.back();return}
@@ -2394,16 +2398,60 @@ let infoNachDialogId=null;
 // dazu der lokale Plakat-Zwischenspeicher der Kacheln. Nichts wird
 // in filme.json gespeichert.
 let dialogPlakatLauf=0,dialogPlakatTimer=null;
+// Eindeutig identifizierter Film im Dialog (Lex, 20.12.2026):
+// Nur dann fuehrt der Klick aufs Plakat rechts oben auf die
+// Detailseite statt ins Plakat-Popup. Gesetzt wird er zentral
+// bei Bestand, eindeutigem TMDB-Treffer und bestandener
+// Filmpruefung; jede Titel-/Jahr-Aenderung loescht ihn wieder.
+let dialogIdentifiziert=null,dialogRueckkehr=null,dialogZuInfo=false;
+function dialogIdentifiziertSetzen(film){
+ dialogIdentifiziert=film&&film.title&&film.year?
+  {title:film.title,year:+film.year,tmdbId:film.tmdbId||null}:null;
+ $('dlgPoster').title=dialogIdentifiziert?'Detailseite öffnen':'Filmplakat vergrößern';
+}
 function dialogPlakatZeigen(url){
  const img=$('dlgPoster');
  if(!url){img.hidden=true;img.removeAttribute('src');return}
  img.onerror=()=>{img.hidden=true};
  img.src=url.replace('/w500','/w342');img.hidden=false;
 }
+function dialogWiederOeffnen(r){
+ const bestand=r.editId?db.films.find(x=>x.id===r.editId):null;
+ openDlg(bestand||null);
+ editId=r.editId;$('fTitle').value=r.title;$('fYearIn').value=r.year||'';
+ dialogKategorieSetzen(r.kategorie);$('dlgTitle').textContent=r.dlgTitle;
+ $('delBtn').style.display=bestand?'':'none';
+ if(r.poster)dialogPlakatZeigen(r.poster);
+ dialogIdentifiziertSetzen(r.identifiziert);
+}
 $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
- if(img.hidden||!img.src)return;
+ if(img.hidden||!img.src||dialogLaeuft)return;
  const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
- plakatGrossZeigen(img.src,t+(y?' ('+y+')':''))};
+ const idf=dialogIdentifiziert;
+ // Nur der aktuell eindeutig identifizierte Film (Titel gleich/
+ // passend, Jahr leer oder gleich) verzweigt auf die Detailseite;
+ // sonst bleibt es beim grossen Plakat wie bisher.
+ if(!idf||!(titelGleich(idf.title,t)||titelPasst(idf.title,t))||(y&&y!==idf.year)){
+  plakatGrossZeigen(img.src,t+(y?' ('+y+')':''));return}
+ const pruef=duplikatPruefung(idf.title,idf.year,null);
+ const bestand=(editId&&db.films.find(x=>x.id===editId&&titelGleich(x.title,idf.title)&&+x.year===idf.year))
+  ||pruef.sicher||null;
+ const film=bestand||{id:'tmp-'+(idf.tmdbId||normTitle(idf.title)+'-'+idf.year),
+  title:idf.title,year:idf.year,status:null,tmdbId:idf.tmdbId};
+ const infoOffen=!$('infoSeite').hidden||!$('personSeite').hidden;
+ if(!infoOffen&&!ergebnisRueckkehr)dialogRueckkehr={editId,title:t,year:y,
+  kategorie:dialogKategorie,dlgTitle:$('dlgTitle').textContent,
+  poster:img.src,identifiziert:{...idf}};
+ if(ergebnisRueckkehr&&!infoOffen){
+  const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
+  ergebnisInfoRueckkehr={neu:r.neu,kopf:r.kopf,status:r.status,
+   titel:r.titel,scroll:r.scroll||0,importKopf:r.importKopf,duplikatInfo:r.duplikatInfo};
+ }
+ dialogLauf++;dialogZuInfo=true;$('dlg').close();dialogZuInfo=false;
+ // Bearbeiten von der Detailseite aus und derselbe Film: nur
+ // zurueck auf die schon offene Detailseite, kein zweiter Stapel.
+ if(infoOffen&&infoFilmId===film.id){infoAktionenAktualisieren(film);return}
+ infoSeiteOeffnen(film)};
 async function dialogPlakatAktualisieren(){
  const lauf=++dialogPlakatLauf;
  const title=$('fTitle').value.trim(),year=parseInt($('fYearIn').value)||null;
@@ -2425,6 +2473,7 @@ async function dialogPlakatAktualisieren(){
  if(treffer&&treffer.found&&treffer.poster&&(!year||Math.abs(treffer.year-year)<=1)){
   plakatCache[title.toLowerCase()+'|'+treffer.year]=treffer.poster.replace('/w500','/w342');
   plakatCacheSpeichern();dialogPlakatZeigen(treffer.poster);
+  dialogIdentifiziertSetzen({title:treffer.name||title,year:treffer.year,tmdbId:treffer.tmdbId});
  }else if(!plakatCache[schluessel])dialogPlakatZeigen(null);
 }
 function dialogPlakatPlanen(){
@@ -2436,7 +2485,7 @@ function dialogPlakatPlanen(){
 // Knopf und Speichern. Uebernehmen setzt das Jahr und prueft danach
 // gleich erneut.
 function dialogTitelUebernehmen(name){if(name&&$('fTitle').value.trim()!==name)$('fTitle').value=name}
-function dialogAbweichungAnzeigen(p,zielId,rest){dialogTitelUebernehmen(p.name);
+function dialogAbweichungAnzeigen(p,zielId,rest){dialogIdentifiziertSetzen(null);dialogTitelUebernehmen(p.name);
  $(zielId).innerHTML=abweichungHtml(p.year,'eingegebenen',parseInt($('fYearIn').value)||'',rest);
  const b=$('jahrUebernehmen');b.dataset.jahr=p.year;b.hidden=false;
  if(p.poster)dialogPlakatZeigen(p.poster);
@@ -2465,18 +2514,20 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
  // (Lex, 20.12.2026); Bearbeiten behaelt die Kategorie des Films.
  dialogKategorieSetzen(f?.status||tab);
  $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
+ dialogIdentifiziertSetzen(f&&f.title&&f.year?f:null);
  zeigeDialog('dlg');dialogPlakatAktualisieren();
 }
 // Meldungen im Dialog gelten nur fuer den geprueften Stand: Aendert
 // Lex Titel oder Jahr, sind graue und rote Filmpruefungs-Meldung
 // veraltet (sie zeigten sonst noch das alte Jahr, z. B. aus der
 // Importdatei) und werden zentral geloescht (Lex, 19.12.2026).
-const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
+const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;dialogIdentifiziertSetzen(null);$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
 ['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',()=>{dialogMeldungLoeschen();dialogPlakatPlanen()}));
 $('jahrUebernehmen').onclick=()=>{const j=$('jahrUebernehmen').dataset.jahr;if(!j)return;$('fYearIn').value=j;$('jahrUebernehmen').hidden=true;$('lookup').click()};
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>{dialogLauf++;dialogSperre(false);$('dlg').close()};
 $('dlg').addEventListener('close',()=>{
+ if(dialogZuInfo)return;
  if(infoFilmId&&!$('infoSeite').hidden){
   // Gespeicherter (ggf. komplett neuer) Film: Info-Seite vollstaendig
   // neu laden, damit Plakat, Hintergrund, Inhalt und Kategorien alle
@@ -2553,6 +2604,7 @@ $('form').addEventListener('submit',async e=>{
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
   dialogSperre(false);return}
  year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;if(p.poster)dialogPlakatZeigen(p.poster);
+ dialogIdentifiziertSetzen({title,year});
  if(p.auswahl){
   // Auswahl ueber Speichern geoeffnet (Lex, 20.12.2026): Film nur
   // in den Dialog uebernehmen, NICHT sofort speichern und nicht
@@ -2989,6 +3041,7 @@ $('lookup').onclick=async()=>{
   const p=await filmPruefung(t,curY,true,true);
   if(lauf!==dialogLauf||!$('dlg').open)return;dialogSperre(false);
   if(!p.ok){
+   dialogIdentifiziertSetzen(null);
    if(p.grund==='abweichung'){dialogAbweichungAnzeigen(p,'lookupMsg','.');return}
    if(p.poster)dialogPlakatZeigen(p.poster);else if(p.grund!=='auswahl')dialogPlakatZeigen(null);
    $('lookupMsg').innerHTML=p.grund==='auswahl'?'Auswahl abgebrochen – keine Änderung.'
@@ -2996,6 +3049,7 @@ $('lookup').onclick=async()=>{
     :'Film nicht gefunden – bitte Titel und Jahr prüfen oder selbst suchen:';
    return}
   dialogTitelUebernehmen(p.name);$('fYearIn').value=p.year;if(p.poster)dialogPlakatZeigen(p.poster);
+  dialogIdentifiziertSetzen({title:p.name||t,year:p.year});
   auswahlBestaetigt=(p.name||t)+'|'+p.year;
   $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+p.year+').';
   }catch(e){if(lauf!==dialogLauf)return;dialogSperre(false);$('lookupMsg').textContent=fehlerText(e,'Filmprüfung fehlgeschlagen.')}
