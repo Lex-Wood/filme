@@ -447,6 +447,42 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
    Hochformat (Handy) unveraendert. */
 @media(orientation:landscape),(min-width:641px){.infoAktionen{flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px}.infoLogos{position:static;left:auto;right:auto;top:auto;width:100%;gap:6px;margin-top:12px;margin-bottom:32px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{flex:1 1 0;width:auto;max-width:none;height:44px}.infoImdbLogo,.infoJwLogo{height:44px}.infoKat{flex:none;margin-top:auto}}
 @media(orientation:landscape) and (max-height:500px){.infoLogos{margin-top:8px;margin-bottom:24px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:40px}.infoImdbLogo,.infoJwLogo{height:40px}}
+
+/* iPhone/Safe-Area zentral (Lex, 20.12.2026): viewport-fit=cover
+   laesst die App unter Notch/Home-Indikator laufen; feste Seiten
+   duerfen deshalb nicht mit inset:0 auf die groessere Layout-Hoehe
+   vertrauen (Safari-Leiste/Home-Indikator schnitten die Fusszeile
+   ab). Alle Vollseiten nutzen die sichtbare Hoehe (dvh, svh/vh als
+   Rueckfall), Kopf-/Fusszeilen und schwebende Knoepfe halten
+   zusaetzlich die Safe-Area ein. Gilt fuer Hauptseite, Einstellungen,
+   Anlegen/Aendern/Uebernahme, Import-Ergebnis, Info, Person und
+   alle Popups. */
+:root{--safe-oben:env(safe-area-inset-top,0px);--safe-unten:env(safe-area-inset-bottom,0px);--safe-links:env(safe-area-inset-left,0px);--safe-rechts:env(safe-area-inset-right,0px)}
+html{min-height:100%}
+body{min-height:100vh;min-height:100svh;min-height:100dvh;padding-bottom:var(--safe-unten)}
+#kopf{padding-top:calc(2px + var(--safe-oben));padding-left:var(--safe-links);padding-right:var(--safe-rechts)}
+main{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:calc(96px + var(--safe-unten))}
+#settings,#dlg,#importSeite,#infoSeite,#personSeite{top:0;right:0;bottom:auto;left:0;width:100%;height:100vh;height:100svh;height:100dvh;max-height:100vh;max-height:100svh;max-height:100dvh}
+.settingsInnen,.dlgInnen,.importInnen{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:0}
+.settingsKopf,#dlg .dialogKopf,#importSeite .dialogKopf{padding-top:calc(6px + var(--safe-oben))}
+#settings .dialogFuss,#dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(4px + var(--safe-unten))}
+.infoNav{padding-top:calc(14px + var(--safe-oben));padding-left:max(16px,var(--safe-links));padding-right:max(16px,var(--safe-rechts))}
+.infoInnen,.personInnen{padding-left:var(--safe-links);padding-right:var(--safe-rechts);padding-bottom:var(--safe-unten)}
+.personKopf{padding-top:calc(10px + var(--safe-oben));padding-left:max(14px,var(--safe-links));padding-right:max(14px,var(--safe-rechts))}
+.fab{right:calc(18px + var(--safe-rechts));bottom:calc(18px + var(--safe-unten))}
+#sucheLeiste{left:calc(12px + var(--safe-links));right:calc(12px + var(--safe-rechts));bottom:calc(12px + var(--safe-unten))}
+html.sucheLaeuft .fab{bottom:calc(88px + var(--safe-unten))}
+dialog{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 24px)}
+dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 24px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 24px)}
+#posterDlg{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 16px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 16px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 16px)}
+#posterDlg img{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(100dvh - var(--safe-oben) - var(--safe-unten) - 148px)}
+#filterLeiste .leisteOptionen{max-height:50vh;max-height:50dvh}
+@media(orientation:landscape) and (max-height:500px){
+ #dlg .dialogKopf,#importSeite .dialogKopf{padding-top:calc(2px + var(--safe-oben))}
+ #dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(2px + var(--safe-unten))}
+ .infoKopfBild{height:72vh;height:72dvh}
+ .infoPlakatWrap{margin-top:-32vh;margin-top:-32dvh}
+}
 </style>
 </head>
 <body>
@@ -496,7 +532,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 14:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 19:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -942,18 +978,23 @@ async function justwatchSeiteLaden(slug){
   if(r.status===404)return null;
   if(!r.ok)return{fehler:true};
   const html=await antwortText(r,h=>/release-year"[^>]*>\s*\(\d{4}\)/.test(h)&&
-   /property="og:title"/.test(h));
+   /property="og:title"/.test(h)&&(/property="og:image"/.test(h)||h.length>160000));
   const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/);
   if(!ym)return{fehler:true};
-  const og=html.match(/property="og:image" content="([^"]+)"/);
-  const ot=html.match(/property="og:title" content="([^"]+)"/);
+  // og-Angaben stehen je nach Auslieferung in beiden Attribut-
+  // Reihenfolgen im Kopf; ohne diese Form fehlte das Plakat, obwohl
+  // die Filmpruefung denselben Film gefunden hatte (Bad Day 2026).
+  const ogWert=name=>{const m=html.match(new RegExp('property="og:'+name+'"[^>]*content="([^"]+)"'))||
+    html.match(new RegExp('content="([^"]+)"[^>]*property="og:'+name+'"'));
+   return m?m[1].replace(/&amp;/g,'&'):null};
+  const ogBild=ogWert('image'),ogTitel=ogWert('title');
   // og:title haengt je nach Titel einen Zusatz an: "X - Film: Jetzt
   // online Stream ..." oder bei Titeln mit Gedankenstrich
   // "Chase - Nichts haelt ihn auf - Online Stream anschauen". Beide
   // Zusaetze zentral abschneiden, sonst erkennt kein Aufrufer den
   // Seitentitel als den gesuchten Film wieder.
-  return{year:+ym[1],poster:og?og[1]:null,
-   titel:ot?ot[1].replace(/ - (Film:|Online Stream\b|Jetzt online Stream\b).*$/,''):null}}catch(e){return{fehler:true}}}
+  return{year:+ym[1],poster:ogBild,
+   titel:ogTitel?ogTitel.replace(/ - (Film:|Online Stream\b|Jetzt online Stream\b).*$/,''):null}}catch(e){return{fehler:true}}}
 // Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
 // Originaltitel). Alle Aufrufer (Detail, Plakat, Suchkette) nutzen
@@ -1313,7 +1354,7 @@ async function identifiziereFilm(f){
   // gleichnamiger Film (Black Lotus 2011 -> Album 2014 / Film 2023)
   // und wird nicht als dieser Eintrag uebernommen.
   if(!jahrPasst(m.year,f.year)||(m.tmdbId&&!filmTrefferPasst(f.title,f.year,m.name,m.original_title,m.year)))
-   return{name:f.title,year:f.year||null,found:false,imdb:null};
+   return{name:f.title,year:f.year||null,found:false,imdb:null,poster:null};
   let name=m.name||f.title,imdb=null;
   // Kette kann das Jahr schon vor der IMDb-Stufe gefunden haben,
   // ohne den Originaltitel zu kennen. Den dann noch per Aka-Suche holen,
@@ -1321,7 +1362,7 @@ async function identifiziereFilm(f){
   if(m.found&&normTitle(name)===normTitle(f.title)&&(m.year||f.year)){
    const aka=await lookupImdb({title:f.title,year:m.year||f.year},{aka:true});
    if(aka&&aka.title){name=aka.title;imdb=aka}}
-  return{name,year:m.year||f.year||null,found:m.found,imdb};
+  return{name,year:m.year||f.year||null,found:m.found,imdb,poster:m.poster||(imdb&&imdb.poster)||null};
  },v=>!v||!v.found);
 }
 const detailCache=new Map();
@@ -1553,6 +1594,7 @@ async function plakatFinden(f,schnell=false){
  if(poster)return poster;
  if(schnell)return null;
  const ident=await identifiziereFilm(f);
+ if(ident.poster)return ident.poster;
  const id={name:ident.name,year:ident.year,imdb:ident.imdb};
  const info=id.imdb||await lookupImdb({title:id.name,year:id.year})||direkt;
  if(info&&info.poster)poster=info.poster;
@@ -2530,6 +2572,19 @@ $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
  // (Lex, 20.12.2026), nicht die Detailseite.
  const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
  plakatGrossZeigen(img.src,t+(y?' ('+y+')':''))};
+// Plakat nach bestandener Filmpruefung zentral nachladen (Lex,
+// 20.12.2026, Bad Day 2026 ohne TMDB-Schluessel): Die Pruefung
+// liefert ohne TMDB oft nur Titel/Jahr, kein Plakat. Dann dieselbe
+// zentrale Quelle wie Kachel/Info (TMDB-Details, sonst IMDb/Apple/
+// JustWatch) fuer den identifizierten Film fragen und nur zeigen,
+// wenn Titel/Jahr im Dialog noch derselbe Film sind.
+async function dialogPlakatNachladen(title,year,original_title){
+ if(!title||!year||!dialogOffen())return;
+ const lauf=++dialogPlakatLauf;
+ const url=await plakatQuelle({title,year}).catch(()=>null);
+ if(lauf!==dialogPlakatLauf||!dialogOffen()||!url)return;
+ dialogPlakatZeigen(url,{title,year,original_title:original_title||null});
+}
 async function dialogPlakatAktualisieren(){
  const lauf=++dialogPlakatLauf;
  const title=$('fTitle').value.trim(),year=parseInt($('fYearIn').value)||null;
@@ -2554,12 +2609,29 @@ async function dialogPlakatAktualisieren(){
  // Beim blossen Eintragen nur ein passender Film (Jahr gleich oder
  // +-1); ein weiter abweichendes gefundenes Jahr zeigt erst die
  // Filmpruefung samt "Jahr uebernehmen" an.
- if(treffer&&treffer.found&&treffer.poster&&
+ if(treffer&&treffer.found&&
     filmTrefferPasst(title,year,treffer.name,treffer.original_title,treffer.year)){
-  plakatCache[title.toLowerCase()+'|'+treffer.year]=treffer.poster.replace('/w500','/w342');
-  plakatCacheSpeichern();
-  dialogPlakatZeigen(treffer.poster,{title:treffer.name||title,year:treffer.year,original_title:treffer.original_title});
   dialogIdentifiziertSetzen({title:treffer.name||title,year:treffer.year,tmdbId:treffer.tmdbId});
+  if(treffer.poster){
+   plakatCache[title.toLowerCase()+'|'+treffer.year]=treffer.poster.replace('/w500','/w342');
+   plakatCacheSpeichern();
+   dialogPlakatZeigen(treffer.poster,{title:treffer.name||title,year:treffer.year,original_title:treffer.original_title});
+  }else{
+   // TMDB-Treffer ohne Plakat: zentrale Rueckfall-Suche statt leer.
+   const url=await plakatFinden({title:treffer.name||title,year:treffer.year}).catch(()=>null);
+   if(lauf!==dialogPlakatLauf||!dialogOffen())return;
+   if(url)dialogPlakatZeigen(url,{title:treffer.name||title,year:treffer.year,original_title:treffer.original_title});
+  }
+  return;
+ }
+ // Kein TMDB-Treffer, aber Jahr bekannt: Rueckfall-Suche wie ohne
+ // Schluessel, sonst bleibt das Plakat leer, obwohl IMDb/JustWatch
+ // den Film kennen.
+ if(year){
+  const url=await plakatFinden({title,year}).catch(()=>null);
+  if(lauf!==dialogPlakatLauf||!dialogOffen())return;
+  if(url){plakatCache[schluessel]=url;plakatCacheSpeichern();
+   dialogPlakatZeigen(url,{title,year})}
  }
 }
 function dialogPlakatPlanen(){
@@ -2686,7 +2758,7 @@ $('form').addEventListener('submit',async e=>{
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte Jahr eingeben und erneut speichern.'
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
   dialogSperre(false);return}
- year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;dialogPlakatZeigen(p.poster,{title,year});
+ year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;dialogPlakatZeigen(p.poster,{title,year});if(!p.poster&&p.auswahl)dialogPlakatNachladen(title,year);
  dialogIdentifiziertSetzen({title,year});
  if(p.auswahl){
   // Auswahl ueber Speichern geoeffnet (Lex, 20.12.2026): Film nur
@@ -2841,7 +2913,7 @@ async function tmdbSuche(title,year){
 async function sucheFilmDaten(title,year){
  const tmdb=await tmdbSuche(title,year);
  if(tmdb)return tmdb;
- const out={found:false,name:title,year:null,ambiguous:false,kandidaten:[]};
+ const out={found:false,name:title,year:null,ambiguous:false,kandidaten:[],poster:null};
  // Kandidaten aller Stufen zentral sammeln (nicht nur JustWatch), damit die
  // Auswahl-Liste auch kommt, wenn z. B. nur Apple/IMDb die Mehrdeutigkeit sehen.
  const addKandidaten=liste=>{(liste||[]).forEach(k=>{if(k&&k.year)out.kandidaten.push(k)})};
@@ -2871,7 +2943,7 @@ async function sucheFilmDaten(title,year){
  if(year){try{const slugs=await justwatchSlugs(title,null,year,true);
   const cand=await jwKandidaten(slugs,title,null,year);
   const hit=cand.find(x=>x.exact&&Math.abs(x.year-year)<=1);
-  if(hit){out.found=true;out.year=hit.year;return out}}catch(e){}}
+  if(hit){out.found=true;out.year=hit.year;out.poster=hit.poster||null;return out}}catch(e){}}
  if(!done()){try{
   const r=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&limit=20&format=json&origin=*');
   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,20);
@@ -2902,7 +2974,8 @@ async function sucheFilmDaten(title,year){
    else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
     take(cand[0].name,cand[0].yr)}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||null},out);
-  if(info)take(info.title,info.year)}
+  if(info){take(info.title,info.year);
+   if(info.poster&&jahrPasst(info.year,out.year))out.poster=info.poster}}
  if(!done()){ // JustWatch-Seite: Jahr aus dem HTML
   const slugs=await justwatchSlugs(title,out.name,year);
   const cand=[];
@@ -2916,7 +2989,7 @@ async function sucheFilmDaten(title,year){
    gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite||seite.fehler)return;
     const exact=jwExact(slug,seite,title,out.name,year||out.year);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
-    cand.push({yr:seite.year,exact,slug})});
+    cand.push({yr:seite.year,exact,slug,poster:seite.poster||null})});
    if(year&&cand.some(c=>c.exact&&c.yr===+year))break}
   const candYears=new Set(cand.filter(x=>x.exact).map(x=>x.yr).filter(Boolean));
   // Nur ein klarer Hauptfilm (IMDb-Rang, siehe lookupImdb) macht
@@ -2931,7 +3004,7 @@ async function sucheFilmDaten(title,year){
    const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,url:'https://www.justwatch.com/at/Film/'+x.slug}));
    if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,url:suchLink('https://www.justwatch.com/at/Suche?q=',title+' '+out.year)});
    addKandidaten(liste)}
-  else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr)}}
+  else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr);if(ex[0].poster)out.poster=ex[0].poster}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetchMitFrist('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
    const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&titelGleich(h.title.replace(/\s*\(.*\)\s*$/,''),title));
@@ -2973,7 +3046,7 @@ async function sucheFilmDaten(title,year){
       url:suchLink('https://www.imdb.com/find/?q=',x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
     else hit=exact[0]||null}
    else hit=jahrHit({title,year:year||out.year||0},res);
-   if(hit)take(hit.trackName,new Date(hit.releaseDate).getFullYear())}
+   if(hit){take(hit.trackName,new Date(hit.releaseDate).getFullYear());if(hit.artworkUrl100)out.poster=hit.artworkUrl100.replace('100x100','600x600')}}
  // Endpruefung: Kandidaten zentral zusammenfassen (derselbe Film mit
  // Jahr +-1 ist ein Kandidat, siehe kandidatenZusammenfassen).
  // Bleibt nur ein Kandidat uebrig, ist der Titel nicht mehrdeutig -
@@ -3132,6 +3205,7 @@ $('lookup').onclick=async()=>{
     :'Film nicht gefunden – bitte Titel und Jahr prüfen oder selbst suchen:';
    return}
   dialogTitelUebernehmen(p.name);$('fYearIn').value=p.year;dialogPlakatZeigen(p.poster,{title:p.name,year:p.year});
+  if(!p.poster)dialogPlakatNachladen(p.name||t,p.year);
   dialogIdentifiziertSetzen({title:p.name||t,year:p.year});
   auswahlBestaetigt=(p.name||t)+'|'+p.year;
   $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+p.year+').';
