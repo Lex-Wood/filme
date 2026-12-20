@@ -387,7 +387,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:58</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:12</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1281,10 +1281,26 @@ const trailerSucheUrl=(titel,jahr)=>suchLink('https://www.youtube.com/results?se
  titel+' '+(jahr||'')+' Trailer deutsch');
 function trailerAuswahl(videos){
  const rang=v=>v&&v.iso_639_1==='de'?0:v&&v.iso_639_1==='en'?1:2;
- const liste=(videos||[]).filter(v=>v&&v.site==='YouTube'&&v.type==='Trailer'&&v.key);
- liste.sort((a,b)=>rang(a)-rang(b)||((b.official?1:0)-(a.official?1:0))||
-  String(b.published_at||'').localeCompare(String(a.published_at||'')));
- return liste[0]||null}
+ // Echte Trailer zuerst; gibt es keine (alte Filme oft nur Teaser
+ // oder ohne Sprachangabe), Teaser als Rueckfall statt leer.
+ for(const typ of['Trailer','Teaser']){
+  const liste=(videos||[]).filter(v=>v&&v.site==='YouTube'&&v.type===typ&&v.key);
+  if(!liste.length)continue;
+  liste.sort((a,b)=>rang(a)-rang(b)||((b.official?1:0)-(a.official?1:0))||
+   String(b.published_at||'').localeCompare(String(a.published_at||'')));
+  return liste[0]}
+ return null}
+// Trailer-URL zentral: TMDB-Videos inkl. ohne Sprachangabe (null),
+// sonst YouTube-Suche. Gilt fuer Listen-Knopf und Info-Seite gleich,
+// damit z. B. Der Name der Rose nicht leer ausgeht.
+async function trailerUrl(f,tmdbId,key){
+ if(tmdbId&&key){
+  try{const a=tmdbAnfrage('/movie/'+tmdbId+'/videos',key,
+    {language:'de-DE',include_video_language:'de,en,null'});
+   const r=await fetchMitFrist(a.url,a.opts,8000);
+   if(r.ok){const v=trailerAuswahl((await r.json()).results);
+    if(v)return 'https://www.youtube.com/watch?v='+encodeURIComponent(v.key)}}catch(e){}}
+ return trailerSucheUrl(f.title,f.year)}
 async function showTrailer(f){
  if(!f)return;
  const key=(tmdbSchluessel||'').trim();
@@ -1297,16 +1313,12 @@ async function showTrailer(f){
   // ueberall, Premiere/Kinostart). Mehrdeutig oder weit daneben ist
   // ein anderer gleichnamiger Film, dafuer keinen Trailer oeffnen.
   if(treffer&&treffer.found&&treffer.tmdbId&&jahrPasst(treffer.year,f.year)){
-   const a=tmdbAnfrage('/movie/'+treffer.tmdbId+'/videos',key,
-    {language:'de-DE',include_video_language:'de,en'});
-   const r=await fetchMitFrist(a.url,a.opts,8000);
-   if(r.ok){const j=await r.json();const v=trailerAuswahl(j.results);
-    if(v)url='https://www.youtube.com/watch?v='+encodeURIComponent(v.key)}}}
+   url=await trailerUrl(f,treffer.tmdbId,key)}}
   // Rueckfall ohne TMDB: Film zentral identifizieren, dann
   // YouTube-Suche. Ehrlich Suche, kein garantierter Direkt-Link.
   if(!url){
    const id=await identifiziereFilm(f);
-   if(id.found)url=trailerSucheUrl(id.name||f.title,id.year||f.year);
+   url=trailerSucheUrl(id.found?(id.name||f.title):f.title,id.found?(id.year||f.year):f.year);
   }
  }catch(e){url=null}
  if(!anzeige.fertig())return;
@@ -1672,7 +1684,7 @@ async function infoSeiteOeffnen(f){
    throw new Error('nicht gefunden');
   const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
    {language:'de-DE',append_to_response:'credits,videos,external_ids',
-    include_video_language:'de,en'});
+    include_video_language:'de,en,null'});
   const r=await fetchMitFrist(a.url,a.opts,10000);
   if(!r.ok)throw new Error('tmdb');
   const d=await r.json();
@@ -1683,7 +1695,7 @@ async function infoSeiteOeffnen(f){
    if(r2.ok){const d2=await r2.json();d.overview=d2.overview||''}}catch(e){}}
   infoDaten=d;
   const v=trailerAuswahl(d.videos&&d.videos.results);
-  infoTrailerUrl=v?'https://www.youtube.com/watch?v='+encodeURIComponent(v.key):null;
+  infoTrailerUrl=v?'https://www.youtube.com/watch?v='+encodeURIComponent(v.key):trailerSucheUrl(f.title,f.year);
   infoSeiteRendern(db.films.find(x=>x.id===f.id)||f,d);
  }catch(e){
   if(infoFilmId!==f.id)return;
