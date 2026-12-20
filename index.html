@@ -159,7 +159,14 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .ergAktionen{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ergebnis tr.mitAktionen td{border-bottom:none;padding-top:5px;padding-bottom:5px}
 .ergebnis tr.aktionZeile td{padding-top:0;white-space:normal}
-#posterDlg img{max-width:100%;border-radius:10px;display:block;margin:auto}
+/* Plakat-Popup gross zentral (Lex, 20.12.2026): dasselbe Popup fuer
+   Filmplakat in der Liste und Plakat-Klick im Dialog, nahezu volle
+   Bildschirmgroesse, Schliessen bleibt sichtbar. */
+#posterDlg{width:min(98vw,720px);max-width:98vw;max-height:98dvh;padding:10px}
+#posterDlg .dialogKopf{margin:0 2px 8px}
+#posterDlg .dialogMitte{padding:0;overflow:hidden}
+#posterDlg img{width:100%;height:auto;max-width:100%;max-height:calc(98dvh - 132px);object-fit:contain;border-radius:10px;display:block;margin:auto}
+#posterDlg .dialogFuss{margin-top:8px}
 @media (max-width:640px) and (orientation:portrait){
  /* Nur die Filmliste wird zweizeilig; die Ergebnis-Tabelle im Popup
     behaelt ihre Spalten (sonst waeren Ueberschriften weg und die
@@ -426,7 +433,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:58</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 07:00</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
