@@ -196,7 +196,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    ein Satz notfalls umbrechen. Die Filmauswahl im selben Popup
    behaelt ihre breitere Form. */
 #auswahlDlg.kategorieWahl #auswahlNote{white-space:pre-line}
-.auswahlFilm{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.auswahlFilm img{width:40px;height:60px;object-fit:cover;border-radius:4px;flex:none}.auswahlFilm .keinPlakat{width:40px;height:60px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border-radius:4px}
+/* Auswahl als Kacheln wie Hauptliste (Lex, 20.12.2026): Plakat,
+   darunter Titel und Jahr, Klick auf Kachel waehlt. */
+.auswahlKacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (orientation:landscape){.auswahlKacheln{grid-template-columns:repeat(5,1fr)}}
+.auswahlKacheln .kachel{cursor:pointer;width:100%}
+.auswahlKacheln .kachelTitel{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.5em;font-size:14px}
+.auswahlJahr{background:#3a3f47;color:#cbd5e1;font-size:13px;padding:0 6px 7px}
 @media(min-width:641px){#auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,600px)}#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre}}
 /* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
@@ -419,7 +425,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:33</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:44</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1011,14 +1017,18 @@ function auswahl(kandidaten,ueberschrift){
   $('auswahlTitel').textContent=ueberschrift||'Mehrere Filme mit diesem Titel';
   $('auswahlNote').textContent='Bitte den richtigen Film auswählen:';
   const body=$('auswahlBody');body.innerHTML='';
+  const raster=document.createElement('div');raster.className='auswahlKacheln';
   liste.forEach(k=>{
-   const row=document.createElement('div');row.className='bar';row.style.justifyContent='space-between';
-   const btn=document.createElement('button');btn.className='auswahlFilm';
-   btn.innerHTML=(k.poster?'<img src="'+k.poster+'" alt="">':'<span class="keinPlakat">🎬</span>')+
-    '<span>'+String(k.title).replace(/</g,'&lt;')+' ('+k.year+')</span>';
+   const btn=document.createElement('button');btn.type='button';btn.className='kachel';
+   btn.title=String(k.title)+' ('+k.year+')';
+   btn.innerHTML=(k.poster?'<img class="kachelPlakat" src="'+k.poster+'" alt="">'
+     :'<span class="kachelLeer"><span style="font-size:34px">🎬</span><span>'+k.year+'</span></span>')+
+    '<span class="kachelTitel">'+String(k.title).replace(/</g,'&lt;')+'</span>'+
+    '<span class="auswahlJahr">'+k.year+'</span>';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
-   row.append(btn);body.append(row);
+   raster.append(btn);
   });
+  body.append(raster);
   $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
   $('auswahlDlg').oncancel=()=>antw(null);
   $('auswahlDlg').onclose=()=>antw(null);
@@ -2735,8 +2745,13 @@ async function teilnameKandidaten(title,year){
 async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
  if(teilname&&mitAuswahl){
   const kandidaten=await teilnameKandidaten(title,year||null);
-  const voll=kandidaten.some(k=>normTitle(k.title)===normTitle(title));
-  if(kandidaten.length&&!voll){
+  const voll=kandidaten.filter(k=>normTitle(k.title)===normTitle(title)).length;
+  // Auch bei vollem Titel Auswahl, wenn es gleichnamige Filme oder
+  // Fortsetzungen gibt (Rambo -> Rambo II, Rambo III, John Rambo):
+  // sonst fiele die Pruefung auf die allgemeine Suche zurueck, deren
+  // Kandidaten nur den eingegebenen Titel ohne Plakat tragen.
+  const fortsetzung=kandidaten.some(k=>normTitle(k.title).startsWith(normTitle(title)+' '));
+  if(kandidaten.length&&(!voll||voll>1||fortsetzung)){
    const wahl=await auswahl(kandidaten,'Film auswählen');
    if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
    if(year&&+wahl.year!==+year)
@@ -2746,9 +2761,21 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
  }
  let m=await sucheFilmDaten(title,year||null);
  if(m.ambiguous&&!year&&mitAuswahl&&m.kandidaten&&m.kandidaten.length>1){
-  const wahl=await auswahl(m.kandidaten);
+  // Kandidaten der allgemeinen Suche tragen nur den eingegebenen
+  // Titel + Jahr (z. B. mehrfach "Rambo") und kein Plakat. Zentral
+  // ueber die Teilname-Suche (TMDB deutsch zuerst) mit echtem
+  // Filmtitel (Rambo II, Rambo III ...) und Plakat anreichern,
+  // Zuordnung ueber das Jahr (+-1).
+  let angereichert=m.kandidaten;
+  try{const echte=await teilnameKandidaten(title,null);
+   angereichert=m.kandidaten.map(k=>{
+    const treffer=echte.filter(e=>Math.abs(e.year-k.year)<=1)
+     .sort((a,b)=>Math.abs(a.year-k.year)-Math.abs(b.year-k.year))[0];
+    return treffer?{...k,title:treffer.title,year:treffer.year,poster:treffer.poster||k.poster||null}:k});
+   angereichert=kandidatenZusammenfassen(angereichert)}catch(e){}
+  const wahl=await auswahl(angereichert);
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
-  m={found:true,name:title,year:wahl.year,ambiguous:false,poster:wahl.poster||null};
+  m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,poster:wahl.poster||null};
  }
  if(m.ambiguous&&!year)
   return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,year:m.year||null,poster:m.poster||null};
