@@ -250,7 +250,6 @@ summary{cursor:pointer;font-weight:600}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kachelTitel.fehlend{color:#ff6b6b}
-.darstellung label{display:block;margin:8px 0}
 
 /* Info-Vollseite (Lex, 19.12.2026): eigene Seite in der App, kein
    Popup, Layout wie Movie Collection: grosses Bild oben, Plakat links
@@ -306,12 +305,15 @@ summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <div id="kopf"><div class="kopfInnen">
-<header><h1>Filme</h1><input type="search" id="q" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><button id="sortBtn" class="kopfBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button id="filterBtn" class="kopfBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg><span id="filterJahr" hidden></span></button><button id="settingsBtn" class="kopfBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
+<header><h1>Filme</h1><input type="search" id="q" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><button id="sortBtn" class="kopfBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button id="filterBtn" class="kopfBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg><span id="filterJahr" hidden></span></button><button id="darstellungBtn" class="kopfBtn" title="Darstellung" aria-label="Darstellung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><button id="settingsBtn" class="kopfBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
 <div id="dbxWarn" hidden>Keine Dropbox Verbindung! In den Einstellungen verbinden.</div>
 <div id="sortLeiste" class="kopfLeiste" hidden><div class="leisteOptionen">
 <button data-sort="title" data-asc="1">A-Z</button><button data-sort="title" data-asc="0">Z-A</button><button data-sort="year" data-asc="1">Jahr ↑</button><button data-sort="year" data-asc="0">Jahr ↓</button>
 </div></div>
 <div id="filterLeiste" class="kopfLeiste" hidden><div class="leisteOptionen" id="filterOptionen"></div></div>
+<div id="darstellungLeiste" class="kopfLeiste" hidden><div class="leisteOptionen">
+<button data-darstellung="kachel">Kacheln</button><button data-darstellung="liste">Liste</button>
+</div></div>
 <div class="tabsWrap"><div class="tabs" id="tabs"></div></div>
 </div></div>
 <main>
@@ -336,11 +338,6 @@ summary{cursor:pointer;font-weight:600}
 </form></dialog>
 
 <dialog id="settings" class="lang"><h2 class="dialogKopf" style="margin-top:0">Einstellungen</h2><div class="dialogMitte" id="settingsBody">
-<details><summary>Darstellung</summary>
-<div class="darstellung" id="darstellungBox">
-<label><input type="radio" name="darstellung" value="kachel" style="width:auto"> Kacheln</label>
-<label><input type="radio" name="darstellung" value="liste" style="width:auto"> Liste</label>
-</div></details>
 <details><summary>Funktionen</summary>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="verschiebenBestaetigung" style="width:auto"> Bestätigung beim Verschieben von Filmen</label>
 </details>
@@ -365,7 +362,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 03:29</span></div>
+<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:27</span></div>
 </dialog>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -400,9 +397,11 @@ let filterJahr=ansicht.fYear?String(ansicht.fYear):'';
 const ansichtSpeichern=()=>localStorage.setItem('filme-ansicht',JSON.stringify(
  {q:$('q').value,fYear:filterJahr,sort:sortierung,asc}));
 const TEILEN_LABEL='Teilen';
-// Darstellung (Lex, 19.12.2026): Kacheln sind Standard, auch wenn
-// noch keine Wahl gespeichert ist; nur ausdruecklich 'liste' zeigt
-// die bisherige Liste. Pro Geraet gespeichert.
+// Darstellung (Lex, 19./20.12.2026): Kacheln sind Standard, auch
+// wenn noch keine Wahl gespeichert ist; nur ausdruecklich 'liste'
+// zeigt die bisherige Liste. Pro Geraet gespeichert, umgeschaltet
+// direkt im Hauptbild ueber die Darstellungs-Leiste wie Sortieren/
+// Filtern, nicht mehr in den Einstellungen.
 let darstellung=localStorage.getItem('filme-darstellung')==='liste'?'liste':'kachel';
 // Bestaetigung beim Verschieben (Lex, 18.12.2026): pro Geraet, bei
 // Erstinstallation standardmaessig angehakt; nur ein ausdruecklich
@@ -1528,19 +1527,21 @@ addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140){k.classList.add
 let offeneLeiste=null;
 function leisteSchliessen(){
  offeneLeiste=null;
- $('sortLeiste').hidden=true;$('filterLeiste').hidden=true;
+ $('sortLeiste').hidden=true;$('filterLeiste').hidden=true;$('darstellungLeiste').hidden=true;
  $('sortBtn').setAttribute('aria-expanded','false');
  $('filterBtn').setAttribute('aria-expanded','false');
+ $('darstellungBtn').setAttribute('aria-expanded','false');
 }
 function leisteZeigen(name){
  if(offeneLeiste===name){leisteSchliessen();return}
  offeneLeiste=name;
  const warn=$('dbxWarn');
  const oben=document.querySelector('#kopf header').offsetHeight+(warn.hidden?0:warn.offsetHeight)+2;
- $('sortLeiste').style.top=oben+'px';$('filterLeiste').style.top=oben+'px';
- $('sortLeiste').hidden=name!=='sort';$('filterLeiste').hidden=name!=='filter';
+ $('sortLeiste').style.top=oben+'px';$('filterLeiste').style.top=oben+'px';$('darstellungLeiste').style.top=oben+'px';
+ $('sortLeiste').hidden=name!=='sort';$('filterLeiste').hidden=name!=='filter';$('darstellungLeiste').hidden=name!=='darstellung';
  $('sortBtn').setAttribute('aria-expanded',name==='sort'?'true':'false');
  $('filterBtn').setAttribute('aria-expanded',name==='filter'?'true':'false');
+ $('darstellungBtn').setAttribute('aria-expanded',name==='darstellung'?'true':'false');
  kopfAktualisieren();
 }
 function kopfAktualisieren(){
@@ -1548,6 +1549,8 @@ function kopfAktualisieren(){
  $('filterJahr').hidden=!filterJahr;$('filterJahr').textContent=filterJahr;
  document.querySelectorAll('[data-sort]').forEach(b=>
   b.classList.toggle('aktiv',b.dataset.sort===sortierung&&(b.dataset.asc==='1')===asc));
+ document.querySelectorAll('[data-darstellung]').forEach(b=>
+  b.classList.toggle('aktiv',b.dataset.darstellung===darstellung));
 }
 function suchPlatzhalter(){$('q').placeholder=innerWidth<=480?'Suchen':'Nach Filmtitel suchen'}
 addEventListener('resize',suchPlatzhalter);
@@ -1655,10 +1658,14 @@ function render(){
 $('q').addEventListener('input',render);
 $('sortBtn').onclick=()=>leisteZeigen('sort');
 $('filterBtn').onclick=()=>leisteZeigen('filter');
+$('darstellungBtn').onclick=()=>leisteZeigen('darstellung');
+document.querySelectorAll('[data-darstellung]').forEach(b=>b.onclick=()=>{
+ darstellung=b.dataset.darstellung;localStorage.setItem('filme-darstellung',darstellung);
+ leisteSchliessen();render()});
 document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{
  sortierung=b.dataset.sort;asc=b.dataset.asc==='1';leisteSchliessen();render()});
 document.addEventListener('click',e=>{
- if(offeneLeiste&&!e.target.closest('.kopfLeiste,#sortBtn,#filterBtn'))leisteSchliessen()});
+ if(offeneLeiste&&!e.target.closest('.kopfLeiste,#sortBtn,#filterBtn,#darstellungBtn'))leisteSchliessen()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()});
 
 let moeglichBestaetigt=null;
@@ -2115,10 +2122,6 @@ try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
  else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
 knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
  try{localStorage.setItem('filme-knoten',JSON.stringify(Object.fromEntries(knotenListe().map(x=>[knotenName(x),x.open]))))}catch(e){}}));
-document.querySelectorAll('input[name="darstellung"]').forEach(r=>{
- r.checked=r.value===darstellung;
- r.onchange=()=>{if(r.checked){darstellung=r.value;
-  localStorage.setItem('filme-darstellung',darstellung);render()}}});
 // Statusmeldungen (ioMsg) sind nur fuer den laufenden Vorgang aktuell:
 // Beim Oeffnen und Schliessen der Einstellungen alte Meldungen loeschen,
 // damit z. B. "0 von 2 Filmen ergaenzt" nicht beim naechsten Besuch
@@ -2203,7 +2206,7 @@ function suchePopupSperre(){
  // (Lex, 19.12.2026): In den Einstellungen bleiben nur Fortschritt,
  // "Filmpruefung abbrechen" und Fertig (schliesst das Popup, die
  // Such-Leiste bleibt) bedienbar; Duplikate, Import/Export, Dropbox
- // sowie Darstellung/Funktionen aendern sind gesperrt. Analog im
+ // sowie Funktionen aendern sind gesperrt. Analog im
  // Ergebnis-/Duplikate-Popup (nur Schliessen) und im Bearbeiten-
  // Dialog (nur Abbrechen) sowie +Film und Listen-Aktionen (CSS).
  // So kann kein zweites Popup ueber der laufenden Pruefung geoeffnet
