@@ -324,6 +324,7 @@ summary{cursor:pointer;font-weight:600}
 .infoAendernZeile{margin:10px 6px 0;padding-bottom:28px}
 .infoAendernZeile button{width:46px;height:40px;padding:0}
 .infoTitel{background:#08090a;margin:4px 6px 0;padding:9px 14px;font-size:clamp(19px,3.4vw,27px);font-weight:800;font-style:italic}
+.infoOriginalTitel{font-size:.62em;font-weight:400;color:#8a8f98;margin-top:2px}
 .infoRubrik{margin:6px 6px 0}
 .infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(13px,2.2vw,18px);padding:5px 12px}
 .infoWert{background:#0b0c0d;padding:8px 14px;font-size:clamp(14px,2.4vw,19px);line-height:1.35;white-space:pre-line}
@@ -425,7 +426,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:48</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:50</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1524,7 +1525,7 @@ function infoAktionenAktualisieren(f){
  const oben=seitenStapel[seitenStapel.length-1];
  if(oben&&oben.typ==='film')oben.film={...f};
  const el=document.querySelector('.infoKat');if(el)el.innerHTML=infoKatButtons(f);
- const t=document.querySelector('.infoTitel');if(t)t.textContent=f.title;
+ const t=document.querySelector('.infoTitelText')||document.querySelector('.infoTitel');if(t)t.textContent=f.title;
  infoAktionenVerdrahten(f)}
 let infoSpeichernLaeuft=false;
 // Film von der Detailseite in eine Kategorie speichern (Lex,
@@ -1757,7 +1758,7 @@ function infoSeiteRendern(f,d){
   <div class="infoAktionen">
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
- <div class="infoTitel">${esc(d.title||f.title)}</div>
+ <div class="infoTitel"><span class="infoTitelText">${esc(d.title||f.title)}</span>${d.original_title&&!titelGleich(d.original_title,d.title||f.title)?`<div class="infoOriginalTitel">(${esc(d.original_title)})</div>`:''}</div>
  <div class="infoDoppel"><div><h3>Erscheinungstermin:</h3><div class="infoWert">${esc(infoDatum(d.release_date))}</div></div>
  <div><h3>Laufzeit:</h3><div class="infoWert">${esc(infoLaufzeit(d.runtime))}</div></div></div>
  <div class="infoRubrik"><h3>Genre:</h3><div class="infoWert">${esc((d.genres||[]).map(g=>g.name).join(', ')||'–')}</div></div>
