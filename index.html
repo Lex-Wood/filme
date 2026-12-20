@@ -370,9 +370,6 @@ summary{cursor:pointer;font-weight:600}
 </form></dialog>
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
-<details><summary>Funktionen</summary>
-<label style="display:block;margin:8px 0"><input type="checkbox" id="verschiebenBestaetigung" style="width:auto"> Bestätigung beim Verschieben von Filmen</label>
-</details>
 <details><summary>Dropbox-Synchronisation</summary>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird <b>filme.json</b> automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung sichern/prüfen</label>
@@ -390,7 +387,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:53</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:58</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -431,13 +428,10 @@ const TEILEN_LABEL='Teilen';
 // direkt im Hauptbild ueber die Darstellungs-Leiste wie Sortieren/
 // Filtern, nicht mehr in den Einstellungen.
 let darstellung=localStorage.getItem('filme-darstellung')==='liste'?'liste':'kachel';
-// Bestaetigung beim Verschieben (Lex, 18.12.2026): pro Geraet, bei
-// Erstinstallation standardmaessig angehakt; nur ein ausdruecklich
-// gespeichertes '0' schaltet sie aus. Zentral fuer beide Pfeile.
-let verschiebenBestaetigung=localStorage.getItem('filme-verschieben-bestaetigung')!=='0';
-async function filmVerschieben(id,st){
+// Verschieben ohne Rueckfrage (Lex, 20.12.2026), zentral fuer
+// Pfeile, Langdruck-Ziehen und Info-Seite.
+function filmVerschieben(id,st){
  const f=db.films.find(x=>x.id===id);if(!f||f.status===st)return;
- if(verschiebenBestaetigung&&!await frage('Verschieben nach '+KAT[st]))return;
  f.status=st;save();render()}
 // Gespeicherte Felder je Film: Filmtitel, Jahr und Kategorie.
 // Alles andere aus alten Staenden/Dateien wird beim Laden verworfen,
@@ -1751,8 +1745,7 @@ addEventListener('touchend',e=>{
  kategorieWechseln(reihenfolge[i+(dx<0?1:-1)]);
 },{passive:false});
 addEventListener('click',e=>{
- // Klicks in Dialogen nie sperren: Die Bestaetigung nach dem Ziehen
- // muss sofort bedienbar sein (Lex, 20.12.2026).
+ // Klicks in Dialogen nie sperren (Lex, 20.12.2026).
  if(e.target.closest&&e.target.closest('dialog'))return;
  if(Date.now()<wischKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
 },true);
@@ -1761,8 +1754,7 @@ addEventListener('touchcancel',()=>wischStart=null,{passive:true});
 // druecken und auf einen Kategorie-Knopf ziehen. Kurzes Tippen bleibt
 // Klick (Info), Bewegen vor dem Langdruck bleibt Scrollen/Wischen,
 // Knoepfe in der Liste bleiben Knoepfe. Loslassen auf einer anderen
-// Kategorie verschiebt ueber das zentrale filmVerschieben(), also mit
-// der eingestellten Bestaetigung.
+// Kategorie verschiebt sofort ueber das zentrale filmVerschieben().
 let zieh=null;
 function ziehAufraeumen(){
  if(!zieh)return;clearTimeout(zieh.timer);
@@ -2511,7 +2503,7 @@ knotenListe().forEach(d=>d.addEventListener('toggle',()=>{
 const ioMsgLoeschen=()=>{if(!sucheLaeuft)$('ioMsg').textContent=''};
 let settingsVerlaufAktiv=false;
 function settingsOeffnen(){
- $('verschiebenBestaetigung').checked=verschiebenBestaetigung;ioMsgLoeschen();
+ ioMsgLoeschen();
  $('settings').hidden=false;$('settings').scrollTop=0;
  document.body.style.overflow='hidden';
  try{history.pushState({settingsSeite:true},'');settingsVerlaufAktiv=true}catch(e){settingsVerlaufAktiv=false}
@@ -2531,7 +2523,6 @@ $('settingsZurueck').onclick=()=>settingsSchliessen();
 // die Rand-Geste schliessen das Popup immer; die Pruefung laeuft
 // weiter und bleibt ueber die Such-Leiste unten in der Filmliste
 // abbrechbar, das Ergebnis kommt am Ende.
-$('verschiebenBestaetigung').onchange=e=>{verschiebenBestaetigung=e.target.checked;localStorage.setItem('filme-verschieben-bestaetigung',verschiebenBestaetigung?'1':'0')};
 
 function download(name,content,type){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
