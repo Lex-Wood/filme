@@ -394,7 +394,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:38</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:43</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2146,7 +2146,11 @@ $('form').addEventListener('submit',async e=>{
  const f={id:editId||('f'+Date.now()),title,year,status:dialogKategorie};
  ergebnisOnlineGeprueft=f.id;dialogOnlineFund={title,year};
  if(editId&&db.films.some(x=>x.id===editId))db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
- tab=f.status;localStorage.setItem('filme-tab',tab);save();$('dlg').close();render();
+ // Kategorie im Dialog geaendert: Hauptliste bleibt auf der
+ // urspruenglichen Kategorie (Lex, 20.12.2026), kein Sprung
+ // in die Zielkategorie. Gilt fuer Hinzufuegen, Bearbeiten
+ // und Datenuebernahme (zentraler Dialog).
+ save();$('dlg').close();render();
 });
 
 // Gemeinsame Suchkette: Gesucht wird nur das Jahr (Lex, 19.12.2026).
