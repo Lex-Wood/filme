@@ -123,7 +123,6 @@ td.aktion{text-align:right}
    Hintergrund des Originalbilds freigestellt. Alle Filmplakat-
    Knoepfe und leere Kacheln nutzen FILMPLAKAT_ICON. */
 .filmplakatIcon{width:28px;height:28px;object-fit:contain;display:block;margin:auto;pointer-events:none}
-.infoKat .aendernIcon{width:36px;height:36px}
 .ergebnis .aendernIcon{width:26px;height:26px}
 td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .ergebnis td[data-info]{cursor:pointer}
@@ -305,9 +304,14 @@ summary{cursor:pointer;font-weight:600}
 .infoJwLogo span{font-size:11px;font-weight:700;color:#f5c518;line-height:1}
 .infoImdbLogo{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border-radius:8px;padding:5px 9px;font-size:24px;line-height:1;box-shadow:var(--knopf-glanz)}
 .infoImdbWert{font-size:24px;line-height:1.2;font-weight:700;margin-top:12px;color:#eee}
-.infoKat{flex:1;display:flex;gap:10px;flex-wrap:nowrap;align-items:flex-end}
-.infoKat button{flex:1 1 0;width:auto;height:44px;padding:0;font-size:24px;display:inline-flex;align-items:center;justify-content:center}
-.infoKat button svg{width:28px;height:28px;fill:currentColor}
+.infoKat{flex:1;display:flex;gap:6px;flex-wrap:nowrap;align-items:flex-end}
+/* Alle drei Kategorien wie am Hauptbild (Lex, 20.12.2026): aktuelle
+   an ihrer Position hervorgehoben, andere gedimmt. */
+.infoKat button{flex:1 1 0;min-width:0;width:auto;height:44px;padding:0 2px;font-size:14px;font-weight:800;letter-spacing:.01em;opacity:.45;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.infoKat button.verfuegbar{text-shadow:0 1px 1px rgba(255,255,255,.45)}
+.infoKat button.active{opacity:1;outline:2px solid #fff;outline-offset:-2px}
+.infoAendernZeile{margin:10px 6px 0;padding-bottom:28px}
+.infoAendernZeile button{min-width:130px}
 .infoTitel{background:#08090a;margin:4px 6px 0;padding:9px 14px;font-size:clamp(19px,3.4vw,27px);font-weight:800;font-style:italic}
 .infoRubrik{margin:6px 6px 0}
 .infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(13px,2.2vw,18px);padding:5px 12px}
@@ -323,8 +327,8 @@ summary{cursor:pointer;font-weight:600}
 .infoPersonName{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(13px,2.2vw,18px);padding:5px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoRolle{text-align:center;font-size:clamp(13px,2.2vw,18px);padding:6px 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .infoLaden{padding:28px 22px;font-size:20px;color:#ddd}
-@media(orientation:landscape) and (max-height:500px){.infoKopfBild{height:72vh;min-height:0}.infoLogos{left:calc(24% + 16px);right:8px;bottom:-12px;gap:8px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:42px;max-width:none}.infoImdbLogo,.infoJwLogo{height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:19px;padding:4px}.infoImdbWert{font-size:17px}.infoYoutube svg{width:27px;height:27px}.infoPlakatWrap{flex-basis:24%;margin-top:-32vh}.infoKat{gap:8px}.infoKat button{height:40px}}
-@media(max-width:640px){.infoKopfBild{height:56vw;min-height:0}.infoOberteil{gap:6px;padding:0 6px 4px;background:linear-gradient(#050505 0 16px,#17181a 16px)}.infoPlakatWrap{margin-top:-23vw;flex-basis:32%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoLogos{left:calc(32% + 12px);right:6px;bottom:-12px;gap:6px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:40px;max-width:none}.infoYoutube svg{width:26px;height:26px}.infoImdbLogo,.infoJwLogo{height:40px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert{font-size:16px;margin-top:2px}.infoKat{gap:6px}.infoKat button{height:40px}.infoTitel{margin-inline:4px;padding:8px 12px;font-size:20px}.infoRubrik,.infoDoppel{margin-inline:4px;margin-top:5px}.infoWert{padding:7px 12px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:13px;padding:5px 8px}.infoRolle{font-size:13px;padding:5px 3px 2px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:13px;padding:5px 10px}.infoWert{font-size:14.5px}}
+@media(orientation:landscape) and (max-height:500px){.infoKopfBild{height:72vh;min-height:0}.infoLogos{left:calc(24% + 16px);right:8px;bottom:-12px;gap:8px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:42px;max-width:none}.infoImdbLogo,.infoJwLogo{height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:19px;padding:4px}.infoImdbWert{font-size:17px}.infoYoutube svg{width:27px;height:27px}.infoPlakatWrap{flex-basis:24%;margin-top:-32vh}.infoKat{gap:6px}.infoKat button{height:40px}}
+@media(max-width:640px){.infoKopfBild{height:56vw;min-height:0}.infoOberteil{gap:6px;padding:0 6px 4px;background:linear-gradient(#050505 0 16px,#17181a 16px)}.infoPlakatWrap{margin-top:-23vw;flex-basis:32%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoLogos{left:calc(32% + 12px);right:6px;bottom:-12px;gap:6px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:40px;max-width:none}.infoYoutube svg{width:26px;height:26px}.infoImdbLogo,.infoJwLogo{height:40px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert{font-size:16px;margin-top:2px}.infoKat{gap:5px}.infoKat button{height:40px;font-size:11px;letter-spacing:0}.infoTitel{margin-inline:4px;padding:8px 12px;font-size:20px}.infoRubrik,.infoDoppel{margin-inline:4px;margin-top:5px}.infoWert{padding:7px 12px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:13px;padding:5px 8px}.infoRolle{font-size:13px;padding:5px 3px 2px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:13px;padding:5px 10px}.infoWert{font-size:14.5px}}
 </style>
 </head>
 <body>
@@ -386,7 +390,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:10</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 05:30</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1366,16 +1370,42 @@ async function plakatFinden(f,schnell=false){
      if(seite&&!seite.fehler&&seite.poster&&jahrPasst(seite.year,f.year))poster=seite.poster}}}}
  return poster||null;
 }
+// Zentrale Plakat-Quelle fuer Kachel, Filmplakat-Knopf und Dialog
+// (Lex, 20.12.2026, Motel 2007): dieselbe Reihenfolge wie Info -
+// TMDB-Suche, bei Treffer ohne Plakat TMDB-Details, sonst die volle
+// Rueckfall-Suche plakatFinden() (nicht nur die schnellen Stufen).
+// Gefundenes wird zentral gemerkt, auch das Info-Plakat, damit die
+// Kachel danach dasselbe Plakat zeigt.
+function plakatMerken(f,url){
+ if(!f||!url)return;
+ plakatCache[f.title.toLowerCase()+'|'+(f.year||'')]=String(url).replace('/w500','/w342');
+ plakatCacheSpeichern();
+}
+async function plakatQuelle(f){
+ const gemerkt=plakatCache[f.title.toLowerCase()+'|'+(f.year||'')];
+ if(gemerkt)return gemerkt;
+ let url=null;
+ if((tmdbSchluessel||'').trim()){
+  const treffer=await tmdbSuche(f.title,f.year||null).catch(()=>null);
+  if(treffer&&treffer.found&&jahrPasst(treffer.year,f.year)){
+   url=treffer.poster||null;
+   if(!url&&treffer.tmdbId){
+    try{const a=tmdbAnfrage('/movie/'+treffer.tmdbId,(tmdbSchluessel||'').trim(),{language:'de-DE'});
+     const r=await fetchMitFrist(a.url,a.opts,8000);
+     if(r.ok){const d=await r.json();
+      if(d.poster_path)url='https://image.tmdb.org/t/p/w500'+d.poster_path}}catch(e){}
+   }
+  }
+ }
+ if(!url)url=await plakatFinden(f).catch(()=>null);
+ if(url)plakatMerken(f,url);
+ return url;
+}
 async function showPoster(f){
  $('posterTitle').textContent=f.title+' ('+(f.year||'')+')';
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  zeigeDialog('posterDlg');
- let poster=null;
- if((tmdbSchluessel||'').trim()){
-  const treffer=await tmdbSuche(f.title,f.year||null).catch(()=>null);
-  if(treffer&&treffer.found&&treffer.poster&&jahrPasst(treffer.year,f.year))poster=treffer.poster;
- }
- if(!poster)poster=await plakatFinden(f);
+ const poster=await plakatQuelle(f);
  $('posterBody').innerHTML=poster?'<img src="'+poster+'" alt="Filmplakat">':'<p class="note">Kein Filmplakat gefunden.</p>';
 }
 
@@ -1395,12 +1425,8 @@ const infoDatum=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})/);return m?inf
 const infoLaufzeit=m=>m?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'–';
 const infoLand=c=>{if(typeof c==='string')return c;try{return new Intl.DisplayNames(['de'],{type:'region'}).of(c.iso_3166_1||c)}catch(e){return c.name||c.iso_3166_1||c}};
 function infoKatButtons(f){
- const pfeil=k=>Object.keys(KAT).indexOf(k)<Object.keys(KAT).indexOf(f.status)
-  ?'<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>'
-  :'<svg viewBox="0 0 24 24"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg>';
- return Object.keys(KAT).filter(k=>k!==f.status).map(k=>
-  `<button class="move ${k}" data-info-move="${k}" title="${KAT[k]}" aria-label="${KAT[k]}">${pfeil(k)}</button>`).join('')+
-  `<button data-info-edit title="Bearbeiten" aria-label="Bearbeiten">${AENDERN_ICON}</button>`}
+ return Object.keys(KAT).map(k=>
+  `<button class="move ${k}${k===f.status?' active':''}"${k===f.status?'':` data-info-move="${k}"`} title="${KAT[k]}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('')}
 function infoAktionenAktualisieren(f){
  const el=document.querySelector('.infoKat');if(el)el.innerHTML=infoKatButtons(f);
  const t=document.querySelector('.infoTitel');if(t)t.textContent=f.title;
@@ -1580,6 +1606,7 @@ function infoSeiteRendern(f,d){
  const darsteller=((d.credits&&d.credits.cast)||[]).slice(0,20);
  const laender=(d.production_countries||[]).map(infoLand).join(', ');
  const imdbId=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null;
+ if(poster)plakatMerken(f,poster);
  $('infoInnen').innerHTML=`
  <div class="infoKopfBild" ${backdrop?`style="background-image:url('${backdrop}')"`:''}>
   <div class="infoNav"><button id="infoZurueck" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
@@ -1601,8 +1628,9 @@ function infoSeiteRendern(f,d){
  <div class="infoRubrik"><h3>Darsteller:</h3><div class="infoDarsteller">${darsteller.map(x=>`
    <div class="infoPerson"><div class="infoPersonBild">${x.profile_url||x.profile_path?`<img src="${x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path)}" alt="">`:'<div class="infoPersonLeer">👤</div>'}
    <div class="infoPersonName">${esc(x.name)}</div></div><div class="infoRolle">${esc(x.character||'')}</div></div>`).join('')||'<div class="infoWert">–</div>'}</div></div>
- <div class="infoRubrik" style="padding-bottom:28px"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
- ${d.hinweis?`<div class="infoRubrik" style="padding-bottom:28px"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}`;
+ <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
+ ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
+ <div class="infoAendernZeile"><button class="primary" data-info-edit title="Film ändern" aria-label="Film ändern">Ändern</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
  $('infoTrailer').onclick=async e=>{
@@ -1850,18 +1878,18 @@ function kachelPlakatLaden(el){
   const alt=el.querySelector('.kachelLeer,.kachelPlakat');if(!alt)return;
   if(url){const img=document.createElement('img');img.className='kachelPlakat';
    img.alt='Filmplakat';img.loading='lazy';img.src=url;
-   img.onerror=()=>{const d=document.createElement('div');d.className='kachelLeer';
-    d.innerHTML=FILMPLAKAT_ICON+'<span>'+(f.year||'')+'</span>';img.replaceWith(d)};
+   img.onerror=async()=>{const d=document.createElement('div');d.className='kachelLeer';
+    d.innerHTML=FILMPLAKAT_ICON+'<span>'+(f.year||'')+'</span>';img.replaceWith(d);
+    if(plakatCache[schluessel]===url){delete plakatCache[schluessel];plakatCacheSpeichern();
+     const neu=await plakatQuelle(f).catch(()=>null);
+     if(neu&&neu!==url&&el.isConnected){const alt2=el.querySelector('.kachelLeer');
+      if(alt2){const img2=document.createElement('img');img2.className='kachelPlakat';
+       img2.alt='Filmplakat';img2.src=neu;alt2.replaceWith(img2)}}}};
    alt.replaceWith(img)}
  };
  if(schluessel in plakatCache){zeigen(plakatCache[schluessel]);return}
  kachelWarteschlange.push(async()=>{
-  let url=null;
-  if((tmdbSchluessel||'').trim()){
-   const treffer=await tmdbSuche(f.title,f.year||null).catch(()=>null);
-   url=treffer&&treffer.poster?treffer.poster.replace('/w500','/w342'):null;
-  }
-  if(!url)url=await plakatFinden(f,true).catch(()=>null);
+  const url=await plakatQuelle(f).catch(()=>null);
   // Nur gefundene Plakate merken: Ein Nicht-Treffer (Apostroph im
   // Titel, voruebergehender Fehler) darf nicht dauerhaft als leer
   // gespeichert bleiben (Lex, 19.12.2026, Dont be afraid...).
@@ -1974,7 +2002,7 @@ async function dialogPlakatAktualisieren(){
  const schluessel=title.toLowerCase()+'|'+(year||'');
  if(plakatCache[schluessel])dialogPlakatZeigen(plakatCache[schluessel]);
  if(!(tmdbSchluessel||'').trim()){
-  const url=await plakatFinden({title,year},true).catch(()=>null);
+  const url=await plakatQuelle({title,year}).catch(()=>null);
   if(lauf!==dialogPlakatLauf||!$('dlg').open)return;
   if(url){plakatCache[schluessel]=url;plakatCacheSpeichern();dialogPlakatZeigen(url)}
   else if(!plakatCache[schluessel])dialogPlakatZeigen(null);
