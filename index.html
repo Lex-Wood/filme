@@ -532,7 +532,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 19:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 19:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -773,10 +773,50 @@ const appleCache=new Map(),jwSeiteCache=new Map(),jwSucheCache=new Map(),imdbCac
 // App-Ordner neben der filme.json - so muss er mit Dropbox nur
 // einmal insgesamt, ohne Dropbox einmal pro Geraet eingegeben
 // werden. Nie in der filme.json oder im Export.
-let tmdbSchluessel=(localStorage.getItem('filme-tmdb-schluessel')||'').trim();
-// Solange der Dropbox-Abgleich (tmdb.json) noch laeuft und lokal kein
-// Schluessel liegt, keine Warnung zeigen - er kann von dort kommen.
-let tmdbAbgleichOffen=(()=>{try{return !tmdbSchluessel&&!!(JSON.parse(localStorage.getItem('filme-dropbox'))||{}).refreshToken}catch(e){return false}})();
+// Eingefuegte Schluessel zentral bereinigen (Lex, 20.12.2026,
+// iPhone): Safari/iOS-Einfuegen kann Leerzeichen, Zeilenumbrueche,
+// unsichtbare Zeichen oder Anfuehrungszeichen mitbringen. Der
+// Schluessel selbst enthaelt keine Leerzeichen - ohne Bereinigung
+// lehnt TMDB ihn ab und die App faellt still auf andere Quellen
+// zurueck (Filmpruefung bestanden, aber kein TMDB-Plakat).
+const tmdbSchluesselNormalisieren=key=>String(key||'')
+ .replace(/[\s\u200B-\u200D\uFEFF]/g,'')
+ .replace(/^["'“”‘’]+|["'“”‘’]+$/g,'');
+let tmdbSchluessel=tmdbSchluesselNormalisieren(localStorage.getItem('filme-tmdb-schluessel'));
+try{const roh=localStorage.getItem('filme-tmdb-schluessel');
+ if(roh!==null&&roh!==tmdbSchluessel){
+  if(tmdbSchluessel)localStorage.setItem('filme-tmdb-schluessel',tmdbSchluessel);
+  else localStorage.removeItem('filme-tmdb-schluessel')}}catch(e){}
+// Backup des Schluessels in IndexedDB (Lex, 20.12.2026, Safari/
+// PWA): localStorage kann auf dem iPhone verweigert oder geloescht
+// werden, waehrend die App sonst weiterlaeuft. Das Backup liegt im
+// selben App-Kontext und wird beim Start wiederhergestellt, wenn
+// localStorage leer ist. Safari-Tab und installierte PWA haben auf
+// iOS getrennte Speicher - zwischen beiden hilft nur Dropbox
+// (tmdb.json) oder erneutes Eingeben in der installierten App.
+function tmdbBackup(wert){
+ return new Promise(resolve=>{
+  let fertig=false;const ende=v=>{if(!fertig){fertig=true;resolve(v)}};
+  const frist=setTimeout(()=>ende(''),2000);
+  try{
+   const req=indexedDB.open('filme-einstellungen',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('werte');
+   req.onerror=()=>{clearTimeout(frist);ende('')};
+   req.onsuccess=()=>{
+    try{
+     const db=req.result,tx=db.transaction('werte',wert===undefined?'readonly':'readwrite');
+     const store=tx.objectStore('werte');
+     const op=wert===undefined?store.get('tmdb-schluessel')
+      :(wert?store.put(wert,'tmdb-schluessel'):store.delete('tmdb-schluessel'));
+     op.onsuccess=()=>{clearTimeout(frist);db.close();ende(wert===undefined?(op.result||''):wert)};
+     op.onerror=()=>{clearTimeout(frist);db.close();ende('')};
+    }catch(e){clearTimeout(frist);ende('')}};
+  }catch(e){clearTimeout(frist);ende('')}});
+}
+// Solange Wiederherstellung/Dropbox-Abgleich (tmdb.json) noch
+// laufen und lokal kein Schluessel liegt, keine Warnung zeigen -
+// er kann von dort kommen.
+let tmdbAbgleichOffen=!tmdbSchluessel;
 // Fehlgeschlagene/leere Antworten (Drosselung!) duerfen nicht die ganze
 // Sitzung im Cache bleiben: Sonst liefert eine erneute
 // Filmpruefung im selben Lauf dieselben leeren Antworten, ohne die
@@ -1185,6 +1225,29 @@ function auswahl(kandidaten,ueberschrift){
   $('auswahlNote').textContent='Bitte den richtigen Film auswählen:';
   const body=$('auswahlBody');body.innerHTML='';
   const raster=document.createElement('div');raster.className='auswahlKacheln';
+  // Fehlende Auswahl-Plakate zentral nachladen (Lex, 20.12.2026,
+  // Bad Day 2026): Kandidaten aus IMDb/Allgemein-Suche tragen oft
+  // kein Plakat, obwohl TMDB/JustWatch eines haben. Kachel wird
+  // aktualisiert und der Kandidat traegt das Plakat danach auch
+  // in den Dialog. Bildfehler ebenso ueber Ersatzquelle.
+  const auswahlPlakatSetzen=(btn,k,url,ersatzVersucht)=>{
+   if(!url||!btn.isConnected)return;
+   k.poster=url;
+   const alt=btn.querySelector('.kachelLeer,.kachelPlakat');if(!alt)return;
+   const img=document.createElement('img');img.className='kachelPlakat';img.alt='';
+   img.onerror=async()=>{
+    if(ersatzVersucht){const leer=document.createElement('span');
+     leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;
+     if(img.isConnected)img.replaceWith(leer);return}
+    const ersatz=await plakatFinden({title:k.title,year:k.year}).catch(()=>null);
+    if(ersatz&&ersatz!==url)auswahlPlakatSetzen(btn,k,ersatz,true);
+    else if(img.isConnected){const leer=document.createElement('span');
+     leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;img.replaceWith(leer)}};
+   img.src=url;alt.replaceWith(img)};
+  const auswahlPlakatErsatz=async(btn,k,url)=>{
+   const ersatz=await plakatFinden({title:k.title,year:k.year}).catch(()=>null);
+   if(ersatz&&ersatz!==url)auswahlPlakatSetzen(btn,k,ersatz,true)};
+  const ohnePlakat=[];
   liste.forEach(k=>{
    const btn=document.createElement('button');btn.type='button';btn.className='kachel';
    btn.title=String(k.title)+' ('+k.year+')';
@@ -1194,8 +1257,18 @@ function auswahl(kandidaten,ueberschrift){
     '<span class="auswahlJahr">'+esc(k.year)+'</span>';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
    raster.append(btn);
+   if(k.poster){const img=btn.querySelector('.kachelPlakat');
+    if(img)img.onerror=()=>auswahlPlakatErsatz(btn,k,k.poster)}
+   else ohnePlakat.push([btn,k]);
   });
   body.append(raster);
+  let auswahlPlakatIndex=0;
+  const auswahlPlakatArbeiter=async()=>{
+   while(auswahlPlakatIndex<ohnePlakat.length){
+    const [btn,k]=ohnePlakat[auswahlPlakatIndex++];
+    const url=await plakatQuelle({title:k.title,year:k.year}).catch(()=>null);
+    if(url)auswahlPlakatSetzen(btn,k,url)}};
+  for(let i=0;i<Math.min(4,ohnePlakat.length);i++)auswahlPlakatArbeiter();
   $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
   $('auswahlDlg').oncancel=()=>{if(nr===auswahlNr)antw(null)};
   $('auswahlDlg').onclose=()=>{if(nr===auswahlNr&&!$('auswahlDlg').open)antw(null)};
@@ -2525,15 +2598,31 @@ function dialogIdentifiziertSetzen(film){
 // Dialog passt (Lex, 20.12.2026): kein altes Plakat vor der Suche,
 // kein Cache-Plakat ohne Treffer-Pruefung. film = {title,year,
 // original_title} des gefundenen Films; ohne Nachweis bleibt es weg.
-function dialogPlakatZeigen(url,film){
+function dialogPlakatZeigen(url,film,ersatzVersucht){
  const img=$('dlgPoster');
  const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
  if(!url||!film||!film.title||!film.year||!t||
     !filmTrefferPasst(t,y,film.title,film.original_title,film.year)){
   img.hidden=true;img.removeAttribute('src');return}
- img.onerror=()=>{img.hidden=true};
+ // Bildfehler nicht einfach leer stehen lassen (Lex, 20.12.2026,
+ // iPhone): Laedt das TMDB-Bild dort nicht, Ersatzplakat ueber die
+ // zentrale Rueckfall-Suche holen und den kaputten Cache-Eintrag
+ // entfernen, statt das Plakat still auszublenden.
+ img.onerror=async()=>{
+  img.hidden=true;
+  const schluessel=film.title.toLowerCase()+'|'+film.year;
+  if(plakatCache[schluessel]&&url.includes(plakatCache[schluessel].split('/').pop())){
+   delete plakatCache[schluessel];plakatCacheSpeichern()}
+  if(ersatzVersucht||!dialogOffen())return;
+  const ersatz=await plakatFinden({title:film.title,year:film.year}).catch(()=>null);
+  if(ersatz&&ersatz!==url&&dialogOffen())dialogPlakatZeigen(ersatz,film,true)};
  img.src=url.replace('/w500','/w342');img.hidden=false;
 }
+// Verzögerte Tipp-Plakatsuche zentral abbrechen: Filmprüfung und
+// Speichern sind massgeblich und duerfen nicht nachtraeglich von
+// einer aelteren Tipp-Suche ueberschrieben/ausgeblendet werden.
+function dialogPlakatSucheAbbrechen(){
+ clearTimeout(dialogPlakatTimer);dialogPlakatTimer=null;dialogPlakatLauf++}
 // Anlegen/Aendern/Uebernahme als ganze Seite (Lex, 20.12.2026):
 // zentral oeffnen/schliessen wie Einstellungen, Android-Zurueck
 // ueber Verlauf, Zurueck-Pfeil/Abbrechen/Esc gleich. Rueckfragen,
@@ -2580,6 +2669,7 @@ $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
 // wenn Titel/Jahr im Dialog noch derselbe Film sind.
 async function dialogPlakatNachladen(title,year,original_title){
  if(!title||!year||!dialogOffen())return;
+ clearTimeout(dialogPlakatTimer);dialogPlakatTimer=null;
  const lauf=++dialogPlakatLauf;
  const url=await plakatQuelle({title,year}).catch(()=>null);
  if(lauf!==dialogPlakatLauf||!dialogOffen()||!url)return;
@@ -2617,10 +2707,9 @@ async function dialogPlakatAktualisieren(){
    plakatCacheSpeichern();
    dialogPlakatZeigen(treffer.poster,{title:treffer.name||title,year:treffer.year,original_title:treffer.original_title});
   }else{
-   // TMDB-Treffer ohne Plakat: zentrale Rueckfall-Suche statt leer.
-   const url=await plakatFinden({title:treffer.name||title,year:treffer.year}).catch(()=>null);
-   if(lauf!==dialogPlakatLauf||!dialogOffen())return;
-   if(url)dialogPlakatZeigen(url,{title:treffer.name||title,year:treffer.year,original_title:treffer.original_title});
+   // TMDB-Treffer ohne Plakat in der Suche: zentral nachladen
+   // (TMDB-Details, sonst Rueckfall-Suche) statt leer.
+   dialogPlakatNachladen(treffer.name||title,treffer.year,treffer.original_title);
   }
   return;
  }
@@ -2739,7 +2828,7 @@ $('form').addEventListener('submit',async e=>{
  if(!dialogKategorie){$('formErr').textContent='Bitte Kategorie auswählen.';return}
  if(year&&(!Number.isInteger(year)||year<1900||year>new Date().getFullYear()+1)){
   $('formErr').textContent='Bitte ein gültiges Jahr eingeben.';return}
- dialogSperre(true);
+ dialogSperre(true);dialogPlakatSucheAbbrechen();
  // Zentrale Filmpruefung vor jedem Speichern (Lex, 19.12.2026):
  // Hinzufuegen, Bearbeiten und Datenuebernahme gleich. Kein Film
  // wird ungeprueft gespeichert; das Jahr wird gefunden, auch wenn
@@ -2758,7 +2847,7 @@ $('form').addEventListener('submit',async e=>{
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte Jahr eingeben und erneut speichern.'
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
   dialogSperre(false);return}
- year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;dialogPlakatZeigen(p.poster,{title,year});if(!p.poster&&p.auswahl)dialogPlakatNachladen(title,year);
+ year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;dialogPlakatZeigen(p.poster,{title,year});if(!p.poster)dialogPlakatNachladen(title,year);
  dialogIdentifiziertSetzen({title,year});
  if(p.auswahl){
   // Auswahl ueber Speichern geoeffnet (Lex, 20.12.2026): Film nur
@@ -2818,6 +2907,7 @@ $('form').addEventListener('submit',async e=>{
 // Bearer. tmdbAnfrage baut Adresse und Kopfzeilen fuer Suche und
 // Schluessel-Pruefung gleich.
 function tmdbAnfrage(pfad,key,parameter){
+ key=tmdbSchluesselNormalisieren(key);
  const v4=key.startsWith('eyJ')||key.includes('.');
  const qs=new URLSearchParams(parameter||{});
  if(!v4)qs.set('api_key',key);
@@ -3186,7 +3276,7 @@ const dialogTitel=()=>{const t=$('fTitle').value.trim();
 $('lookup').onclick=async()=>{
  if(dialogLaeuft)return;
  const t=dialogTitel();if(!t)return;
- const lauf=++dialogLauf;dialogSperre(true);
+ const lauf=++dialogLauf;dialogSperre(true);dialogPlakatSucheAbbrechen();
  cacheFehlerLoeschen();
  // Alte rote Meldung vom Speichern nicht stehen lassen: Geprueft
  // wird der aktuelle Dialog-Stand (Titel/Jahr wie jetzt eingegeben).
@@ -3892,14 +3982,34 @@ async function dbxDateiLoeschen(path){
 }
 const TMDB_DBX_PATH='/tmdb.json';
 const tmdbLokalSetzen=key=>{
- tmdbSchluessel=(key||'').trim();tmdbCache.clear();
+ tmdbSchluessel=tmdbSchluesselNormalisieren(key);tmdbCache.clear();
  [identCache,imdbCache,appleCache,jwSeiteCache,jwSucheCache].forEach(m=>m.clear());
  Object.keys(plakatCache).forEach(k=>delete plakatCache[k]);plakatCacheSpeichern();
  if(typeof render==='function')render();
- if(tmdbSchluessel)localStorage.setItem('filme-tmdb-schluessel',tmdbSchluessel);
- else localStorage.removeItem('filme-tmdb-schluessel');
+ // localStorage kann auf dem iPhone verweigert werden: Fehler
+ // nicht die ganze Speicherung abbrechen lassen, Backup in
+ // IndexedDB laeuft immer mit (Lex, 20.12.2026).
+ try{
+  if(tmdbSchluessel)localStorage.setItem('filme-tmdb-schluessel',tmdbSchluessel);
+  else localStorage.removeItem('filme-tmdb-schluessel');
+ }catch(e){}
+ tmdbBackup(tmdbSchluessel);
  dbxWarnung();
 };
+// Beim Start: lokaler Schluessel ins Backup uebernehmen, sonst
+// Backup wiederherstellen, bevor Dropbox-Abgleich und
+// Datenuebernahme laufen.
+async function tmdbSchluesselWiederherstellen(){
+ try{
+  if(tmdbSchluessel){tmdbAbgleichOffen=false;tmdbBackup(tmdbSchluessel)}
+  else{
+   const backup=tmdbSchluesselNormalisieren(await tmdbBackup());
+   if(backup)tmdbLokalSetzen(backup);
+   tmdbAbgleichOffen=!tmdbSchluessel&&!!dbxStore().refreshToken;
+  }
+ }catch(e){tmdbAbgleichOffen=!tmdbSchluessel&&!!dbxStore().refreshToken}
+ dbxWarnung();
+}
 // Beim Start und nach dem Verbinden: Schluessel aus der Dropbox
 // lesen (einmal insgesamt eingeben genuegt). Fehlt die Datei dort
 // und liegt lokal einer vor, wird er hochgeladen, damit andere
@@ -3956,7 +4066,7 @@ $('logoOk').onclick=()=>$('logoDlg').close();
 $('tmdbClose').onclick=()=>$('tmdbDlg').close();
 $('tmdbPruefen').onchange=e=>{localStorage.setItem('filme-tmdb-pruefen',e.target.checked?'1':'0');dbxWarnung()};
 $('tmdbSave').onclick=async()=>{
- const key=$('tmdbKey').value.trim();
+ const key=tmdbSchluesselNormalisieren($('tmdbKey').value);
  if(!key||key===tmdbSchluessel){$('tmdbDlg').close();return}
  const btn=$('tmdbSave');
  document.querySelectorAll('#tmdbDlg button,#tmdbDlg input').forEach(el=>el.disabled=true);
@@ -4153,7 +4263,7 @@ async function datenUebernahme(){
 }
 
 $('q').value=ansicht.q||'';suchPlatzhalter();
-if(!datenDefekt)saveLocal();render();dbxInit().then(datenUebernahme).catch(datenUebernahme);
+if(!datenDefekt)saveLocal();render();tmdbSchluesselWiederherstellen().then(()=>dbxInit()).then(datenUebernahme).catch(datenUebernahme);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let neuGeladen=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!neuGeladen){neuGeladen=true;location.reload()}})}
 </script>
 </body>
