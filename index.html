@@ -437,7 +437,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Filmprüfung abbrechen</button></div>
 
 <section id="dlg" hidden aria-label="Film"><div class="dlgInnen"><form id="form" novalidate autocomplete="off">
-<div class="dialogKopf dialogKopfFilm"><div class="dlgKopfLinks"><button type="button" id="dlgZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="dlgTitle">Film</h2></div><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden></div><div class="dialogMitte">
+<div class="dialogKopf dialogKopfFilm"><div class="dlgKopfLinks"><button type="button" id="dlgZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="dlgTitle">Film</h2></div><img id="dlgPoster" alt="Filmplakat" title="Filmplakat anzeigen" hidden></div><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" name="filme-titel-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
 <div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupImdb" class="dialogLogoBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button><button type="button" id="lookupJw" class="dialogLogoBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div><button type="button" id="jahrUebernehmen" class="primary" hidden>Jahr übernehmen</button>
 <div><label>Jahr</label><input id="fYearIn" name="filme-jahr-kein-autofill" type="number" inputmode="numeric" min="1900" max="2100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"></div>
@@ -467,7 +467,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 11:39</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 12:28</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2426,7 +2426,7 @@ let dialogIdentifiziert=null,dialogRueckkehr=null;
 function dialogIdentifiziertSetzen(film){
  dialogIdentifiziert=film&&film.title&&film.year?
   {title:film.title,year:+film.year,tmdbId:film.tmdbId||null}:null;
- $('dlgPoster').title='Detailseite öffnen';
+ $('dlgPoster').title='Filmplakat anzeigen';
 }
 // Plakat nur zeigen, wenn es nachweislich zu Titel und Jahr im
 // Dialog passt (Lex, 20.12.2026): kein altes Plakat vor der Suche,
@@ -2475,37 +2475,10 @@ function dialogWiederOeffnen(r){
 }
 $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
  if(img.hidden||!img.src||dialogLaeuft)return;
+ // Klick aufs Plakat rechts oben zeigt wieder das grosse Plakat
+ // (Lex, 20.12.2026), nicht die Detailseite.
  const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
- if(!t)return;
- // Konsistent (Lex, 20.12.2026): Ist ein Plakat da, geht es immer
- // auf die Detailseite, nie ins Plakat-Popup. Passt die zentrale
- // Identifizierung zum Dialog-Stand, gilt sie (mit TMDB-Nummer),
- // sonst Titel/Jahr aus dem Dialog.
- const idfRoh=dialogIdentifiziert;
- const idf=(idfRoh&&(titelGleich(idfRoh.title,t)||titelPasst(idfRoh.title,t))&&(!y||y===idfRoh.year))
-  ?idfRoh:{title:t,year:y,tmdbId:null};
- const pruef=duplikatPruefung(idf.title,idf.year,null);
- const bestand=(editId&&db.films.find(x=>x.id===editId&&titelGleich(x.title,idf.title)&&+x.year===idf.year))
-  ||pruef.sicher||null;
- const film=bestand||{id:'tmp-'+(idf.tmdbId||normTitle(idf.title)+'-'+idf.year),
-  title:idf.title,year:idf.year,status:null,tmdbId:idf.tmdbId};
- const infoOffen=!$('infoSeite').hidden||!$('personSeite').hidden;
- if(!infoOffen&&!ergebnisRueckkehr)dialogRueckkehr={editId,title:t,year:y,
-  kategorie:dialogKategorie,dlgTitle:$('dlgTitle').textContent,
-  poster:img.src,identifiziert:{...idf}};
- if(ergebnisRueckkehr&&!infoOffen){
-  const r=ergebnisRueckkehr;ergebnisRueckkehr=null;
-  ergebnisInfoRueckkehr={neu:r.neu,kopf:r.kopf,status:r.status,
-   titel:r.titel,scroll:r.scroll||0,importKopf:r.importKopf,duplikatInfo:r.duplikatInfo};
- }
- dialogLauf++;$('dlg').hidden=true;
- // Bearbeiten von der Detailseite aus und derselbe Film: nur
- // zurueck auf die schon offene Detailseite, kein zweiter Stapel;
- // den Verlauf-Eintrag der Dialog-Seite dabei verbrauchen.
- if(infoOffen&&infoFilmId===film.id){
-  if(dialogVerlaufAktiv){dialogVerlaufAktiv=false;dialogVerlaufIgnorieren=true;history.back()}
-  infoAktionenAktualisieren(film);return}
- infoSeiteOeffnen(film)};
+ plakatGrossZeigen(img.src,t+(y?' ('+y+')':''))};
 async function dialogPlakatAktualisieren(){
  const lauf=++dialogPlakatLauf;
  const title=$('fTitle').value.trim(),year=parseInt($('fYearIn').value)||null;
@@ -2555,9 +2528,9 @@ function dialogAbweichungAnzeigen(p,zielId,rest){dialogIdentifiziertSetzen(null)
 // Kategorie im Dialog zentral als drei farbige Schaltflaechen
 // (Lex, 20.12.2026) statt Dropdown: aktive hervorgehoben,
 // andere gedimmt, wie auf der Info-Seite.
-let dialogKategorie='verfuegbar';
+let dialogKategorie=null;
 function dialogKategorieSetzen(wert){
- dialogKategorie=['wunsch','verfuegbar','gesehen'].includes(wert)?wert:'verfuegbar';
+ dialogKategorie=['wunsch','verfuegbar','gesehen'].includes(wert)?wert:null;
  $('fStatusKat').innerHTML=Object.keys(KAT).map(k=>
   `<button type="button" class="move ${k}${k===dialogKategorie?' active':''}" data-dialog-kat="${k}" title="${KAT[k]}" aria-label="${KAT[k]}" aria-pressed="${k===dialogKategorie}">${KAT[k]}</button>`).join('');
  document.querySelectorAll('[data-dialog-kat]').forEach(b=>b.onclick=()=>dialogKategorieSetzen(b.dataset.dialogKat));
@@ -2572,9 +2545,12 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
  $('dlgTitle').textContent=inDb?'Film bearbeiten':'Film hinzufügen';
  $('delBtn').style.display=inDb?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
- // Neuer Film: Kategorie der Ausgangsliste voreinstellen
- // (Lex, 20.12.2026); Bearbeiten behaelt die Kategorie des Films.
- dialogKategorieSetzen(f?.status||tab);
+ // Keine Kategorie vorgewaehlt (Lex, 20.12.2026): Neuer Film
+ // bzw. Film nicht in der Datenbank startet ohne Hervorhebung,
+ // auch nicht mit der Kategorie der Ausgangsliste. Nur ein
+ // vorhandener Film behaelt seine Kategorie. Speichern verlangt
+ // eine ausdrueckliche Kategorie-Auswahl.
+ dialogKategorieSetzen(inDb?f.status:null);
  $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
  dialogIdentifiziertSetzen(f&&f.title&&f.year?f:null);
  dialogSeiteOeffnen();dialogPlakatAktualisieren();
@@ -2646,6 +2622,7 @@ $('form').addEventListener('submit',async e=>{
  const lauf=++dialogLauf;
  let title=$('fTitle').value.trim();let year=+$('fYearIn').value||null;
  if(!title){$('formErr').textContent='Bitte zuerst Filmtitel eingeben.';return}
+ if(!dialogKategorie){$('formErr').textContent='Bitte Kategorie auswählen.';return}
  if(year&&(!Number.isInteger(year)||year<1900||year>new Date().getFullYear()+1)){
   $('formErr').textContent='Bitte ein gültiges Jahr eingeben.';return}
  dialogSperre(true);
