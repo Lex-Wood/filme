@@ -452,7 +452,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 10:26</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 11:15</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -628,6 +628,20 @@ const titelPasst=(a,b)=>titelGleich(a,b)||
 // Aendern-Dialog darf weiter abweichende Jahre vorschlagen, weil dort
 // eine Rueckfrage schuetzt.
 const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
+// Strenge zentrale Treffer-Pruefung (Lex, 20.12.2026): Ein Online-
+// Ergebnis darf nur als gesuchter Film gelten, wenn Titel oder
+// Originaltitel gleich/passend ist und das Jahr stimmt (+-1).
+// Ausnahme nur deutscher Titel gegen Original mit markantem
+// gemeinsamen Wort und exakt gleichem Jahr (Das Leben des Brian).
+// Ein fremder Film desselben Jahres (Unholy Night 2026 ->
+// November 1963) wird so zentral abgelehnt statt angezeigt.
+const filmTrefferPasst=(suchTitel,suchJahr,titel,originalTitel,jahr)=>{
+ if(suchJahr&&jahr&&Math.abs(+jahr-+suchJahr)>1)return false;
+ if([titel,originalTitel].some(t=>t&&(titelGleich(t,suchTitel)||titelPasst(t,suchTitel))))return true;
+ if(!suchJahr||!jahr||+jahr!==+suchJahr)return false;
+ const woerter=t=>new Set(ohneArtikel(t).split(' ').filter(w=>w.length>=5&&!/^\d+$/.test(w)));
+ const gesucht=woerter(suchTitel);
+ return [titel,originalTitel].some(t=>t&&[...woerter(t)].some(w=>gesucht.has(w)))};
 // Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
 // egal bei welcher Funktion (Import, Filmpruefung, Hinzufuegen,
 // Bearbeiten, Datenuebernahme):
@@ -1239,7 +1253,7 @@ async function identifiziereFilm(f){
   // Ketten-Ergebnis weiter als 1 Jahr daneben, ist es ein anderer
   // gleichnamiger Film (Black Lotus 2011 -> Album 2014 / Film 2023)
   // und wird nicht als dieser Eintrag uebernommen.
-  if(!jahrPasst(m.year,f.year))
+  if(!jahrPasst(m.year,f.year)||(m.tmdbId&&!filmTrefferPasst(f.title,f.year,m.name,m.original_title,m.year)))
    return{name:f.title,year:f.year||null,found:false,imdb:null};
   let name=m.name||f.title,imdb=null;
   // Kette kann das Jahr schon vor der IMDb-Stufe gefunden haben,
@@ -1330,7 +1344,7 @@ async function imdbLinkHolen(f){
   let imdbId=(infoFilmId===f.id)?idAus(infoDaten):null;
   if(!imdbId&&key){
    const treffer=await tmdbSuche(f.title,f.year||null);
-   if(treffer&&treffer.found&&treffer.tmdbId&&jahrPasst(treffer.year,f.year)){
+   if(treffer&&treffer.found&&treffer.tmdbId&&filmTrefferPasst(f.title,f.year,treffer.name,treffer.original_title,treffer.year)){
     const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
      {language:'de-DE',append_to_response:'external_ids'});
     const r=await fetchMitFrist(a.url,a.opts,8000);
@@ -1525,13 +1539,13 @@ async function plakatQuelle(f){
  let url=null;
  if((tmdbSchluessel||'').trim()){
   const treffer=await tmdbSuche(f.title,f.year||null).catch(()=>null);
-  if(treffer&&treffer.found&&jahrPasst(treffer.year,f.year)){
+  if(treffer&&treffer.found&&filmTrefferPasst(f.title,f.year,treffer.name,treffer.original_title,treffer.year)){
    url=treffer.poster||null;
    if(!url&&treffer.tmdbId){
     try{const a=tmdbAnfrage('/movie/'+treffer.tmdbId,(tmdbSchluessel||'').trim(),{language:'de-DE'});
      const r=await fetchMitFrist(a.url,a.opts,8000);
      if(r.ok){const d=await r.json();
-      if(d.poster_path)url='https://image.tmdb.org/t/p/w500'+d.poster_path}}catch(e){}
+      if(d.poster_path&&filmTrefferPasst(f.title,f.year,d.title,d.original_title,+(String(d.release_date||'').slice(0,4))||null))url='https://image.tmdb.org/t/p/w500'+d.poster_path}}catch(e){}
    }
   }
  }
@@ -1896,7 +1910,7 @@ async function infoSeiteOeffnen(f,ausStapel=false){
   const treffer=f.tmdbId?{found:true,tmdbId:f.tmdbId,year:f.year}
    :await tmdbSuche(f.title,f.year||null);
   if(lauf!==infoLauf)return;
-  if(!treffer||!treffer.found||!treffer.tmdbId||!jahrPasst(treffer.year,f.year))
+  if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year))
    throw new Error('nicht gefunden');
   const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
    {language:'de-DE',append_to_response:'credits,videos,external_ids',
@@ -1905,6 +1919,11 @@ async function infoSeiteOeffnen(f,ausStapel=false){
   if(!r.ok)throw new Error('tmdb');
   const d=await r.json();
   if(lauf!==infoLauf)return;
+  // Details selbst nochmals strikt pruefen: Stimmt weder Titel
+  // noch Originaltitel zum gesuchten Film, ist es ein anderer
+  // Film - dann Rueckfall statt falscher Detailseite.
+  if(!filmTrefferPasst(f.title,f.year,d.title,d.original_title,+(String(d.release_date||'').slice(0,4))||null))
+   throw new Error('falscher Film');
   if(!d.overview){try{
    const a2=tmdbAnfrage('/movie/'+treffer.tmdbId,key,{language:'en-US'});
    const r2=await fetchMitFrist(a2.url,a2.opts,8000);
@@ -2654,7 +2673,7 @@ async function tmdbSuche(title,year){
    if(!treffer.length)return null;
    const exakt=treffer.filter(t=>t.exact);
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,tmdbId:t.x.id,name:t.x.title||title,year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,name:t.x.title||title,original_title:t.x.original_title||null,year:t.yr,ambiguous:false,
     kandidaten:[],poster:t.x.poster_path?
      'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null});
    if(year){
@@ -2664,7 +2683,7 @@ async function tmdbSuche(title,year){
     // koennte eine Fortsetzung als der gesuchte Film gelten.
     const pool=exakt.length?exakt:liste.filter(t=>Math.abs(t.yr-year)<=1);
     if(!pool.length)return null;
-    pool.sort((a,b)=>Math.abs(a.yr-year)-Math.abs(b.yr-year));
+    pool.sort((a,b)=>Math.abs(a.yr-year)-Math.abs(b.yr-year)||(b.exact-a.exact)||(b.x.vote_count||0)-(a.x.vote_count||0)||(b.x.popularity||0)-(a.x.popularity||0));
     return erg(pool[0]);
    }
    if(!exakt.length)return null;
