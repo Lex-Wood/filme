@@ -238,7 +238,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    jeden Dialog; die Scrollposition wird dabei festgehalten und beim
    Schliessen wiederhergestellt. */
 body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
-/* Ergebnis-Popup: Nur der Inhaltsbereich scrollt senkrecht, Ueberschrift
+/* Ergebnis-Seite: Nur der Inhaltsbereich scrollt senkrecht, Ueberschrift
    und Schliessen-Zeile bleiben stehen. Vorher scrollte der Dialog selbst
    und die seitlich scrollbare Tabelle darin fing die Wischbewegung auf
    dem Handy manchmal ab (besonders nach Zu-/Aufklappen eines Abschnitts),
@@ -261,7 +261,7 @@ dialog.lang .dialogMitte:focus{outline:none}
    20.12.2026), analog Einstellungen: Zurueck-Pfeil oben,
    Android-Zurueck/Esc = Abbrechen, Speichern/Abbrechen unten
    stehen, nur die Mitte scrollt bei Bedarf. */
-#dlg{position:fixed;inset:0;z-index:28;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+#dlg{position:fixed;inset:0;z-index:29;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 .dlgInnen{max-width:720px;margin:auto;padding:8px 12px 16px;min-height:100%;display:flex;flex-direction:column}
 #dlg form{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 #dlg form>.dialogKopf,#dlg form>.dialogFuss{flex:none}
@@ -270,6 +270,18 @@ dialog.lang .dialogMitte:focus{outline:none}
 #dlg .dialogKopfFilm h2{font-size:22px}
 #dlg .dialogMitte{flex:1 1 auto;padding:3px 5px}
 #dlg .dialogFuss{position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
+/* Import-Ergebnis eigene Seite statt Popup (Lex, 20.12.2026),
+   analog Anlegen/Aendern: Zurueck-Pfeil oben, Android-Zurueck/Esc
+   = Schliessen, Schliessen unten stehen, nur die Mitte scrollt. */
+#importSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow:hidden;overscroll-behavior:contain}
+.importInnen{max-width:1100px;margin:auto;padding:8px 12px 16px;height:100%;display:flex;flex-direction:column}
+#importSeite .dialogKopf{flex:none;display:flex;align-items:center;gap:10px;margin:0;padding:6px 0}
+#importSeite .dialogKopf h2{margin:0;font-size:22px;min-width:0}
+#importSeite .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding:3px 5px}
+#importSeite .dialogFuss{flex:none;padding:10px 0 4px}
+@media (orientation:landscape) and (max-height:500px){
+ #importSeite .dialogKopf{padding:2px 0}#importSeite .dialogKopf h2{font-size:19px}
+ #importSeite .dialogFuss{padding:6px 0 2px}}
 @media (orientation:landscape) and (max-height:500px){
  #dlg .dialogKopf{padding:2px 0}#dlg .dialogKopfFilm h2{font-size:19px}
  #dlgPoster{width:42px}#dlg form label{margin:6px 0 3px}
@@ -341,7 +353,7 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 /* Info-Vollseite (Lex, 19.12.2026): eigene Seite in der App, kein
    Popup, Layout wie Movie Collection: grosses Bild oben, Plakat links
    ueberlappend, schwarze Wert-Bloecke, dunkelgruen-graue Rubrikbalken. */
-#infoSeite{position:fixed;inset:0;z-index:25;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:inherit}
+#infoSeite{position:fixed;inset:0;z-index:27;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:inherit}
 .infoInnen{max-width:980px;margin:auto;background:#202124;min-height:100%}
 .infoKopfBild{position:relative;z-index:2;height:min(58vw,460px);min-height:220px;background:#111 center/cover no-repeat}
 .infoKopfBild::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
@@ -403,7 +415,7 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 button.infoPerson{background:transparent;border:0;box-shadow:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .infoRegieBtn{background:transparent;border:0;box-shadow:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .infoKat button.nichtInDb{filter:grayscale(1);opacity:.55}
-#personSeite{position:fixed;inset:0;z-index:27;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:inherit}
+#personSeite{position:fixed;inset:0;z-index:28;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:inherit}
 .personInnen{max-width:980px;margin:auto;background:#202124;min-height:100%}
 .personKopf{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;background:#141517;padding:10px 14px;border-bottom:2px solid #3a3f47}
 .personKopf button{background:transparent;border:0;box-shadow:none;color:#fff;width:44px;height:44px;padding:6px;flex:none}
@@ -456,9 +468,9 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 </main>
 <section id="infoSeite" hidden aria-label="Detailinformationen"><div class="infoInnen" id="infoInnen"></div></section>
 <section id="personSeite" hidden aria-label="Person"><div class="personInnen" id="personInnen"></div></section>
-<dialog id="importDlg" class="lang" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" class="dialogKopf" style="margin-top:0">Import-Ergebnis</h2><div id="importBody" class="dialogMitte"></div><div class="dialogFuss"><div class="bar aktionsLeiste"><button id="importClose" class="primary aktionsRechts">Schließen</button></div></div></dialog>
+<section id="importSeite" hidden aria-label="Import-Ergebnis"><div class="importInnen"><div class="dialogKopf"><button type="button" id="importZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="importDlgTitle">Import-Ergebnis</h2></div><div id="importBody" class="dialogMitte"></div><div class="dialogFuss"><div class="bar aktionsLeiste"><button id="importClose" class="primary aktionsRechts">Schließen</button></div></div></div></section>
 <button class="fab primary" id="addBtn">＋ Film</button>
-<div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Filmprüfung abbrechen</button></div>
+<div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Datenimport abbrechen</button></div>
 
 <section id="dlg" hidden aria-label="Film"><div class="dlgInnen"><form id="form" novalidate autocomplete="off">
 <div class="dialogKopf dialogKopfFilm"><div class="dlgKopfLinks"><button type="button" id="dlgZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="dlgTitle">Film</h2></div><img id="dlgPoster" alt="Filmplakat" title="Filmplakat anzeigen" hidden></div><div class="dialogMitte">
@@ -481,10 +493,10 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
 <button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span><span class="ioText">Datei importieren (.json/.csv/.xlsx)</span></button>
 <input type="file" id="file" accept="*/*" hidden>
-<button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
+<button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 14:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 20.12.2026 – 14:11</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -617,7 +629,7 @@ new MutationObserver(muts=>muts.forEach(m=>m.addedNodes.forEach(n=>{
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const filmAnzeige=f=>f.title+(f.year?' ('+f.year+')':'');
 // Abweichungsmeldung zentral (Lex, 19.12.2026): gefundenes Jahr
-// fett, in Ergebnis-Popup und Dialog gleich.
+// fett, in Ergebnis-Seite und Dialog gleich.
 const abweichungHtml=(gefunden,wort,angegeben,rest)=>'Filmprüfung: Gefundenes Jahr <strong>'+esc(gefunden)+'</strong> weicht vom '+wort+' Jahr '+esc(angegeben)+' ab'+rest;
 // Filmplakat-Bild zentral (Lex, 19.12.2026): Filmklappe statt
 // Bild-Symbol, ueberall gleich (Liste und leere Kacheln).
@@ -732,7 +744,7 @@ let tmdbAbgleichOffen=(()=>{try{return !tmdbSchluessel&&!!(JSON.parse(localStora
 // Fehlgeschlagene/leere Antworten (Drosselung!) duerfen nicht die ganze
 // Sitzung im Cache bleiben: Sonst liefert eine erneute
 // Filmpruefung im selben Lauf dieselben leeren Antworten, ohne die
-// Dienste erneut zu fragen, und auch + im Ergebnis-Popup faellt auf die
+// Dienste erneut zu fragen, und auch + im Ergebnis-Seite faellt auf die
 // Suche zurueck. Erfolge bleiben gemerkt, Fehler nur 15 Sekunden zur
 // Entdopplung innerhalb eines Vorgangs.
 const cacheFehler=[];
@@ -1700,7 +1712,7 @@ function seitenSchliessen(){
  seitenStapel=[];
  document.body.style.overflow='';render();
  if(ergebnisInfoRueckkehr){const r=ergebnisInfoRueckkehr;ergebnisInfoRueckkehr=null;
-  ergebnisPopup(r.neu,r.kopf,r.status,r.titel,r.scroll,null,r.importKopf,r.duplikatInfo);return}
+  ergebnisSeite(r.neu,r.kopf,r.status,r.titel,r.scroll,null,r.importKopf,r.duplikatInfo);return}
  // Vom Dialog-Plakat auf die Detailseite verzweigt (Lex,
  // 20.12.2026): Zurueck oeffnet den Dialog mit demselben Stand
  // wieder, nichts geht verloren.
@@ -1711,15 +1723,19 @@ function infoSeiteSchliessen(ohneVerlauf){
  seitenSchliessen()}
 addEventListener('popstate',()=>{
  if(dialogVerlaufIgnorieren){dialogVerlaufIgnorieren=false;return}
+ if(importVerlaufIgnorieren){importVerlaufIgnorieren=false;return}
  if(dialogOffen()){dialogVerlaufAktiv=false;dialogAbbrechen(true);return}
- if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;settingsSchliessen(true);return}
- if(!seitenStapel.length)return;
- seitenStapel.pop();
- const ziel=seitenStapel[seitenStapel.length-1];
- if(!ziel){seitenSchliessen();return}
- if(ziel.typ==='person'){$('personSeite').hidden=false;$('infoSeite').hidden=false;return}
- $('personSeite').hidden=true;
- infoSeiteOeffnen(ziel.film,true)});
+ // Oberste sichtbare Seite zuerst schliessen: Info/Person ueber
+ // Import-Ergebnis/Einstellungen, Ergebnis ueber Einstellungen.
+ if(seitenStapel.length&&(!$('infoSeite').hidden||!$('personSeite').hidden)){
+  seitenStapel.pop();
+  const ziel=seitenStapel[seitenStapel.length-1];
+  if(!ziel){seitenSchliessen();return}
+  if(ziel.typ==='person'){$('personSeite').hidden=false;$('infoSeite').hidden=false;return}
+  $('personSeite').hidden=true;
+  infoSeiteOeffnen(ziel.film,true);return}
+ if(!$('importSeite').hidden){importVerlaufAktiv=false;ergebnisSeiteSchliessen(true);return}
+ if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;settingsSchliessen(true);return}});
 // Zurueck auch per Wischen von beiden Seitenraendern (Lex).
 let infoWisch=null;
 document.addEventListener('touchstart',e=>{
@@ -2488,7 +2504,7 @@ function dialogSeiteOeffnen(){
 function dialogSeiteSchliessen(ohneVerlauf){
  if($('dlg').hidden)return;
  $('dlg').hidden=true;
- if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden)
+ if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&$('importSeite').hidden)
   document.body.style.overflow='';
  nachDialogSchliessen();
  if(dialogVerlaufAktiv&&!ohneVerlauf){
@@ -2645,7 +2661,7 @@ function nachDialogSchliessen(){
   $('ioMsg').textContent=importKopfText(r.importKopf);
  }
  const kopf=r.importKopf?importKopfText(r.importKopf):r.kopf;
- ergebnisPopup(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo);
+ ergebnisSeite(neu,kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo);
 }
 $('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);if(ergebnisRueckkehr&&ergebnisRueckkehr.editId===editId)ergebnisRueckkehr.geloescht=true;save();dialogSeiteSchliessen();render()}};
 $('form').addEventListener('submit',async e=>{
@@ -3268,17 +3284,17 @@ function fortschrittSichtbar(){
 function suchePopupSperre(){
  // Waehrend der Filmpruefung alle anderen Aktionen deaktivieren
  // (Lex, 19.12.2026): In den Einstellungen bleiben nur Fortschritt,
- // "Filmpruefung abbrechen" und Zurueck (schliesst die Seite, die
+ // "Datenimport abbrechen" und Zurueck (schliesst die Seite, die
  // Such-Leiste bleibt) bedienbar; Import/Export und Dropbox
  // sind gesperrt. Analog im
- // Ergebnis-Popup (nur Schliessen) und im Bearbeiten-
+ // Ergebnis-Seite (nur Schliessen) und im Bearbeiten-
  // Dialog (nur Abbrechen) sowie +Film und Listen-Aktionen (CSS).
  // So kann kein zweites Popup ueber der laufenden Pruefung geoeffnet
  // werden und festhaengen.
  const sperren=(sel,ausnahmen)=>document.querySelectorAll(sel).forEach(el=>{
   el.disabled=sucheLaeuft&&!ausnahmen.includes(el.id)});
  sperren('#settings button,#settings input,#settings select',['jahrCancel','settingsZurueck']);
- sperren('#importDlg button',['importClose']);
+ sperren('#importSeite button',['importClose','importZurueck']);
  sperren('#dlg button,#dlg input,#dlg select',['cancelBtn','dlgZurueck']);
  $('addBtn').disabled=sucheLaeuft;
  document.documentElement.classList.toggle('sucheLaeuft',sucheLaeuft);
@@ -3323,7 +3339,7 @@ function jahrHit(f,results){
 // duplikatPruefung. Erst bei bestandener Pruefung und ohne Duplikat
 // kommt der Film in die Datenbank (gruen). Nicht gefunden (rot),
 // mehrdeutig/abweichendes Jahr (gelb) und Duplikate (orange) bleiben
-// nur im Ergebnis-Popup ausstehend und koennen dort bearbeitet
+// nur im Ergebnis-Seite ausstehend und koennen dort bearbeitet
 // werden; Schliessen fuegt sie nicht hinzu. Drei Filme parallel,
 // danach Wiederholungslauf einzeln nacheinander wie im Dialog
 // (Drosselung im Parallel-Lauf, Auswahl bei Mehrdeutigkeit).
@@ -3382,7 +3398,7 @@ async function filmPruefungAlle(filme,onProgress){
   // Wiederholungslauf einzeln nacheinander, wie im Dialog: rot
   // (evtl. Drosselung) und mehrdeutig (Auswahl-Liste) erneut.
   // Abweichendes Jahr wird nicht wiederholt, das Ergebnis stuende
-  // schon fest und gehoert ins Ergebnis-Popup zum Bearbeiten.
+  // schon fest und gehoert ins Ergebnis-Seite zum Bearbeiten.
   const offen=filme.filter(f=>status.get(f.id)==='rot'||
    (status.get(f.id)==='gelb'&&grund.get(f.id)==='mehrdeutig'));
   if(offen.length&&!sucheAbbrechen&&gen===sucheGeneration){
@@ -3403,7 +3419,7 @@ async function filmPruefungAlle(filme,onProgress){
 }
 let ergebnisRueckkehr=null,ergebnisInfoRueckkehr=null;
 // Auf-/zugeklappter Zustand der Ergebnis-Abschnitte, bleibt waehrend
-// des Popups erhalten (auch nach Bearbeiten-Rueckkehr und erneuter Suche).
+// der Seite erhalten (auch nach Bearbeiten-Rueckkehr und erneuter Suche).
 let ergebnisOffen={};
 const importKopfText=k=>{
  const offen=k.offen||0;
@@ -3412,11 +3428,32 @@ const importKopfText=k=>{
   +(k.skipped?', '+k.skipped+(k.skipped===1?' doppelter übersprungen':' doppelte übersprungen'):'')
   +(offen?', '+offen+' nicht übernommen (siehe unten)':'')
   +(k.abgebrochen?' – noch nicht geprüfte Filme wurden nicht hinzugefügt':'')+'.'};
-// Zentrales Ergebnis-Popup fuer den Import: Ampel-Abschnitte, gleiche
+// Import-Ergebnis als eigene Seite (Lex, 20.12.2026), analog
+// Anlegen/Aendern: Verlaufseintrag fuer Android-Zurueck, Zurueck-
+// Pfeil/Schliessen/Esc gleich. Bearbeiten/Info verbergen die Seite
+// nur (Verlaufseintrag bleibt), Rueckkehr zeigt sie ohne neuen
+// Eintrag wieder; Schliessen kehrt zu Einstellungen/Liste zurueck.
+let importVerlaufAktiv=false,importVerlaufIgnorieren=false;
+function ergebnisSeiteOeffnen(){
+ $('importSeite').hidden=false;
+ document.body.style.overflow='hidden';
+ if(!importVerlaufAktiv){
+  try{history.pushState({importSeite:true},'');importVerlaufAktiv=true}
+  catch(e){importVerlaufAktiv=false}}}
+function ergebnisSeiteVerbergen(){$('importSeite').hidden=true}
+function ergebnisSeiteSchliessen(ohneVerlauf){
+ if($('importSeite').hidden)return;
+ $('importSeite').hidden=true;
+ if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&!dialogOffen())
+  document.body.style.overflow='';
+ if(importVerlaufAktiv&&!ohneVerlauf){
+  importVerlaufAktiv=false;importVerlaufIgnorieren=true;history.back()}
+ else if(ohneVerlauf)importVerlaufAktiv=false}
+// Zentrale Ergebnis-Seite fuer den Import: Ampel-Abschnitte, gleiche
 // Rueckkehr nach dem Bearbeiten (inkl. Scroll-Position und Markierung
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
 // nicht verliert). Nur Titel und Kopfzeile unterscheiden sich.
-function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,duplikatInfo){
+function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,duplikatInfo){
  const zeile=f=>{const info=status.get(f.id)==='duplikat'&&duplikatInfo?duplikatInfo.get(f.id):null;
   const vor=info?db.films.find(x=>x.id===info.vorhandenId):null;
   const kand=info&&info.kandidatenIds?info.kandidatenIds.map(id=>db.films.find(x=>x.id===id)).filter(Boolean):[];
@@ -3461,13 +3498,13 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   +abschnitt('abbruch','⚪','Nicht geprüft – Import abgebrochen',abbruch)
   +abschnitt('gruen','🟢','Filmprüfung bestanden – übernommen',gruen);
  document.querySelectorAll('[data-erg]').forEach(d=>d.ontoggle=()=>{ergebnisOffen[d.dataset.erg]=d.open});
- zeigeDialog('importDlg');suchePopupSperre();
+ ergebnisSeiteOeffnen();suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
  document.querySelectorAll('[data-imp-info]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;
   const f=db.films.find(x=>String(x.id)===b.dataset.impInfo)||neu.find(x=>String(x.id)===b.dataset.impInfo);
   if(!f)return;
   ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo};
-  $('importDlg').close();infoSeiteOeffnen(f)});
+  ergebnisSeiteVerbergen();infoSeiteOeffnen(f)});
  const kopfAktualisieren=(infoMap,highlight)=>{
   if(importKopf){
    importKopf.added=neu.filter(x=>status.get(x.id)==='gruen').length;
@@ -3476,7 +3513,7 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    if(!neu.some(x=>status.get(x.id)==='abbruch'))importKopf.abgebrochen=false;
    $('ioMsg').textContent=importKopfText(importKopf);
   }
-  ergebnisPopup(neu,importKopf?importKopfText(importKopf):kopf,status,titel,$('importBody').scrollTop,highlight,importKopf,infoMap);
+  ergebnisSeite(neu,importKopf?importKopfText(importKopf):kopf,status,titel,$('importBody').scrollTop,highlight,importKopf,infoMap);
  };
  document.querySelectorAll('[data-imp-jahr]').forEach(b=>b.onclick=()=>{
   const f=neu.find(x=>String(x.id)===b.dataset.impJahr);
@@ -3507,10 +3544,13 @@ function ergebnisPopup(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // werden koennen; Scroll-Position und Ausgangswerte merken.
   ergebnisRueckkehr={neu,kopf,status,titel:titel||'Import-Ergebnis',importKopf,duplikatInfo,
    scroll:$('importBody').scrollTop,editId:f.id,vorher:{...f},warInDb:db.films.some(x=>x.id===f.id)};
-  $('importDlg').close();openDlg(f)});
+  ergebnisSeiteVerbergen();openDlg(f)});
 }
 
-$('importClose').onclick=()=>$('importDlg').close();
+$('importClose').onclick=()=>ergebnisSeiteSchliessen();
+$('importZurueck').onclick=()=>ergebnisSeiteSchliessen();
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('importSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]'))ergebnisSeiteSchliessen()});
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
  if(!filme.length){$('ioMsg').textContent='Keine Filme in der Datei gefunden. Bitte Spalten Filmtitel, Jahr und Kategorie prüfen.';return}
@@ -3533,7 +3573,7 @@ async function importRows(rows){
  const offen=filme.length-added-skipped;
  const kopf={added,skipped,offen,abgebrochen:erg.abgebrochen};
  $('ioMsg').textContent=importKopfText(kopf);
- ergebnisPopup(filme,importKopfText(kopf),erg.status,'Import-Ergebnis',0,null,kopf,erg.duplikatInfo);
+ ergebnisSeite(filme,importKopfText(kopf),erg.status,'Import-Ergebnis',0,null,kopf,erg.duplikatInfo);
 }
 $('jahrCancel').onclick=()=>{sucheAbbrechen=true;$('ioMsg').textContent='Filmprüfung wird abgebrochen …';$('sucheLeisteText').textContent='Filmprüfung wird abgebrochen …'};
 $('sucheLeisteCancel').onclick=()=>$('jahrCancel').click();
