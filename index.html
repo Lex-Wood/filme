@@ -426,7 +426,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:50</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 06:54</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -2272,6 +2272,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()});
 
 let moeglichBestaetigt=null;
+// Auswahl im Dialog bestaetigt (Lex, 20.12.2026): Wurde ein Film
+// aus der Auswahl uebernommen, bleibt der Dialog offen und
+// gespeichert wird erst beim naechsten Speichern - dann ohne
+// erneute Auswahl fuer denselben Titel+Jahr.
+let auswahlBestaetigt=null;
 // Dialog-Plakat zentral fuer Hinzufuegen, Aendern und Datenuebernahme
 // (Lex, 20.12.2026): rechts oben, sobald verfuegbar; wechselt mit
 // Titel/Jahr und mit dem von der Filmpruefung gefundenen Film.
@@ -2336,7 +2341,7 @@ function dialogKategorieSetzen(wert){
   `<button type="button" class="move ${k}${k===dialogKategorie?' active':''}" data-dialog-kat="${k}" title="${KAT[k]}" aria-label="${KAT[k]}" aria-pressed="${k===dialogKategorie}">${KAT[k]}</button>`).join('');
  document.querySelectorAll('[data-dialog-kat]').forEach(b=>b.onclick=()=>dialogKategorieSetzen(b.dataset.dialogKat));
 }
-function openDlg(f){moeglichBestaetigt=null;
+function openDlg(f){moeglichBestaetigt=null;auswahlBestaetigt=null;
  dialogOnlineFund=null;ergebnisOnlineGeprueft=null;
  editId=f?f.id:null;const inDb=!!f&&db.films.some(x=>x.id===f.id);
  $('dlgTitle').textContent=inDb?'Film bearbeiten':'Film hinzufügen';
@@ -2352,7 +2357,7 @@ function openDlg(f){moeglichBestaetigt=null;
 // Lex Titel oder Jahr, sind graue und rote Filmpruefungs-Meldung
 // veraltet (sie zeigten sonst noch das alte Jahr, z. B. aus der
 // Importdatei) und werden zentral geloescht (Lex, 19.12.2026).
-const dialogMeldungLoeschen=()=>{$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
+const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
 ['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',()=>{dialogMeldungLoeschen();dialogPlakatPlanen()}));
 $('jahrUebernehmen').onclick=()=>{const j=$('jahrUebernehmen').dataset.jahr;if(!j)return;$('fYearIn').value=j;$('jahrUebernehmen').hidden=true;$('lookup').click()};
 $('addBtn').onclick=()=>openDlg(null);
@@ -2412,7 +2417,7 @@ $('form').addEventListener('submit',async e=>{
  $('formErr').textContent='';$('jahrUebernehmen').hidden=true;$('lookupMsg').textContent='Filmprüfung läuft …';
  cacheFehlerLoeschen();
  let p;
- try{p=await filmPruefung(title,year,true,true)}
+ try{p=await filmPruefung(title,year,true,auswahlBestaetigt!==title+'|'+year)}
  catch(err){$('lookupMsg').textContent='';$('formErr').textContent=fehlerText(err,'Filmprüfung fehlgeschlagen.');return}
  if(!p.ok){
   $('lookupMsg').textContent='';
@@ -2422,6 +2427,14 @@ $('form').addEventListener('submit',async e=>{
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
   return}
  year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;if(p.poster)dialogPlakatZeigen(p.poster);
+ if(p.auswahl){
+  // Auswahl ueber Speichern geoeffnet (Lex, 20.12.2026): Film nur
+  // in den Dialog uebernehmen, NICHT sofort speichern und nicht
+  // ins Hauptbild springen. Gespeichert wird erst, wenn Lex
+  // danach erneut Speichern antippt.
+  auswahlBestaetigt=title+'|'+year;dialogOnlineFund={title,year};
+  $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+year+'). Bitte Speichern antippen.';
+  return}
  $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+year+').';
  // Zentrale Duplikat-Regel: Sicher ist ein Fehler, moeglich braucht
  // eine ausdrueckliche Bestaetigung. Unveraenderter Bestand fragt
@@ -2785,7 +2798,7 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
    if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
    if(year&&+wahl.year!==+year)
     return{ok:false,status:'gelb',grund:'abweichung',name:wahl.title,year:wahl.year,poster:wahl.poster||null};
-   return{ok:true,status:'gruen',name:wahl.title,year:wahl.year,poster:wahl.poster||null};
+   return{ok:true,status:'gruen',auswahl:true,name:wahl.title,year:wahl.year,poster:wahl.poster||null};
   }
  }
  let m=await sucheFilmDaten(title,year||null);
@@ -2804,7 +2817,7 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
    angereichert=kandidatenZusammenfassen(angereichert)}catch(e){}
   const wahl=await auswahl(angereichert);
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
-  m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,poster:wahl.poster||null};
+  m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,auswahl:true,poster:wahl.poster||null};
  }
  if(m.ambiguous&&!year)
   return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,year:m.year||null,poster:m.poster||null};
@@ -2813,7 +2826,7 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
    grund:m.ambiguous?'mehrdeutig':'nichtgefunden',name:m.name||title,year:m.year||null,poster:m.poster||null};
  if(year&&+m.year!==+year)
   return{ok:false,status:'gelb',grund:'abweichung',name:m.name||title,year:m.year,poster:m.poster||null};
- return{ok:true,status:'gruen',name:m.name||title,year:m.year,poster:m.poster||null};
+ return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,year:m.year,poster:m.poster||null};
 }
 
 // Alle Suchknoepfe im Dialog gleich: ohne Filmtitel nur die Meldung,
@@ -2838,6 +2851,7 @@ $('lookup').onclick=async()=>{
     :'Film nicht gefunden – bitte Titel und Jahr prüfen oder selbst suchen:';
    return}
   dialogTitelUebernehmen(p.name);$('fYearIn').value=p.year;if(p.poster)dialogPlakatZeigen(p.poster);
+  auswahlBestaetigt=(p.name||t)+'|'+p.year;
   dialogOnlineFund={title:p.name||t,year:p.year};
   $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+p.year+').';
   }catch(e){$('lookupMsg').textContent=fehlerText(e,'Filmprüfung fehlgeschlagen.')}
