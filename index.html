@@ -68,6 +68,18 @@ body.zieht .tab{opacity:.9}
 #list img{-webkit-user-drag:none;user-drag:none}
 @media(hover:hover) and (pointer:fine){#list .kachel,#list tr{cursor:grab}body.zieht #list .kachel,body.zieht #list tr{cursor:grabbing}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+/* Aktions-Buttons einheitlich (Lex, 20.12.2026): Speichern links,
+   Loeschen Mitte, Abbrechen rechts, immer an derselben Stelle und
+   gleichmaessig ueber die ganze Breite verteilt (Blocksatz, drei
+   gleich breite Spalten). Fehlt Loeschen (neuer Film, kein TMDB-
+   Schluessel, Rueckfrage ohne Zusatz), bleibt die Mittelspalte als
+   unsichtbarer Platzhalter stehen, damit Speichern/Abbrechen nicht
+   verrutschen. Zentral fuer Film-Seite, TMDB- und Rueckfrage-Dialog
+   sowie einzelne Abbrechen/Schliessen-Buttons in Popups. */
+.aktionsLeiste{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
+.aktionsLeiste>button{width:100%;min-width:0;padding-left:4px;padding-right:4px;text-align:center}
+.aktionsLeiste>.aktionsPlatz{visibility:hidden;pointer-events:none}
+.aktionsLeiste>.aktionsRechts{grid-column:3}
 #lookupAlt{align-items:stretch}
 #lookupAlt button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #lookupGoogle svg{display:block;flex:none}
@@ -432,7 +444,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 </main>
 <section id="infoSeite" hidden aria-label="Detailinformationen"><div class="infoInnen" id="infoInnen"></div></section>
 <section id="personSeite" hidden aria-label="Person"><div class="personInnen" id="personInnen"></div></section>
-<dialog id="importDlg" class="lang" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" class="dialogKopf" style="margin-top:0">Import-Ergebnis</h2><div id="importBody" class="dialogMitte"></div><div class="dialogFuss"><div class="bar"><button id="importClose" class="primary">Schließen</button></div></div></dialog>
+<dialog id="importDlg" class="lang" style="width:min(1100px,96vw);max-width:96vw"><h2 id="importDlgTitle" class="dialogKopf" style="margin-top:0">Import-Ergebnis</h2><div id="importBody" class="dialogMitte"></div><div class="dialogFuss"><div class="bar aktionsLeiste"><button id="importClose" class="primary aktionsRechts">Schließen</button></div></div></dialog>
 <button class="fab primary" id="addBtn">＋ Film</button>
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Filmprüfung abbrechen</button></div>
 
@@ -444,9 +456,9 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <label>Kategorie</label>
 <div id="fStatusKat" class="katWahl" role="group" aria-label="Kategorie"></div>
 <div class="err" id="formErr"></div></div>
-<div class="bar dialogFuss"><button class="primary" type="submit">Speichern</button>
-<button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button>
-<button type="button" id="delBtn" style="color:#f87171;margin-left:auto">Löschen</button></div>
+<div class="bar dialogFuss aktionsLeiste"><button class="primary" type="submit">Speichern</button>
+<button type="button" id="delBtn" style="color:#f87171">Löschen</button>
+<button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button></div>
 </form></div></section>
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
@@ -467,7 +479,7 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 12:42</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 13:04</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -480,12 +492,12 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
 <span class="tmdbLogo">TMDB</span>
 <p class="note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 <p class="note" id="tmdbMsg"></p>
-<div class="bar"><button id="tmdbSave" class="primary">Speichern</button><button id="tmdbDelete" style="color:#f87171">Löschen</button><button id="tmdbClose" class="abbrechen">Abbrechen</button></div></dialog>
+<div class="bar aktionsLeiste"><button id="tmdbSave" class="primary">Speichern</button><button id="tmdbDelete" style="color:#f87171">Löschen</button><button id="tmdbClose" class="abbrechen">Abbrechen</button></div></dialog>
 
-<dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar"><button id="frageJa" class="primary">OK</button><button id="frageExtra" style="display:none"></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
-<dialog id="auswahlDlg" class="lang" style="max-width:min(560px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen">Abbrechen</button></div></dialog>
-<dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar" style="justify-content:center"><button id="sucheCancel" class="abbrechen">Abbrechen</button></div></dialog>
-<dialog id="posterDlg" class="lang"><h3 id="posterTitle" class="dialogKopf" style="margin-top:0"></h3><div id="posterBody" class="dialogMitte"></div><div class="bar dialogFuss" style="margin-top:12px"><button onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
+<dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar aktionsLeiste"><button id="frageJa" class="primary">OK</button><button id="frageExtra" class="aktionsPlatz" disabled></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
+<dialog id="auswahlDlg" class="lang" style="max-width:min(560px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
+<dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar aktionsLeiste"><button id="sucheCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
+<dialog id="posterDlg" class="lang"><h3 id="posterTitle" class="dialogKopf" style="margin-top:0"></h3><div id="posterBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button class="aktionsRechts" onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <script>
 const KEY='filme-v2', OLDKEY='meine-filme-v1';
 const KAT={wunsch:'Wunschliste',verfuegbar:'Verfügbar',gesehen:'Gesehen'};
@@ -560,6 +572,12 @@ let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
  clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Speichern fehlgeschlagen.'))),800)};
 const $=id=>document.getElementById(id);
+// Platzhalter der Aktionsleiste zentral (Lex, 20.12.2026): Button
+// unsichtbar, aber seine Spalte bleibt, damit die uebrigen Buttons
+// immer an derselben Stelle stehen.
+function aktionsPlatz(el,sichtbar){el.classList.toggle('aktionsPlatz',!sichtbar);
+ el.disabled=!sichtbar;el.setAttribute('aria-hidden',sichtbar?'false':'true');
+ if(sichtbar)el.removeAttribute('tabindex');else el.tabIndex=-1}
 // Autofill-Vorschlaege komplett aus (Lex, 20.12.2026), zentral fuer
 // alle Dialogfelder und die Suche, auch kuenftige Felder: kein
 // autocomplete/autocorrect/autocapitalize/spellcheck, dazu
@@ -1031,9 +1049,9 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
    if(teil==='OK'||teil==='Abbrechen')knoten.push(farbSpan(teil,teil==='OK'?'#38bdf8':'#f87171'));
    else if(teil)knoten.push(document.createTextNode(teil))});
   $('frageText').replaceChildren(...knoten);
-  $('frageNein').style.display=mitAbbrechen?'':'none';
+  aktionsPlatz($('frageNein'),mitAbbrechen);
   $('frageJa').textContent=jaText;
-  $('frageExtra').style.display=extraText?'':'none';
+  aktionsPlatz($('frageExtra'),!!extraText);
   if(extraText)$('frageExtra').textContent=extraText;
   const dlg=$('frageDlg');
   // Antwort nur einmal zaehlen: Schliessen loest zusaetzlich onclose aus.
@@ -2469,7 +2487,7 @@ function dialogWiederOeffnen(r){
  openDlg(bestand||null);
  editId=r.editId;$('fTitle').value=r.title;$('fYearIn').value=r.year||'';
  dialogKategorieSetzen(r.kategorie);$('dlgTitle').textContent=r.dlgTitle;
- $('delBtn').style.display=bestand?'':'none';
+ aktionsPlatz($('delBtn'),!!bestand);
  if(r.poster)dialogPlakatZeigen(r.poster,r.identifiziert);
  dialogIdentifiziertSetzen(r.identifiziert);
 }
@@ -2538,12 +2556,12 @@ function dialogKategorieSetzen(wert){
 function dialogSperre(an){
  dialogLaeuft=an;
  document.querySelectorAll('#dlg button,#dlg input').forEach(el=>{
-  el.disabled=an&&el.id!=='cancelBtn'&&el.id!=='dlgZurueck'})}
+  el.disabled=(an&&el.id!=='cancelBtn'&&el.id!=='dlgZurueck')||el.classList.contains('aktionsPlatz')})}
 function openDlg(f){dialogLauf++;dialogSperre(false);
  moeglichBestaetigt=null;auswahlBestaetigt=null;infoNachDialogId=null;
  editId=f?f.id:null;const inDb=!!f&&db.films.some(x=>x.id===f.id);
  $('dlgTitle').textContent=inDb?'Film bearbeiten':'Film hinzufügen';
- $('delBtn').style.display=inDb?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
+ aktionsPlatz($('delBtn'),inDb);$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
  // Urspruengliche Kategorie-Hervorhebung (Lex, 20.12.2026):
  // Neuer Film startet mit der Kategorie der Ausgangsliste
@@ -3753,7 +3771,7 @@ function tmdbPopupOeffnen(){
  // schliessen, neuer Schluessel schliesst nach der Meldung.
  $('tmdbKey').value='';
  $('tmdbKey').placeholder=tmdbSchluessel?'Neuen Schlüssel einfügen (leer = unverändert)':'Schlüssel einfügen';
- $('tmdbDelete').hidden=!tmdbSchluessel;
+ aktionsPlatz($('tmdbDelete'),!!tmdbSchluessel);
  $('tmdbStatus').textContent=tmdbSchluessel
   ?'Gespeicherter Schlüssel: ••••••••'+tmdbSchluessel.slice(-4)+' ('+(dbxStore().refreshToken?'Dropbox und lokal':'lokal auf diesem Gerät')+').'
   :'Kein Schlüssel gespeichert.';
@@ -3773,10 +3791,10 @@ $('tmdbSave').onclick=async()=>{
  const pruefung=await tmdbSchluesselPruefen(key);
  if(pruefung==='abgelehnt'&&tmdbSchluessel){
   $('tmdbMsg').textContent='Schlüssel wird von TMDB abgelehnt. Der bisherige Schlüssel bleibt gespeichert.';
-  document.querySelectorAll('#tmdbDlg button,#tmdbDlg input').forEach(el=>el.disabled=false);
+  document.querySelectorAll('#tmdbDlg button,#tmdbDlg input').forEach(el=>el.disabled=el.classList.contains('aktionsPlatz'));
   return}
  tmdbLokalSetzen(key);
- $('tmdbDelete').hidden=false;
+ aktionsPlatz($('tmdbDelete'),true);
  let ort='lokal auf diesem Gerät';
  if(dbxStore().refreshToken){
   try{await dbxDateiSchreiben(TMDB_DBX_PATH,JSON.stringify({schluessel:key},null,2));
@@ -3787,11 +3805,11 @@ $('tmdbSave').onclick=async()=>{
   :pruefung==='abgelehnt'?'Schlüssel wird von TMDB abgelehnt. Bitte prüfen, ob er vollständig eingefügt ist.'
   :'Schlüssel konnte nicht geprüft werden (keine Verbindung zu TMDB).';
  $('tmdbMsg').textContent=stand+' Gespeichert ('+ort+').';
- document.querySelectorAll('#tmdbDlg button,#tmdbDlg input').forEach(el=>el.disabled=false);
+ document.querySelectorAll('#tmdbDlg button,#tmdbDlg input').forEach(el=>el.disabled=el.classList.contains('aktionsPlatz'));
  if(pruefung==='ok')setTimeout(()=>$('tmdbDlg').close(),900);
 };
 $('tmdbDelete').onclick=async()=>{
- tmdbLokalSetzen('');$('tmdbKey').value='';$('tmdbDelete').hidden=true;
+ tmdbLokalSetzen('');$('tmdbKey').value='';aktionsPlatz($('tmdbDelete'),false);
  if(dbxStore().refreshToken){
   try{await dbxDateiLoeschen(TMDB_DBX_PATH);
    $('tmdbMsg').textContent='Schlüssel gelöscht (Dropbox und lokal).';
