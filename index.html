@@ -386,7 +386,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:48</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:58</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -502,7 +502,8 @@ const linkSicher=url=>{const i=String(url||'').indexOf('?');
 // sonst meldet die Kette nicht existierende Filme als gefunden, wie
 // vorher bei der JustWatch-Stufe.
 const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
-const titelGleich=(a,b)=>!!a&&!!b&&ohneArtikel(a)===ohneArtikel(b);
+// Leerzeichen zaehlen nicht (Rainman = Rain Man, Lex 20.12.2026).
+const titelGleich=(a,b)=>!!a&&!!b&&ohneArtikel(a).replace(/ /g,'')===ohneArtikel(b).replace(/ /g,'');
 // Unterschiedliche Zahlen im Titel (Fortsetzung/Teil) sind ein anderer
 // Film, auch wenn alle uebrigen Woerter gleich sind - auch im Untertitel:
 // "John Wick: Chapter 4" oder "Film: Teil 2" ist nicht "John Wick"/"Film".
@@ -1809,7 +1810,8 @@ function dialogPlakatPlanen(){
 // "Jahr uebernehmen" (Lex, 20.12.2026), zentral fuer Filmpruefungs-
 // Knopf und Speichern. Uebernehmen setzt das Jahr und prueft danach
 // gleich erneut.
-function dialogAbweichungAnzeigen(p,zielId,rest){
+function dialogTitelUebernehmen(name){if(name&&$('fTitle').value.trim()!==name)$('fTitle').value=name}
+function dialogAbweichungAnzeigen(p,zielId,rest){dialogTitelUebernehmen(p.name);
  $(zielId).innerHTML=abweichungHtml(p.year,'eingegebenen',parseInt($('fYearIn').value)||'',rest);
  const b=$('jahrUebernehmen');b.dataset.jahr=p.year;b.hidden=false;
  if(p.poster)dialogPlakatZeigen(p.poster);
@@ -1875,7 +1877,7 @@ $('dlg').addEventListener('close',()=>{
 $('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);if(ergebnisRueckkehr&&ergebnisRueckkehr.editId===editId)ergebnisRueckkehr.geloescht=true;save();$('dlg').close();render()}};
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();
- const title=$('fTitle').value.trim();let year=+$('fYearIn').value||null;
+ let title=$('fTitle').value.trim();let year=+$('fYearIn').value||null;
  if(!title){$('formErr').textContent='Bitte zuerst Filmtitel eingeben.';return}
  // Zentrale Filmpruefung vor jedem Speichern (Lex, 19.12.2026):
  // Hinzufuegen, Bearbeiten und Datenuebernahme gleich. Kein Film
@@ -1894,7 +1896,7 @@ $('form').addEventListener('submit',async e=>{
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte Jahr eingeben und erneut speichern.'
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
   return}
- year=p.year;$('fYearIn').value=year;if(p.poster)dialogPlakatZeigen(p.poster);
+ year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;if(p.poster)dialogPlakatZeigen(p.poster);
  $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+year+').';
  // Zentrale Duplikat-Regel: Sicher ist ein Fehler, moeglich braucht
  // eine ausdrueckliche Bestaetigung. Unveraenderter Bestand fragt
@@ -2219,8 +2221,8 @@ $('lookup').onclick=async()=>{
     :p.grund==='mehrdeutig'?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut prüfen, oder selbst suchen:'
     :'Film nicht gefunden – bitte Titel und Jahr prüfen oder selbst suchen:';
    return}
-  $('fYearIn').value=p.year;if(p.poster)dialogPlakatZeigen(p.poster);
-  dialogOnlineFund={title:t,year:p.year};
+  dialogTitelUebernehmen(p.name);$('fYearIn').value=p.year;if(p.poster)dialogPlakatZeigen(p.poster);
+  dialogOnlineFund={title:p.name||t,year:p.year};
   $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+p.year+').';
   }catch(e){$('lookupMsg').textContent=fehlerText(e,'Filmprüfung fehlgeschlagen.')}
 };
