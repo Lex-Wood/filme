@@ -11,7 +11,7 @@
 :root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--line:#334155;--rot:#dc2626;--gelb:#eab308;--gruen:#16a34a;
 /* Farbverlauf fuer ALLE einfarbigen Buttons (Lex, 19.12.2026), auch
    kuenftige: Die button-Grundregel unten gibt jedem neuen Button
-   automatisch den neutralen Verlauf, primary (OK/Weiter/Fertig/
+   automatisch den neutralen Verlauf, primary (OK/Weiter/
    Speichern) den blauen, abbrechen den roten. Farbige Sonder-Buttons
    (Kategorien, Verschieben-Pfeile) nutzen dieselben Variablen statt
    eigener Farbwerte. Nur bewusst transparente Buttons (Info) sind
@@ -80,23 +80,22 @@ button.primary{background:var(--verlauf-blau);color:#082f49;border-color:var(--a
 button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* TMDB-Knopf in den Einstellungen (Lex, 19.12.2026): Aussehen wie die
    bunte TMDB-Anzeige unter QUELLEN im Vorschlag 2 (Verlauf gruen-blau),
-   genau mittig zwischen Fertig und Version (gleiche Seitenspalten). */
+   ganz links in der Fusszeile, Version rechts (Lex, 20.12.2026). */
 .tmdbBtn{background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border:0;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em;box-shadow:var(--knopf-glanz);text-shadow:0 1px 1px rgba(255,255,255,.45)}
 /* Einstellungen eigene Seite statt Popup (Lex, 20.12.2026):
    Zurueck-Pfeil oben, Android-Zurueck ueber Verlauf, Fusszeile mit
-   Fertig/TMDB/Version bleibt unten stehen. */
+   TMDB/Version bleibt unten stehen; Zurueck oben reicht, Einstellungen wirken sofort. */
 #settings{position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 .settingsInnen{max-width:980px;margin:auto;padding:8px 12px 16px;min-height:100%;display:flex;flex-direction:column}
 .settingsKopf{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;padding:6px 0}
 .settingsKopf h2{margin:0;font-size:22px}
 #settingsBody{flex:1}
-#settings .dialogFuss{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
-#tmdbBtn{margin-inline:auto}
+#settings .dialogFuss{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px}
 #settings .dialogFuss .note{text-align:right;white-space:nowrap}
-@media(max-width:400px){#settings .dialogFuss{gap:4px}#settings .dialogFuss .note{font-size:10.5px}#settingsClose{padding:8px 10px}.tmdbBtn{padding:6px 9px}}
+@media(max-width:400px){#settings .dialogFuss{gap:4px}#settings .dialogFuss .note{font-size:10.5px}.tmdbBtn{padding:6px 9px}}
 .tmdbLogo{display:inline-block;background:linear-gradient(90deg,#90cea1,#01b4e4);color:#0d253f;border-radius:8px;padding:7px 14px;font-weight:800;letter-spacing:.04em}
 .tmdbAbschnitt{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}
-/* Deaktivierte Buttons (z. B. Fertig/Schliessen waehrend laufender Suche) sichtbar ausgegraut */
+/* Deaktivierte Buttons (z. B. Schliessen waehrend laufender Suche) sichtbar ausgegraut */
 button:disabled{opacity:.45;cursor:not-allowed}
 input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 /* Waehrend der Filmpruefung sind Listen-Aktionen (Bearbeiten, Verschieben,
@@ -136,6 +135,14 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .dialogLogoBtn .infoJwLogo{padding:3px 4px;border-radius:10px;justify-content:center;gap:1px}
 .dialogLogoBtn .infoJwLogo svg{width:28px;height:20px}
 .dialogLogoBtn .infoJwLogo span{font-size:9.5px}
+/* Filmplakat im Hinzufuegen-/Aendern-/Uebernahme-Dialog rechts oben
+   (Lex, 20.12.2026): erscheint sobald verfuegbar und wechselt mit
+   eingetragenem bzw. von der Filmpruefung gefundenem Film. */
+.dialogKopfFilm{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dialogKopfFilm h2{margin:0;min-width:0}
+#dlgPoster{width:64px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:#333}
+#jahrUebernehmen{margin-top:8px}
+@media(max-width:400px){#dlgPoster{width:54px}}
 /* Trailer-Knopf (Lex, 19.12.2026): rot mit weissem Play-Zeichen,
    zwischen Filmplakat und Teilen, Farbverlauf wie alle Buttons. */
 .trailerBtn{background:var(--verlauf-rot);border-color:#b91c1c;color:#fff}
@@ -342,9 +349,9 @@ summary{cursor:pointer;font-weight:600}
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Filmprüfung abbrechen</button></div>
 
 <dialog id="dlg" class="lang"><form id="form">
-<h2 id="dlgTitle" class="dialogKopf" style="margin-top:0">Film</h2><div class="dialogMitte">
+<div class="dialogKopf dialogKopfFilm"><h2 id="dlgTitle">Film</h2><img id="dlgPoster" alt="Filmplakat" hidden></div><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" required>
-<div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupImdb" class="dialogLogoBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button><button type="button" id="lookupJw" class="dialogLogoBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div>
+<div class="bar" id="lookupAlt" style="flex-wrap:nowrap"><button type="button" id="lookup">🔎 Filmprüfung</button><button type="button" id="lookupImdb" class="dialogLogoBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button><button type="button" id="lookupJw" class="dialogLogoBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button type="button" id="lookupGoogle" title="Google Suche" aria-label="Google Suche"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-4.8C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 6l6.2 4.8C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></button></div><div class="note" id="lookupMsg"></div><button type="button" id="jahrUebernehmen" class="primary" hidden>Jahr übernehmen</button>
 <div><label>Jahr</label><input id="fYearIn" type="number" min="1900" max="2100"></div>
 <label>Kategorie</label>
 <select id="fStatus"><option value="wunsch">Wunschliste</option><option value="verfuegbar">Verfügbar</option><option value="gesehen">Gesehen</option></select>
@@ -379,7 +386,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="duplikateBtn"><span class="ioIcon">⧉</span><span class="ioText">Duplikate prüfen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="settingsClose" class="primary">Fertig</button><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:32</span></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><span class="note">Version 20.12.2026 – 04:48</span></div>
 </div></section>
 
 <dialog id="tmdbDlg" style="max-width:min(440px,94vw)"><div class="tmdbAbschnitt" style="margin-top:0">DATENSUCHE</div>
@@ -1764,20 +1771,65 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()});
 
 let moeglichBestaetigt=null;
+// Dialog-Plakat zentral fuer Hinzufuegen, Aendern und Datenuebernahme
+// (Lex, 20.12.2026): rechts oben, sobald verfuegbar; wechselt mit
+// Titel/Jahr und mit dem von der Filmpruefung gefundenen Film.
+// Quelle ist dieselbe zentrale TMDB-Suche wie in der Filmpruefung,
+// dazu der lokale Plakat-Zwischenspeicher der Kacheln. Nichts wird
+// in filme.json gespeichert.
+let dialogPlakatLauf=0,dialogPlakatTimer=null;
+function dialogPlakatZeigen(url){
+ const img=$('dlgPoster');
+ if(!url){img.hidden=true;img.removeAttribute('src');return}
+ img.onerror=()=>{img.hidden=true};
+ img.src=url.replace('/w500','/w342');img.hidden=false;
+}
+async function dialogPlakatAktualisieren(){
+ const lauf=++dialogPlakatLauf;
+ const title=$('fTitle').value.trim(),year=parseInt($('fYearIn').value)||null;
+ if(!title){dialogPlakatZeigen(null);return}
+ const schluessel=title.toLowerCase()+'|'+(year||'');
+ if(plakatCache[schluessel])dialogPlakatZeigen(plakatCache[schluessel]);
+ if(!(tmdbSchluessel||'').trim())return;
+ const treffer=await tmdbSuche(title,year).catch(()=>null);
+ if(lauf!==dialogPlakatLauf||!$('dlg').open)return;
+ // Beim blossen Eintragen nur ein passender Film (Jahr gleich oder
+ // +-1); ein weiter abweichendes gefundenes Jahr zeigt erst die
+ // Filmpruefung samt "Jahr uebernehmen" an.
+ if(treffer&&treffer.found&&treffer.poster&&(!year||Math.abs(treffer.year-year)<=1)){
+  plakatCache[title.toLowerCase()+'|'+treffer.year]=treffer.poster.replace('/w500','/w342');
+  plakatCacheSpeichern();dialogPlakatZeigen(treffer.poster);
+ }else if(!plakatCache[schluessel])dialogPlakatZeigen(null);
+}
+function dialogPlakatPlanen(){
+ clearTimeout(dialogPlakatTimer);
+ dialogPlakatTimer=setTimeout(()=>dialogPlakatAktualisieren(),650);
+}
+// Abweichendes gefundenes Jahr im Dialog: Meldung plus Knopf
+// "Jahr uebernehmen" (Lex, 20.12.2026), zentral fuer Filmpruefungs-
+// Knopf und Speichern. Uebernehmen setzt das Jahr und prueft danach
+// gleich erneut.
+function dialogAbweichungAnzeigen(p,zielId,rest){
+ $(zielId).innerHTML=abweichungHtml(p.year,'eingegebenen',parseInt($('fYearIn').value)||'',rest);
+ const b=$('jahrUebernehmen');b.dataset.jahr=p.year;b.hidden=false;
+ if(p.poster)dialogPlakatZeigen(p.poster);
+}
 function openDlg(f){moeglichBestaetigt=null;
  dialogOnlineFund=null;ergebnisOnlineGeprueft=null;
  editId=f?f.id:null;$('dlgTitle').textContent=f?'Film bearbeiten':'Film hinzufügen';
  $('delBtn').style.display=f?'':'none';$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
  $('fStatus').value=f?.status||tab;
- zeigeDialog('dlg');
+ $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
+ zeigeDialog('dlg');dialogPlakatAktualisieren();
 }
 // Meldungen im Dialog gelten nur fuer den geprueften Stand: Aendert
 // Lex Titel oder Jahr, sind graue und rote Filmpruefungs-Meldung
 // veraltet (sie zeigten sonst noch das alte Jahr, z. B. aus der
 // Importdatei) und werden zentral geloescht (Lex, 19.12.2026).
-const dialogMeldungLoeschen=()=>{$('lookupMsg').textContent='';$('formErr').textContent=''};
-['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',dialogMeldungLoeschen));
+const dialogMeldungLoeschen=()=>{$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
+['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',()=>{dialogMeldungLoeschen();dialogPlakatPlanen()}));
+$('jahrUebernehmen').onclick=()=>{const j=$('jahrUebernehmen').dataset.jahr;if(!j)return;$('fYearIn').value=j;$('jahrUebernehmen').hidden=true;$('lookup').click()};
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('close',()=>{
@@ -1830,20 +1882,19 @@ $('form').addEventListener('submit',async e=>{
  // wird ungeprueft gespeichert; das Jahr wird gefunden, auch wenn
  // es nicht eingegeben wurde. Nicht gefunden, mehrdeutig oder
  // abweichendes Jahr = nicht speichern, Dialog bleibt offen.
- $('formErr').textContent='';$('lookupMsg').textContent='Filmprüfung läuft …';
+ $('formErr').textContent='';$('jahrUebernehmen').hidden=true;$('lookupMsg').textContent='Filmprüfung läuft …';
  cacheFehlerLoeschen();
  let p;
  try{p=await filmPruefung(title,year,true)}
  catch(err){$('lookupMsg').textContent='';$('formErr').textContent=fehlerText(err,'Filmprüfung fehlgeschlagen.');return}
  if(!p.ok){
   $('lookupMsg').textContent='';
-  $('formErr').innerHTML=p.grund==='abweichung'
-   ?abweichungHtml(p.year,'eingegebenen',year,'. Bitte prüfen und das Jahr ggf. korrigieren – gespeichert wird erst nach bestandener Filmprüfung.')
-   :p.grund==='mehrdeutig'||p.grund==='auswahl'
+  if(p.grund==='abweichung')dialogAbweichungAnzeigen(p,'formErr','. Gespeichert wird erst nach bestandener Filmprüfung.');
+  else $('formErr').innerHTML=p.grund==='mehrdeutig'||p.grund==='auswahl'
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte Jahr eingeben und erneut speichern.'
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
   return}
- year=p.year;$('fYearIn').value=year;
+ year=p.year;$('fYearIn').value=year;if(p.poster)dialogPlakatZeigen(p.poster);
  $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+year+').';
  // Zentrale Duplikat-Regel: Sicher ist ein Fehler, moeglich braucht
  // eine ausdrueckliche Bestaetigung. Unveraenderter Bestand fragt
@@ -1953,7 +2004,8 @@ async function tmdbSuche(title,year){
    }
    if(!exakt.length)return null;
    const kandidaten=kandidatenZusammenfassen(exakt.map(t=>({title:t.x.title||title,
-    year:t.yr,url:'https://www.themoviedb.org/movie/'+t.x.id})));
+    year:t.yr,url:'https://www.themoviedb.org/movie/'+t.x.id,
+    poster:t.x.poster_path?'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null})));
    if(kandidaten.length<=1)return erg(exakt[0]);
    // Klarer Hauptfilm (Stimmenzahl um ein Vielfaches hoeher als
    // beim naechsten gleichnamigen Film) wird direkt genommen,
@@ -2134,16 +2186,16 @@ async function filmPruefung(title,year,mitAuswahl=true){
  if(m.ambiguous&&!year&&mitAuswahl&&m.kandidaten&&m.kandidaten.length>1){
   const wahl=await auswahl(m.kandidaten);
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
-  m={found:true,name:title,year:wahl.year,ambiguous:false};
+  m={found:true,name:title,year:wahl.year,ambiguous:false,poster:wahl.poster||null};
  }
  if(m.ambiguous&&!year)
-  return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,year:m.year||null};
+  return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,year:m.year||null,poster:m.poster||null};
  if(!m.found||!m.year)
   return{ok:false,status:m.ambiguous?'gelb':'rot',
-   grund:m.ambiguous?'mehrdeutig':'nichtgefunden',name:m.name||title,year:m.year||null};
+   grund:m.ambiguous?'mehrdeutig':'nichtgefunden',name:m.name||title,year:m.year||null,poster:m.poster||null};
  if(year&&+m.year!==+year)
-  return{ok:false,status:'gelb',grund:'abweichung',name:m.name||title,year:m.year};
- return{ok:true,status:'gruen',name:m.name||title,year:m.year};
+  return{ok:false,status:'gelb',grund:'abweichung',name:m.name||title,year:m.year,poster:m.poster||null};
+ return{ok:true,status:'gruen',name:m.name||title,year:m.year,poster:m.poster||null};
 }
 
 // Alle Suchknoepfe im Dialog gleich: ohne Filmtitel nur die Meldung,
@@ -2155,19 +2207,19 @@ $('lookup').onclick=async()=>{
  cacheFehlerLoeschen();
  // Alte rote Meldung vom Speichern nicht stehen lassen: Geprueft
  // wird der aktuelle Dialog-Stand (Titel/Jahr wie jetzt eingegeben).
- $('formErr').textContent='';
+ $('formErr').textContent='';$('jahrUebernehmen').hidden=true;
  $('lookupMsg').textContent='Filmprüfung läuft …';
  try{
   const curY=parseInt($('fYearIn').value)||null;
   const p=await filmPruefung(t,curY,true);
   if(!p.ok){
-   $('lookupMsg').innerHTML=p.grund==='abweichung'
-    ?abweichungHtml(p.year,'eingegebenen',curY,'. Bitte prüfen und ggf. korrigieren.')
-    :p.grund==='auswahl'?'Auswahl abgebrochen – keine Änderung.'
+   if(p.grund==='abweichung'){dialogAbweichungAnzeigen(p,'lookupMsg','.');return}
+   if(p.poster)dialogPlakatZeigen(p.poster);else if(p.grund!=='auswahl')dialogPlakatZeigen(null);
+   $('lookupMsg').innerHTML=p.grund==='auswahl'?'Auswahl abgebrochen – keine Änderung.'
     :p.grund==='mehrdeutig'?'Mehrere Filme mit diesem Titel gefunden – bitte Jahr eingeben und erneut prüfen, oder selbst suchen:'
     :'Film nicht gefunden – bitte Titel und Jahr prüfen oder selbst suchen:';
    return}
-  $('fYearIn').value=p.year;
+  $('fYearIn').value=p.year;if(p.poster)dialogPlakatZeigen(p.poster);
   dialogOnlineFund={title:t,year:p.year};
   $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+p.year+').';
   }catch(e){$('lookupMsg').textContent=fehlerText(e,'Filmprüfung fehlgeschlagen.')}
@@ -2237,11 +2289,10 @@ function settingsSchliessen(ohneVerlauf){
  else settingsVerlaufAktiv=false;
 }
 $('settingsBtn').onclick=settingsOeffnen;
-$('settingsClose').onclick=()=>settingsSchliessen();
 $('settingsZurueck').onclick=()=>settingsSchliessen();
 // Waehrend einer laufenden Filmpruefung sind alle anderen Aktionen
 // deaktiviert (zentral in suchePopupSperre), aber kein Popup darf
-// festhaengen (Lex, 19.12.2026): Fertig/Schliessen, Esc/Zurueck und
+// festhaengen (Lex, 19.12.2026): Schliessen, Esc/Zurueck und
 // die Rand-Geste schliessen das Popup immer; die Pruefung laeuft
 // weiter und bleibt ueber die Such-Leiste unten in der Filmliste
 // abbrechbar, das Ergebnis kommt am Ende.
@@ -2313,7 +2364,7 @@ function fortschrittSichtbar(){
 function suchePopupSperre(){
  // Waehrend der Filmpruefung alle anderen Aktionen deaktivieren
  // (Lex, 19.12.2026): In den Einstellungen bleiben nur Fortschritt,
- // "Filmpruefung abbrechen" und Fertig (schliesst die Seite, die
+ // "Filmpruefung abbrechen" und Zurueck (schliesst die Seite, die
  // Such-Leiste bleibt) bedienbar; Duplikate, Import/Export, Dropbox
  // sowie Funktionen aendern sind gesperrt. Analog im
  // Ergebnis-/Duplikate-Popup (nur Schliessen) und im Bearbeiten-
@@ -2322,7 +2373,7 @@ function suchePopupSperre(){
  // werden und festhaengen.
  const sperren=(sel,ausnahmen)=>document.querySelectorAll(sel).forEach(el=>{
   el.disabled=sucheLaeuft&&!ausnahmen.includes(el.id)});
- sperren('#settings button,#settings input,#settings select',['jahrCancel','settingsClose','settingsZurueck']);
+ sperren('#settings button,#settings input,#settings select',['jahrCancel','settingsZurueck']);
  sperren('#importDlg button',['importClose']);
  sperren('#dlg button,#dlg input,#dlg select',['cancelBtn']);
  $('addBtn').disabled=sucheLaeuft;
@@ -3014,7 +3065,7 @@ async function datenUebernahme(){
  if(pruef.moeglich.length)moeglichBestaetigt=title+'|'+year;
  $('fTitle').value=title;$('fYearIn').value=year||'';
  $('fStatus').value=ziel;
- $('dlgTitle').textContent='Film übernehmen';
+ $('dlgTitle').textContent='Film übernehmen';dialogPlakatAktualisieren();
 }
 
 $('q').value=ansicht.q||'';suchPlatzhalter();
