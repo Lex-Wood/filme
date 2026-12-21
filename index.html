@@ -606,7 +606,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 13:43</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 14:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -797,7 +797,17 @@ const linkSicher=url=>{const i=String(url||'').indexOf('?');
 // vorher bei der JustWatch-Stufe.
 const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
 // Leerzeichen zaehlen nicht (Rainman = Rain Man, Lex 20.12.2026).
+// titelGleich ist nur der artikelunabhaengige Online-Suchvergleich:
+// Eine Quelle darf den Artikel weglassen oder ergaenzen. Fuer die
+// Identitaet gespeicherter Filme zaehlt dagegen, ob ein Artikel da
+// ist (Runner und The Runner, beide 2026, sind verschiedene Filme,
+// Lex 21.12.2026). Die Sprache des Artikels ist gleichgueltig:
+// Der Killer ist der deutsche Titel von The Killer (2023), also
+// derselbe Film. Dafuer zentral titelIdentisch verwenden.
 const titelGleich=(a,b)=>!!a&&!!b&&ohneArtikel(a).replace(/ /g,'')===ohneArtikel(b).replace(/ /g,'');
+const titelIdentitaet=t=>normTitle(t).replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,'');
+const titelIdentisch=(a,b)=>!!a&&!!b&&titelIdentitaet(a)===titelIdentitaet(b);
+const artikelNurUnterschied=(a,b)=>titelGleich(a,b)&&!titelIdentisch(a,b);
 // Unterschiedliche Zahlen im Titel (Fortsetzung/Teil) sind ein anderer
 // Film, auch wenn alle uebrigen Woerter gleich sind - auch im Untertitel:
 // "John Wick: Chapter 4" oder "Film: Teil 2" ist nicht "John Wick"/"Film".
@@ -862,13 +872,15 @@ const tmdbDetailsPasst=(suchTitel,suchJahr,d)=>{
 // Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
 // egal bei welcher Funktion (Import, Filmpruefung, Hinzufuegen,
 // Bearbeiten, Datenuebernahme):
-// Sicher = gleicher Titel + gleiches Jahr.
-// Moeglich = gleicher Titel und (Jahr fehlt bei einem der beiden
+// Sicher = identischer Titel (Artikel vorhanden oder nicht zaehlt,
+// Runner ist nicht The Runner; Der Killer ist The Killer) +
+// gleiches Jahr.
+// Moeglich = identischer Titel und (Jahr fehlt bei einem der beiden
 // oder die Jahre weichen um 1 ab) - falsche Daten wie American
 // History X 1997 neben dem korrekten 1998-Eintrag muessen auffallen.
 // Keine Sonderregeln pro Funktion.
 function duplikatPruefung(title,year,ignoreId){
- const gleich=db.films.filter(x=>x.id!==ignoreId&&titelGleich(x.title,title));
+ const gleich=db.films.filter(x=>x.id!==ignoreId&&titelIdentisch(x.title,title));
  const sicher=gleich.find(x=>year&&x.year&&+x.year===+year)||null;
  const moeglich=gleich.filter(x=>x!==sicher&&(!year||!x.year||Math.abs(+x.year-+year)===1));
  return{sicher,moeglich};
@@ -2917,7 +2929,7 @@ $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
   stapelVorher:seitenStapel.length,
   infoSichtbarVorher:!$('infoSeite').hidden};
  const bestand=editId?db.films.find(x=>x.id===editId):null;
- const film={id:bestand&&titelGleich(bestand.title,ziel.title)&&+bestand.year===ziel.year
+ const film={id:bestand&&titelIdentisch(bestand.title,ziel.title)&&+bestand.year===ziel.year
    ?bestand.id:'tmp-dialog-'+normTitle(ziel.title)+'-'+ziel.year,
   title:ziel.title,year:ziel.year,status:dialogKategorie,
   tmdbId:ziel.tmdbId||null};
@@ -3128,7 +3140,7 @@ $('form').addEventListener('submit',async e=>{
  const pruef=duplikatPruefung(title,year,editId);
  if(pruef.sicher){dialogSperre(false);$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[pruef.sicher.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
  const bestand=editId?db.films.find(x=>x.id===editId):null;
- const unveraendert=bestand&&titelGleich(bestand.title,title)&&+bestand.year===year;
+ const unveraendert=bestand&&titelIdentisch(bestand.title,title)&&+bestand.year===year;
  if(pruef.moeglich.length&&!unveraendert&&moeglichBestaetigt!==title+'|'+year){
   const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
   if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem speichern?')){dialogSperre(false);return}
@@ -3138,8 +3150,8 @@ $('form').addEventListener('submit',async e=>{
  // gleich/passend oder Jahr weit abweichend (Schreibweise- und
  // kleine Jahrkorrekturen desselben Films fragen nicht).
  let beideBehalten=false;
- if(bestand&&!(titelGleich(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)
-    &&!(titelPasst(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)){
+ if(bestand&&!(titelIdentisch(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)
+    &&!(!artikelNurUnterschied(bestand.title,title)&&titelPasst(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)){
   const antwort=await frage('Neuer Film erkannt: \u201e'+title+'\u201c ('+year+') statt des urspr\u00fcnglichen Films \u201e'+bestand.title+'\u201c'+(bestand.year?' ('+bestand.year+')':'')+'.\n\nWas soll mit dem urspr\u00fcnglichen Film passieren?',true,'Ersetzen','Beide behalten');
   if(!antwort){dialogSperre(false);return}
   beideBehalten=antwort==='extra';
@@ -3242,6 +3254,11 @@ async function tmdbSuche(title,year){
    const maxY=new Date().getFullYear()+1;
    const treffer=(j.results||[]).map(x=>({x,
     yr:+(String(x.release_date||'').slice(0,4))||null,
+    // Exakt geschriebener Titel inklusive Artikel (Runner) schlaegt
+    // die Artikel-Variante (The Runner), auch wenn diese bekannter
+    // ist; ohne exakten Treffer bleibt die Variante der Rueckfall.
+    identisch:titelIdentisch(x.title,title)||titelIdentisch(x.original_title,title)||
+     !!(x._altTitel&&titelIdentisch(x._altTitel,title)),
     exact:titelGleich(x.title,title)||titelGleich(x.original_title,title)||
      !!(x._altTitel&&(titelGleich(x._altTitel,title)||titelPasst(x._altTitel,title))),
     passt:titelPasst(x.title,title)||titelPasst(x.original_title,title)||
@@ -3250,7 +3267,8 @@ async function tmdbSuche(title,year){
       ((x.vote_count||0)>=500&&(markant(x.title,title)||markant(x.original_title,title)))))}))
     .filter(t=>t.yr>=1900&&t.yr<=maxY&&(t.exact||t.passt));
    if(!treffer.length)return null;
-   const exakt=treffer.filter(t=>t.exact);
+   const exaktRoh=treffer.filter(t=>t.exact);
+   const exakt=exaktRoh.some(t=>t.identisch)?exaktRoh.filter(t=>t.identisch):exaktRoh;
    const liste=exakt.length?exakt:treffer;
    const erg=t=>({found:true,tmdbId:t.x.id,name:t.x._altTitel||t.x.title||title,original_title:t.x.original_title||null,year:t.yr,ambiguous:false,
     kandidaten:[],poster:t.x.poster_path?
@@ -3353,6 +3371,7 @@ async function sucheFilmDaten(title,year){
    for(const id of ids){const e=j2.entities[id],c=e?.claims||{};
     const names=[e.labels?.de?.value,e.labels?.en?.value,...(e.aliases?.de||[]).map(a=>a.value),...(e.aliases?.en||[]).map(a=>a.value)].filter(Boolean);
     const exact=names.some(n=>titelGleich(n,title));
+    const identisch=names.some(n=>titelIdentisch(n,title));
     if(!exact&&!names.some(n=>titelPasst(n,title)))continue;
     // Nur Filme: Gleichnamige Alben/Buecher/Spiele/Personen haben auch
     // ein Erscheinungsjahr (Black Lotus 2014 = Album von Sister Sin)
@@ -3366,13 +3385,16 @@ async function sucheFilmDaten(title,year){
     // Kandidaten behalten (Sortierung unten nimmt den naechstliegenden);
     // Untertitel-Varianten nur mit bekanntem Jahr (+-1), sonst koennte
     // eine Fortsetzung ("Avatar: The Way of Water") als "Avatar" gelten.
-    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,exact,id})}
+    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,exact,identisch,id})}
+   // Exakt geschriebener Titel inklusive Artikel schlaegt die
+   // Artikel-Variante, wenn es beide Filme gibt (Runner/The Runner).
+   if(cand.some(x=>x.identisch)){const identische=cand.filter(x=>x.identisch);cand.length=0;cand.push(...identische)}
    jahreMerken(cand.filter(x=>x.exact).map(x=>+x.yr));
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1){out.ambiguous=true;
     addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,
      url:'https://www.wikidata.org/wiki/'+x.id})))}
-   else if(cand.length){cand.sort((a,b)=>(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
+   else if(cand.length){cand.sort((a,b)=>(b.identisch-a.identisch)||(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
     take(cand[0].name,cand[0].yr)}}}catch(e){}}
  if(!done()){const info=await lookupImdb({title,year:year||null},out);
   if(info){take(info.title,info.year);
@@ -3409,7 +3431,8 @@ async function sucheFilmDaten(title,year){
   else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr);if(ex[0].poster)out.poster=ex[0].poster}}
  if(!done()){for(const lang of ['de','en']){if(done())break;
   try{const r=await fetchMitFrist('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
-   const j=await r.json();const hits=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&titelGleich(h.title.replace(/\s*\(.*\)\s*$/,''),title));
+   const j=await r.json();const hitsRoh=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&titelGleich(h.title.replace(/\s*\(.*\)\s*$/,''),title));
+   const hits=hitsRoh.some(h=>titelIdentisch(h.title.replace(/\s*\(.*\)\s*$/,''),title))?hitsRoh.filter(h=>titelIdentisch(h.title.replace(/\s*\(.*\)\s*$/,''),title)):hitsRoh;
    jahreMerken(hits.map(h=>{const ym=h.title.match(/\((\d{4})/);return ym?+ym[1]:null}));
    if(!(year||out.year)&&hits.length>1){out.ambiguous=true;
     addKandidaten(hits.map(h=>{const ym=h.title.match(/\((\d{4})/);
@@ -3442,7 +3465,8 @@ async function sucheFilmDaten(title,year){
  for(const land of ['AT','US']){if(done())break;
   const res=await appleSuche(title,land,year||out.year);
    let hit=null;
-   if(!year){const exact=res.filter(x=>titelGleich(x.trackName,title));
+   if(!year){const exactRoh=res.filter(x=>titelGleich(x.trackName,title));
+    const exact=exactRoh.some(x=>titelIdentisch(x.trackName,title))?exactRoh.filter(x=>titelIdentisch(x.trackName,title)):exactRoh;
     const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
     if(exactYears.size>1){out.ambiguous=true;
      addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
@@ -3538,9 +3562,15 @@ async function teilnameKandidaten(title,year){
   // "Locked-in Society" 2022 aufgehen und deren Kachel mit seinem
   // Plakat versehen (Lex, 21.12.2026).
   imdb.forEach(k=>{
+   // Artikel zaehlt: Runner darf nicht in The Runner aufgehen, wenn
+   // es beide gibt. Nur wenn kein identischer Kandidat da ist, darf
+   // die Artikel-Variante derselben Quelle verschmolzen werden.
    const vorhanden=liste.find(x=>gueltig(x)&&+x.year===+k.year&&
-    (titelGleich(k.title,x.title)||titelErweiterung(x.title,k.title)||
-     titelErweiterung(k.title,x.title)));
+     (titelIdentisch(k.title,x.title)||
+      (!artikelNurUnterschied(k.title,x.title)&&
+       (titelErweiterung(x.title,k.title)||titelErweiterung(k.title,x.title)))))
+    ||(!liste.some(x=>gueltig(x)&&+x.year===+k.year&&titelIdentisch(k.title,x.title))
+      ?liste.find(x=>gueltig(x)&&+x.year===+k.year&&titelGleich(k.title,x.title)):null);
    if(!vorhanden){liste.push(k);return}
    if(normTitle(k.title).length>normTitle(vorhanden.title).length){
     vorhanden.title=k.title;vorhanden.year=k.year}
@@ -3586,9 +3616,14 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
     // Nur echter Titel zum Kandidaten (gleich oder Fortsetzung),
     // nie nur gleiches Jahr: Locked-in Society 2022 ist nicht
     // Locked In 2022/2023 (Lex, 21.12.2026).
-    const treffer=echte.filter(e=>Math.abs(e.year-k.year)<=1&&
-      (titelGleich(e.title,title)||titelErweiterung(title,e.title)||
-       titelErweiterung(e.title,title)))
+    const passende=echte.filter(e=>Math.abs(e.year-k.year)<=1&&
+      (titelIdentisch(e.title,title)||
+       (!artikelNurUnterschied(e.title,title)&&
+        (titelErweiterung(title,e.title)||titelErweiterung(e.title,title)))));
+    // Artikel-Variante nur als Rueckfall, wenn kein identischer
+    // Kandidat existiert (Runner nicht mit The Runner anreichern).
+    const treffer=(passende.length?passende:echte.filter(e=>
+      Math.abs(e.year-k.year)<=1&&titelGleich(e.title,title)))
      .sort((a,b)=>Math.abs(a.year-k.year)-Math.abs(b.year-k.year))[0];
     return treffer?{...k,title:treffer.title,year:treffer.year,poster:treffer.poster||k.poster||null}:k});
    angereichert=kandidatenZusammenfassen(angereichert)}catch(e){}
@@ -3820,7 +3855,7 @@ function jahrHit(f,results){
   if(!x.releaseDate)continue;
   const yd=Math.abs(new Date(x.releaseDate).getFullYear()-f.year);
   const xt=norm(x.trackName),xw=words(x.trackName);
-  const exact=titelGleich(x.trackName,f.title),contains=titelPasst(x.trackName,f.title);
+  const identisch=titelIdentisch(x.trackName,f.title),exact=titelGleich(x.trackName,f.title),contains=titelPasst(x.trackName,f.title);
   // Exakt passender Titel schlaegt das Jahr (Tippfehler im Jahr moeglich);
   // ohne exakten Titel muss das Jahr stimmen (+-1).
   if(yd>1&&!exact)continue;
@@ -3830,7 +3865,7 @@ function jahrHit(f,results){
   if(yd===1&&!(exact||shared>=1))continue;
   // Exakter Titel immer vor nur enthaltenem; bei gleichem Titel
   // entscheidet allein der Abstand zum Suchjahr.
-  const score=(exact?1000:contains?100:shared*20)-yd*10;
+  const score=(identisch?2000:exact?1000:contains?100:shared*20)-yd*10;
   if(score>bestScore){best=x;bestScore=score}
  }
  return best;
@@ -3983,7 +4018,7 @@ function ergebnisInfoAktualisieren(r){
  const jahre=[alt.year,alt._pruefJahr].filter(Boolean).map(Number);
  const treffer=(r.gespeichertId&&db.films.find(x=>x.id===r.gespeichertId))
   ||db.films.find(x=>x.id===alt.id)
-  ||db.films.find(x=>titelGleich(x.title,alt.title)&&jahre.includes(+x.year));
+  ||db.films.find(x=>titelIdentisch(x.title,alt.title)&&jahre.includes(+x.year));
  if(treffer&&!r.geloescht){
   const neuFilm={...treffer};
   r.neu[i]=neuFilm;
@@ -4060,7 +4095,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const f=db.films.find(x=>String(x.id)===b.dataset.impInfo)||neu.find(x=>String(x.id)===b.dataset.impInfo);
   if(!f)return;
   const jahre=[f.year,f._pruefJahr].filter(Boolean).map(Number);
-  const vorhanden=db.films.find(x=>x.id!==f.id&&titelGleich(x.title,f.title)&&jahre.includes(+x.year));
+  const vorhanden=db.films.find(x=>x.id!==f.id&&titelIdentisch(x.title,f.title)&&jahre.includes(+x.year));
   ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,
    editId:f.id,warInDb:db.films.some(x=>x.id===f.id),vorhandenId:vorhanden?vorhanden.id:null};
   ergebnisSeiteVerbergen();infoSeiteOeffnen(f)});
@@ -4525,8 +4560,8 @@ async function dbxInit(){
 // (kategorie=wunsch|verfuegbar|gesehen): Hauptliste in dieser
 // Kategorie oeffnen, zum Film scrollen und ihn hervorheben - zentral
 // fuer Kachel- und Listendarstellung. Hervorgehoben wird nur ein
-// sicherer Treffer in genau dieser Kategorie (gleicher Titel ueber
-// titelGleich, bei angegebenem Jahr gleiches Jahr; ohne Jahr nur bei
+// sicherer Treffer in genau dieser Kategorie (identischer Titel
+// inklusive Artikel, bei angegebenem Jahr gleiches Jahr; ohne Jahr nur bei
 // genau einem gleichnamigen Film in der Kategorie). Steht der Film
 // nicht in dieser Kategorie oder gar nicht in der Datenbank, oeffnet
 // nur die Kategorie, ohne falsche Hervorhebung. ?info=1 und
@@ -4548,7 +4583,7 @@ function kategorieFokus(ziel,title,year){
  if(!KAT[ziel])return;
  let film=null;
  if(title){
-  const kand=db.films.filter(f=>f.status===ziel&&titelGleich(f.title,title)
+  const kand=db.films.filter(f=>f.status===ziel&&titelIdentisch(f.title,title)
    &&(!year||(f.year&&+f.year===+year)));
   if(year?kand.length>=1:kand.length===1)film=kand[0];
  }
