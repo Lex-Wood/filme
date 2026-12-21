@@ -606,7 +606,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 14:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 14:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -885,6 +885,17 @@ function duplikatPruefung(title,year,ignoreId){
  const moeglich=gleich.filter(x=>x!==sicher&&(!year||!x.year||Math.abs(+x.year-+year)===1));
  return{sicher,moeglich};
 }
+// Komplett anderer Film beim Bearbeiten zentral erkennen (Lex,
+// 20./21.12.2026): Derselbe Film nur bei exakt gleichem Titel mit
+// hoechstens 1 Jahr Korrektur oder bei Artikel-/Untertitel-Variante
+// mit exakt gleichem Jahr (Der Killer 2023 = The Killer 2023).
+// Artikel-Sprachvariante plus Jahreswechsel ist ein anderer Film
+// (Der Killer 2023 statt The Killer 2024) und braucht die
+// Ersetzen/Beide-behalten-Rueckfrage statt stillem Ueberschreiben.
+const andererFilmBeimBearbeiten=(bestand,title,year)=>!!bestand&&!(
+ (normTitle(bestand.title)===normTitle(title)&&Math.abs((+bestand.year||year)-year)<=1)||
+ (titelIdentisch(bestand.title,title)&&+bestand.year===year)||
+ (!artikelNurUnterschied(bestand.title,title)&&titelPasst(bestand.title,title)&&+bestand.year===year));
 // Verdacht/Sicher in Status/Info eintragen (zentral fuer Import und
 // Online-Ergaenzung). gefunden = online gefundenes Jahr, falls
 // vorhanden. Zusammenfuehren nur bei genau einem Kandidaten,
@@ -3008,7 +3019,7 @@ function dialogPlakatPlanen(){
 function dialogTitelUebernehmen(name){if(name&&$('fTitle').value.trim()!==name)$('fTitle').value=name}
 function dialogAbweichungAnzeigen(p,zielId,rest){dialogIdentifiziertSetzen(null);dialogTitelUebernehmen(p.name);
  $(zielId).innerHTML=abweichungHtml(p.year,'eingegebenen',parseInt($('fYearIn').value)||'',rest);
- const b=$('jahrUebernehmen');b.dataset.jahr=p.year;b.hidden=false;
+ const b=$('jahrUebernehmen');b.dataset.jahr=p.year;b.dataset.titel=p.name||$('fTitle').value.trim();b.hidden=false;
  dialogPlakatZeigen(p.poster,{title:p.name,year:p.year});
 }
 // Kategorie im Dialog zentral als drei farbige Schaltflaechen
@@ -3046,7 +3057,7 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
 // Importdatei) und werden zentral geloescht (Lex, 19.12.2026).
 const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;dialogIdentifiziertSetzen(null);dialogPlakatLauf++;dialogPlakatZeigen(null);$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
 ['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',()=>{dialogMeldungLoeschen();dialogPlakatPlanen()}));
-$('jahrUebernehmen').onclick=()=>{const j=$('jahrUebernehmen').dataset.jahr;if(!j)return;$('fYearIn').value=j;$('jahrUebernehmen').hidden=true;$('lookup').click()};
+$('jahrUebernehmen').onclick=()=>{const b=$('jahrUebernehmen'),j=b.dataset.jahr;if(!j)return;const t=b.dataset.titel||$('fTitle').value.trim();$('fTitle').value=t;$('fYearIn').value=j;b.hidden=true;auswahlBestaetigt=t+'|'+j;$('lookup').click()};
 $('addBtn').onclick=()=>openDlg(null);
 $('cancelBtn').onclick=()=>dialogAbbrechen();
 $('dlgZurueck').onclick=()=>dialogAbbrechen();
@@ -3150,8 +3161,7 @@ $('form').addEventListener('submit',async e=>{
  // gleich/passend oder Jahr weit abweichend (Schreibweise- und
  // kleine Jahrkorrekturen desselben Films fragen nicht).
  let beideBehalten=false;
- if(bestand&&!(titelIdentisch(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)
-    &&!(!artikelNurUnterschied(bestand.title,title)&&titelPasst(bestand.title,title)&&Math.abs((+bestand.year||year)-year)<=1)){
+ if(andererFilmBeimBearbeiten(bestand,title,year)){
   const antwort=await frage('Neuer Film erkannt: \u201e'+title+'\u201c ('+year+') statt des urspr\u00fcnglichen Films \u201e'+bestand.title+'\u201c'+(bestand.year?' ('+bestand.year+')':'')+'.\n\nWas soll mit dem urspr\u00fcnglichen Film passieren?',true,'Ersetzen','Beide behalten');
   if(!antwort){dialogSperre(false);return}
   beideBehalten=antwort==='extra';
@@ -3259,6 +3269,15 @@ async function tmdbSuche(title,year){
     // ist; ohne exakten Treffer bleibt die Variante der Rueckfall.
     identisch:titelIdentisch(x.title,title)||titelIdentisch(x.original_title,title)||
      !!(x._altTitel&&titelIdentisch(x._altTitel,title)),
+    // Exakt geschriebener Titel (Anzeige-, Original- oder
+    // Alternativtitel) schlaegt die blosse Artikel-Sprachvariante:
+    // "Der Killer" ist Fincher 2023, nicht "The Killer" 2024, auch
+    // wenn das eingegebene Jahr 2024 zum anderen Film passt; und
+    // "The Killer" 2023 ist ueber den Originaltitel Fincher 2023
+    // (Lex, 21.12.2026).
+    exaktGeschrieben:normTitle(x.title)===normTitle(title)||
+     normTitle(x.original_title)===normTitle(title)||
+     !!(x._altTitel&&normTitle(x._altTitel)===normTitle(title)),
     exact:titelGleich(x.title,title)||titelGleich(x.original_title,title)||
      !!(x._altTitel&&(titelGleich(x._altTitel,title)||titelPasst(x._altTitel,title))),
     passt:titelPasst(x.title,title)||titelPasst(x.original_title,title)||
@@ -3283,7 +3302,7 @@ async function tmdbSuche(title,year){
     // gelten.
     const pool=exakt.length?exakt:liste.filter(t=>Math.abs(t.yr-year)<=1);
     if(!pool.length)return null;
-    pool.sort((a,b)=>Math.abs(a.yr-year)-Math.abs(b.yr-year)||(b.exact-a.exact)||(b.x.vote_count||0)-(a.x.vote_count||0)||(b.x.popularity||0)-(a.x.popularity||0));
+    pool.sort((a,b)=>(b.exaktGeschrieben-a.exaktGeschrieben)||Math.abs(a.yr-year)-Math.abs(b.yr-year)||(b.exact-a.exact)||(b.x.vote_count||0)-(a.x.vote_count||0)||(b.x.popularity||0)-(a.x.popularity||0));
     const best=pool[0];
     // Nicht eindeutig: Ein anderer gleichnamiger Film liegt
     // ebenfalls nur 1 Jahr neben dem angegebenen Jahr (auf der
@@ -3663,7 +3682,7 @@ $('lookup').onclick=async()=>{
  $('lookupMsg').textContent='Filmprüfung läuft …';
  try{
   const curY=parseInt($('fYearIn').value)||null;
-  const p=await filmPruefung(t,curY,true,true);
+  const p=await filmPruefung(t,curY,true,auswahlBestaetigt!==t+'|'+curY);
   if(lauf!==dialogLauf||!dialogOffen())return;dialogSperre(false);
   if(!p.ok){
    dialogIdentifiziertSetzen(null);
