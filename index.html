@@ -455,6 +455,10 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
    horizontal scrollbare Filme (alle von TMDB gemeldeten). */
 button.infoPerson{background:transparent;border:0;box-shadow:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .infoRegieBtn{background:transparent;border:0;box-shadow:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* Detail-Exkurs vom Dialog-Plakat (Lex, 21.12.2026): Regisseur/
+   Darsteller nur anzeigen, keine Weiterverzweigung zur Person. */
+button.infoPerson:disabled,.infoRegieBtn:disabled{opacity:1;cursor:default;color:inherit}
+.infoRegieBtn:disabled{text-decoration:none}
 .infoKat button.nichtInDb{filter:grayscale(1);opacity:.55}
 #personSeite{position:fixed;inset:0;z-index:28;background:#202124;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:inherit}
 .personInnen{max-width:980px;margin:auto;background:#202124;min-height:100%}
@@ -556,7 +560,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <div><label>Jahr</label><input id="fYearIn" name="filme-jahr-kein-autofill" type="number" inputmode="numeric" min="1900" max="2100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"></div>
 <label>Kategorie</label>
 <div id="fStatusKat" class="katWahl" role="group" aria-label="Kategorie"></div>
-<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><img id="dlgPoster" alt="Filmplakat" title="Filmplakat anzeigen" hidden></div></div>
+<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden></div></div>
 <div class="bar dialogFuss aktionsLeiste"><button class="primary" type="submit">Speichern</button>
 <button type="button" id="delBtn" style="color:#f87171">Löschen</button>
 <button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button></div>
@@ -573,7 +577,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 04:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 04:45</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -795,6 +799,21 @@ const filmTrefferPasst=(suchTitel,suchJahr,titel,originalTitel,jahr)=>{
  const woerter=t=>new Set(ohneArtikel(t).split(' ').filter(w=>w.length>=5&&!/^\d+$/.test(w)));
  const gesucht=woerter(suchTitel);
  return [titel,originalTitel].some(t=>t&&[...woerter(t)].some(w=>gesucht.has(w)))};
+// TMDB-Alternativtitel zentral (Lex, 21.12.2026, Ruthless People):
+// Manche Eintraege haben keinen deutschen Titel, der deutsche
+// Verleihtitel steht nur als Alternativtitel (DE) im Eintrag. Die
+// Suche findet den Film darueber, liefert aber title/original als
+// Originaltitel - ohne Alternativtitel-Pruefung wurde der Treffer
+// verworfen und die langsame Rueckfall-Kette lief (Detailseite
+// dauerte ewig bzw. fand nichts). Alternativtitel zaehlen deshalb
+// zentral als Titel, Jahr muss wie immer passen (+-1).
+const tmdbAltTitel=(d,suchTitel)=>(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
+ .map(x=>x&&x.title).find(t=>t&&(titelGleich(t,suchTitel)||titelPasst(t,suchTitel)))||null);
+const tmdbDetailsPasst=(suchTitel,suchJahr,d)=>{
+ const jahr=+(String((d&&d.release_date)||'').slice(0,4))||null;
+ if(suchJahr&&jahr&&Math.abs(jahr-suchJahr)>1)return false;
+ return filmTrefferPasst(suchTitel,suchJahr,d&&d.title,d&&d.original_title,jahr)
+  ||!!tmdbAltTitel(d,suchTitel)};
 // Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
 // egal bei welcher Funktion (Import, Filmpruefung, Hinzufuegen,
 // Bearbeiten, Datenuebernahme):
@@ -1774,10 +1793,10 @@ async function plakatQuelle(f){
   if(treffer&&treffer.found&&filmTrefferPasst(f.title,f.year,treffer.name,treffer.original_title,treffer.year)){
    url=treffer.poster||null;
    if(!url&&treffer.tmdbId){
-    try{const a=tmdbAnfrage('/movie/'+treffer.tmdbId,(tmdbSchluessel||'').trim(),{language:'de-DE'});
+    try{const a=tmdbAnfrage('/movie/'+treffer.tmdbId,(tmdbSchluessel||'').trim(),{language:'de-DE',append_to_response:'alternative_titles'});
      const r=await fetchMitFrist(a.url,a.opts,8000);
      if(r.ok){const d=await r.json();
-      if(d.poster_path&&filmTrefferPasst(f.title,f.year,d.title,d.original_title,+(String(d.release_date||'').slice(0,4))||null))url='https://image.tmdb.org/t/p/w500'+d.poster_path}}catch(e){}
+      if(d.poster_path&&tmdbDetailsPasst(f.title,f.year,d))url='https://image.tmdb.org/t/p/w500'+d.poster_path}}catch(e){}
    }
   }
  }
@@ -1825,6 +1844,11 @@ const infoDatum=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})/);return m&&in
 const infoLaufzeit=m=>m?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'–';
 const infoLand=c=>{if(typeof c==='string')return c;if(!c)return'–';try{return new Intl.DisplayNames(['de'],{type:'region'}).of(c.iso_3166_1||c)}catch(e){return c.name||c.iso_3166_1||'–'}};
 function infoKatButtons(f){
+ // Detail-Exkurs vom Dialog-Plakat: Kategorie steht im Dialog und
+ // wird erst dort gespeichert, hier nur Anzeige (deaktiviert),
+ // sonst speicherte ein Klick hier und der Dialog danach doppelt.
+ if(dialogRueckkehr)return Object.keys(KAT).map(k=>
+  `<button class="move ${k}${k===dialogRueckkehr.kategorie?' active':''}" disabled title="${KAT[k]}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('');
  // Film noch nicht in der Datenbank (z. B. ueber eine Person
  // gefunden, Lex 20.12.2026): alle Kategorien ausgegraut, Klick
  // auf die gewuenschte Kategorie speichert den Film dort.
@@ -1874,13 +1898,15 @@ async function filmAusInfoSpeichern(f,kat){
 }
 function infoAktionenVerdrahten(f){
  document.querySelectorAll('[data-info-move]').forEach(b=>b.onclick=async()=>{
+  if(dialogRueckkehr)return;
   const bestand=db.films.find(x=>x.id===f.id);
   if(!bestand){await filmAusInfoSpeichern(f,b.dataset.infoMove);return}
   await filmVerschieben(f.id,b.dataset.infoMove);
   const neu=db.films.find(x=>x.id===f.id);if(neu)infoAktionenAktualisieren(neu)});
  const e=document.querySelector('[data-info-edit]');
- if(e)e.onclick=()=>openDlg(db.films.find(x=>x.id===f.id)||{...f,status:f.status||tab})}
+ if(e){e.disabled=!!dialogRueckkehr;e.onclick=()=>{if(!dialogRueckkehr)openDlg(db.films.find(x=>x.id===f.id)||{...f,status:f.status||tab})}}}
 function seitenSchliessen(){
+ if(dialogRueckkehr){dialogDetailZurueck(true);return}
  infoLauf++;personLauf++;
  $('infoSeite').hidden=true;$('personSeite').hidden=true;
  infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;
@@ -1889,15 +1915,15 @@ function seitenSchliessen(){
  if(ergebnisInfoRueckkehr){const r=ergebnisInfoRueckkehr;ergebnisInfoRueckkehr=null;
   const highlight=ergebnisInfoAktualisieren(r);
   ergebnisSeite(r.neu,r.importKopf?importKopfText(r.importKopf):r.kopf,r.status,r.titel,r.scroll,highlight,r.importKopf,r.duplikatInfo);return}
- // Vom Dialog-Plakat auf die Detailseite verzweigt (Lex,
- // 20.12.2026): Zurueck oeffnet den Dialog mit demselben Stand
- // wieder, nichts geht verloren.
- if(dialogRueckkehr){const r=dialogRueckkehr;dialogRueckkehr=null;dialogWiederOeffnen(r)}}
+}
 function infoSeiteSchliessen(ohneVerlauf){
+ if(dialogRueckkehr){dialogDetailZurueck(ohneVerlauf);return}
  if(ohneVerlauf){seitenSchliessen();return}
  if(seitenStapel.length){history.back();return}
  seitenSchliessen()}
 addEventListener('popstate',()=>{
+ if(dialogDetailVerlaufIgnorieren){dialogDetailVerlaufIgnorieren=false;return}
+ if(dialogRueckkehr){dialogDetailZurueck(true);return}
  if(dialogVerlaufIgnorieren){dialogVerlaufIgnorieren=false;return}
  if(importVerlaufIgnorieren){importVerlaufIgnorieren=false;return}
  if(dialogOffen()){dialogVerlaufAktiv=false;dialogAbbrechen(true);return}
@@ -2072,7 +2098,7 @@ function infoSeiteRendern(f,d){
  const poster=d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null);
  const backdrop=d.backdrop_url||(d.backdrop_path?'https://image.tmdb.org/t/p/w1280'+d.backdrop_path:poster);
  infoRegieListe=((d.credits&&d.credits.crew)||[]).filter(x=>x.job==='Director');
- const regie=infoRegieListe.map((x,i)=>`<button class="infoRegieBtn" data-regie="${i}" title="${esc(x.name)}">${esc(x.name)}</button>`).join(', ');
+ const regie=infoRegieListe.map((x,i)=>`<button class="infoRegieBtn" data-regie="${i}"${dialogRueckkehr?' disabled':''} title="${esc(x.name)}">${esc(x.name)}</button>`).join(', ');
  const darsteller=((d.credits&&d.credits.cast)||[]).slice(0,20);infoDarstellerListe=darsteller;
  const laender=(d.production_countries||[]).map(infoLand).join(', ');
  const imdbId=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null;
@@ -2097,7 +2123,7 @@ function infoSeiteRendern(f,d){
  <div class="infoRubrik"><h3>Inhalt:</h3><div class="infoWert">${esc(d.overview||'–')}</div></div>
  <div class="infoRubrik"><h3>Regisseur:</h3><div class="infoWert">${regie||'–'}</div></div>
  <div class="infoRubrik"><h3>Darsteller:</h3><div class="infoDarsteller">${darsteller.map((x,i)=>`
-   <button class="infoPerson" data-person="${i}" title="${esc(x.name)}" aria-label="${esc(x.name)}"><span class="infoPersonBild" style="display:block">${x.profile_url||x.profile_path?`<img src="${esc(x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path))}" alt="">`:'<span class="infoPersonLeer">👤</span>'}
+   <button class="infoPerson" data-person="${i}"${dialogRueckkehr?' disabled':''} title="${esc(x.name)}" aria-label="${esc(x.name)}"><span class="infoPersonBild" style="display:block">${x.profile_url||x.profile_path?`<img src="${esc(x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path))}" alt="">`:'<span class="infoPersonLeer">👤</span>'}
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
@@ -2121,9 +2147,11 @@ function infoSeiteRendern(f,d){
    if(ziel)ziel.location=url;else window.open(url,'_blank','noopener')}};
  infoAktionenVerdrahten(f);
  document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{
+  if(dialogRueckkehr)return;
   const x=infoDarstellerListe[+b.dataset.person];
   if(x)personSeiteOeffnen({id:x.id||null,name:x.name,profile_path:x.profile_path||null,profile_url:x.profile_url||null})});
  document.querySelectorAll('[data-regie]').forEach(b=>b.onclick=()=>{
+  if(dialogRueckkehr)return;
   const x=infoRegieListe[+b.dataset.regie];
   if(x)personSeiteOeffnen({id:x.id||null,name:x.name,profile_path:x.profile_path||null,profile_url:x.profile_url||null})});
  // Echte IMDb-Wertung nachladen (nie TMDB-Wertung als IMDb zeigen);
@@ -2158,7 +2186,7 @@ async function infoSeiteOeffnen(f,ausStapel=false){
   if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year))
    throw new Error('nicht gefunden');
   const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
-   {language:'de-DE',append_to_response:'credits,videos,external_ids',
+   {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations',
     include_video_language:'de,en,null'});
   const r=await fetchMitFrist(a.url,a.opts,10000);
   if(!r.ok)throw new Error('tmdb');
@@ -2167,12 +2195,19 @@ async function infoSeiteOeffnen(f,ausStapel=false){
   // Details selbst nochmals strikt pruefen: Stimmt weder Titel
   // noch Originaltitel zum gesuchten Film, ist es ein anderer
   // Film - dann Rueckfall statt falscher Detailseite.
-  if(!filmTrefferPasst(f.title,f.year,d.title,d.original_title,+(String(d.release_date||'').slice(0,4))||null))
+  if(!tmdbDetailsPasst(f.title,f.year,d))
    throw new Error('falscher Film');
-  if(!d.overview){try{
-   const a2=tmdbAnfrage('/movie/'+treffer.tmdbId,key,{language:'en-US'});
-   const r2=await fetchMitFrist(a2.url,a2.opts,8000);
-   if(r2.ok){const d2=await r2.json();d.overview=d2.overview||''}}catch(e){}}
+  // Deutscher Verleihtitel nur als Alternativtitel (Ruthless
+  // People): ihn als Titel zeigen, Originaltitel darunter.
+  const altTitel=tmdbAltTitel(d,f.title);
+  if(altTitel&&!titelGleich(d.title,f.title))d.title=altTitel;
+  // Inhalt ohne Zusatzabruf: Uebersetzungen kommen im selben
+  // Detail-Abruf mit (deutsch, sonst englisch), statt danach noch
+  // eine zweite Detail-Anfrage abzuwarten.
+  if(!d.overview){
+   const ue=((d.translations&&d.translations.translations)||[]);
+   const nimm=lang=>(ue.find(x=>x.iso_639_1===lang)||{}).data?.overview||'';
+   d.overview=nimm('de')||nimm('en')||''}
   if(lauf!==infoLauf)return;
   infoDaten=d;
   // Erst die Suche (nie tot), Direktlink erst nach Lebend-Pruefung
@@ -2284,7 +2319,8 @@ function personSeiteRendern(p,d){
    title:x.title,year:x.year||null,status:null,tmdbId:x.tmdbId||null})});
 }
 async function personSeiteOeffnen(p){
- if(!p||!p.name)return;
+ // Vom Dialog-Plakat aus keine Weiterverzweigung (Lex, 21.12.2026).
+ if(!p||!p.name||dialogRueckkehr)return;
  const lauf=++personLauf;
  seitenStapel.push({typ:'person',person:{...p}});
  try{history.pushState({personSeite:p.name},'')}catch(e){}
@@ -2683,15 +2719,15 @@ let dialogPlakatLauf=0,dialogPlakatTimer=null;
 // Identifizierter Film im Dialog (Lex, 20.12.2026): Gesetzt wird
 // er zentral bei Bestand, eindeutigem TMDB-Treffer und bestandener
 // Filmpruefung; jede Titel-/Jahr-Aenderung loescht ihn wieder.
-// Der Klick aufs Plakat rechts oben fuehrt aber IMMER auf die
-// Detailseite, sobald ein Plakat da ist (Lex, 20.12.2026) - nie
-// ins Plakat-Popup. Ohne Identifizierung gelten Titel/Jahr aus
-// dem Dialog, die Detailseite sucht den Film dann selbst.
+// Plakat-Klick fuehrt auf die Detailseite (Lex, 21.12.2026).
+// Dort sind Regisseur/Darsteller deaktiviert (keine Weiter-
+// verzweigung), Zurueck oeffnet den Dialog mit demselben Stand
+// wieder und Speichern laeuft danach wie ohne Exkurs.
 let dialogIdentifiziert=null,dialogRueckkehr=null;
 function dialogIdentifiziertSetzen(film){
  dialogIdentifiziert=film&&film.title&&film.year?
   {title:film.title,year:+film.year,tmdbId:film.tmdbId||null}:null;
- $('dlgPoster').title='Filmplakat anzeigen';
+ $('dlgPoster').title='Detailseite öffnen';
 }
 // Plakat nur zeigen, wenn es nachweislich zu Titel und Jahr im
 // Dialog passt (Lex, 20.12.2026): kein altes Plakat vor der Suche,
@@ -2748,18 +2784,73 @@ function dialogAbbrechen(ohneVerlauf){
 function dialogWiederOeffnen(r){
  const bestand=r.editId?db.films.find(x=>x.id===r.editId):null;
  openDlg(bestand||null);
+ // Laufende Plakat-Suche aus openDlg abbrechen, der gespeicherte
+ // Stand ist massgeblich (sonst ueberschreibt sie ihn nachtraeglich).
+ dialogPlakatSucheAbbrechen();
  editId=r.editId;$('fTitle').value=r.title;$('fYearIn').value=r.year||'';
  dialogKategorieSetzen(r.kategorie);$('dlgTitle').textContent=r.dlgTitle;
  aktionsPlatz($('delBtn'),!!bestand);
- if(r.poster)dialogPlakatZeigen(r.poster,r.identifiziert);
+ $('lookupMsg').textContent=r.lookupMsg||'';$('formErr').textContent=r.formErr||'';
+ moeglichBestaetigt=r.moeglichBestaetigt||null;
+ auswahlBestaetigt=r.auswahlBestaetigt||null;
+ infoNachDialogId=r.infoNachDialogId||null;
+ const ju=$('jahrUebernehmen');ju.hidden=!r.jahrUebernehmen;
+ if(r.jahrUebernehmen)ju.dataset.jahr=r.jahrUebernehmen;
  dialogIdentifiziertSetzen(r.identifiziert);
+ if(r.poster)dialogPlakatZeigen(r.poster,r.identifiziert);
+ else dialogPlakatZeigen(null);
+ const mitte=document.querySelector('#dlg .dialogMitte');
+ if(mitte&&r.mitteScroll)mitte.scrollTop=r.mitteScroll;
+}
+// Zurueck vom Detail-Exkurs in den Dialog (Lex, 21.12.2026):
+// Exkurs-Seite schliessen, eine dahinterliegende Info-Seite
+// (Bearbeiten aus der Detailseite) wieder darunter legen und den
+// Dialog mit demselben Stand oeffnen. Verlauf: Der Exkurs hat einen
+// eigenen Eintrag; Zurueck-Pfeil loest ihn per history.back() mit
+// Ignorier-Flag auf, Android-Zurueck kommt direkt als popstate.
+let dialogDetailVerlaufIgnorieren=false;
+function dialogDetailZurueck(ohneVerlauf){
+ const r=dialogRueckkehr;if(!r)return;dialogRueckkehr=null;
+ infoLauf++;personLauf++;
+ seitenStapel.length=Math.min(seitenStapel.length,r.stapelVorher||0);
+ const ziel=seitenStapel[seitenStapel.length-1];
+ if(r.infoSichtbarVorher&&ziel&&ziel.typ==='film'){
+  $('personSeite').hidden=true;
+  infoSeiteOeffnen(ziel.film,true);
+ }else{
+  $('infoSeite').hidden=true;$('personSeite').hidden=true;
+  infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;
+ }
+ dialogWiederOeffnen(r);
+ if(!ohneVerlauf){dialogDetailVerlaufIgnorieren=true;history.back()}
 }
 $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
  if(img.hidden||!img.src||dialogLaeuft)return;
- // Klick aufs Plakat rechts oben zeigt wieder das grosse Plakat
- // (Lex, 20.12.2026), nicht die Detailseite.
+ // Plakat-Klick = Detailseite (Lex, 21.12.2026). Das Plakat wird
+ // nur bei passendem Titel/Jahr gezeigt, der Film ist damit
+ // identifiziert; ohne Identifizierung gelten Titel/Jahr aus dem
+ // Dialog und die Detailseite sucht den Film selbst.
  const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
- plakatGrossZeigen(img.src,t+(y?' ('+y+')':''))};
+ const ziel=dialogIdentifiziert||(t&&y?{title:t,year:y,tmdbId:null}:null);
+ if(!ziel)return;
+ dialogPlakatSucheAbbrechen();
+ const mitte=document.querySelector('#dlg .dialogMitte');
+ dialogRueckkehr={editId,title:t,year:y,kategorie:dialogKategorie,
+  dlgTitle:$('dlgTitle').textContent,poster:img.src,
+  identifiziert:dialogIdentifiziert,lookupMsg:$('lookupMsg').textContent,
+  formErr:$('formErr').textContent,moeglichBestaetigt,auswahlBestaetigt,
+  infoNachDialogId,
+  jahrUebernehmen:$('jahrUebernehmen').hidden?null:$('jahrUebernehmen').dataset.jahr,
+  mitteScroll:mitte?mitte.scrollTop:0,
+  stapelVorher:seitenStapel.length,
+  infoSichtbarVorher:!$('infoSeite').hidden};
+ const bestand=editId?db.films.find(x=>x.id===editId):null;
+ const film={id:bestand&&titelGleich(bestand.title,ziel.title)&&+bestand.year===ziel.year
+   ?bestand.id:'tmp-dialog-'+normTitle(ziel.title)+'-'+ziel.year,
+  title:ziel.title,year:ziel.year,status:dialogKategorie,
+  tmdbId:ziel.tmdbId||null};
+ $('dlg').hidden=true;
+ infoSeiteOeffnen(film)};
 // Plakat nach bestandener Filmpruefung zentral nachladen (Lex,
 // 20.12.2026, Bad Day 2026 ohne TMDB-Schluessel): Die Pruefung
 // liefert ohne TMDB oft nur Titel/Jahr, kein Plakat. Dann dieselbe
@@ -3040,11 +3131,28 @@ async function tmdbSuche(title,year){
    // wenn der Film klar der bekannte ist (Stimmenzahl).
    const markant=(a,b)=>{const A=[...woerter(a)].filter(w=>w.length>4);
     return A.some(w=>woerter(b).has(w))};
-   const passtRoh=liste=>liste.some(x=>titelGleich(x.title,title)||titelGleich(x.original_title,title)||
+   const passtRoh=liste=>liste.some(x=>(x._altTitel&&(titelGleich(x._altTitel,title)||titelPasst(x._altTitel,title)))||
+    titelGleich(x.title,title)||titelGleich(x.original_title,title)||
     titelPasst(x.title,title)||titelPasst(x.original_title,title)||
     (year&&Math.abs((+String(x.release_date||'').slice(0,4)||0)-year)<=1&&
      (teilmenge(x.title,title)||teilmenge(x.original_title,title)||
      ((x.vote_count||0)>=500&&(markant(x.title,title)||markant(x.original_title,title))))));
+   if(!passtRoh(roh)){
+    // Kein Titel passt, aber die Suche hat den Film evtl. ueber
+    // einen Alternativtitel gefunden (Ruthless People, deutscher
+    // Verleihtitel nur als DE-Alternativtitel): Alternativtitel
+    // der Jahr-Kandidaten parallel pruefen statt erst alle
+    // Suchvarianten nacheinander und dann die Rueckfall-Kette.
+    const kand=roh.filter(x=>{const y=+(String(x.release_date||'').slice(0,4))||null;
+     return y&&(!year||Math.abs(y-year)<=1)}).slice(0,5);
+    await Promise.all(kand.map(async x=>{
+     try{const a=tmdbAnfrage('/movie/'+x.id+'/alternative_titles',key,{});
+      const r=await fetchMitFrist(a.url,a.opts,8000);
+      if(r.ok){const j=await r.json();
+       const alt=(j.titles||[]).map(t=>t&&t.title)
+        .find(t=>t&&(titelGleich(t,title)||titelPasst(t,title)));
+       if(alt)x._altTitel=alt}}catch(e){}}));
+   }
    if(!passtRoh(roh)){
     const varianten=[...new Set([title.replace(/\b(don|can|won|isn|aren|didn|doesn|haven|hasn|couldn|shouldn|wouldn|ain)t\b/gi,"$1't"),
      title.replace(/['’]/g,''),normTitle(title),ohneArtikel(title)])].filter(v=>v&&v!==title);
@@ -3060,7 +3168,8 @@ async function tmdbSuche(title,year){
    const maxY=new Date().getFullYear()+1;
    const treffer=(j.results||[]).map(x=>({x,
     yr:+(String(x.release_date||'').slice(0,4))||null,
-    exact:titelGleich(x.title,title)||titelGleich(x.original_title,title),
+    exact:titelGleich(x.title,title)||titelGleich(x.original_title,title)||
+     !!(x._altTitel&&(titelGleich(x._altTitel,title)||titelPasst(x._altTitel,title))),
     passt:titelPasst(x.title,title)||titelPasst(x.original_title,title)||
      (!!year&&Math.abs((+(String(x.release_date||'').slice(0,4))||0)-year)<=1&&
       (teilmenge(x.title,title)||teilmenge(x.original_title,title)||
@@ -3069,7 +3178,7 @@ async function tmdbSuche(title,year){
    if(!treffer.length)return null;
    const exakt=treffer.filter(t=>t.exact);
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,tmdbId:t.x.id,name:t.x.title||title,original_title:t.x.original_title||null,year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,name:t.x._altTitel||t.x.title||title,original_title:t.x.original_title||null,year:t.yr,ambiguous:false,
     kandidaten:[],poster:t.x.poster_path?
      'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null});
    if(year){
