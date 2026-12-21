@@ -423,14 +423,17 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoJwLogo span{font-size:11px;font-weight:700;color:#f5c518;line-height:1}
 .infoImdbLogo{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border-radius:8px;padding:5px 9px;font-size:24px;line-height:1;box-shadow:var(--knopf-glanz)}
 .infoImdbWert{font-size:24px;line-height:1.2;font-weight:700;margin-top:12px;color:#eee}
-/* Kategorie-Auswahl zentral (Lex, 20.12.2026): drei farbige
+/* Kategorie-Auswahl zentral (Lex, 20./21.12.2026): drei farbige
    Schaltflaechen wie Info/Hauptbild statt Dropdown, aktive
-   hervorgehoben, andere gedimmt. */
-.infoKat,.katWahl{flex:1;display:flex;gap:6px;flex-wrap:nowrap;align-items:flex-end}
+   hervorgehoben, andere gedimmt. Die Spalten sind nach der
+   Textlaenge gewichtet (Wunschliste am breitesten), damit der
+   laengste Text nicht knapp an den Raendern steht; das gilt
+   zentral fuer Kategorie-Popup, Film-Dialog und Info-Seite. */
+.infoKat,.katWahl{flex:1;display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1.02fr) minmax(0,.88fr);gap:6px;align-items:end}
 .katWahl{align-items:stretch;margin:2px 0 4px}
 /* Alle drei Kategorien wie am Hauptbild (Lex, 20.12.2026): aktuelle
    an ihrer Position hervorgehoben, andere gedimmt. */
-.infoKat button,.katWahl button{flex:1 1 0;min-width:0;width:auto;height:44px;padding:0 2px;font-size:14px;font-weight:800;letter-spacing:.01em;opacity:.45;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.infoKat button,.katWahl button{min-width:0;width:100%;height:44px;padding:0 12px;font-size:14px;font-weight:800;letter-spacing:.01em;opacity:.45;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .infoKat button.verfuegbar,.katWahl button.verfuegbar{text-shadow:0 1px 1px rgba(255,255,255,.45)}
 .infoKat button.active,.katWahl button.active{opacity:1;outline:2px solid #fff;outline-offset:-2px}
 .infoAendernZeile{margin:10px 6px 0;padding-bottom:28px}
@@ -579,7 +582,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 09:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 10:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
