@@ -147,11 +147,11 @@ td.aktion{text-align:right}
 .move.wunsch{background:var(--verlauf-rot)}.move.verfuegbar{background:var(--verlauf-gelb);color:#422006}.move.gesehen{background:var(--verlauf-gruen)}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
-/* Aendern-Knopf zentral (Lex, 20.12.2026): ueberall klein, nur
-   blauer Hintergrund mit gelbem Stift-Symbol. Alle Aendern-Knoepfe
-   nutzen .aendernBtn + AENDERN_ICON. Ausnahme Import-Ergebnis
-   (Lex, 21.12.2026): dort Text "Ändern" statt Stift, gleicher
-   blauer Verlauf, damit die Aktion ohne Symboldeutung klar ist. */
+/* Aendern-Knopf zentral (Lex, 20.12.2026): in der Liste klein,
+   blauer Hintergrund mit gelbem Stift-Symbol (.aendernBtn +
+   AENDERN_ICON). Import-Ergebnis und Info-Seite (Lex, 21.12.2026):
+   dort Text "Ändern" statt Stift, gleicher blauer Verlauf, damit
+   die Aktion ohne Symboldeutung klar ist. */
 .aendernBtn{background:var(--verlauf-blau);border-color:var(--accent);padding:5px 7px;line-height:0}
 .aendernTextBtn{background:var(--verlauf-blau);border-color:var(--accent);color:#082f49;font-weight:700;padding:7px 10px;line-height:1.2;white-space:nowrap;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 .aendernIcon{width:21px;height:21px;display:block;margin:auto;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
@@ -457,8 +457,11 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoKat button,.katWahl button{min-width:0;width:100%;height:44px;padding:0 12px;font-size:14px;font-weight:800;letter-spacing:.01em;opacity:.45;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .infoKat button.verfuegbar,.katWahl button.verfuegbar{text-shadow:0 1px 1px rgba(255,255,255,.45)}
 .infoKat button.active,.katWahl button.active{opacity:1;outline:2px solid #fff;outline-offset:-2px}
-.infoAendernZeile{margin:10px 6px 0;padding-bottom:28px}
-.infoAendernZeile button{width:46px;height:40px;padding:0}
+/* Info-Seite ganz unten (Lex, 21.12.2026): links Text-Knopf
+   "Ändern" (blau), ganz rechts "Löschen" (rot), beide nur so
+   breit wie ihr Text. */
+.infoAendernZeile{margin:10px 6px 0;padding-bottom:28px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.infoAendernZeile button{min-height:40px;padding:8px 16px;white-space:nowrap}
 .infoTitel{background:#08090a;margin:4px 6px 0;padding:9px 14px;font-size:clamp(19px,3.4vw,27px);font-weight:800;font-style:italic}
 .infoOriginalTitel{font-size:.62em;font-weight:400;color:#8a8f98;margin-top:2px}
 .infoRubrik{margin:6px 6px 0}
@@ -603,7 +606,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 12:43</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 13:43</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -761,9 +764,9 @@ const FILMPLAKAT_ICON='<img class="filmplakatIcon" alt="" aria-hidden="true" src
 // Trailer-Zeichen zentral (Lex, 19.12.2026): weisses Play-Dreieck
 // auf rotem Knopf, in der Filmzeile zwischen Filmplakat und Teilen.
 const TRAILER_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
-// Aendern-Bild zentral (Lex, 19.12.2026), ueberall gleich:
-// Liste und Info-Seite. Import-Ergebnis: Text "Ändern" statt
-// Stift (Lex, 21.12.2026).
+// Aendern-Bild zentral (Lex, 19.12.2026) fuer die Liste.
+// Import-Ergebnis und Info-Seite: Text "Ändern" statt Stift
+// (Lex, 21.12.2026).
 const AENDERN_ICON='<svg class="aendernIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fde047" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 // Titelvergleich zentral ohne Gross-/Kleinschreibung, Satzzeichen und
@@ -1959,7 +1962,21 @@ function infoAktionenVerdrahten(f){
   await filmVerschieben(f.id,b.dataset.infoMove);
   const neu=db.films.find(x=>x.id===f.id);if(neu)infoAktionenAktualisieren(neu)});
  const e=document.querySelector('[data-info-edit]');
- if(e){e.disabled=!!dialogRueckkehr;e.onclick=()=>{if(!dialogRueckkehr)openDlg(db.films.find(x=>x.id===f.id)||{...f,status:f.status||tab})}}}
+ if(e){e.disabled=!!dialogRueckkehr;e.onclick=()=>{if(!dialogRueckkehr)openDlg(db.films.find(x=>x.id===f.id)||{...f,status:f.status||tab})}}
+ // Loeschen ganz rechts auf der Info-Seite (Lex, 21.12.2026):
+ // gleiche Rueckfrage wie im Bearbeiten-Dialog. Im Dialog-Exkurs
+ // deaktiviert (Speichern/Loeschen bleibt im Dialog), ebenso bei
+ // einem Film, der noch nicht in der Datenbank steht. Nach dem
+ // Loeschen geht es eine Seite zurueck (Liste, Personenseite oder
+ // Import-Ergebnis, dort wird der Eintrag entfernt).
+ const l=document.querySelector('[data-info-delete]');
+ if(l){l.disabled=!!dialogRueckkehr||!db.films.some(x=>x.id===f.id);
+  l.onclick=async()=>{
+   if(dialogRueckkehr||!db.films.some(x=>x.id===f.id))return;
+   if(!await frage('Film löschen?'))return;
+   db.films=db.films.filter(x=>x.id!==f.id);
+   if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||ergebnisInfoRueckkehr.gespeichertId===f.id))ergebnisInfoRueckkehr.geloescht=true;
+   save();render();infoSeiteSchliessen()}}}
 function seitenSchliessen(){
  if(dialogRueckkehr){dialogDetailZurueck(true);return}
  infoLauf++;personLauf++;
@@ -2182,7 +2199,7 @@ function infoSeiteRendern(f,d){
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
- <div class="infoAendernZeile"><button class="aendernBtn" data-info-edit title="Film ändern" aria-label="Film ändern">${AENDERN_ICON}</button></div>`;
+ <div class="infoAendernZeile"><button class="aendernTextBtn" data-info-edit title="Film ändern" aria-label="Film ändern">Ändern</button><button class="abbrechen" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
  $('infoTrailer').onclick=async e=>{
@@ -4022,7 +4039,8 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    ?'<button data-imp-loeschen="'+esc(f.id)+'" title="Nicht speichern">Löschen</button>':'';
   const aktionen=(jahrBtn||loeschBtn)?'<div class="impAktionen">'+jahrBtn+loeschBtn+'</div>':'';
   // Im Import-Ergebnis Text "Ändern" statt Stift-Symbol (Lex,
-  // 21.12.2026); Liste/Info behalten den kleinen Stift-Knopf.
+  // 21.12.2026), wie auf der Info-Seite; nur die Liste behaelt
+  // den kleinen Stift-Knopf.
   return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td data-imp-info="'+f.id+'" title="Detailinformationen">'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td data-imp-info="'+f.id+'" title="Detailinformationen">'+(f.year||'–')+'</td><td><button class="aendernTextBtn" data-imp-edit="'+f.id+'" title="Bearbeiten" aria-label="Bearbeiten">Ändern</button></td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
