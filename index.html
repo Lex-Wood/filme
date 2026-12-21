@@ -603,7 +603,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 12:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 12:43</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -805,6 +805,21 @@ const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
 const titelPasst=(a,b)=>titelGleich(a,b)||
  (!!a&&!!b&&zahlenPasst(a,b)&&titelKern(a)===titelKern(b)&&
   (titelKern(a)===ohneArtikel(a)||titelKern(b)===ohneArtikel(b)));
+// Echte Fortsetzungs-/Untertitel-Erweiterung zentral: Rambo ->
+// Rambo II, Avatar -> Avatar - Aufbruch nach Pandora. Blosses
+// Praefix ist ein anderer Film (Locked In / Locked-in Society,
+// Lex 21.12.2026) und darf nie verschmolzen werden.
+const titelErweiterung=(kurz,lang)=>{
+ const a=ohneArtikel(kurz||''),b=ohneArtikel(lang||'');
+ // Ein vorangestelltes Wort bei einwortigem Kerntitel ist derselbe
+ // Film (Rambo -> John Rambo), mit Untertitel-Trenner nicht
+ // (Trunk - Locked In ist nicht Locked In).
+ if(a&&!a.includes(' ')&&!/[\-–:]/.test(lang||'')&&
+    b.endsWith(' '+a)&&!b.slice(0,-a.length-1).includes(' '))return true;
+ if(!a||!b.startsWith(a+' '))return false;
+ if(titelKern(lang)===a)return true;
+ return /^(ii|iii|iv|v|vi|vii|viii|ix|x|\d+|teil|part|chapter|kapitel|episode)$/
+  .test(b.slice(a.length+1).split(' ')[0])};
 // Zentrale Jahres-Toleranz: Premiere/Release koennen um 1 Jahr abweichen,
 // mehr Abstand heisst gleichnamiger anderer Film. Ueberall dort anwenden,
 // wo ein Online-Ergebnis ohne Rueckfrage auf einen gespeicherten Film
@@ -1314,8 +1329,16 @@ function kandidatenZusammenfassen(kandidaten){
  const liste=[];
  (kandidaten||[]).filter(k=>k&&k.year).forEach(k=>{
   const t=normTitle(k.title||'');
-  if(!liste.some(x=>normTitle(x.title||'')===t&&Math.abs(+k.year-x.year)<=1))
-   liste.push({...k,year:+k.year})});
+  // Verschiedene Eintraege derselben Quelle sind verschiedene Filme,
+  // auch bei gleichem Titel und nur 1 Jahr Abstand (Locked In 2022
+  // und Locked In 2023, Lex 21.12.2026): nicht zusammenfassen.
+  // Ohne Quellen-Nummer (Apple/Wikidata/JustWatch) bleibt es bei
+  // der +-1-Regel fuer denselben Film aus mehreren Quellen.
+  const doppelt=liste.some(x=>normTitle(x.title||'')===t&&
+   Math.abs(+k.year-x.year)<=1&&
+   !(k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)&&
+   !(k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId));
+  if(!doppelt)liste.push({...k,year:+k.year})});
  return liste;
 }
 let auswahlKette=Promise.resolve(),auswahlNr=0;
@@ -1502,7 +1525,10 @@ async function lookupImdbLaden(f,signal){
   // Ein gleichnamiger alter Film (Auge um Auge 1992 statt 2026) wird abgelehnt.
   const words=t=>norm(t).split(' ').filter(w=>w.length>=4);
   const shared=hit&&words(f.title).some(w=>words(hit.l).includes(w));
-  const yearOk=hit&&+f.year&&hit.y&&zahlenPasst(hit.l,f.title)&&(Math.abs(hit.y-+f.year)<=1&&(titelGleich(hit.l,f.title)||shared)||
+  // Gemeinsames Titelwort allein reicht nur bei exakt gleichem Jahr:
+  // "Locked In" 2023 ist nicht "Locked-in Society" 2022 (Lex,
+  // 21.12.2026). Exakt gleicher Titel darf +-1 Jahr abweichen.
+  const yearOk=hit&&+f.year&&hit.y&&zahlenPasst(hit.l,f.title)&&((Math.abs(hit.y-+f.year)<=1&&titelGleich(hit.l,f.title))||(hit.y===+f.year&&shared)||
    // Aka-Suche (zentrale Identifikation): IMDb kennt deutsche Titel oft
    // nur als Alternativtitel des Originals (Die letzten Krieger = Furious).
    // Der erste Treffer mit exakt passendem Jahr ist dann dieser Film.
@@ -1538,7 +1564,9 @@ async function identifiziereFilm(f){
   // damit Detail/Plakat denselben Film treffen wie die Kette.
   if(m.found&&normTitle(name)===normTitle(f.title)&&(m.year||f.year)){
    const aka=await lookupImdb({title:f.title,year:m.year||f.year},{aka:true});
-   if(aka&&aka.title){name=aka.title;imdb=aka}}
+   // Aka-Titel (Original) nur bei exakt gleichem Jahr uebernehmen,
+   // sonst koennte ein gleichnamiger Nachbarfilm gemeint sein.
+   if(aka&&aka.title&&(+aka.year===+(m.year||f.year)||titelPasst(aka.title,f.title))){name=aka.title;imdb=aka}}
   return{name,year:m.year||f.year||null,found:m.found,imdb,poster:m.poster||(imdb&&imdb.poster)||null};
  },v=>!v||!v.found);
 }
@@ -1767,7 +1795,7 @@ async function plakatFinden(f,schnell=false){
   const k=await lookupImdb({title:kern,year:f.year});
   if(k&&titelGleich(k.title,kern)&&jahrPasst(k.year,f.year))poster=k.poster}
  if(!poster){const aka=await lookupImdb(f,{aka:true});
-  if(aka&&jahrPasst(aka.year,f.year))poster=aka.poster}
+  if(aka&&(+aka.year===+f.year||(titelPasst(aka.title,f.title)&&jahrPasst(aka.year,f.year))))poster=aka.poster}
  if(poster)return poster;
  if(schnell)return null;
  const ident=await identifiziereFilm(f);
@@ -3466,7 +3494,7 @@ async function teilnameKandidaten(title,year){
     const r=await fetchMitFrist(a.url,a.opts,8000);
     if(r.ok){const j=await r.json();
      liste.push(...(j.results||[]).map(x=>({title:x.title||x.original_title,
-      year:+(String(x.release_date||'').slice(0,4))||null,
+      year:+(String(x.release_date||'').slice(0,4))||null,tmdbId:x.id||null,
       poster:x.poster_path?'https://image.tmdb.org/t/p/w185'+x.poster_path:null,
       rang:-(x.popularity||0)})))}}catch(e){}
    if(liste.filter(gueltig).length>=5)break}
@@ -3476,20 +3504,26 @@ async function teilnameKandidaten(title,year){
  // IMDb kennt den vollen Titel ("Rambo II - Der Auftrag",
  // "John Rambo" 2008). Gleiches Jahr (+-1): der laengere,
  // genauere Titel gewinnt, Plakat bleibt von TMDB. Fehlende
- // Teile, die nur IMDb kennt, werden ergaenzt.
+ // Teile, die nur IMDb kennt, werden ergaenzt. Verschmelzen nur
+ // bei exakt gleichem Jahr (siehe unten, Locked In 2022/2023).
  try{const inner='https://v3.sg.media-imdb.com/suggestion/'+
    encodeURIComponent((title[0]||'a').toLowerCase())+'/'+
    encodeURIComponent(title.toLowerCase())+'.json';
   const r=await proxyFetch('https://proxy.cors.dev/'+inner);
   const j=await r.json();
   const imdb=(j.d||[]).filter(h=>['movie','tvMovie'].includes(h.qid))
-   .map((h,i)=>({title:h.l,year:h.y||null,poster:h.i?h.i.imageUrl:null,rang:i}))
+   .map((h,i)=>({title:h.l,year:h.y||null,imdbId:h.id||null,poster:h.i?h.i.imageUrl:null,rang:i}))
    .filter(gueltig);
+  // Verschmelzen nur bei exakt gleichem Jahr und gleichem Titel
+  // oder echter Fortsetzungs-/Untertitel-Erweiterung (Rambo ->
+  // Rambo II, Avatar -> Avatar - Aufbruch nach Pandora). Blosses
+  // Praefix ist ein anderer Film: "Locked In" 2023 darf nicht in
+  // "Locked-in Society" 2022 aufgehen und deren Kachel mit seinem
+  // Plakat versehen (Lex, 21.12.2026).
   imdb.forEach(k=>{
-   const vorhanden=liste.find(x=>gueltig(x)&&Math.abs(x.year-k.year)<=1&&
-    (normTitle(k.title).startsWith(normTitle(x.title))||
-     normTitle(x.title).startsWith(normTitle(k.title))||
-     normTitle(x.title)===normTitle(title)));
+   const vorhanden=liste.find(x=>gueltig(x)&&+x.year===+k.year&&
+    (titelGleich(k.title,x.title)||titelErweiterung(x.title,k.title)||
+     titelErweiterung(k.title,x.title)));
    if(!vorhanden){liste.push(k);return}
    if(normTitle(k.title).length>normTitle(vorhanden.title).length){
     vorhanden.title=k.title;vorhanden.year=k.year}
@@ -3532,7 +3566,12 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
   let angereichert=m.kandidaten;
   try{const echte=await teilnameKandidaten(title,null);
    angereichert=m.kandidaten.map(k=>{
-    const treffer=echte.filter(e=>Math.abs(e.year-k.year)<=1)
+    // Nur echter Titel zum Kandidaten (gleich oder Fortsetzung),
+    // nie nur gleiches Jahr: Locked-in Society 2022 ist nicht
+    // Locked In 2022/2023 (Lex, 21.12.2026).
+    const treffer=echte.filter(e=>Math.abs(e.year-k.year)<=1&&
+      (titelGleich(e.title,title)||titelErweiterung(title,e.title)||
+       titelErweiterung(e.title,title)))
      .sort((a,b)=>Math.abs(a.year-k.year)-Math.abs(b.year-k.year))[0];
     return treffer?{...k,title:treffer.title,year:treffer.year,poster:treffer.poster||k.poster||null}:k});
    angereichert=kandidatenZusammenfassen(angereichert)}catch(e){}
