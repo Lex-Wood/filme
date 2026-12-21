@@ -611,7 +611,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 21:04</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 21:08</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1362,6 +1362,15 @@ addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))feh
 addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 
 
+// Nur Spielfilme, keine Dokumentationen (Lex, 21.12.2026):
+// zentral fuer Personen-Filmografie und Filmauswahl. TMDB-Genre
+// 99 = Dokumentation; andere Quellen melden den Genre-Namen.
+const istSpielfilm=x=>!!x&&(!x.media_type||x.media_type==='movie')&&
+ !(Array.isArray(x.genre_ids)&&x.genre_ids.includes(99))&&
+ !(Array.isArray(x.genres)&&x.genres.some(g=>g&&
+  (g.id===99||/^(documentary|dokumentation)$/i.test(String(g.name||g)))))&&
+ !/^(documentary|dokumentation)$/i.test(String(x.primaryGenreName||x.genre||''));
+
 // Kandidaten zentral zusammenfassen, egal aus welcher Stufe sie kommen:
 // Gleiches Jahr nur einmal. Derselbe Film wird von Quellen oft mit um
 // 1 Jahr abweichendem Erscheinungsjahr gemeldet (Premiere Vorjahr,
@@ -1371,7 +1380,7 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // auseinander und bleiben getrennt (Dune 1984/2021).
 function kandidatenZusammenfassen(kandidaten){
  const liste=[];
- (kandidaten||[]).filter(k=>k&&k.year).forEach(k=>{
+ (kandidaten||[]).filter(k=>k&&k.year&&istSpielfilm(k)).forEach(k=>{
   const t=normTitle(k.title||'');
   // Verschiedene Eintraege derselben Quelle sind verschiedene Filme,
   // auch bei gleichem Titel und nur 1 Jahr Abstand (Locked In 2022
@@ -2354,13 +2363,6 @@ async function infoSeiteOeffnen(f,ausStapel=false){
 // der Datenbank, sind die Kategorien ausgegraut und ein Klick
 // speichert ihn dort (filmAusInfoSpeichern, zentral geprueft).
 // Ohne TMDB-Schluessel Rueckfall ueber Wikidata/Wikipedia.
-// Personen-Filmografie (Lex, 21.12.2026): nur Spielfilme, keine
-// Dokumentationen. Zentral fuer TMDB (Genre 99 = Dokumentation),
-// Anzeige und den Wikidata-Rueckfall (dort in der Abfrage gefiltert).
-const personIstSpielfilm=x=>!!x&&(!x.media_type||x.media_type==='movie')&&
- !(Array.isArray(x.genre_ids)&&x.genre_ids.includes(99))&&
- !(Array.isArray(x.genres)&&x.genres.some(g=>g&&(g.id===99||
-  /^(documentary|dokumentation)$/i.test(String(g.name||'')))));
 const personDatum=d=>{
  const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;
  const geb=new Date(+m[1],+m[2]-1,+m[3]),heute=new Date();
@@ -2413,7 +2415,7 @@ let personFilmeListe=[];
 function personSeiteRendern(p,d){
  const foto=d.profile_url||(d.profile_path?'https://image.tmdb.org/t/p/w500'+d.profile_path:null);
  const geb=personDatum(d.birthday),tod=personDatum(d.deathday);
- const filme=(d.filme||[]).filter(personIstSpielfilm);personFilmeListe=filme;
+ const filme=(d.filme||[]).filter(istSpielfilm);personFilmeListe=filme;
  $('personInnen').innerHTML=`
  <div class="personKopf"><button id="personZurueck" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>${esc(d.name||p.name)}</h2></div>
  <div class="personOberteil">
@@ -2474,7 +2476,7 @@ async function personSeiteOeffnen(p){
   const gesehen=new Set();
   d.filme=[...((d.combined_credits&&d.combined_credits.cast)||[]),
    ...(((d.combined_credits&&d.combined_credits.crew)||[]).filter(x=>x.job==='Director'))]
-   .filter(x=>personIstSpielfilm(x)&&x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
+   .filter(x=>istSpielfilm(x)&&x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
    .map(x=>({tmdbId:x.id,title:x.title,
     year:+(String(x.release_date||'').slice(0,4))||null,
     poster_path:x.poster_path||null,popularity:x.popularity||0,
@@ -3339,20 +3341,26 @@ async function tmdbSuche(title,year){
      return{...erg(best),ambiguous:true,
       kandidaten:kandidatenZusammenfassen(pool
        .filter(t=>Math.abs(t.yr-year)<=1)
-       .map(t=>({title:t.x.title||title,year:t.yr,
+       .map(t=>({title:t.x.title||title,year:t.yr,tmdbId:t.x.id,
+        genre_ids:t.x.genre_ids||[],
         url:'https://www.themoviedb.org/movie/'+t.x.id,
         poster:t.x.poster_path?'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null})))};
     return erg(best);
    }
    if(!exakt.length)return null;
-   const kandidaten=kandidatenZusammenfassen(exakt.map(t=>({title:t.x.title||title,
-    year:t.yr,url:'https://www.themoviedb.org/movie/'+t.x.id,
+   const spielfilme=exakt.filter(t=>istSpielfilm(t.x));
+   const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:t.x.title||title,
+    year:t.yr,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
+    url:'https://www.themoviedb.org/movie/'+t.x.id,
     poster:t.x.poster_path?'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null})));
-   if(kandidaten.length<=1)return erg(exakt[0]);
+   if(kandidaten.length<=1){
+    if(spielfilme.length===1)return erg(spielfilme[0]);
+    if(exakt.length===1)return erg(exakt[0]);
+    return{found:false,name:title,year:null,ambiguous:true,kandidaten};}
    // Klarer Hauptfilm (Stimmenzahl um ein Vielfaches hoeher als
-   // beim naechsten gleichnamigen Film) wird direkt genommen,
+   // beim naechsten gleichnamigen Spielfilm) wird direkt genommen,
    // sonst Auswahl wie bisher.
-   const sortiert=[...exakt].sort((a,b)=>(b.x.vote_count||0)-(a.x.vote_count||0));
+   const sortiert=[...spielfilme].sort((a,b)=>(b.x.vote_count||0)-(a.x.vote_count||0));
    const top=sortiert[0];
    const zweiter=sortiert.find(t=>Math.abs(t.yr-top.yr)>1);
    if(zweiter&&(top.x.vote_count||0)>=1000&&
@@ -3424,12 +3432,14 @@ async function sucheFilmDaten(title,year){
     const typen=(c.P31||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
     const filmTypen=['Q11424','Q24869','Q24862','Q506240','Q202866','Q29168811','Q93204','Q229390'];
     if(typen.length&&!typen.some(t=>filmTypen.includes(t)))continue;
+    const genreIds=(c.P136||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
+    const dokumentation=typen.includes('Q93204')||genreIds.includes('Q93204');
     const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
     // Exakt gleichnamige Filme auch bei groesserem Jahresabstand als
     // Kandidaten behalten (Sortierung unten nimmt den naechstliegenden);
     // Untertitel-Varianten nur mit bekanntem Jahr (+-1), sonst koennte
     // eine Fortsetzung ("Avatar: The Way of Water") als "Avatar" gelten.
-    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,exact,identisch,id})}
+    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,exact,identisch,id,dokumentation})}
    // Exakt geschriebener Titel inklusive Artikel schlaegt die
    // Artikel-Variante, wenn es beide Filme gibt (Runner/The Runner).
    if(cand.some(x=>x.identisch)){const identische=cand.filter(x=>x.identisch);cand.length=0;cand.push(...identische)}
@@ -3437,6 +3447,7 @@ async function sucheFilmDaten(title,year){
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1){out.ambiguous=true;
     addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,
+     genre_ids:x.dokumentation?[99]:[],
      url:'https://www.wikidata.org/wiki/'+x.id})))}
    else if(cand.length){cand.sort((a,b)=>(b.identisch-a.identisch)||(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
     take(cand[0].name,cand[0].yr)}}}catch(e){}}
@@ -3514,6 +3525,7 @@ async function sucheFilmDaten(title,year){
     const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
     if(exactYears.size>1){out.ambiguous=true;
      addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
+      primaryGenreName:x.primaryGenreName||null,
       url:suchLink('https://www.imdb.com/find/?q=',x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
     else hit=exact[0]||null}
    else{jahreMerken(res.filter(x=>titelGleich(x.trackName,title))
@@ -3570,18 +3582,25 @@ async function teilnameKandidaten(title,year){
   woerter.every(w=>n.split(' ').some(x=>x.startsWith(w)))};
  const maxY=new Date().getFullYear()+1;
  const gueltig=k=>k.title&&k.year>=1900&&k.year<=maxY&&passt(k.title)&&
-  (!year||Math.abs(k.year-year)<=1);
- let liste=[];
+  istSpielfilm(k)&&(!year||Math.abs(k.year-year)<=1);
+ let liste=[];const dokumentationen=[];
  const key=(tmdbSchluessel||'').trim();
  if(key){
   for(const lang of ['de-DE','en-US']){
    try{const a=tmdbAnfrage('/search/movie',key,{query:title,language:lang,include_adult:'false',page:'1'});
     const r=await fetchMitFrist(a.url,a.opts,8000);
     if(r.ok){const j=await r.json();
-     liste.push(...(j.results||[]).map(x=>({title:x.title||x.original_title,
+     (j.results||[]).forEach(x=>{const k={title:x.title||x.original_title,
       year:+(String(x.release_date||'').slice(0,4))||null,tmdbId:x.id||null,
+      genre_ids:x.genre_ids||[],
       poster:x.poster_path?'https://image.tmdb.org/t/p/w185'+x.poster_path:null,
-      rang:-(x.popularity||0)})))}}catch(e){}
+      rang:-(x.popularity||0)};
+      // Dokumentationen merken, damit IMDb/Apple sie nicht ohne
+      // Genre-Angabe wieder in die Auswahl bringen (Lex, 21.12.2026).
+      if(!istSpielfilm(k)&&k.year){dokumentationen.push(k);
+       if(x.original_title&&x.original_title!==k.title)
+        dokumentationen.push({...k,title:x.original_title})}
+      liste.push(k)})}}catch(e){}
    if(liste.filter(gueltig).length>=5)break}
  }
  // IMDb-Titel immer ergaenzend (Lex, 20.12.2026): TMDB liefert
@@ -3598,7 +3617,8 @@ async function teilnameKandidaten(title,year){
   const j=await r.json();
   const imdb=(j.d||[]).filter(h=>['movie','tvMovie'].includes(h.qid))
    .map((h,i)=>({title:h.l,year:h.y||null,imdbId:h.id||null,poster:h.i?h.i.imageUrl:null,rang:i}))
-   .filter(gueltig);
+   .filter(k=>gueltig(k)&&!dokumentationen.some(d=>
+    Math.abs(d.year-k.year)<=1&&titelGleich(d.title,k.title)));
   // Verschmelzen nur bei exakt gleichem Jahr und gleichem Titel
   // oder echter Fortsetzungs-/Untertitel-Erweiterung (Rambo ->
   // Rambo II, Avatar -> Avatar - Aufbruch nach Pandora). Blosses
@@ -3623,12 +3643,15 @@ async function teilnameKandidaten(title,year){
  if(!liste.filter(gueltig).length){
   try{const res=await appleSuche(title,'AT',year);
    liste.push(...res.map((x,i)=>({title:x.trackName,
-    year:new Date(x.releaseDate).getFullYear(),
-    poster:(x.artworkUrl100||'').replace('100x100','200x300')||null,rang:i})))}catch(e){}
+    year:new Date(x.releaseDate).getFullYear(),primaryGenreName:x.primaryGenreName||null,
+    poster:(x.artworkUrl100||'').replace('100x100','200x300')||null,rang:i}))
+    .filter(k=>!dokumentationen.some(d=>
+     Math.abs(d.year-k.year)<=1&&titelGleich(d.title,k.title))))}catch(e){}
  }
  liste=kandidatenZusammenfassen(liste.filter(gueltig)
-  .sort((a,b)=>(a.rang||0)-(b.rang||0)));
- return liste.slice(0,20);
+  .sort((a,b)=>(a.rang||0)-(b.rang||0))).slice(0,20);
+ liste.dokumentationen=dokumentationen;
+ return liste;
 }
 async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
  if(teilname&&mitAuswahl){
@@ -3669,7 +3692,9 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false){
     const treffer=(passende.length?passende:echte.filter(e=>
       Math.abs(e.year-k.year)<=1&&titelGleich(e.title,title)))
      .sort((a,b)=>Math.abs(a.year-k.year)-Math.abs(b.year-k.year))[0];
-    return treffer?{...k,title:treffer.title,year:treffer.year,poster:treffer.poster||k.poster||null}:k});
+    if(treffer)return{...k,title:treffer.title,year:treffer.year,poster:treffer.poster||k.poster||null};
+    return (echte.dokumentationen||[]).some(d=>
+     Math.abs(d.year-k.year)<=1&&titelGleich(d.title,k.title))?null:k}).filter(Boolean);
    angereichert=kandidatenZusammenfassen(angereichert)}catch(e){}
   const wahl=await auswahl(angereichert);
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
