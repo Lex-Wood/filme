@@ -214,7 +214,7 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
  #list .icon{width:30px;height:30px;flex:0 1 30px;min-width:24px}
 }
 .empty{text-align:center;color:var(--muted);padding:36px 10px}
-.fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:20}
+.fab{position:fixed;right:18px;bottom:18px;border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:24;touch-action:manipulation}
 /* Such-Leiste (Lex, 19.12.2026): Die Android-Randgeste kann ein
    Popup trotz Sperre schliessen und laesst sich aus einer Web-App
    nicht zuverlaessig sperren. Deshalb liegt waehrend jeder
@@ -573,7 +573,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 04:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 21.12.2026 – 04:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2379,10 +2379,51 @@ addEventListener('touchend',e=>{
  const reihenfolge=Object.keys(KAT),i=reihenfolge.indexOf(tab);
  kategorieWechseln(reihenfolge[i+(dx<0?1:-1)]);
 },{passive:false});
+// Durchgriff-Schutz fuer schwebende/feste Bedienelemente ueber der
+// Liste (Lex, 21.12.2026): Tipp auf "+ Film" oeffnete manchmal die
+// Detailseite der darunterliegenden Kachel. Das passiert, wenn sich
+// das Element zwischen Beruehrung und Klick verschiebt (sichtbare
+// Hoehe/Safari-Leiste, Such-Leiste, Auto-Update-Neuladen) und der
+// Browser den Klick dann an die Kachel darunter liefert. Zentral:
+// Beginnt die Beruehrung auf einem solchen Element, gehoert der
+// folgende Klick diesem Element - nie der Liste darunter. Analog
+// fuer Such-Leiste, Kopfleisten und Kategorie-Knoepfe.
+let overlayTippen=null,letzteBedienung=0,zeigerAktiv=false;
+let updateKlickSperreBis=0;
+try{const u=+sessionStorage.getItem('filme-update-neuladen')||0;
+ sessionStorage.removeItem('filme-update-neuladen');
+ if(u&&Date.now()-u<3000)updateKlickSperreBis=Date.now()+1200}catch(e){}
+addEventListener('pointerdown',e=>{
+ letzteBedienung=Date.now();zeigerAktiv=true;
+ const t=e.target;
+ const knopf=t.closest?t.closest('#addBtn,#sucheLeiste button,.kopfLeiste button,#kopf button'):null;
+ const overlay=knopf||(t.closest?t.closest('#sucheLeiste,.kopfLeiste,#kopf'):null);
+ overlayTippen=overlay?{knopf,x:e.clientX,y:e.clientY,zeit:Date.now(),pointerId:e.pointerId}:null;
+},true);
+const zeigerEnde=e=>{letzteBedienung=Date.now();zeigerAktiv=false;
+ if(overlayTippen&&e.pointerId===overlayTippen.pointerId)overlayTippen.zeit=Date.now()};
+addEventListener('pointerup',zeigerEnde,true);
+addEventListener('pointercancel',zeigerEnde,true);
+addEventListener('keydown',()=>{letzteBedienung=Date.now()},true);
 addEventListener('click',e=>{
  // Klicks in Dialogen nie sperren (Lex, 20.12.2026).
  if(e.target.closest&&e.target.closest('dialog'))return;
- if(Date.now()<wischKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
+ const jetzt=Date.now();
+ if(jetzt<wischKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
+ const inListe=e.target.closest&&e.target.closest('#list');
+ if(!inListe){overlayTippen=null;return}
+ // Geisterklick unmittelbar nach dem Auto-Update-Neuladen: Die
+ // Beruehrung galt noch der alten Seite, nicht dieser Kachel.
+ if(jetzt<updateKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
+ const fab=$('addBtn'),r=fab.getBoundingClientRect();
+ const aufFab=!fab.disabled&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2;
+ const tipp=overlayTippen;
+ if(aufFab||(tipp&&jetzt-tipp.zeit<800&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)<60)){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();overlayTippen=null;
+  const knopf=aufFab?fab:(tipp&&tipp.knopf);
+  if(knopf===fab){if(!fab.disabled)openDlg(null)}
+  else if(knopf&&knopf.isConnected&&!knopf.disabled)knopf.click();
+ }
 },true);
 addEventListener('touchcancel',()=>wischStart=null,{passive:true});
 // Ziehen auf Kategorie-Knopf (Lex, 20.12.2026), zentral fuer Kachel
@@ -4322,7 +4363,25 @@ async function datenUebernahme(){
 
 $('q').value=ansicht.q||'';suchPlatzhalter();
 if(!datenDefekt)saveLocal();render();tmdbSchluesselWiederherstellen().then(()=>dbxInit()).then(datenUebernahme).catch(datenUebernahme);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let neuGeladen=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!neuGeladen){neuGeladen=true;location.reload()}})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+ // Auto-Update nie mitten in einer Beruehrung/einer offenen Seite
+ // neu laden (Lex, 21.12.2026): Der Tipp galt sonst der alten Seite
+ // und der Klick landete nach dem Neuladen auf der Kachel darunter.
+ // Erst wenn Lex wieder auf der Hauptliste ist und kurz nichts
+ // bedient hat, wird neu geladen; der erste Listen-Klick danach ist
+ // als Geisterklick gesperrt (siehe Durchgriff-Schutz oben).
+ let neuGeladen=false,updateWartet=false;
+ const updateNeuLaden=()=>{
+  if(neuGeladen)return;
+  const beschaeftigt=zeigerAktiv||Date.now()-letzteBedienung<1500||sucheLaeuft||
+   document.querySelector('dialog[open]')||dialogOffen()||
+   !$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden||!$('importSeite').hidden;
+  if(beschaeftigt){setTimeout(updateNeuLaden,400);return}
+  neuGeladen=true;
+  try{sessionStorage.setItem('filme-update-neuladen',String(Date.now()))}catch(e){}
+  location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(updateWartet)return;updateWartet=true;updateNeuLaden()})}
 </script>
 </body>
 </html>
