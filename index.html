@@ -702,7 +702,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 19:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 20:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4198,8 +4198,29 @@ function sucheCacheAnzeigen(typ,eintrag,zusatz){
   filmsucheLeisteZeigen('dienst',true)}
 let sucheRueckkehr=null,sucheVerlaufAktiv=false,sucheVerlaufIgnorieren=false;
 const sucheVorschlag=typ=>typ==='kino'?'wunsch':'verfuegbar';
+// Ladepunkte (Lex, 22.12.2026): Waehrend des Ladens kommt jede
+// Sekunde ein Punkt dazu (1 bis 10), dann beginnt es wieder bei
+// einem - so sieht man, dass die Suche noch laeuft. Zentral hier,
+// damit Stream, Kino und Filmpruefung-Fortschritt gleich laufen;
+// die Punkte sind aria-hidden (keine Screenreader-Wiederholung).
+let sucheStatusBasis='',sucheStatusPunkte=1,sucheStatusTimer=null;
+function sucheStatusPunkteZeigen(){
+ const el=$('filmsucheStatus');if(!el||!sucheStatusBasis)return;
+ el.innerHTML=esc(sucheStatusBasis)+' <span aria-hidden="true">'
+  +'.'.repeat(sucheStatusPunkte)+'</span>'}
 function sucheStatusSetzen(text){
- const el=$('filmsucheStatus');if(el)el.textContent=text||''}
+ const el=$('filmsucheStatus');text=text||'';
+ if(/wird geladen|werden geladen/.test(text)){
+  sucheStatusBasis=text;
+  if(!sucheStatusTimer){sucheStatusPunkte=1;
+   sucheStatusTimer=setInterval(()=>{
+    sucheStatusPunkte=sucheStatusPunkte%10+1;
+    sucheStatusPunkteZeigen()},1000)}
+  sucheStatusPunkteZeigen();return}
+ if(sucheStatusTimer){clearInterval(sucheStatusTimer);
+  sucheStatusTimer=null}
+ sucheStatusBasis='';
+ if(el)el.textContent=text}
 // Alle Filter wirken lokal auf der einmal geladenen, geprueften
 // Liste (Lex, 22.12.2026): Checkbox, Land und Dienst
 // blenden nur aus/ein, ohne neue Suche. Geladen wird deshalb
