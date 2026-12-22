@@ -270,7 +270,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    zweizeilig, Jahr im Plakat). Rotes Kreuz links unten im Plakat
    entfernt den Film aus der Liste, das Jahr steht wie ueberall
    rechts unten. */
-.filmsucheDetails details{margin:10px 0}
 .anbieterZeile{display:flex;align-items:center;gap:12px;padding:9px 2px;cursor:pointer}
 .anbieterZeile input{width:22px;height:22px;flex:none}
 .anbieterLogo{flex:none;width:86px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800;overflow:hidden;box-shadow:var(--knopf-glanz)}
@@ -642,7 +641,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche: „Neu im Stream“ zeigt Filme, die in den letzten 7 Tagen bei den gewählten Streaming-Anbietern neu hinzugefügt wurden (JustWatch), „Neu im Kino“ die Kinostarts des aktuellen Monats (MovieJones) – nur Spielfilme, auf Wunsch nur Produktionsländer US, GB, AU und CA, bei „Neu im Stream“ auf Wunsch nur Filme ab einem eingegebenen Jahr („Ab Jahr“, leer = alle Jahre). Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Filme, die schon in der Datenbank stehen, werden nicht gezeigt. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag außen in der Kategoriefarbe umrandet). Die Filmsuche steht standardmäßig im Hauptbild (Such-Symbol oben vor den Einstellungen, Kriterien in der Leiste darunter); unter „Filmsuche anzeigen“ in den Einstellungen kann sie in die Einstellungen verlegt werden und umgekehrt. Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche: „Neu im Stream“ zeigt Filme, die in den letzten 7 Tagen bei den gewählten Streaming-Anbietern neu hinzugefügt wurden (JustWatch), „Neu im Kino“ die Kinostarts des aktuellen Monats (MovieJones) – nur Spielfilme, auf Wunsch nur Produktionsländer US, GB, AU und CA, bei „Neu im Stream“ auf Wunsch nur Filme ab einem eingegebenen Jahr („Ab Jahr“, leer = alle Jahre). Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Filme, die schon in der Datenbank stehen, werden nicht gezeigt. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag außen in der Kategoriefarbe umrandet). Die Filmsuche steht im Hauptbild (Such-Symbol oben vor den Einstellungen, Kriterien in der Leiste darunter). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -650,9 +649,8 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <input type="file" id="file" accept="*/*" hidden>
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
-<details open class="filmsucheDetails"><summary>Filmsuche</summary><div class="dialogAbschnitt">FILMSUCHE ANZEIGEN</div><label class="landZeile"><input type="radio" name="filmsucheOrt" data-filmsuche-ort value="hauptbild"><span>Hauptbild</span></label><label class="landZeile"><input type="radio" name="filmsucheOrt" data-filmsuche-ort value="einstellungen"><span>Einstellungen</span></label><p class="note" id="filmsucheOrtHinweis"></p><div id="filmsucheEinstellungen"></div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 09:23</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 13:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3325,14 +3323,36 @@ async function tmdbSuche(title,year){
  const cacheKey=normTitle(title)+'|'+(year||'');
  return cacheEintrag(tmdbCache,cacheKey,async()=>{
   try{
-   const suchen=async(q,lang='de-DE',mitJahr=false)=>{const par={query:q,language:lang,
-     include_adult:'false',page:'1'};
-    if(mitJahr&&year)par.primary_release_year=String(year);
+   const suchen=async(q,lang='de-DE',mitJahr=false,jahrWert=null,seite=1)=>{
+    const par={query:q,language:lang,include_adult:'false',page:String(seite)};
+    if(mitJahr&&(jahrWert||year))par.primary_release_year=String(jahrWert||year);
     const a=tmdbAnfrage('/search/movie',key,par);
     const r=await fetchMitFrist(a.url,a.opts,8000);
     return r.ok?(await r.json()).results||[]:null};
    let roh=await suchen(title);
    if(roh===null)return null;
+   // Haeufiger Titel, wenig bekannter Film (Life 2015, Lex
+   // 22.12.2026): Die erste TMDB-Seite (20 Treffer nach
+   // Popularitaet) enthaelt den gesuchten Film oft nicht, obwohl
+   // gleichnamige Filme passen - die Jahr-Suche unten lief dann
+   // nie. Fehlt ein exakt gleichnamiger Film im angegebenen Jahr
+   // (+-1), gezielt mit Jahr suchen (erst das Jahr, dann +-1);
+   // ohne Jahr bei voller erster Seite auch die zweite Seite.
+   const exaktImJahr=liste=>liste.some(x=>{
+    const y=+(String(x.release_date||'').slice(0,4))||0;
+    return (titelGleich(x.title,title)||titelGleich(x.original_title,title))&&
+     (!year||Math.abs(y-year)<=1)});
+   const dazu=weitere=>{if(!weitere)return;
+    const ids=new Set(roh.map(x=>x.id));
+    roh=[...roh,...weitere.filter(x=>!ids.has(x.id))]};
+   if(year&&!exaktImJahr(roh)){
+    for(const y of [year,year-1,year+1]){
+     dazu(await suchen(title,'de-DE',true,y));
+     if(exaktImJahr(roh))break;
+     dazu(await suchen(title,'en-US',true,y));
+     if(exaktImJahr(roh))break}}
+   else if(!year&&roh.length>=20&&exaktImJahr(roh))
+    dazu(await suchen(title,'de-DE',false,null,2));
    // Titelvarianten zentral (Lex, 19.12.2026): Apostroph (Dont ->
    // Don't), ohne Artikel, englische Suche und Suche mit Jahr -
    // deutscher Titel wie "Das Leben des Brian" (1979) muss den
@@ -3678,11 +3698,16 @@ async function teilnameKandidaten(title,year){
  let liste=[];const dokumentationen=[];
  const key=(tmdbSchluessel||'').trim();
  if(key){
-  for(const lang of ['de-DE','en-US']){
-   try{const a=tmdbAnfrage('/search/movie',key,{query:title,language:lang,include_adult:'false',page:'1'});
+  const gesehenIds=new Set();
+  const tmdbSeite=async(lang,extra={})=>{
+   try{const a=tmdbAnfrage('/search/movie',key,{query:title,language:lang,
+     include_adult:'false',page:'1',...extra});
     const r=await fetchMitFrist(a.url,a.opts,8000);
-    if(r.ok){const j=await r.json();
-     (j.results||[]).forEach(x=>{const k={title:x.title||x.original_title,
+    if(!r.ok)return 0;
+    const j=await r.json();const erg=j.results||[];
+     erg.forEach(x=>{if(x.id&&gesehenIds.has(x.id))return;
+      if(x.id)gesehenIds.add(x.id);
+      const k={title:x.title||x.original_title,
       year:+(String(x.release_date||'').slice(0,4))||null,tmdbId:x.id||null,
       genre_ids:x.genre_ids||[],
       poster:x.poster_path?'https://image.tmdb.org/t/p/w185'+x.poster_path:null,
@@ -3692,8 +3717,23 @@ async function teilnameKandidaten(title,year){
       if(!istSpielfilm(k)&&k.year){dokumentationen.push(k);
        if(x.original_title&&x.original_title!==k.title)
         dokumentationen.push({...k,title:x.original_title})}
-      liste.push(k)})}}catch(e){}
+      liste.push(k)});return erg.length}catch(e){return 0}};
+  let ersteSeite=0;
+  for(const lang of ['de-DE','en-US']){
+   const n=await tmdbSeite(lang);if(lang==='de-DE')ersteSeite=n;
    if(liste.filter(gueltig).length>=5)break}
+  // Haeufiger Titel (Life 2015, Lex 22.12.2026): Erste Seite ohne
+  // den gesuchten Film -> mit Jahr gezielt nachsuchen (Jahr, dann
+  // +-1), ohne Jahr bei voller Seite die zweite Seite dazu.
+  const exaktDa=()=>liste.some(k=>titelGleich(k.title,title)&&
+   (!year||Math.abs(k.year-year)<=1));
+  if(year&&!exaktDa()){
+   for(const y of [year,year-1,year+1]){
+    await tmdbSeite('de-DE',{primary_release_year:String(y)});
+    if(exaktDa())break;
+    await tmdbSeite('en-US',{primary_release_year:String(y)});
+    if(exaktDa())break}}
+  else if(!year&&ersteSeite>=20)await tmdbSeite('de-DE',{page:'2'});
  }
  // IMDb-Titel immer ergaenzend (Lex, 20.12.2026): TMDB liefert
  // Fortsetzungen teils nur unter dem Grundtitel ("Rambo" 1985),
@@ -3877,11 +3917,10 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 
 // Filmsuche (Lex, 22.12.2026): "Neu im Stream" (JustWatch, letzte
 // 7 Tage, Anbieter mehrfach waehlbar) und "Neu im Kino" (MovieJones,
-// aktueller Monat). Anzeige standardmaessig im Hauptbild (Such-Symbol
-// oben vor den Einstellungen, Kriterien-Leiste darunter wie Filter/
-// Sortierung), auf Wunsch stattdessen als Zweig in den Einstellungen
-// ("Filmsuche anzeigen", gemerkt); die Kriterien erzeugt und verdrahtet
-// eine zentrale Komponente fuer beide Orte, keine doppelte Logik. Beide
+// aktueller Monat). Anzeige nur im Hauptbild (Such-Symbol oben vor
+// den Einstellungen, Kriterien-Leiste darunter wie Filter/
+// Sortierung; aus den Einstellungen entfernt, Lex 22.12.2026); die
+// Kriterien erzeugt und verdrahtet eine zentrale Komponente. Beide
 // Listen zeigen nur Spielfilme (keine Dokumentationen/Reality),
 // optional nur Produktionslaender US/GB/AU/CA ("Nur Premium"), keine
 // IMDb-Einschraenkung; bei Stream optional "Ab Jahr" (Eingabefeld,
@@ -3910,7 +3949,7 @@ const FILMSUCHE_ANBIETER=[
   logo:'<span class="anbieterLogo logoDisney">Disney+</span>'}];
 const filmsucheEinstellung=(()=>{
  const standard={anbieter:FILMSUCHE_ANBIETER.map(a=>a.id),
-  streamLand:'alle',kinoLand:'alle',ort:'hauptbild',typ:'stream',
+  streamLand:'alle',kinoLand:'alle',typ:'stream',
   // "Ab Jahr" nur fuer Neu im Stream (Lex, 22.12.2026): leer =
   // alle Jahre (Standard beim Ersteinstieg), danach gemerkt.
   streamAbJahr:''};
@@ -3920,7 +3959,6 @@ const filmsucheEinstellung=(()=>{
     roh.anbieter.filter(id=>FILMSUCHE_ANBIETER.some(a=>a.id===id));
    if(roh.streamLand==='premium')standard.streamLand='premium';
    if(roh.kinoLand==='premium')standard.kinoLand='premium';
-   if(roh.ort==='einstellungen')standard.ort='einstellungen';
    if(roh.typ==='kino')standard.typ='kino';
    if(/^\d{4}$/.test(String(roh.streamAbJahr||'')))
     standard.streamAbJahr=String(roh.streamAbJahr);}
@@ -4480,17 +4518,16 @@ function sucheSchliessen(ohneVerlauf){
   sucheVerlaufIgnorieren=true;history.back()}
  else sucheVerlaufAktiv=false}
 $('sucheZurueck').onclick=()=>sucheSchliessen();
-// Zentrale Kriterien-Komponente (Lex, 22.12.2026): Dieselben Kriterien
-// (Anbieter, Produktionsland, Start) fuer Hauptbild-Leiste und
-// Einstellungen-Zweig aus einer Erzeugung/Verdrahtung; die Auswahl
-// steht zentral in filmsucheEinstellung und wird an beiden Orten
-// gleich angezeigt (Auswahl gemerkt, Erstinstallation alle Anbieter,
-// Land je Liste). Sichtbar ist immer nur ein Ort ("Filmsuche
-// anzeigen": Hauptbild ist Standard, Einstellungen der alte Zweig).
+// Zentrale Kriterien-Komponente (Lex, 22.12.2026): Kriterien
+// (Anbieter, Produktionsland, Start) fuer die Hauptbild-Leiste aus
+// einer Erzeugung/Verdrahtung; die Auswahl steht zentral in
+// filmsucheEinstellung (gemerkt, Erstinstallation alle Anbieter,
+// Land je Liste). In den Einstellungen gibt es die Filmsuche nicht
+// mehr (Lex, 22.12.2026).
 const FILMSUCHE_NOTE={
  stream:'Filme, die in den letzten 7 Tagen bei den gewählten Anbietern neu hinzugefügt wurden (Quelle: JustWatch).',
  kino:'Kinostarts des aktuellen Monats (Quelle: MovieJones).'};
-function filmsucheKriterienHtml(typ,ort){
+function filmsucheKriterienHtml(typ){
  const anbieter=typ!=='stream'?'':
   '<div class="dialogAbschnitt">STREAMING-ANBIETER</div>'+
   FILMSUCHE_ANBIETER.map(a=>'<label class="anbieterZeile">'+
@@ -4498,7 +4535,7 @@ function filmsucheKriterienHtml(typ,ort){
    '<span class="anbieterName">'+a.name+'</span></label>').join('');
  const land='<div class="dialogAbschnitt">PRODUKTIONSLAND</div>'+
   [['alle','Alle'],['premium','Nur Premium (US, GB, AU, CA)']].map(([wert,text])=>
-   '<label class="landZeile"><input type="radio" name="filmsucheLand-'+typ+'-'+ort+
+   '<label class="landZeile"><input type="radio" name="filmsucheLand-'+typ+
    '" data-filmsuche-land="'+typ+'" value="'+wert+'"><span>'+text+'</span></label>').join('');
  // "Ab Jahr" nur bei Neu im Stream (Lex, 22.12.2026): Eingabefeld,
  // leer = alle Jahre, Standard beim Ersteinstieg leer, gemerkt.
@@ -4515,14 +4552,8 @@ function filmsucheKriterienAufbauen(){
   '<div class="filmsucheTypWahl">'+
   '<button data-filmsuche-typ="stream">Neu im Stream</button>'+
   '<button data-filmsuche-typ="kino">Neu im Kino</button></div>'+
-  '<div data-filmsuche-bereich="stream">'+filmsucheKriterienHtml('stream','hauptbild')+'</div>'+
-  '<div data-filmsuche-bereich="kino">'+filmsucheKriterienHtml('kino','hauptbild')+'</div>';
- // Einstellungen: der alte Zweig mit beiden Unterpunkten.
- $('filmsucheEinstellungen').innerHTML=
-  '<details><summary style="font-size:.95em">Neu im Stream</summary>'+
-  filmsucheKriterienHtml('stream','einstellungen')+'</details>'+
-  '<details><summary style="font-size:.95em">Neu im Kino</summary>'+
-  filmsucheKriterienHtml('kino','einstellungen')+'</details>';
+  '<div data-filmsuche-bereich="stream">'+filmsucheKriterienHtml('stream')+'</div>'+
+  '<div data-filmsuche-bereich="kino">'+filmsucheKriterienHtml('kino')+'</div>';
  document.querySelectorAll('[data-filmsuche-anbieter]').forEach(cb=>{
   cb.onchange=()=>{
    const auswahl=new Set(filmsucheEinstellung.anbieter);
@@ -4563,21 +4594,7 @@ function filmsucheKriterienAktualisieren(){
   const aktiv=b.dataset.filmsucheTyp===filmsucheEinstellung.typ;
   b.classList.toggle('aktiv',aktiv);b.setAttribute('aria-pressed',aktiv)});
  document.querySelectorAll('[data-filmsuche-bereich]').forEach(d=>{
-  d.hidden=d.dataset.filmsucheBereich!==filmsucheEinstellung.typ});
- // Ort: Hauptbild-Knopf oder alter Zweig in den Einstellungen.
- const hauptbild=filmsucheEinstellung.ort!=='einstellungen';
- $('filmsucheBtn').hidden=!hauptbild;
- if(!hauptbild&&offeneLeiste==='filmsuche')leisteSchliessen();
- $('filmsucheEinstellungen').hidden=hauptbild;
- document.querySelectorAll('[data-filmsuche-ort]').forEach(r=>{
-  r.checked=r.value===filmsucheEinstellung.ort});
- $('filmsucheOrtHinweis').textContent=hauptbild
-  ?'Die Filmsuche steht im Hauptbild: Such-Symbol oben vor den Einstellungen antippen.'
-  :'Die Filmsuche steht hier in den Einstellungen; das Such-Symbol im Hauptbild ist ausgeblendet.'}
-document.querySelectorAll('[data-filmsuche-ort]').forEach(r=>{
- r.onchange=()=>{if(!r.checked)return;
-  filmsucheEinstellung.ort=r.value;
-  filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren()}});
+  d.hidden=d.dataset.filmsucheBereich!==filmsucheEinstellung.typ})}
 filmsucheKriterienAufbauen();
 
 // Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
