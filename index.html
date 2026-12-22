@@ -678,7 +678,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche „Neue Filme“ (Such-Symbol im Hauptbild oben vor den Einstellungen): Es klappt im Hauptbild eine Auswahl „Stream“ oder „Kino“ aus, zuletzt gewählte Suche vorausgewählt; die Auswahl öffnet direkt die jeweilige Suche („Neu im Stream“ bzw. „Neu im Kino“, Überschrift bei Platzmangel abgekürzt) – „Stream“ zeigt Streamingstarts der letzten Woche (Quelle: JustWatch), „Kino“ die Kinostarts des aktuellen Monats (Quelle: MovieJones), das Ergebnis ist nach Filmtitel A–Z sortiert. Die Knöpfe oben rechts neben dem Titel sind je ein Filterkriterium: Checkbox-Symbol „Bereits gespeicherte Filme ausblenden“ (Standard: an), „Land“ (Produktionsland, Mehrfachauswahl: Alle, USA, Großbritannien, Australien, Kanada, Frankreich, Deutschland) und bei Stream „Dienst“ (Streaming-Anbieter, nur die Logos); die Auswahl klappt wie im Hauptbild über den Kacheln aus und wieder zu; geladen wird immer alles (alle Dienste, alle Länder), jede Filteränderung wirkt sofort nur auf der schon geladenen Liste, ohne neue Suche. Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite ohne Weiterverzweigung; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag: nur der Rahmen in der Kategoriefarbe, Inhalt ausgegraut). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche „Neue Filme“ (Such-Symbol im Hauptbild oben vor den Einstellungen): Es klappt im Hauptbild eine Auswahl „Stream“ oder „Kino“ aus, zuletzt gewählte Suche vorausgewählt; die Auswahl öffnet direkt die jeweilige Suche („Neu im Stream“ bzw. „Neu im Kino“, Überschrift bei Platzmangel abgekürzt) – „Stream“ zeigt Streamingstarts der letzten Woche (Quelle: JustWatch), „Kino“ die Kinostarts des aktuellen Monats (Quelle: MovieJones), das Ergebnis ist nach Filmtitel A–Z sortiert. Die Knöpfe oben rechts neben dem Titel sind je ein Filterkriterium: Checkbox-Symbol „Bereits gespeicherte Filme ausblenden“ (Standard: an), „Land“ (Produktionsland, Mehrfachauswahl: Alle, USA, Großbritannien, Australien, Kanada, Frankreich, Deutschland) und bei Stream „Dienst“ (Streaming-Anbieter, nur die Logos); die Auswahl klappt wie im Hauptbild über den Kacheln aus und wieder zu; geladen wird immer alles (alle Dienste, alle Länder), jede Filteränderung wirkt sofort nur auf der schon geladenen Liste, ohne neue Suche. Einmal geladene Stream- und Kino-Listen bleiben gemerkt: Wechsel zwischen Stream und Kino und erneutes Öffnen lesen nicht neu (Stream bis zum nächsten Tag, Kino bis zum nächsten Monat); erneutes Antippen des aktiven Stream- oder Kino-Knopfs lädt ausdrücklich neu. Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite ohne Weiterverzweigung; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag: nur der Rahmen in der Kategoriefarbe, Inhalt ausgegraut). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -687,7 +687,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 17:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 17:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3996,7 +3996,15 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // per Checkbox ausgeblendet, damit Umschalten keine neue Suche
 // braucht. Per rotem Kreuz links unten entfernte Filme erscheinen
 // nie wieder (lokal + entfernt.json in Dropbox, regelmaessig
-// bereinigt); das Jahr steht rechts unten im Plakat. Detailseite
+// bereinigt); das Jahr steht rechts unten im Plakat. Einmal
+// geladene und gepruefte Stream-/Kino-Listen bleiben im Cache
+// (Lex, 22.12.2026): Wechsel Stream<->Kino und erneutes Oeffnen
+// nach dem Hauptbild lesen nicht neu und pruefen nicht neu, auch
+// nicht nach App-Neustart (Stream bis zum naechsten Tag, Kino bis
+// zum naechsten Monat). Nur erneutes Antippen des aktiven
+// Stream-/Kino-Knopfs laedt ausdruecklich neu; ein fehlgeschlagener
+// oder unvollstaendiger Neulade-Versuch verwirft eine vorhandene
+// vollstaendige Liste nicht. Detailseite
 // ohne Weiterverzweigung; Kategorien ausgegraut, Vorschlag
 // (Stream=Verfuegbar, Kino=Wunschliste) nur umrandet, Klick
 // speichert/verschiebt direkt und kehrt in die Liste zurueck.
@@ -4103,6 +4111,71 @@ const filmBestand=(title,year)=>{
 const filmInDb=(title,year)=>!!filmBestand(title,year);
 let sucheTyp=null,sucheListeDaten=[],sucheLauf=0,filmsucheLaeuft=false;
 let sucheStatusZusatz='';
+// Cache der geprueften Listen je Suche (Lex, 22.12.2026): Vorher
+// las jeder Wechsel Stream<->Kino und jedes erneute Oeffnen die
+// Quelle und die Filmpruefung komplett neu - das wurde immer
+// langsamer und der Abrufweg fiel zeitweise aus (0 Filme, "Nicht
+// geladen: Netflix, Apple TV, Disney Plus"). Jetzt bleibt die
+// einmal geladene Liste je Typ erhalten: Wechsel und erneutes
+// Oeffnen zeigen sie sofort ohne Netz-Anfrage, Filter wirken wie
+// bisher lokal darauf (gespeicherte/entfernte Filme blendet die
+// Anzeige weiterhin aus). Vollstaendige Listen werden zusaetzlich
+// lokal gespeichert und ueberleben den App-Neustart, Stream bis
+// zum naechsten Tag (neue Woche), Kino bis zum naechsten Monat.
+// Unvollstaendige Listen (ein Anbieter nicht geladen) bleiben nur
+// kurz im Speicher, damit ein spaeterer Versuch sie vervollstaendigen
+// kann; sie verdraengen nie eine vorhandene vollstaendige Liste.
+const sucheCache={stream:null,kino:null};
+const sucheLadevorgaenge={stream:null,kino:null};
+const sucheCacheSchluessel=typ=>{const d=new Date();
+ return typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d)};
+const sucheCacheGueltig=(typ,eintrag)=>{
+ if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
+ if(eintrag.mitSchluessel!==!!(tmdbSchluessel||'').trim())return false;
+ if(!eintrag.fehler.length)return true;
+ return Date.now()-eintrag.zeit<
+  (eintrag.liste.length?30:5)*60e3};
+try{const roh=JSON.parse(
+ localStorage.getItem('filme-filmsuche-cache')||'null');
+ if(roh&&typeof roh==='object')for(const typ of['stream','kino']){
+  const e=roh[typ];
+  if(e&&Array.isArray(e.liste)&&Array.isArray(e.fehler)&&
+     e.liste.every(f=>f&&typeof f.title==='string'))
+   sucheCache[typ]={schluessel:e.schluessel||'',liste:e.liste,
+    fehler:e.fehler,zeit:+e.zeit||0,mitSchluessel:!!e.mitSchluessel};
+  if(sucheCache[typ]&&!sucheCacheGueltig(typ,sucheCache[typ]))
+   sucheCache[typ]=null}
+}catch(e){}
+function sucheCacheLokalSpeichern(){
+ try{const raus={};
+  for(const typ of['stream','kino']){
+   const e=sucheCache[typ];
+   if(e&&!e.fehler.length)raus[typ]=e}
+  if(Object.keys(raus).length)
+   localStorage.setItem('filme-filmsuche-cache',JSON.stringify(raus));
+  else localStorage.removeItem('filme-filmsuche-cache');
+ }catch(e){/* Speicher voll/blockiert: Cache bleibt im Arbeitsspeicher */}}
+// Neue Liste in den Cache; eine vorhandene vollstaendige Liste
+// wird von einem unvollstaendigen Versuch nicht verdraengt.
+function sucheCacheSetzen(typ,liste,fehler){
+ const alt=sucheCache[typ];
+ if(alt&&alt.schluessel===sucheCacheSchluessel(typ)&&
+    !alt.fehler.length&&fehler.length)
+  return{eintrag:alt,behalten:true};
+ const eintrag={schluessel:sucheCacheSchluessel(typ),
+  liste:filmsucheSortieren(liste),fehler:[...fehler],zeit:Date.now(),
+  mitSchluessel:!!(tmdbSchluessel||'').trim()};
+ sucheCache[typ]=eintrag;sucheCacheLokalSpeichern();
+ return{eintrag,behalten:false}}
+// Gecachte Liste sofort anzeigen - keine Netz-Anfrage, keine
+// erneute Filmpruefung; Filter/Checkbox/Entfernt wirken lokal.
+function sucheCacheAnzeigen(typ,eintrag,zusatz){
+ sucheListeDaten=eintrag.liste;sucheListeRendern();
+ filmsucheListeSperren(false);
+ sucheAnzahlStatusSetzen(zusatz!==undefined?zusatz:
+  eintrag.fehler.length?' · Nicht geladen: '+eintrag.fehler.join(', '):'');
+ if(typ==='stream'&&!filmsucheEinstellung.anbieter.length)
+  filmsucheLeisteZeigen('dienst',true)}
 let sucheRueckkehr=null,sucheVerlaufAktiv=false,sucheVerlaufIgnorieren=false;
 const sucheVorschlag=typ=>typ==='kino'?'wunsch':'verfuegbar';
 function sucheStatusSetzen(text){
@@ -4581,7 +4654,8 @@ async function streamFilmeSuchen(){
     catch(e){/* Seiten-Filme bleiben */}}}));
   return erfolgreich};
  for(const anbieter of gewaehlt){
-  sucheStatusSetzen('Stream wird geladen … '+anbieter.name);
+  if(sucheTyp==='stream')
+   sucheStatusSetzen('Stream wird geladen … '+anbieter.name);
   try{
    const html=await seiteHolen(justwatchNeuUrl(anbieter,laender),
     /newTitles|__APOLLO_STATE__|\/at\/Film\//);
@@ -4622,7 +4696,7 @@ async function streamFilmeSuchen(){
  return{liste,fehler}}
 async function kinoFilmeSuchen(){
  const heute=new Date();
- sucheStatusSetzen('Kino wird geladen …');
+ if(sucheTyp==='kino')sucheStatusSetzen('Kino wird geladen …');
  const html=await seiteHolen(moviejonesUrl(heute),/Kinostart am/);
  const rohKino=moviejonesParsen(html,heute);
  if(!rohKino.length)throw new Error('erkannt');
@@ -4634,44 +4708,68 @@ function filmsucheListeSperren(gesperrt){
  const body=$('filmsucheBody');
  body.classList.toggle('gesperrt',gesperrt);
  body.setAttribute('aria-busy',gesperrt?'true':'false')}
-async function sucheStarten(typ){
- typ=typ==='kino'?'kino':'stream';
- sucheTyp=typ;filmsucheTypMerken(typ);filmsucheKriterienAktualisieren();
- const lauf=++sucheLauf;
- filmsucheListeSperren(true);sucheStatusZusatz='';
- sucheStatusSetzen('Filme werden geladen …');
- // Ausdrueckliche Suche: gemerkte Proxy-Sperren/Fehler aus einem
- // vorigen Lauf duerfen den erneuten Versuch nicht blockieren.
- cacheFehlerLoeschen();
- await entferntAbgleich();
- if(lauf!==sucheLauf)return;
- try{
+// Daten eines Typs genau einmal laden (Quelle + Filmpruefung) und
+// in den Cache legen. Laeuft derselbe Typ schon (Wechsel waehrend
+// des Ladens, Zurueck ins Hauptbild und wieder oeffnen), wird der
+// laufende Vorgang fortgesetzt statt ein zweiter gestartet; er
+// laeuft auch im Hintergrund zu Ende und fuellt den Cache.
+async function sucheDatenLaden(typ,fortschritt,bestandenAnzeigen){
+ if(sucheLadevorgaenge[typ])return sucheLadevorgaenge[typ];
+ const vorgang=(async()=>{
+  // Ausdrueckliches Laden: gemerkte Proxy-Sperren/Fehler aus einem
+  // vorigen Lauf duerfen den erneuten Versuch nicht blockieren.
+  cacheFehlerLoeschen();
+  await entferntAbgleich();
   const erg=typ==='kino'?await kinoFilmeSuchen():await streamFilmeSuchen();
-  if(lauf!==sucheLauf)return;
   // Gemeinsamer Weg: alle gefundenen Filme zentral pruefen, nur
   // bestandene anzeigen (fortschreitend). Gespeicherte werden
   // mitgeprueft; die Checkbox blendet sie nur aus.
-  const name=typ==='kino'?'Kino':'Stream';
-  sucheListeDaten=[];
   const zuPruefen=erg.liste.filter(f=>
    !entfernt[typ].some(x=>x.key===entferntKey(f)));
-  const liste=await filmsuchePruefen(zuPruefen,[],
-   (fertig,gesamt)=>{
-   if(lauf===sucheLauf)sucheStatusSetzen(name+
-    ' wird geladen … Filmprüfung '+fertig+' von '+gesamt)},
-   ()=>lauf===sucheLauf,bestanden=>{
-   if(lauf!==sucheLauf)return;
-   sucheListeDaten=filmsucheSortieren(bestanden);
-   sucheListeRendern()});
-  if(lauf!==sucheLauf)return;
-  sucheListeDaten=filmsucheSortieren(liste);sucheListeRendern();
-  filmsucheListeSperren(false);
-  sucheAnzahlStatusSetzen(erg.fehler.length?
-   ' · Nicht geladen: '+erg.fehler.join(', '):'');
-  if(typ==='stream'&&!filmsucheEinstellung.anbieter.length)
-   filmsucheLeisteZeigen('dienst',true);
+  const liste=await filmsuchePruefen(zuPruefen,[],fortschritt,
+   ()=>true,bestandenAnzeigen);
+  return sucheCacheSetzen(typ,liste,erg.fehler)})();
+ sucheLadevorgaenge[typ]=vorgang;
+ try{return await vorgang}
+ finally{if(sucheLadevorgaenge[typ]===vorgang)
+  sucheLadevorgaenge[typ]=null;
+  if($('sucheSeite').hidden)filmsucheListeSperren(false)}}
+async function sucheStarten(typ,neuLaden){
+ typ=typ==='kino'?'kino':'stream';
+ const vorherTyp=sucheTyp;
+ sucheTyp=typ;filmsucheTypMerken(typ);filmsucheKriterienAktualisieren();
+ const lauf=++sucheLauf;
+ // Cache-Treffer: sofort anzeigen, nichts neu lesen/pruefen
+ // (Wechsel Stream<->Kino, erneutes Oeffnen nach Hauptbild).
+ const gecacht=sucheCache[typ];
+ if(!neuLaden&&sucheCacheGueltig(typ,gecacht)){
+  sucheCacheAnzeigen(typ,gecacht);return}
+ filmsucheListeSperren(true);sucheStatusZusatz='';
+ // Beim Wechsel auf einen noch nicht geladenen Typ keine Kacheln
+ // des anderen Typs stehen lassen; beim ausdruecklichen Neuladen
+ // bleibt die bisherige Liste bis zum neuen Ergebnis sichtbar.
+ if(vorherTyp!==typ||!gecacht){
+  sucheListeDaten=[];$('filmsucheBody').innerHTML=''}
+ sucheStatusSetzen('Filme werden geladen …');
+ const name=typ==='kino'?'Kino':'Stream';
+ try{
+  const{ eintrag,behalten}=await sucheDatenLaden(typ,
+   (fertig,gesamt)=>{if(sucheTyp===typ)
+    sucheStatusSetzen(name+
+     ' wird geladen … Filmprüfung '+fertig+' von '+gesamt)},
+   bestanden=>{if(sucheTyp!==typ||$('sucheSeite').hidden)return;
+    sucheListeDaten=filmsucheSortieren(bestanden);
+    sucheListeRendern()});
+  if(lauf!==sucheLauf||sucheTyp!==typ)return;
+  sucheCacheAnzeigen(typ,eintrag,behalten?
+   ' · Nicht neu geladen':undefined);
  }catch(e){
-  if(lauf!==sucheLauf)return;
+  if(lauf!==sucheLauf||sucheTyp!==typ)return;
+  // Neuladen gescheitert: vorhandene Liste behalten statt leerer
+  // Fehlerseite (Lex, 22.12.2026: Ergebnisse verschwanden).
+  const alt=sucheCache[typ];
+  if(alt&&alt.schluessel===sucheCacheSchluessel(typ)){
+   sucheCacheAnzeigen(typ,alt,' · Nicht neu geladen');return}
   sucheListeDaten=[];filmsucheListeSperren(false);
   $('filmsucheBody').innerHTML='<div class="empty">'+(e&&e.message==='erkannt'
    ?'Die Seite wurde geladen, aber es wurden keine Filme erkannt. Bitte später noch einmal versuchen.'
@@ -4682,7 +4780,7 @@ function sucheOeffnen(typ){
  // Ohne Typ nur Stream/Kino zur Auswahl praesentieren, keine
  // Suche von selbst starten (Lex, 22.12.2026).
  sucheTyp=typ==='kino'||typ==='stream'?typ:null;
- sucheListeDaten=[];$('filmsucheBody').innerHTML='';
+ if(!sucheTyp){sucheListeDaten=[];$('filmsucheBody').innerHTML=''}
  $('sucheSeite').hidden=false;$('sucheSeite').scrollTop=0;
  document.body.style.overflow='hidden';
  if(!sucheVerlaufAktiv){try{history.pushState({sucheSeite:sucheTyp},'');
@@ -4693,7 +4791,9 @@ function sucheOeffnen(typ){
 function sucheSchliessen(ohneVerlauf){
  if($('sucheSeite').hidden)return;
  filmsucheLeisteSchliessen();
- sucheLauf++;filmsucheListeSperren(false);
+ // Cache und ein laufender Ladevorgang bleiben erhalten: Er laeuft
+ // im Hintergrund zu Ende, erneutes Oeffnen liest nicht neu.
+ sucheLauf++;
  $('sucheSeite').hidden=true;sucheRueckkehr=null;
  if($('infoSeite').hidden&&$('personSeite').hidden&&
     $('settings').hidden&&$('importSeite').hidden)
@@ -4710,7 +4810,10 @@ $('sucheZurueck').onclick=()=>sucheSchliessen();
 // Bedarf mehrzeilig. Mehrfachauswahl bleibt wie der Jahresfilter
 // im Hauptbild offen, bis Knopf, Daneben-Tippen oder Esc schliesst.
 // Auswahl zentral in filmsucheEinstellung gemerkt. Kein Start-
-// Knopf: Typwechsel sucht sofort neu, alle Filter wirken lokal.
+// Knopf: Typwechsel zeigt die gecachte Liste sofort (nur der
+// erste Aufruf je Typ liest), erneutes Antippen des aktiven
+// Stream-/Kino-Knopfs laedt ausdruecklich neu, alle Filter
+// wirken lokal.
 const FILMSUCHE_NOTE={
  stream:'Streamingstarts der letzten Woche (Quelle: JustWatch)',
  kino:'Kinostarts des aktuellen Monats (Quelle: MovieJones).'};
@@ -4774,7 +4877,9 @@ function filmsucheOptionenAufbauen(){
 function filmsucheKriterienAufbauen(){
  document.querySelectorAll('[data-filmsuche-typ]').forEach(b=>{
   b.onclick=()=>{if($('sucheSeite').hidden)return;
-   filmsucheLeisteSchliessen();sucheStarten(b.dataset.filmsucheTyp)}});
+   filmsucheLeisteSchliessen();
+   sucheStarten(b.dataset.filmsucheTyp,
+    b.dataset.filmsucheTyp===sucheTyp&&!!sucheCache[sucheTyp])}});
  $('filmsucheGespeicherteBtn').onclick=()=>{
   if(!sucheTyp)return;
   const name=sucheTyp==='kino'
