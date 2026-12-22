@@ -477,16 +477,13 @@ summary{cursor:pointer;font-weight:600}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kachelTitel.fehlend{color:#ff6b6b}
-/* +Film nur im Hauptbild, links als erste Kachel vor den Filmen
-   (Lex, 22.12.2026), statt schwebend unten rechts; in der
-   Listenansicht als Knopf links oben. Gleiche Kachelform wie die
-   Filmkacheln, blauer Verlauf wie alle primaeren Buttons. */
-.addKachel{background:var(--verlauf-blau);cursor:pointer;touch-action:manipulation}
-.addKachel .kachelLeer{background:transparent;color:#082f49}
-.addKachel .addPlus{font-size:58px;font-weight:800;line-height:1;text-shadow:0 1px 1px rgba(255,255,255,.45)}
-.addKachel .kachelTitel{background:rgba(8,47,73,.28);color:#082f49;font-style:normal;font-weight:800}
-.addZeile{display:flex;justify-content:flex-start;margin:0 0 10px}
-.addZeile button{padding:12px 18px;font-size:16px}
+/* +Film schwebend unten rechts im Hauptbild (Lex, 22.12.2026),
+   wie frueher als runder blauer Knopf, aber bei sehr breitem Bild
+   nicht am Fensterrand im Abseits: Die rechte Kante schliesst mit
+   der zentrierten Inhaltsflaeche (main, max. 980px, 12px Rand)
+   bzw. der letzten Kachel ab. Auf schmalen Geraeten bleibt der
+   bisherige Abstand von 18px zum Rand. */
+.fab{position:fixed;z-index:14;right:max(calc(18px + var(--safe-rechts,0px)),calc((100vw - 980px)/2 + max(12px,var(--safe-rechts,0px))));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 18px + var(--safe-unten,0px));border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:manipulation}
 /* Kategorie-Fokus-Deep-Link (Lex, 20.12.2026): Ziel-Film in der
    Hauptliste sichtbar hervorheben, zentral fuer Kacheln und Liste.
    Rahmen bleibt stehen, Puls laeuft nur am Anfang. */
@@ -657,6 +654,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <main>
 <div id="list"></div>
 </main>
+<button class="fab primary" id="addBtn" title="Film hinzufügen" aria-label="Film hinzufügen">＋ Film</button>
 <section id="infoSeite" hidden aria-label="Detailinformationen"><div class="infoInnen" id="infoInnen"></div></section>
 <section id="personSeite" hidden aria-label="Person"><div class="personInnen" id="personInnen"></div></section>
 <section id="importSeite" hidden aria-label="Import-Ergebnis"><div class="importInnen"><div class="dialogKopf"><button type="button" id="importZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="importDlgTitle">Import-Ergebnis</h2></div><div id="importBody" class="dialogMitte"></div><div class="dialogFuss"><div class="bar aktionsLeiste"><button id="importClose" class="primary aktionsRechts">Schließen</button></div></div></div></section>
@@ -686,7 +684,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 16:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 16:12</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2898,15 +2896,8 @@ function render(){
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} ${gesamt===1?'Film':'Filmen'}`:`${gesamt} ${gesamt===1?'Film':'Filme'}`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>kategorieWechseln(b.dataset.tab));
- // +Film nur im Hauptbild links als erste Kachel bzw. in der
- // Listenansicht als Knopf links oben (Lex, 22.12.2026).
- const addKachel=`<button class="kachel addKachel" id="addBtn" title="Film hinzufügen" aria-label="Film hinzufügen" ${typeof sucheLaeuft!=='undefined'&&sucheLaeuft?'disabled':''}>
-     <span class="kachelBild"><span class="kachelLeer"><span class="addPlus">＋</span></span></span>
-     <span class="kachelTitel">Film</span>
-    </button>`;
- const addZeile=`<div class="addZeile"><button class="primary" id="addBtn" title="Film hinzufügen" aria-label="Film hinzufügen" ${typeof sucheLaeuft!=='undefined'&&sucheLaeuft?'disabled':''}>＋ Film</button></div>`;
  if(darstellung==='kachel'){
-  $('list').innerHTML='<div class="kacheln">'+addKachel+list.map(f=>
+  $('list').innerHTML='<div class="kacheln">'+list.map(f=>
    `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
      <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
@@ -2917,7 +2908,7 @@ function render(){
   kachelnBeobachten();
   return;
  }
- $('list').innerHTML=addZeile+(list.length?`<table>`+
+ $('list').innerHTML=(list.length?`<table>`+
   list.map(f=>`<tr>
    <td class="titel${!f.year?' fehlend':''}" data-info="${esc(f.id)}" title="Detailinformationen">${esc(f.title)}</td><td class="jahr" data-info="${esc(f.id)}" title="Detailinformationen">${esc(f.year||'–')}</td>
    <td class="aktion">
@@ -3221,8 +3212,8 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
 const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;dialogIdentifiziertSetzen(null);dialogPlakatLauf++;dialogPlakatZeigen(null);$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
 ['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',()=>{dialogMeldungLoeschen();dialogPlakatPlanen()}));
 $('jahrUebernehmen').onclick=()=>{const b=$('jahrUebernehmen'),j=b.dataset.jahr;if(!j)return;const t=b.dataset.titel||$('fTitle').value.trim();$('fTitle').value=t;$('fYearIn').value=j;b.hidden=true;auswahlBestaetigt=t+'|'+j;$('lookup').click()};
-// +Film wird im Hauptbild gerendert (erste Kachel links bzw.
-// Listen-Knopf links oben), daher zentral per Delegation.
+// +Film ist der feste schwebende Knopf im Hauptbild; Klick zentral
+// per Delegation, damit der Durchgriff-Schutz oben denselben Weg nutzt.
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('#addBtn');
  if(b&&!b.disabled)openDlg(null)});
