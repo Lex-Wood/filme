@@ -310,10 +310,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .sucheLeiste{left:0;right:0;top:calc(100% + 2px)}
 .sucheLeiste .leisteOptionen{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:50vh;max-height:50dvh;overflow:auto}
 #filmsucheOptionen.landOptionen{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
-#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(4,1fr)}
-#filmsucheOptionen.dienstOptionen button{display:flex;align-items:center;justify-content:center;padding:6px}
-#filmsucheOptionen.dienstOptionen button:not(.aktiv){opacity:.55}
-@media(max-width:640px){.sucheKopf{gap:6px}.sucheKopfKnoepfe{gap:4px}.sucheKopfKnoepfe button{padding:6px 6px;font-size:13px}#filmsucheGespeicherteBtn{width:34px;height:36px}#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(2,1fr)}}
+/* Dienst wie Land (Lex, 22.12.2026): "Alle" steht als erster
+   Text-Knopf vor den vier Logos, aktiv = alle Dienste gewaehlt.
+   Am Handy "Alle" ueber die ganze Breite, darunter die Logos
+   2x2; am PC alle fuenf in einer Reihe. Nur abgewählte Logos
+   werden abgedunkelt, "Alle" bleibt wie bei Land lesbar. */
+#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(5,1fr)}
+#filmsucheOptionen.dienstOptionen button{display:flex;align-items:center;justify-content:center;padding:6px;min-height:50px}
+#filmsucheOptionen.dienstOptionen button.dienstAlle{font-weight:700;font-size:16px}
+#filmsucheOptionen.dienstOptionen button:not(.aktiv):not(.dienstAlle){opacity:.55}
+@media(max-width:640px){.sucheKopf{gap:6px}.sucheKopfKnoepfe{gap:4px}.sucheKopfKnoepfe button{padding:6px 6px;font-size:13px}#filmsucheGespeicherteBtn{width:34px;height:36px}#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(2,1fr)}#filmsucheOptionen.dienstOptionen button.dienstAlle{grid-column:1/-1}}
 #filmsucheBeschreibung{margin:8px 2px 2px}
 #filmsucheBody.gesperrt{pointer-events:none;opacity:.55}
 #sucheSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
@@ -692,7 +698,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche „Neue Filme“ (Such-Symbol im Hauptbild oben vor den Einstellungen): Es klappt im Hauptbild eine Auswahl „Stream“ oder „Kino“ aus, zuletzt gewählte Suche vorausgewählt; die Auswahl öffnet direkt die jeweilige Suche („Neu im Stream“ bzw. „Neu im Kino“, Überschrift bei Platzmangel abgekürzt) – „Stream“ zeigt Streamingstarts der letzten 7 Tage (Quelle JustWatch), „Kino“ die Kinostarts des aktuellen Monats (Quelle: MovieJones), das Stream-Ergebnis ist nach Jahr absteigend und dann Filmtitel A–Z sortiert, das Kino-Ergebnis nach Filmtitel A–Z. Die Knöpfe oben rechts neben dem Titel sind je ein Filterkriterium: „Land“ (Produktionsland, Mehrfachauswahl: Alle, USA, Großbritannien, Australien, Kanada, Frankreich, Deutschland), Checkbox-Symbol „Bereits gespeicherte Filme ausblenden“ (Standard: an) und bei Stream „Dienst“ (Streaming-Anbieter, nur die Logos); die Auswahl klappt wie im Hauptbild über den Kacheln aus und wieder zu; geladen wird immer alles (alle Dienste, alle Länder), jede Filteränderung wirkt sofort nur auf der schon geladenen Liste, ohne neue Suche. Einmal geladene Stream- und Kino-Listen bleiben gemerkt: Wechsel zwischen Stream und Kino und erneutes Öffnen lesen nicht neu (Stream bis zum nächsten Tag, Kino bis zum nächsten Monat); erneutes Antippen des aktiven Stream- oder Kino-Knopfs lädt ausdrücklich neu. Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Ist ein Film schon eingetragen, zeigt ein Haken über dem roten Kreuz links unten im Plakat seine Kategorie (Wunschliste rot, Verfügbar gelb, Gesehen grün). Mit dem roten Kreuz (nach Bestätigung) entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite ohne Weiterverzweigung; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag: nur der Rahmen in der Kategoriefarbe, Inhalt ausgegraut). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p><p class="note">Die Bedienungsanleitung ist im Programm selbst gespeichert: Unter „Datei importieren“ kann sie mit „Bedienungsanleitung herunterladen (.pdf)“ jederzeit – auch ohne Internet – als PDF heruntergeladen werden.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche „Neue Filme“ (Such-Symbol im Hauptbild oben vor den Einstellungen): Es klappt im Hauptbild eine Auswahl „Stream“ oder „Kino“ aus, zuletzt gewählte Suche vorausgewählt; die Auswahl öffnet direkt die jeweilige Suche („Neu im Stream“ bzw. „Neu im Kino“, Überschrift bei Platzmangel abgekürzt) – „Stream“ zeigt Streamingstarts der letzten 7 Tage (Quelle JustWatch), „Kino“ die Kinostarts des aktuellen Monats (Quelle: MovieJones), das Stream-Ergebnis ist nach Jahr absteigend und dann Filmtitel A–Z sortiert, das Kino-Ergebnis nach Filmtitel A–Z. Die Knöpfe oben rechts neben dem Titel sind je ein Filterkriterium: „Land“ (Produktionsland, Mehrfachauswahl: Alle, USA, Großbritannien, Australien, Kanada, Frankreich, Deutschland), Checkbox-Symbol „Bereits gespeicherte Filme ausblenden“ (Standard: an) und bei Stream „Dienst“ (Streaming-Anbieter: „Alle“ plus die Logos der vier Dienste); die Auswahl klappt wie im Hauptbild über den Kacheln aus und wieder zu; „Alle“ bei Land und Dienst sowie „Alle Jahre“ im Hauptbild setzen den Filter zurück und schließen die Leiste automatisch; geladen wird immer alles (alle Dienste, alle Länder), jede Filteränderung wirkt sofort nur auf der schon geladenen Liste, ohne neue Suche. Einmal geladene Stream- und Kino-Listen bleiben gemerkt: Wechsel zwischen Stream und Kino und erneutes Öffnen lesen nicht neu (Stream bis zum nächsten Tag, Kino bis zum nächsten Monat); erneutes Antippen des aktiven Stream- oder Kino-Knopfs lädt ausdrücklich neu. Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Ist ein Film schon eingetragen, zeigt ein Haken über dem roten Kreuz links unten im Plakat seine Kategorie (Wunschliste rot, Verfügbar gelb, Gesehen grün). Mit dem roten Kreuz (nach Bestätigung) entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite ohne Weiterverzweigung; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag: nur der Rahmen in der Kategoriefarbe, Inhalt ausgegraut). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p><p class="note">Die Bedienungsanleitung ist im Programm selbst gespeichert: Unter „Datei importieren“ kann sie mit „Bedienungsanleitung herunterladen (.pdf)“ jederzeit – auch ohne Internet – als PDF heruntergeladen werden.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -702,7 +708,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 20:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 20:31</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2893,14 +2899,16 @@ function render(){
   `<button data-jahr="" class="${filterJahre.length?'':'aktiv'}">Alle Jahre</button>`+
   years.map(y=>`<button data-jahr="${y}" class="${filterJahre.includes(String(y))?'aktiv':''}" aria-pressed="${filterJahre.includes(String(y))}">${y}</button>`).join('');
  // Mehrfachauswahl: Jahr antippen schaltet es um, die Leiste bleibt
- // offen; "Alle Jahre" setzt zurueck. Geschlossen wird wie bei den
- // anderen Leisten (Knopf, daneben tippen, Esc).
+ // offen; "Alle Jahre" setzt zurueck und schliesst die Leiste
+ // automatisch (Lex, 22.12.2026, wie "Alle" bei Land/Dienst).
+ // Sonst geschlossen wie bei den anderen Leisten (Knopf,
+ // daneben tippen, Esc).
  document.querySelectorAll('[data-jahr]').forEach(b=>b.onclick=()=>{
   const j=b.dataset.jahr;
   filterJahre=!j?[]:filterJahre.includes(j)
    ?filterJahre.filter(x=>x!==j)
    :[...filterJahre,j].sort((a,b2)=>b2-a);
-  render()});
+  render();if(!j)leisteSchliessen()});
  kopfAktualisieren();
  ansichtSpeichern();
  const q=$('q').value.toLowerCase(),fy=filterJahre;
@@ -4862,7 +4870,10 @@ $('sucheZurueck').onclick=()=>sucheSchliessen();
 // Land/Dienst klappen als Leiste wie im Hauptbild ueber die
 // Kacheln aus/zu; Optionen ueber die ganze Breite verteilt, bei
 // Bedarf mehrzeilig. Mehrfachauswahl bleibt wie der Jahresfilter
-// im Hauptbild offen, bis Knopf, Daneben-Tippen oder Esc schliesst.
+// im Hauptbild offen, bis Knopf, Daneben-Tippen oder Esc schliesst;
+// "Alle" (Land und Dienst, Lex, 22.12.2026) setzt den Filter
+// zurueck und schliesst die Leiste automatisch, wie "Alle Jahre"
+// im Hauptbild.
 // Auswahl zentral in filmsucheEinstellung gemerkt. Kein Start-
 // Knopf: Typwechsel zeigt die gecachte Liste sofort (nur der
 // erste Aufruf je Typ liest), erneutes Antippen des aktiven
@@ -4892,8 +4903,11 @@ function filmsucheLeisteZeigen(name,erzwingen){
  for(const[n,id]of Object.entries(FILMSUCHE_LEISTE_KNOPF))
   $(id).setAttribute('aria-expanded',n===name?'true':'false')}
 // Optionen der offenen Leiste zentral aufbauen: Land als
-// Text-Knoepfe wie im Hauptbild (Alle setzt zurueck), Dienst nur
-// mit den Logos und Name als Tooltip.
+// Text-Knoepfe wie im Hauptbild (Alle setzt zurueck und
+// schliesst), Dienst mit "Alle" als erstem Text-Knopf wie bei
+// Land, danach nur die Logos mit Name als Tooltip; "Alle" ist
+// aktiv, wenn alle vier Dienste gewaehlt sind, und waehlt beim
+// Antippen alle vier (auch aus "kein Dienst" heraus).
 function filmsucheOptionenAufbauen(){
  const ziel=$('filmsucheOptionen');if(!ziel||!filmsucheOffeneLeiste)return;
  ziel.className='leisteOptionen '+
@@ -4914,20 +4928,31 @@ function filmsucheOptionenAufbauen(){
      :FILMSUCHE_LAENDER.map(l=>l.code)
        .filter(c=>c===code||filmsucheEinstellung[name].includes(c));
    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
-   filmsucheOptionenAufbauen();filmsucheLokalFiltern()});
+   if(!code)filmsucheLeisteSchliessen();
+   else filmsucheOptionenAufbauen();
+   filmsucheLokalFiltern()});
  }else{
-  ziel.innerHTML=FILMSUCHE_ANBIETER.map(a=>
+  const alleDienste=filmsucheEinstellung.anbieter.length===
+   FILMSUCHE_ANBIETER.length;
+  ziel.innerHTML='<button type="button" data-filmsuche-anbieter="" '+
+   'class="dienstAlle'+(alleDienste?' aktiv':'')+'" aria-pressed="'+
+   alleDienste+'">Alle</button>'+
+   FILMSUCHE_ANBIETER.map(a=>
    '<button type="button" data-filmsuche-anbieter="'+a.id+'" class="'+
    (filmsucheEinstellung.anbieter.includes(a.id)?'aktiv':'')+
    '" aria-pressed="'+filmsucheEinstellung.anbieter.includes(a.id)+
    '" title="'+a.name+'" aria-label="'+a.name+'">'+a.logo+'</button>').join('');
   ziel.querySelectorAll('[data-filmsuche-anbieter]').forEach(b=>b.onclick=()=>{
+   const id=b.dataset.filmsucheAnbieter;
+   if(!id){
+    // "Alle" wie bei Land: alle Dienste waehlen, Leiste zu.
+    filmsucheEinstellung.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id);
+    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
+    filmsucheLeisteSchliessen();filmsucheLokalFiltern();return}
    const auswahl=new Set(filmsucheEinstellung.anbieter);
-   if(auswahl.has(b.dataset.filmsucheAnbieter))
-    auswahl.delete(b.dataset.filmsucheAnbieter);
-   else auswahl.add(b.dataset.filmsucheAnbieter);
+   if(auswahl.has(id))auswahl.delete(id);else auswahl.add(id);
    filmsucheEinstellung.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id)
-    .filter(id=>auswahl.has(id));
+    .filter(x=>auswahl.has(x));
    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
    filmsucheOptionenAufbauen();filmsucheLokalFiltern()});
  }}
