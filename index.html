@@ -296,7 +296,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheStatus{margin:12px 2px;font-size:15px}
 .sucheKachel{position:relative;cursor:pointer;text-align:left}
 .entfernenBtn{position:absolute;left:6px;bottom:6px;z-index:2;width:36px;height:36px;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:var(--verlauf-rot);box-shadow:var(--knopf-glanz),0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:19px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
-.infoKat button.vorschlag{outline:3px solid #fff;outline-offset:-3px;opacity:.9}
+/* Vorschlag aus der Filmsuche (Lex, 22.12.2026): aussen in der
+   Farbe der Kategorie umrandet und farblich hervorgehoben, die
+   anderen Kategorien bleiben ausgegraut. Nicht vorausgewaehlt. */
+.infoKat button.nichtInDb.vorschlag{filter:none;opacity:.92;outline:3px solid #fff;outline-offset:2px;position:relative;z-index:1}
+.infoKat button.vorschlag.wunsch{outline-color:#f87171}
+.infoKat button.vorschlag.verfuegbar{outline-color:#facc15}
+.infoKat button.vorschlag.gesehen{outline-color:#4ade80}
+.abJahrZeile{display:flex;align-items:center;gap:12px;padding:4px 2px;font-size:16px}
+.abJahrZeile input{width:110px;padding:9px 10px;font-size:16px}
 @media(min-width:641px){#auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,600px)}#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre}}
 /* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
@@ -634,7 +642,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche: „Neu im Stream“ zeigt Filme, die in den letzten 7 Tagen bei den gewählten Streaming-Anbietern neu hinzugefügt wurden (JustWatch), „Neu im Kino“ die Kinostarts des aktuellen Monats (MovieJones) – nur Spielfilme, auf Wunsch nur Produktionsländer US, GB, AU und CA. Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Filme, die schon in der Datenbank stehen, werden nicht gezeigt. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag umrandet). Die Filmsuche steht standardmäßig im Hauptbild (Such-Symbol oben vor den Einstellungen, Kriterien in der Leiste darunter); unter „Filmsuche anzeigen“ in den Einstellungen kann sie in die Einstellungen verlegt werden und umgekehrt. Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche: „Neu im Stream“ zeigt Filme, die in den letzten 7 Tagen bei den gewählten Streaming-Anbietern neu hinzugefügt wurden (JustWatch), „Neu im Kino“ die Kinostarts des aktuellen Monats (MovieJones) – nur Spielfilme, auf Wunsch nur Produktionsländer US, GB, AU und CA, bei „Neu im Stream“ auf Wunsch nur Filme ab einem eingegebenen Jahr („Ab Jahr“, leer = alle Jahre). Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Filme, die schon in der Datenbank stehen, werden nicht gezeigt. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag außen in der Kategoriefarbe umrandet). Die Filmsuche steht standardmäßig im Hauptbild (Such-Symbol oben vor den Einstellungen, Kriterien in der Leiste darunter); unter „Filmsuche anzeigen“ in den Einstellungen kann sie in die Einstellungen verlegt werden und umgekehrt. Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -644,7 +652,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 </div></details>
 <details open class="filmsucheDetails"><summary>Filmsuche</summary><div class="dialogAbschnitt">FILMSUCHE ANZEIGEN</div><label class="landZeile"><input type="radio" name="filmsucheOrt" data-filmsuche-ort value="hauptbild"><span>Hauptbild</span></label><label class="landZeile"><input type="radio" name="filmsucheOrt" data-filmsuche-ort value="einstellungen"><span>Einstellungen</span></label><p class="note" id="filmsucheOrtHinweis"></p><div id="filmsucheEinstellungen"></div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 07:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 09:23</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1070,6 +1078,9 @@ async function proxyFetch(url,opts){
  // zweiten Versuch ueber den gedrosselten Proxy. Der Ersatzweg
  // hat seine eigene Zeitgrenze, sonst haengt er unbegrenzt.
  const ersatz=async()=>{
+  // Der Ersatz-Proxy kann nur GET: Eine POST-Abfrage (JustWatch-
+  // Nachladen) darf nicht als GET ohne Inhalt dort landen.
+  if(opts&&opts.method&&opts.method!=='GET')return null;
   if(!url.startsWith('https://proxy.cors.dev/'))return null;
   if(opts&&opts.signal&&opts.signal.aborted)return null;
   // Ersatz-Proxy als tot bekannt (z. B. allorigins 522): nicht bei
@@ -3873,7 +3884,8 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // eine zentrale Komponente fuer beide Orte, keine doppelte Logik. Beide
 // Listen zeigen nur Spielfilme (keine Dokumentationen/Reality),
 // optional nur Produktionslaender US/GB/AU/CA ("Nur Premium"), keine
-// Jahr-/IMDb-Einschraenkung. Alle gefundenen Filme laufen vor der
+// IMDb-Einschraenkung; bei Stream optional "Ab Jahr" (Eingabefeld,
+// leer = alle Jahre, Standard leer, gemerkt; Lex, 22.12.2026). Alle gefundenen Filme laufen vor der
 // Anzeige durch die zentrale Filmpruefung; nur bestandene Filme
 // werden gezeigt (Lex, 22.12.2026), damit keine leeren Plakate oder
 // nicht auffindbaren Details in der Liste stehen. Filme, die schon
@@ -3898,7 +3910,10 @@ const FILMSUCHE_ANBIETER=[
   logo:'<span class="anbieterLogo logoDisney">Disney+</span>'}];
 const filmsucheEinstellung=(()=>{
  const standard={anbieter:FILMSUCHE_ANBIETER.map(a=>a.id),
-  streamLand:'alle',kinoLand:'alle',ort:'hauptbild',typ:'stream'};
+  streamLand:'alle',kinoLand:'alle',ort:'hauptbild',typ:'stream',
+  // "Ab Jahr" nur fuer Neu im Stream (Lex, 22.12.2026): leer =
+  // alle Jahre (Standard beim Ersteinstieg), danach gemerkt.
+  streamAbJahr:''};
  try{const roh=JSON.parse(localStorage.getItem('filme-filmsuche')||'null');
   if(roh&&typeof roh==='object'){
    if(Array.isArray(roh.anbieter))standard.anbieter=
@@ -3906,11 +3921,16 @@ const filmsucheEinstellung=(()=>{
    if(roh.streamLand==='premium')standard.streamLand='premium';
    if(roh.kinoLand==='premium')standard.kinoLand='premium';
    if(roh.ort==='einstellungen')standard.ort='einstellungen';
-   if(roh.typ==='kino')standard.typ='kino';}
+   if(roh.typ==='kino')standard.typ='kino';
+   if(/^\d{4}$/.test(String(roh.streamAbJahr||'')))
+    standard.streamAbJahr=String(roh.streamAbJahr);}
  }catch(e){}
  return standard})();
 const filmsucheEinstellungSpeichern=()=>{try{
  localStorage.setItem('filme-filmsuche',JSON.stringify(filmsucheEinstellung))}catch(e){}};
+// Gueltiges "Ab Jahr" oder null (leer/unplausibel = alle Jahre).
+const streamAbJahr=()=>{const y=+filmsucheEinstellung.streamAbJahr;
+ return y>=1900&&y<=new Date().getFullYear()+1?y:null};
 // Entfernte Filme: lokal immer, in der Dropbox als entfernt.json
 // neben filme.json/tmdb.json (gleiche generische Datei-Technik).
 const ENTFERNT_DBX_PATH='/entfernt.json';
@@ -4010,7 +4030,8 @@ function sucheListeRendern(){
 // statt einer still leeren Liste.
 const justwatchNeuUrl=(anbieter,land)=>
  'https://www.justwatch.com/at/Anbieter/'+anbieter.slug+'/Neu/Filme'+
- '?monetization_types=FLATRATE,FREE&exclude_genres=doc,rly'+
+ '?monetization_types=FLATRATE,FREE,ADS&exclude_genres=doc,rly'+
+ (streamAbJahr()?'&release_year_from='+streamAbJahr():'')+
  (land==='premium'?'&production_countries=US,GB,AU,CA':'');
 const MONAT_SLUG=['januar','februar','maerz','april','mai','juni','juli',
  'august','september','oktober','november','dezember'];
@@ -4032,6 +4053,99 @@ async function seiteHolen(url,marker){
 const htmlTextZuDatum=(tag,monat,jahr)=>{
  const m=MONAT_NAME.indexOf(monat);if(m<0)return null;
  return datumIso(new Date(+jahr,m,+tag))};
+// JustWatch-Timeline vollstaendig (Lex, 22.12.2026): Die Anbieter-
+// Seite enthaelt serverseitig nur das erste Paket je Tag (first:10)
+// und teils nur die juengsten Tage; den Rest laedt die Seite erst
+// beim Scrollen nach. Deshalb werden aus dem Apollo-Block die
+// Anbieter-Pakete (filter.packages) gelesen und danach jeder der
+// 7 Tage je Anbieter ueber dieselbe JustWatch-Abfrage (newTitles,
+// Cursor-Seiten) vollstaendig nachgeladen. Schlaegt das Nachladen
+// fehl, bleibt es bei den Filmen der Seite (ehrlicher Rueckfall,
+// keine leere Liste). Filme ausserhalb der gewaehlten Anbieter
+// (z. B. HBO Max) erscheinen weiterhin nicht.
+function justwatchApolloDaten(html){
+ const filme=[],pakete=new Set(),gesehen=new Set();
+ try{
+  const start=html.indexOf('__APOLLO_STATE__');if(start<0)return{filme,pakete};
+  const klammer=html.indexOf('{',start);
+  const ende=html.indexOf('<\/script>',klammer);
+  if(klammer<0||ende<=klammer)return{filme,pakete};
+  const daten=JSON.parse(html.slice(klammer,ende).trim().replace(/;$/,''));
+  const wurzel=daten.defaultClient||daten;
+  const aufloesen=w=>(w&&typeof w==='object'&&w.type==='id'&&w.id&&wurzel[w.id])?wurzel[w.id]:w;
+  const root=wurzel.ROOT_QUERY||{};
+  for(const[schluessel,ref]of Object.entries(root)){
+   if(!schluessel.startsWith('newTitles('))continue;
+   let args={};try{args=JSON.parse(schluessel.slice(
+    schluessel.indexOf('(')+1,schluessel.lastIndexOf(')')))}catch(e){}
+   const pkgs=(args.filter&&args.filter.packages)||[];
+   pkgs.forEach(p=>pakete.add(p));
+   const conn=aufloesen(ref);if(!conn||!Array.isArray(conn.edges))continue;
+   for(const edgeRef of conn.edges){
+    const edge=aufloesen(edgeRef);if(!edge)continue;
+    const node=aufloesen(edge.node);
+    if(!node||(node.__typename&&node.__typename!=='Movie'))continue;
+    const cKey=Object.keys(node).find(k=>k.startsWith('content'));
+    const c=cKey?aufloesen(node[cKey]):null;
+    if(!c||!c.title)continue;
+    const datum=args.date||null;
+    const key=normTitle(c.title)+'|'+(c.originalReleaseYear||'')+'|'+(datum||'');
+    if(gesehen.has(key))continue;gesehen.add(key);
+    const poster=c.posterUrl||null;
+    filme.push({title:c.title,year:c.originalReleaseYear||null,
+     poster:poster?(poster.startsWith('http')?poster:'https://images.justwatch.com'+poster):null,
+     datum,slug:String(c.fullPath||'').split('/').pop()||null,
+     tmdbId:(c.externalIds&&c.externalIds.tmdbId)||null,
+     genreKuerzel:(c.genres||[]).map(g=>g&&g.shortName).filter(Boolean)});}}
+ }catch(e){/* Rueckfall: bisheriger Parser */}
+ return{filme,pakete}}
+let jwAbfrageVariante=0;
+async function justwatchGraphql(query){
+ const opts={method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({query})};
+ const lesen=async r=>{if(!r||!r.ok)return null;
+  try{const j=await r.json();
+   return j&&j.data&&j.data.newTitles&&Array.isArray(j.data.newTitles.edges)
+    ?j.data.newTitles:null}catch(e){return null}};
+ try{const erg=await lesen(await fetchMitFrist(
+   'https://apis.justwatch.com/graphql',opts,9000));if(erg)return erg}catch(e){}
+ try{return await lesen(await proxyFetch(
+   'https://proxy.cors.dev/https://apis.justwatch.com/graphql',opts))}
+ catch(e){return null}}
+function justwatchNeuQuery(paket,datum,after,land,variante){
+ const filter=['packages:['+JSON.stringify(paket)+']',
+  'objectTypes:[MOVIE]','monetizationTypes:[FLATRATE,FREE,ADS]'];
+ if(variante===0){
+  filter.push('excludeGenres:[doc,rly]');
+  if(streamAbJahr())filter.push('releaseYear:{min:'+streamAbJahr()+'}');
+  if(land==='premium')filter.push('productionCountries:["US","GB","AU","CA"]')}
+ const cursor=after?','+(variante===2?'cursor':'after')+':'+JSON.stringify(after):'';
+ return 'query{newTitles(country:"AT",date:'+JSON.stringify(datum)+
+  ',pageType:NEW,first:50'+cursor+',filter:{'+filter.join(',')+'})'+
+  '{edges{cursor node{__typename ... on Movie{content(country:"AT",language:"de")'+
+  '{title fullPath originalReleaseYear posterUrl externalIds{tmdbId} genres{shortName}}}}}'+
+  'pageInfo{hasNextPage endCursor}}}'}
+async function justwatchNeuTag(paket,datum,land){
+ const filme=[];let after=null;
+ for(let seite=0;seite<6;seite++){
+  let conn=null;
+  for(let v=jwAbfrageVariante;v<3&&!conn;v++){
+   conn=await justwatchGraphql(justwatchNeuQuery(paket,datum,after,land,v));
+   if(conn)jwAbfrageVariante=v}
+  if(!conn)break;
+  for(const edge of conn.edges){
+   const node=edge&&edge.node,c=node&&node.content;
+   if(!node||(node.__typename&&node.__typename!=='Movie')||!c||!c.title)continue;
+   const poster=c.posterUrl||null;
+   filme.push({title:c.title,year:c.originalReleaseYear||null,
+    poster:poster?(poster.startsWith('http')?poster:'https://images.justwatch.com'+poster):null,
+    datum,slug:String(c.fullPath||'').split('/').pop()||null,
+    tmdbId:(c.externalIds&&c.externalIds.tmdbId)||null,
+    genreKuerzel:(c.genres||[]).map(g=>g&&g.shortName).filter(Boolean)})}
+  const info=conn.pageInfo||{};
+  if(!info.hasNextPage||!info.endCursor||info.endCursor===after)break;
+  after=info.endCursor}
+ return filme}
 // JustWatch-Timeline auslesen: zuerst der eingebettete Apollo-
 // Datenblock (Titel, Jahr, Plakat, Datum je Tages-Abschnitt),
 // sonst die Film-Verweise im HTML mit vorangehendem Datum.
@@ -4253,16 +4367,36 @@ async function streamFilmeSuchen(){
  const alle=[];const fehler=[];let geladen=0,erkannt=0;
  const gewaehlt=FILMSUCHE_ANBIETER.filter(a=>
   filmsucheEinstellung.anbieter.includes(a.id));
+ const abJahr=streamAbJahr();
+ const uebernehmen=(f,anbieter)=>{
+  if(f.datum&&f.datum>=von&&f.datum<=bis&&
+     (!abJahr||!f.year||f.year>=abJahr)&&
+     !(f.genreKuerzel||[]).some(g=>g==='doc'||g==='rly'))
+   alle.push({...f,anbieter:anbieter.name})};
  for(const anbieter of gewaehlt){
   sucheStatusSetzen('Neu im Stream wird geladen … '+anbieter.name);
   try{
    const html=await seiteHolen(justwatchNeuUrl(anbieter,land),
     /newTitles|__APOLLO_STATE__|\/at\/Film\//);
    geladen++;
-   const roh=justwatchNeuParsen(html);erkannt+=roh.length;
-   for(const f of roh)
-    if(f.datum&&f.datum>=von&&f.datum<=bis)
-     alle.push({...f,anbieter:anbieter.name});
+   const daten=justwatchApolloDaten(html);
+   const roh=daten.filme.length?daten.filme:justwatchNeuParsen(html);
+   erkannt+=roh.length;
+   roh.forEach(f=>uebernehmen(f,anbieter));
+   // Vollstaendig nachladen: jeder der 7 Tage je Anbieter-Paket,
+   // vier Abfragen parallel. Fehler hier lassen die Seiten-Filme
+   // stehen, statt die ganze Liste zu verwerfen.
+   const tage=Array.from({length:7},(_,i)=>
+    datumIso(new Date(heute.getTime()-(6-i)*864e5)));
+   const aufgaben=[];
+   daten.pakete.forEach(paket=>tage.forEach(tag=>aufgaben.push([paket,tag])));
+   let naechste=0;
+   await Promise.all(Array.from({length:Math.min(4,aufgaben.length)},async()=>{
+    while(naechste<aufgaben.length){
+     const[paket,tag]=aufgaben[naechste++];
+     try{const mehr=await justwatchNeuTag(paket,tag,land);
+      erkannt+=mehr.length;mehr.forEach(f=>uebernehmen(f,anbieter))}
+     catch(e){/* Seiten-Filme bleiben */}}}));
   }catch(e){fehler.push(anbieter.name)}}
  if(!alle.length&&fehler.length===gewaehlt.length)
   throw new Error('stream');
@@ -4307,14 +4441,23 @@ async function sucheOeffnen(typ){
   // sobald ein Film besteht und Genre/Land angereichert sind).
   const name=typ==='kino'?'Neu im Kino':'Neu im Stream';
   sucheListeDaten=[];
-  const liste=await filmsuchePruefen(erg.liste,
+  // Schon vorhandene/entfernte Filme (und bei Stream aeltere als
+  // "Ab Jahr") gar nicht erst pruefen: Sie werden ohnehin nicht
+  // gezeigt, und die vollstaendige Liste ist jetzt laenger.
+  const abJahr=typ==='stream'?streamAbJahr():null;
+  const zuPruefen=erg.liste.filter(f=>
+   !filmInDb(f.title,f.year)&&
+   !entfernt[typ].some(x=>x.key===entferntKey(f))&&
+   (!abJahr||!f.year||f.year>=abJahr));
+  const liste=(await filmsuchePruefen(zuPruefen,
    typ==='kino'?filmsucheEinstellung.kinoLand
     :filmsucheEinstellung.streamLand,(fertig,gesamt)=>{
    if(lauf===sucheLauf)sucheStatusSetzen(name+
     ' wird geladen … Filmprüfung '+fertig+' von '+gesamt)},
    ()=>lauf===sucheLauf,bestanden=>{
    if(lauf!==sucheLauf)return;
-   sucheListeDaten=bestanden;sucheListeRendern()});
+   sucheListeDaten=bestanden.filter(f=>!abJahr||f.year>=abJahr);
+   sucheListeRendern()})).filter(f=>!abJahr||f.year>=abJahr);
   if(lauf!==sucheLauf)return;
   sucheListeDaten=liste;sucheListeRendern();
   sucheStatusSetzen(sucheListeDaten.length+
@@ -4357,7 +4500,13 @@ function filmsucheKriterienHtml(typ,ort){
   [['alle','Alle'],['premium','Nur Premium (US, GB, AU, CA)']].map(([wert,text])=>
    '<label class="landZeile"><input type="radio" name="filmsucheLand-'+typ+'-'+ort+
    '" data-filmsuche-land="'+typ+'" value="'+wert+'"><span>'+text+'</span></label>').join('');
- return '<p class="note">'+FILMSUCHE_NOTE[typ]+'</p>'+anbieter+land+
+ // "Ab Jahr" nur bei Neu im Stream (Lex, 22.12.2026): Eingabefeld,
+ // leer = alle Jahre, Standard beim Ersteinstieg leer, gemerkt.
+ const abJahr=typ!=='stream'?'':'<div class="dialogAbschnitt">AB JAHR</div>'+
+  '<label class="abJahrZeile"><input type="number" inputmode="numeric" '+
+  'min="1900" max="'+(new Date().getFullYear()+1)+'" placeholder="alle Jahre" '+
+  'data-filmsuche-abjahr aria-label="Ab Jahr"><span>leer = alle Jahre</span></label>';
+ return '<p class="note">'+FILMSUCHE_NOTE[typ]+'</p>'+anbieter+abJahr+land+
   '<button class="primary filmsucheStart" data-filmsuche-start="'+typ+'">'+
   (typ==='kino'?'Neu im Kino anzeigen':'Neu im Stream anzeigen')+'</button>'}
 function filmsucheKriterienAufbauen(){
@@ -4386,6 +4535,15 @@ function filmsucheKriterienAufbauen(){
   r.onchange=()=>{if(!r.checked)return;
    filmsucheEinstellung[r.dataset.filmsucheLand==='kino'?'kinoLand':'streamLand']=r.value;
    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren()}});
+ document.querySelectorAll('[data-filmsuche-abjahr]').forEach(inp=>{
+  inp.oninput=()=>{filmsucheEinstellung.streamAbJahr=
+    inp.value.replace(/\D/g,'').slice(0,4);
+   filmsucheEinstellungSpeichern();
+   document.querySelectorAll('[data-filmsuche-abjahr]').forEach(x=>{
+    if(x!==inp)x.value=filmsucheEinstellung.streamAbJahr})};
+  inp.onchange=()=>{if(inp.value&&!streamAbJahr()){
+    inp.value='';filmsucheEinstellung.streamAbJahr='';
+    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren()}}});
  document.querySelectorAll('[data-filmsuche-start]').forEach(b=>{
   b.onclick=()=>sucheOeffnen(b.dataset.filmsucheStart)});
  document.querySelectorAll('[data-filmsuche-typ]').forEach(b=>{
@@ -4395,6 +4553,9 @@ function filmsucheKriterienAufbauen(){
 function filmsucheKriterienAktualisieren(){
  document.querySelectorAll('[data-filmsuche-anbieter]').forEach(cb=>{
   cb.checked=filmsucheEinstellung.anbieter.includes(cb.dataset.filmsucheAnbieter)});
+ document.querySelectorAll('[data-filmsuche-abjahr]').forEach(inp=>{
+  if(document.activeElement!==inp)
+   inp.value=filmsucheEinstellung.streamAbJahr||''});
  for(const[typ,name]of[['stream','streamLand'],['kino','kinoLand']])
   document.querySelectorAll('[data-filmsuche-land="'+typ+'"]').forEach(r=>{
    r.checked=filmsucheEinstellung[name]===r.value});
