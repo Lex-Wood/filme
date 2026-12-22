@@ -295,10 +295,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheStatus{margin:12px 2px;font-size:15px}
 .sucheKachel{position:relative;cursor:pointer;text-align:left}
 .entfernenBtn{position:absolute;left:6px;bottom:6px;z-index:2;width:36px;height:36px;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:var(--verlauf-rot);box-shadow:var(--knopf-glanz),0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:19px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
-/* Vorschlag aus der Filmsuche (Lex, 22.12.2026): aussen in der
-   Farbe der Kategorie umrandet und farblich hervorgehoben, die
-   anderen Kategorien bleiben ausgegraut. Nicht vorausgewaehlt. */
-.infoKat button.nichtInDb.vorschlag{filter:none;opacity:.92;outline:3px solid #fff;outline-offset:2px;position:relative;z-index:1}
+/* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
+   aussen in der Farbe der Kategorie, die Innenflaeche bleibt
+   ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
+   noch nicht bekannt" (komplett ausgegraut), "Kategorie
+   vorgeschlagen" (Rand eingefaerbt, Inhalt ausgegraut) und
+   "Kategorie ausgewaehlt" (Button eingefaerbt) klar zu
+   unterscheiden. Grauer Verlauf statt Graustufen-Filter, weil
+   der Filter auch den farbigen Rahmen ausgrauen wuerde.
+   Nicht vorausgewaehlt. */
+.infoKat button.nichtInDb.vorschlag{filter:none;opacity:.75;background:linear-gradient(90deg,#9ca3af,#6b7280 55%,#4b5563);color:#e5e7eb;text-shadow:0 1px 2px rgba(0,0,0,.45);outline:3px solid #fff;outline-offset:2px;position:relative;z-index:1}
 .infoKat button.vorschlag.wunsch{outline-color:#f87171}
 .infoKat button.vorschlag.verfuegbar{outline-color:#facc15}
 .infoKat button.vorschlag.gesehen{outline-color:#4ade80}
@@ -641,7 +647,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche: „Neu im Stream“ zeigt Filme, die in den letzten 7 Tagen bei den gewählten Streaming-Anbietern neu hinzugefügt wurden (JustWatch), „Neu im Kino“ die Kinostarts des aktuellen Monats (MovieJones) – nur Spielfilme, auf Wunsch nur Produktionsländer US, GB, AU und CA, bei „Neu im Stream“ auf Wunsch nur Filme ab einem eingegebenen Jahr („Ab Jahr“, leer = alle Jahre). Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Filme, die schon in der Datenbank stehen, werden nicht gezeigt. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag außen in der Kategoriefarbe umrandet). Die Filmsuche steht im Hauptbild (Such-Symbol oben vor den Einstellungen, Kriterien in der Leiste darunter). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche: „Neu im Stream“ zeigt Filme, die in den letzten 7 Tagen bei den gewählten Streaming-Anbietern neu hinzugefügt wurden (JustWatch), „Neu im Kino“ die Kinostarts des aktuellen Monats (MovieJones) – nur Spielfilme, auf Wunsch nur Produktionsländer US, GB, AU und CA, bei „Neu im Stream“ auf Wunsch nur Filme ab einem eingegebenen Jahr („Ab Jahr“, leer = alle Jahre). Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Filme, die schon in der Datenbank stehen, werden nicht gezeigt. Mit dem roten Kreuz links unten im Plakat entfernte Filme erscheinen nicht wieder; sie werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag: nur der Rahmen in der Kategoriefarbe, Inhalt ausgegraut). Die Filmsuche steht im Hauptbild (Such-Symbol oben vor den Einstellungen, Kriterien in der Leiste darunter). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -650,7 +656,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 13:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 22.12.2026 – 13:26</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3939,13 +3945,13 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // Kino=Wunschliste) umrandet, Klick speichert direkt zentral
 // geprueft und der Film verschwindet aus der Liste.
 const FILMSUCHE_ANBIETER=[
- {id:'prime',name:'Amazon Prime Video',slug:'amazon-prime-video',
+ {id:'prime',name:'Amazon Prime Video',slug:'amazon-prime-video',paket:'prv',
   logo:'<span class="anbieterLogo logoPrime"><span>prime video</span><svg viewBox="0 0 40 12" aria-hidden="true"><path d="M3 3c9 6 25 6 34 0" fill="none" stroke="#00a8e1" stroke-width="2.6" stroke-linecap="round"/><path d="M33 0l4 3-5 2z" fill="#00a8e1"/></svg></span>'},
- {id:'netflix',name:'Netflix',slug:'netflix',
+ {id:'netflix',name:'Netflix',slug:'netflix',paket:'nfx',
   logo:'<span class="anbieterLogo logoNetflix">N</span>'},
- {id:'apple',name:'Apple TV',slug:'apple-tv',
+ {id:'apple',name:'Apple TV',slug:'apple-tv',paket:'atp',
   logo:'<span class="anbieterLogo logoApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg><span>tv</span></span>'},
- {id:'disney',name:'Disney Plus',slug:'disney-plus',
+ {id:'disney',name:'Disney Plus',slug:'disney-plus',paket:'dnp',
   logo:'<span class="anbieterLogo logoDisney">Disney+</span>'}];
 const filmsucheEinstellung=(()=>{
  const standard={anbieter:FILMSUCHE_ANBIETER.map(a=>a.id),
@@ -4145,6 +4151,16 @@ async function justwatchGraphql(query){
   try{const j=await r.json();
    return j&&j.data&&j.data.newTitles&&Array.isArray(j.data.newTitles.edges)
     ?j.data.newTitles:null}catch(e){return null}};
+ // Zuerst als GET ueber den Proxy (Lex, 22.12.2026: Panem-/
+ // Drachenzaehmen-Filme fehlten weiter): Direkt blockiert
+ // JustWatch fremde Seiten (CORS), und eine POST-Abfrage kommt
+ // ueber den kostenlosen Proxy unter Umstaenden nicht durch -
+ // dann blieb es still beim ersten Seiten-Paket. GET laeuft
+ // ueber denselben Proxy-Weg wie die Seiten selbst (inkl.
+ // Ersatz-Proxy). Danach POST direkt und ueber den Proxy.
+ try{const erg=await lesen(await proxyFetch(
+   'https://proxy.cors.dev/https://apis.justwatch.com/graphql?query='+
+   encodeURIComponent(query)));if(erg)return erg}catch(e){}
  try{const erg=await lesen(await fetchMitFrist(
    'https://apis.justwatch.com/graphql',opts,9000));if(erg)return erg}catch(e){}
  try{return await lesen(await proxyFetch(
@@ -4159,13 +4175,13 @@ function justwatchNeuQuery(paket,datum,after,land,variante){
   if(land==='premium')filter.push('productionCountries:["US","GB","AU","CA"]')}
  const cursor=after?','+(variante===2?'cursor':'after')+':'+JSON.stringify(after):'';
  return 'query{newTitles(country:"AT",date:'+JSON.stringify(datum)+
-  ',pageType:NEW,first:50'+cursor+',filter:{'+filter.join(',')+'})'+
+  ',pageType:NEW,first:20'+cursor+',filter:{'+filter.join(',')+'})'+
   '{edges{cursor node{__typename ... on Movie{content(country:"AT",language:"de")'+
   '{title fullPath originalReleaseYear posterUrl externalIds{tmdbId} genres{shortName}}}}}'+
   'pageInfo{hasNextPage endCursor}}}'}
 async function justwatchNeuTag(paket,datum,land){
  const filme=[];let after=null;
- for(let seite=0;seite<6;seite++){
+ for(let seite=0;seite<10;seite++){
   let conn=null;
   for(let v=jwAbfrageVariante;v<3&&!conn;v++){
    conn=await justwatchGraphql(justwatchNeuQuery(paket,datum,after,land,v));
@@ -4427,7 +4443,11 @@ async function streamFilmeSuchen(){
    const tage=Array.from({length:7},(_,i)=>
     datumIso(new Date(heute.getTime()-(6-i)*864e5)));
    const aufgaben=[];
-   daten.pakete.forEach(paket=>tage.forEach(tag=>aufgaben.push([paket,tag])));
+   // Liefert der Apollo-Block keine Anbieter-Pakete (geaeenderte
+   // Seitenstruktur), mit dem bekannten Kuerzel des Anbieters
+   // nachladen statt gar nicht.
+   const pakete=daten.pakete.size?daten.pakete:new Set([anbieter.paket]);
+   pakete.forEach(paket=>tage.forEach(tag=>aufgaben.push([paket,tag])));
    let naechste=0;
    await Promise.all(Array.from({length:Math.min(4,aufgaben.length)},async()=>{
     while(naechste<aufgaben.length){
