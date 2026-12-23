@@ -1,4 +1,4 @@
-const C='filme-v318';
+const C='filme-v319';
 self.addEventListener('install',e=>{e.waitUntil(
  caches.open(C).then(c=>c.addAll(['.','index.html','manifest.json','icon.svg','filme-kopf.svg','icon-192.png','icon-512.png']))
   .then(()=>self.skipWaiting()))});
