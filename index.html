@@ -752,7 +752,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="© 2026 LexWood" aria-label="© 2026 LexWood"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 09:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 10:14</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4276,7 +4276,9 @@ let sucheStatusZusatz='';
 const sucheCache={stream:null,kino:null};
 const sucheLadevorgaenge={stream:null,kino:null};
 const sucheCacheSchluessel=typ=>{const d=new Date();
- return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|2'};
+ // |3: Listen vor dem 23.12.2026 konnten still unvollstaendig
+ // sein (fehlende Folgeseiten) und duerfen nicht weiter gelten.
+ return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|3'};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -4593,32 +4595,77 @@ function justwatchNeuQuery(paket,datum,after,laender,variante){
    filter.push('productionCountries:'+JSON.stringify(laender))}
  const cursor=after?','+(variante===2?'cursor':'after')+':'+JSON.stringify(after):'';
  return 'query{newTitles(country:"AT",date:'+JSON.stringify(datum)+
-  ',pageType:NEW,first:20'+cursor+',filter:{'+filter.join(',')+'})'+
+  ',pageType:NEW,first:50'+cursor+',filter:{'+filter.join(',')+'})'+
   '{edges{cursor node{__typename ... on Movie{content(country:"AT",language:"de")'+
   '{title fullPath originalReleaseYear posterUrl externalIds{tmdbId} genres{shortName}}}}}'+
   'pageInfo{hasNextPage endCursor}}}'}
+// Einen Tag je Anbieter vollstaendig laden (Lex, 23.12.2026:
+// "Life", "The West and the Ruthless" und "You Might Be the
+// Killer" - alle Prime-Zugaenge vom 22.12. - fehlten auch nach
+// ausdruecklichem Neuladen). Vorher galt ein Tag schon als
+// geladen, wenn irgendeine Seite antwortete: Schlug eine
+// Folgeseite fehl, wiederholte der Cursor die erste Seite oder
+// war die Seiten-Obergrenze erreicht, fehlten die restlichen
+// Filme still und die Liste galt als vollstaendig. Jetzt:
+// groessere Seiten (50 statt 20), bis 20 Seiten, fehlgeschlagene
+// Seite einmal wiederholen, wiederholte Seite erkennen und dann
+// die andere Cursor-Form (endCursor/Kanten-Cursor, after/cursor)
+// versuchen. Bleibt der Tag unvollstaendig, wird das ehrlich
+// gemeldet (vollstaendig:false), damit der Anbieter als "Nicht
+// geladen" gilt und beim naechsten Einstieg nachgelesen wird.
 async function justwatchNeuTag(paket,datum,laender){
- const filme=[];let after=null,erfolgreich=false;
- for(let seite=0;seite<10;seite++){
+ const filme=[],gesehen=new Set();
+ let cursor=null,letzteKante=null;
+ const filmVon=edge=>{
+  const node=edge&&edge.node,c=node&&node.content;
+  if(!node||(node.__typename&&node.__typename!=='Movie')||!c||!c.title)
+   return null;
+  const poster=c.posterUrl||null;
+  return{title:c.title,year:c.originalReleaseYear||null,
+   poster:poster?(poster.startsWith('http')?poster:'https://images.justwatch.com'+poster):null,
+   datum,slug:String(c.fullPath||'').split('/').pop()||null,
+   tmdbId:(c.externalIds&&c.externalIds.tmdbId)||null,
+   genreKuerzel:(c.genres||[]).map(g=>g&&g.shortName).filter(Boolean)}};
+ for(let seite=0;seite<20;seite++){
+  const rohVersuche=cursor?[
+   [jwAbfrageVariante,cursor],[0,cursor],[1,cursor],[2,cursor],
+   [2,letzteKante],[1,letzteKante]]
+   :[0,1,2].filter(v=>v>=jwAbfrageVariante).map(v=>[v,null]);
+  const versuche=[],versuchKeys=new Set();
+  for(const[v,wert]of rohVersuche){
+   if(cursor&&!wert)continue;
+   const k=v+'|'+(wert||'');
+   if(versuchKeys.has(k))continue;
+   versuchKeys.add(k);versuche.push([v,wert])}
   let conn=null;
-  for(let v=jwAbfrageVariante;v<3&&!conn;v++){
-   conn=await justwatchGraphql(justwatchNeuQuery(paket,datum,after,laender,v));
-   if(conn)jwAbfrageVariante=v}
-  if(!conn)break;
-  erfolgreich=true;
+  // Wiederholung nur bei Folgeseiten: Bei der ersten Seite wurden
+  // schon alle Abfrage-Varianten und Abrufwege versucht.
+  for(let runde=0;runde<(seite>0?2:1)&&!conn;runde++){
+   if(runde)cacheFehlerLoeschen();
+   for(const[v,wert]of versuche){
+    const c=await justwatchGraphql(
+     justwatchNeuQuery(paket,datum,wert,laender,v));
+    if(!c||!Array.isArray(c.edges))continue;
+    // Wiederholte Seite (Cursor greift nicht): kein neuer Film,
+    // obwohl es eine Folgeseite geben soll - andere Form versuchen.
+    const neue=c.edges.map(filmVon).filter(f=>f&&
+     !gesehen.has(normTitle(f.title)+'|'+(f.year||'')));
+    if(seite>0&&c.edges.length&&!neue.length)continue;
+    conn=c;jwAbfrageVariante=v;break}}
+  if(!conn)return{filme,vollstaendig:false};
   for(const edge of conn.edges){
-   const node=edge&&edge.node,c=node&&node.content;
-   if(!node||(node.__typename&&node.__typename!=='Movie')||!c||!c.title)continue;
-   const poster=c.posterUrl||null;
-   filme.push({title:c.title,year:c.originalReleaseYear||null,
-    poster:poster?(poster.startsWith('http')?poster:'https://images.justwatch.com'+poster):null,
-    datum,slug:String(c.fullPath||'').split('/').pop()||null,
-    tmdbId:(c.externalIds&&c.externalIds.tmdbId)||null,
-    genreKuerzel:(c.genres||[]).map(g=>g&&g.shortName).filter(Boolean)})}
+   const f=filmVon(edge);if(!f)continue;
+   const k=normTitle(f.title)+'|'+(f.year||'');
+   if(gesehen.has(k))continue;gesehen.add(k);filme.push(f)}
   const info=conn.pageInfo||{};
-  if(!info.hasNextPage||!info.endCursor||info.endCursor===after)break;
-  after=info.endCursor}
- return erfolgreich?filme:null}
+  if(!info.hasNextPage)return{filme,vollstaendig:true};
+  const kanten=conn.edges.map(e=>e&&e.cursor).filter(Boolean);
+  letzteKante=kanten.length?kanten[kanten.length-1]:null;
+  const naechster=info.endCursor||letzteKante;
+  if(!naechster||naechster===cursor||!conn.edges.length)
+   return{filme,vollstaendig:false};
+  cursor=naechster}
+ return{filme,vollstaendig:false}}
 // JustWatch-Timeline auslesen: zuerst der eingebettete Apollo-
 // Datenblock (Titel, Jahr, Plakat, Datum je Tages-Abschnitt),
 // sonst die Film-Verweise im HTML mit vorangehendem Datum.
@@ -4853,19 +4900,26 @@ async function streamFilmeSuchen(nurAnbieter,hintergrund){
   datumIso(new Date(heute.getTime()-(6-i)*864e5)));
  // Vollstaendig nachladen: jeder der 7 Tage je Anbieter-Paket,
  // vier Abfragen parallel. Gibt zurueck, wie viele Tages-Abfragen
- // ueberhaupt beantwortet wurden (0 = Abfrageweg tot, nicht leer).
+ // ueberhaupt beantwortet wurden (0 = Abfrageweg tot, nicht leer)
+ // und ob alle Tage vollstaendig waren. Ein einzelner
+ // unvollstaendiger Tag macht den ganzen Anbieter unvollstaendig
+ // (Lex, 23.12.2026) - vorher fehlten dessen restliche Filme
+ // still, obwohl die Liste als vollstaendig galt.
  const nachladen=async(anbieter,pakete)=>{
   const aufgaben=[];
   pakete.forEach(paket=>tage.forEach(tag=>aufgaben.push([paket,tag])));
-  let naechste=0,erfolgreich=0;
+  let naechste=0,erfolgreich=0,vollstaendig=true;
   await Promise.all(Array.from({length:Math.min(4,aufgaben.length)},async()=>{
    while(naechste<aufgaben.length){
     const[paket,tag]=aufgaben[naechste++];
     try{const mehr=await justwatchNeuTag(paket,tag,laender);
-     if(mehr){erfolgreich++;erkannt+=mehr.length;
-      mehr.forEach(f=>uebernehmen(f,anbieter))}}
-    catch(e){/* Seiten-Filme bleiben */}}}));
-  return erfolgreich};
+     if(mehr&&mehr.filme.length){erfolgreich++;
+      erkannt+=mehr.filme.length;
+      mehr.filme.forEach(f=>uebernehmen(f,anbieter))}
+     else if(mehr&&mehr.vollstaendig)erfolgreich++;
+     if(!mehr||!mehr.vollstaendig)vollstaendig=false;
+    }catch(e){vollstaendig=false/* Seiten-Filme bleiben */}}}));
+  return{erfolgreich,vollstaendig}};
  for(const anbieter of gewaehlt){
   if(sucheTyp==='stream'&&!hintergrund)
    sucheStatusSetzen('Stream wird geladen … '+anbieter.name);
@@ -4882,17 +4936,21 @@ async function streamFilmeSuchen(nurAnbieter,hintergrund){
    // nachladen statt gar nicht. Fehler hier lassen die
    // Seiten-Filme stehen, statt die ganze Liste zu verwerfen.
    const pakete=daten.pakete.size?daten.pakete:new Set([anbieter.paket]);
-   beantwortet+=await nachladen(anbieter,pakete);
+   const nach=await nachladen(anbieter,pakete);
+   beantwortet+=nach.erfolgreich;
+   if(!nach.vollstaendig)fehler.push(anbieter.name);
   }catch(e){
    // Seite nicht ladbar (Proxy-Sperre o. ae.): trotzdem die
    // bekannte JustWatch-Abfrage mit dem Anbieter-Kuerzel
    // versuchen, statt den Anbieter ganz ausfallen zu lassen
    // (Lex, 22.12.2026: "Liste konnte nicht geladen werden").
    cacheFehlerLoeschen();
-   const erfolgreich=await nachladen(anbieter,
-    new Set([anbieter.paket])).catch(()=>0);
-   beantwortet+=erfolgreich;
-   if(erfolgreich)geladen++;else fehler.push(anbieter.name)}}
+   const nach=await nachladen(anbieter,
+    new Set([anbieter.paket])).catch(
+    ()=>({erfolgreich:0,vollstaendig:false}));
+   beantwortet+=nach.erfolgreich;
+   if(nach.erfolgreich&&nach.vollstaendig)geladen++;
+   else fehler.push(anbieter.name)}}
  if(!alle.length&&fehler.length===gewaehlt.length)
   throw new Error('stream');
  // Seite(n) geladen, aber kein einziger Film erkannt: ehrlich melden
