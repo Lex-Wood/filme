@@ -855,7 +855,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 13:18</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 13:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2262,6 +2262,16 @@ const infoMonat=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.',
 const infoDatum=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})/);return m&&infoMonat[+m[2]-1]?infoMonat[+m[2]-1]+' '+m[1]:'–'};
 const infoLaufzeit=m=>m?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'–';
 const infoLand=c=>{if(typeof c==='string')return c;if(!c)return'–';try{return new Intl.DisplayNames(['de'],{type:'region'}).of(c.iso_3166_1||c)}catch(e){return c.name||c.iso_3166_1||'–'}};
+// Suchbild-Detail (Lex, 23.12.2026): Alle Detailfunktionen sind
+// aktiv (Aendern, Loeschen bei Bestand, Regisseur/Darsteller mit
+// Verzweigung), weil Aendern zentral filmgeprueft und duplikat-
+// geprueft speichert. Nur das direkt aus der Suche geoeffnete
+// Detail (Wurzel) behaelt Vorschlag und Rueckkehr in die Suchliste
+// nach Kategorie-Klick; verschachtelte Filme ueber Personen
+// verhalten sich wie normale Detailseiten. Der Dialog-Plakat-
+// Exkurs bleibt unveraendert ohne Verzweigung/Aktionen.
+const sucheWurzelDetail=()=>!!sucheRueckkehr&&
+ seitenStapel.length===(sucheRueckkehr.tiefe||1);
 function infoKatButtons(f){
  // Detail-Exkurs vom Dialog-Plakat: Kategorie steht im Dialog und
  // wird erst dort gespeichert, hier nur Anzeige (deaktiviert),
@@ -2272,11 +2282,12 @@ function infoKatButtons(f){
  // gefunden, Lex 20.12.2026): alle Kategorien ausgegraut, Klick
  // auf die gewuenschte Kategorie speichert den Film dort.
  const bestand=db.films.find(x=>x.id===f.id);
- // Filmsuche (Lex, 22.12.2026): Kategorien ausgegraut, Vorschlag
- // (Stream=Verfuegbar, Kino=Wunschliste) nur umrandet, nicht
- // vorausgewaehlt; Klick speichert direkt.
+ // Filmsuche-Wurzel (Lex, 22./23.12.2026): Kategorien ausgegraut,
+ // Vorschlag (Stream=Verfuegbar, Kino=Wunschliste) nur umrandet,
+ // nicht vorausgewaehlt; Klick speichert direkt. Verschachtelt
+ // ueber eine Person kein Such-Vorschlag.
  if(!bestand)return Object.keys(KAT).map(k=>
-  `<button class="move ${k} nichtInDb${sucheRueckkehr&&sucheRueckkehr.vorschlag===k?' vorschlag':''}" data-info-move="${k}" title="In ${KAT[k]} speichern" aria-label="In ${KAT[k]} speichern">${KAT[k]}</button>`).join('');
+  `<button class="move ${k} nichtInDb${sucheWurzelDetail()&&sucheRueckkehr.vorschlag===k?' vorschlag':''}" data-info-move="${k}" title="In ${KAT[k]} speichern" aria-label="In ${KAT[k]} speichern">${KAT[k]}</button>`).join('');
  return Object.keys(KAT).map(k=>
   `<button class="move ${k}${k===bestand.status?' active':''}"${k===bestand.status?'':` data-info-move="${k}"`} title="${KAT[k]}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('')}
 function infoAktionenAktualisieren(f){
@@ -2307,7 +2318,7 @@ async function filmAusInfoSpeichern(f,kat){
    await meldung('„'+(p.name||f.title)+'“ ('+p.year+') existiert bereits in der Kategorie '+KAT[pruef.sicher.status]+'.');
        if(ergebnisInfoRueckkehr){ergebnisInfoRueckkehr.gespeichertId=pruef.sicher.id;ergebnisInfoRueckkehr.bereitsVorhanden=true}
    infoAktionenAktualisieren(pruef.sicher);
-   if(sucheRueckkehr)infoSeiteSchliessen();return}
+   if(sucheWurzelDetail())infoSeiteSchliessen();return}
   if(pruef.moeglich.length){
    const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
    if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+(p.name||f.title)+'“ ('+p.year+') trotzdem in „'+KAT[kat]+'“ speichern?'))return}
@@ -2316,9 +2327,10 @@ async function filmAusInfoSpeichern(f,kat){
   db.films.push(neu);save();render();
      if(ergebnisInfoRueckkehr)ergebnisInfoRueckkehr.gespeichertId=neu.id;
   infoAktionenAktualisieren(neu);
-  // Aus der Filmsuche gespeichert: zurueck in die Liste, dort ist
-  // der Film dann nicht mehr zu sehen (Lex, 22.12.2026).
-  if(sucheRueckkehr)infoSeiteSchliessen();
+  // Direkt aus der Filmsuche gespeichert: zurueck in die Liste,
+  // dort ist der Film dann nicht mehr zu sehen (Lex, 22.12.2026).
+  // Verschachtelt ueber eine Person bleibt die Detailseite offen.
+  if(sucheWurzelDetail())infoSeiteSchliessen();
  }catch(e){await meldung(fehlerText(e,'Speichern fehlgeschlagen.'))}
  finally{infoSpeichernLaeuft=false}
 }
@@ -2329,11 +2341,16 @@ function infoAktionenVerdrahten(f){
   if(!bestand){await filmAusInfoSpeichern(f,b.dataset.infoMove);return}
   await filmVerschieben(f.id,b.dataset.infoMove);
   const neu=db.films.find(x=>x.id===f.id);if(neu)infoAktionenAktualisieren(neu);
-  // Aus der Filmsuche auch beim Verschieben eines bereits
-  // gespeicherten Films zurueck in die Liste (wie beim Speichern).
-  if(sucheRueckkehr)infoSeiteSchliessen()});
+  // Direkt aus der Filmsuche auch beim Verschieben eines bereits
+  // gespeicherten Films zurueck in die Liste (wie beim Speichern);
+  // verschachtelt ueber eine Person bleibt die Detailseite offen.
+  if(sucheWurzelDetail())infoSeiteSchliessen()});
  const e=document.querySelector('[data-info-edit]');
- if(e){e.disabled=!!dialogRueckkehr||!!sucheRueckkehr;e.onclick=()=>{if(!dialogRueckkehr&&!sucheRueckkehr)openDlg(db.films.find(x=>x.id===f.id)||{...f,status:f.status||tab})}}
+ if(e){e.disabled=!!dialogRueckkehr;e.onclick=()=>{if(dialogRueckkehr)return;
+  // Such-Wurzel ohne Bestand: Vorschlag als Kategorie-Vorwahl im
+  // Dialog (wie Kategorie-Klick), Speichern zentral geprueft.
+  openDlg(db.films.find(x=>x.id===f.id)||
+   {...f,status:sucheWurzelDetail()?sucheRueckkehr.vorschlag:(f.status||tab)})}}
  // Loeschen ganz rechts auf der Info-Seite (Lex, 21.12.2026):
  // gleiche Rueckfrage wie im Bearbeiten-Dialog. Im Dialog-Exkurs
  // deaktiviert (Speichern/Loeschen bleibt im Dialog), ebenso bei
@@ -2341,9 +2358,9 @@ function infoAktionenVerdrahten(f){
  // Loeschen geht es eine Seite zurueck (Liste, Personenseite oder
  // Import-Ergebnis, dort wird der Eintrag entfernt).
  const l=document.querySelector('[data-info-delete]');
- if(l){l.disabled=!!dialogRueckkehr||!!sucheRueckkehr||!db.films.some(x=>x.id===f.id);
+ if(l){l.disabled=!!dialogRueckkehr||!db.films.some(x=>x.id===f.id);
   l.onclick=async()=>{
-   if(dialogRueckkehr||sucheRueckkehr||!db.films.some(x=>x.id===f.id))return;
+   if(dialogRueckkehr||!db.films.some(x=>x.id===f.id))return;
    if(!await frage('Film löschen?'))return;
    db.films=db.films.filter(x=>x.id!==f.id);
    if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||ergebnisInfoRueckkehr.gespeichertId===f.id))ergebnisInfoRueckkehr.geloescht=true;
@@ -2546,7 +2563,7 @@ function infoSeiteRendern(f,d){
  const poster=d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null);
  const backdrop=d.backdrop_url||(d.backdrop_path?'https://image.tmdb.org/t/p/w1280'+d.backdrop_path:poster);
  infoRegieListe=((d.credits&&d.credits.crew)||[]).filter(x=>x.job==='Director');
- const regie=infoRegieListe.map((x,i)=>`<button class="infoRegieBtn" data-regie="${i}"${dialogRueckkehr||sucheRueckkehr?' disabled':''} title="${esc(x.name)}">${esc(x.name)}</button>`).join(', ');
+ const regie=infoRegieListe.map((x,i)=>`<button class="infoRegieBtn" data-regie="${i}"${dialogRueckkehr?' disabled':''} title="${esc(x.name)}">${esc(x.name)}</button>`).join(', ');
  const darsteller=((d.credits&&d.credits.cast)||[]).slice(0,20);infoDarstellerListe=darsteller;
  const laender=(d.production_countries||[]).map(infoLand).join(', ');
  const imdbId=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null;
@@ -2571,7 +2588,7 @@ function infoSeiteRendern(f,d){
  <div class="infoRubrik"><h3>Inhalt:</h3><div class="infoWert">${esc(d.overview||'–')}</div></div>
  <div class="infoRubrik"><h3>Regisseur:</h3><div class="infoWert">${regie||'–'}</div></div>
  <div class="infoRubrik"><h3>Darsteller:</h3><div class="infoDarsteller">${darsteller.map((x,i)=>`
-   <button class="infoPerson" data-person="${i}"${dialogRueckkehr||sucheRueckkehr?' disabled':''} title="${esc(x.name)}" aria-label="${esc(x.name)}"><span class="infoPersonBild" style="display:block">${x.profile_url||x.profile_path?`<img src="${esc(x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path))}" alt="">`:'<span class="infoPersonLeer">👤</span>'}
+   <button class="infoPerson" data-person="${i}"${dialogRueckkehr?' disabled':''} title="${esc(x.name)}" aria-label="${esc(x.name)}"><span class="infoPersonBild" style="display:block">${x.profile_url||x.profile_path?`<img src="${esc(x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path))}" alt="">`:'<span class="infoPersonLeer">👤</span>'}
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
@@ -2770,8 +2787,9 @@ function personSeiteRendern(p,d){
    title:x.title,year:x.year||null,status:null,tmdbId:x.tmdbId||null})});
 }
 async function personSeiteOeffnen(p){
- // Vom Dialog-Plakat aus keine Weiterverzweigung (Lex, 21.12.2026).
- if(!p||!p.name||dialogRueckkehr||sucheRueckkehr)return;
+ // Vom Dialog-Plakat aus keine Weiterverzweigung (Lex, 21.12.2026);
+ // aus dem Suchbild ist die Verzweigung aktiv (Lex, 23.12.2026).
+ if(!p||!p.name||dialogRueckkehr)return;
  const lauf=++personLauf;
  seitenStapel.push({typ:'person',person:{...p}});
  try{history.pushState({personSeite:p.name},'')}catch(e){}
@@ -3558,7 +3576,14 @@ $('form').addEventListener('submit',async e=>{
  if(lauf!==dialogLauf||!dialogOffen())return;
  const pruef2=duplikatPruefung(title,year,editId);
  if(pruef2.sicher){dialogSperre(false);$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[pruef2.sicher.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
- const f={id:beideBehalten?('f'+Date.now()):(editId||('f'+Date.now())),title,year,status:dialogKategorie};
+ // Temporäre IDs aus Suche/Person/Dialog können Leerzeichen
+ // enthalten (normTitle) und würden beim Speichern zentral durch
+ // eine neue ID ersetzt - Detail/Ergebnis fänden den gespeicherten
+ // Film dann nicht wieder. Darum hier zentral eine gültige ID
+ // vergeben; gültige IDs (Bestand, Import-Ergebnis) bleiben gleich.
+ const editIdGueltig=typeof editId==='string'&&/^[A-Za-z0-9_-]+$/.test(editId);
+ const neueId='f'+Date.now()+Math.random().toString(36).slice(2,9);
+ const f={id:beideBehalten?neueId:(editIdGueltig?editId:neueId),title,year,status:dialogKategorie};
  if(!beideBehalten&&editId&&db.films.some(x=>x.id===editId))db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
  if(infoFilmId&&!$('infoSeite').hidden)infoNachDialogId=f.id;
  // Kategorie im Dialog geaendert: Hauptliste bleibt auf der
@@ -4265,10 +4290,11 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // zum naechsten Monat). Nur erneutes Antippen des aktiven
 // Stream-/Kino-Knopfs laedt ausdruecklich neu; ein fehlgeschlagener
 // oder unvollstaendiger Neulade-Versuch verwirft eine vorhandene
-// vollstaendige Liste nicht. Detailseite
-// ohne Weiterverzweigung; Kategorien ausgegraut, Vorschlag
-// (Stream=Verfuegbar, Kino=Wunschliste) nur umrandet, Klick
-// speichert/verschiebt direkt und kehrt in die Liste zurueck.
+// vollstaendige Liste nicht. Detailseite mit allen Funktionen
+// (Lex, 23.12.2026): Aendern/Loeschen und Regisseur/Darsteller-
+// Verzweigung aktiv; Kategorien ausgegraut, Vorschlag
+// (Stream=Verfuegbar, Kino=Wunschliste) nur umrandet, Kategorie-
+// Klick speichert/verschiebt direkt und kehrt in die Liste zurueck.
 // Reihenfolge zentral = Dienst-Auswahl und Anzeige-Prioritaet im
 // Plakat (Lex, 23.12.2026): Prime, Netflix, Disney Plus,
 // Apple TV zuletzt. Bei Ueberschneidungen gewinnt der erste
@@ -4627,7 +4653,8 @@ function sucheListeRendern(){
    entferntGeloeschtSpeichern()}
   entferntSpeichern();sucheListeRendern();sucheAnzahlStatusSetzen()});
  const oeffnen=i=>{const f=sucheListeDaten[i];if(!f||filmsucheLaeuft)return;
-  sucheRueckkehr={typ:sucheTyp,vorschlag:sucheVorschlag(sucheTyp)};
+  sucheRueckkehr={typ:sucheTyp,vorschlag:sucheVorschlag(sucheTyp),
+   tiefe:seitenStapel.length+1};
   const bestand=filmBestand(f.title,f.year);
   infoSeiteOeffnen(bestand?{...bestand,tmdbId:f.tmdbId||null}
    :{id:'tmp-suche-'+normTitle(f.title)+'-'+(f.year||''),
