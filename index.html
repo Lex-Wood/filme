@@ -26,8 +26,8 @@
 --verlauf-rot:linear-gradient(90deg,#f87171,#dc2626 55%,#991b1b);
 --verlauf-gelb:linear-gradient(90deg,#fde047,#eab308 55%,#ca8a04);
 --verlauf-gruen:linear-gradient(90deg,#4ade80,#16a34a 55%,#166534);
---verlauf-gelb-orange:linear-gradient(90deg,#fde047,#facc15 35%,#f59e0b 70%,#ea580c);
---verlauf-rot-violett:linear-gradient(90deg,#f87171,#dc2626 35%,#a855f7 72%,#7c3aed);
+--verlauf-orange:linear-gradient(90deg,#fdba74,#f97316 55%,#c2410c);
+--verlauf-violett:linear-gradient(90deg,#c084fc,#9333ea 55%,#6d28d9);
 --icon-gelb:#facc15;
 --knopf-glanz:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35)}
 *{box-sizing:border-box}html{background:#000}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}
@@ -385,14 +385,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .sucheKopfKnoepfe button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 .sucheKopfKnoepfe button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .sucheKopfKnoepfe button.aktiv[aria-expanded="true"]{color:#082f49}
-/* Stream/Kino immer farbig (Lex, 23.12.2026): Stream Gelb-Orange,
-   Kino Rot-Violett - im Hauptbild-Dropdown und im Suchkopf gleich.
+/* Stream/Kino immer farbig (Lex, 23.12.2026): Stream Orange,
+   Kino Violett - im Hauptbild-Dropdown und im Suchkopf gleich.
    Die aktive/vorausgewaehlte Wahl bleibt durch weissen Innenrahmen
    und aria-pressed erkennbar, statt blau ueberschrieben zu werden. */
-.leisteOptionen button.streamBtn,.sucheKopfKnoepfe button.streamBtn{background:var(--verlauf-gelb-orange);color:#431407;border-color:#f59e0b;font-weight:800;text-shadow:0 1px 1px rgba(255,255,255,.5)}
-.leisteOptionen button.kinoBtn,.sucheKopfKnoepfe button.kinoBtn{background:var(--verlauf-rot-violett);color:#fff;border-color:#a855f7;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.leisteOptionen button.streamBtn.aktiv,.sucheKopfKnoepfe button.streamBtn.aktiv{background:var(--verlauf-gelb-orange);color:#431407;border-color:#fff;outline:2px solid #fff;outline-offset:-3px}
-.leisteOptionen button.kinoBtn.aktiv,.sucheKopfKnoepfe button.kinoBtn.aktiv{background:var(--verlauf-rot-violett);color:#fff;border-color:#fff;outline:2px solid #fff;outline-offset:-3px}
+.leisteOptionen button.streamBtn,.sucheKopfKnoepfe button.streamBtn{background:var(--verlauf-orange);color:#431407;border-color:#f97316;font-weight:800;text-shadow:0 1px 1px rgba(255,255,255,.5)}
+.leisteOptionen button.kinoBtn,.sucheKopfKnoepfe button.kinoBtn{background:var(--verlauf-violett);color:#fff;border-color:#9333ea;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.leisteOptionen button.streamBtn.aktiv,.sucheKopfKnoepfe button.streamBtn.aktiv{background:var(--verlauf-orange);color:#431407;border-color:#fff;outline:2px solid #fff;outline-offset:-3px}
+.leisteOptionen button.kinoBtn.aktiv,.sucheKopfKnoepfe button.kinoBtn.aktiv{background:var(--verlauf-violett);color:#fff;border-color:#fff;outline:2px solid #fff;outline-offset:-3px}
 #filmsucheGespeicherteBtn{width:40px;padding:0}
 #filmsucheGespeicherteBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sucheKopfWrap{position:sticky;top:0;z-index:6;background:var(--bg)}
@@ -822,7 +822,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="© 2026 LexWood (Doppelklick: QR-Code)" aria-label="© 2026 LexWood"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 11:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 11:53</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
