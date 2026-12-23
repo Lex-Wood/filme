@@ -343,6 +343,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    Im Querformat/PC ist das Popup breiter, damit 5 Kacheln nicht
    in die schmale Hochformat-Breite gequetscht werden. */
 #auswahlDlg{width:min(94vw,560px)}
+/* "Weitere laden ..." links unten (Lex, 23.12.2026): Am Handy
+   ist die linke der drei gleich breiten Aktions-Spalten zu
+   schmal fuer den Text, er wuerde zweizeilig umbrechen. Nur in
+   diesem Popup linke Spalte breiter, Abbrechen bleibt rechts. */
+@media(max-width:640px){#auswahlDlg .dialogFuss.aktionsLeiste{grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr) minmax(0,1fr)}#auswahlMehr{white-space:nowrap}}
 @media (orientation:landscape) and (min-width:641px){#auswahlDlg{width:min(94vw,760px)}}
 .auswahlKacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (orientation:landscape){.auswahlKacheln{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -856,7 +861,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 14:40</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 15:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -883,7 +888,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <dialog id="frageDlg" style="max-width:min(440px,94vw)"><p id="frageText" style="white-space:pre-line;margin-top:0"></p><div class="bar aktionsLeiste"><button id="frageJa" class="primary">OK</button><button id="frageExtra" class="aktionsPlatz" disabled></button><button id="frageNein" class="abbrechen">Abbrechen</button></div></dialog>
 <section id="sucheSeite" hidden aria-label="Neue Filme"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf"><button id="sucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="filmsucheTitel">Neue Filme</h2><div class="sucheKopfKnoepfe"><button type="button" class="streamBtn" data-filmsuche-typ="stream" title="Neue Filme im Stream suchen" aria-label="Neue Filme im Stream suchen" aria-pressed="false">Stream</button><button type="button" class="kinoBtn" data-filmsuche-typ="kino" title="Neue Filme im Kino suchen" aria-label="Neue Filme im Kino suchen" aria-pressed="false">Kino</button><button type="button" id="filmsucheDienstBtn" title="Streamingdienst" aria-label="Streamingdienst" aria-haspopup="true" aria-expanded="false" hidden>Stream</button><button type="button" id="filmsucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false" hidden>Land</button><button type="button" id="filmsucheGespeicherteBtn" title="Gespeicherte und entfernte Filme ausblenden" aria-label="Gespeicherte und entfernte Filme ausblenden" aria-haspopup="true" aria-expanded="false" aria-pressed="false" hidden></button></div></div><div id="filmsucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="filmsucheOptionen"></div></div></div><p class="note" id="filmsucheBeschreibung"></p><div class="note" id="filmsucheStatus" aria-live="polite"></div><div id="filmsucheBody"></div></div></section>
 
-<dialog id="auswahlDlg" class="lang" style="max-width:min(760px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="auswahlCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
+<dialog id="auswahlDlg" class="lang" style="max-width:min(760px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="auswahlMehr" class="primary" type="button" hidden>Weitere laden ...</button><button id="auswahlCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar aktionsLeiste"><button id="sucheCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="posterDlg" class="lang"><h3 id="posterTitle" class="dialogKopf" style="margin-top:0"></h3><div id="posterBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button type="button" id="posterVersionBtn" title="Version" aria-label="Version" hidden></button><button class="aktionsRechts schliessenBtn" onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
 <dialog id="qrDlg" style="max-width:min(380px,94vw)"><h3>Filme App</h3><svg id="qrBild" viewBox="-4 -4 37 37" role="img" aria-label="QR-Code: https://lex-wood.github.io/filme/"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h1v1h-1zM18 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM16 1h4v1h-4zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h2v1h-2zM15 2h3v1h-3zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM14 3h3v1h-3zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM11 4h4v1h-4zM16 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM13 5h3v1h-3zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM13 8h3v1h-3zM17 8h1v1h-1zM20 8h6v1h-6zM28 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM11 9h2v1h-2zM17 9h2v1h-2zM21 9h8v1h-8zM1 10h2v1h-2zM4 10h1v1h-1zM6 10h4v1h-4zM13 10h5v1h-5zM22 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM2 11h2v1h-2zM5 11h1v1h-1zM7 11h2v1h-2zM10 11h2v1h-2zM13 11h1v1h-1zM15 11h4v1h-4zM20 11h1v1h-1zM24 11h2v1h-2zM27 11h2v1h-2zM0 12h3v1h-3zM6 12h1v1h-1zM8 12h1v1h-1zM12 12h2v1h-2zM17 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM27 12h1v1h-1zM3 13h3v1h-3zM8 13h1v1h-1zM13 13h2v1h-2zM17 13h2v1h-2zM22 13h1v1h-1zM24 13h5v1h-5zM0 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h2v1h-2zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM25 14h2v1h-2zM28 14h1v1h-1zM3 15h3v1h-3zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM17 15h2v1h-2zM23 15h2v1h-2zM27 15h2v1h-2zM1 16h3v1h-3zM5 16h4v1h-4zM10 16h6v1h-6zM17 16h2v1h-2zM20 16h2v1h-2zM23 16h1v1h-1zM27 16h1v1h-1zM0 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h2v1h-2zM15 17h1v1h-1zM17 17h2v1h-2zM22 17h4v1h-4zM27 17h2v1h-2zM3 18h1v1h-1zM5 18h2v1h-2zM9 18h1v1h-1zM12 18h4v1h-4zM18 18h1v1h-1zM20 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM8 19h6v1h-6zM15 19h1v1h-1zM17 19h4v1h-4zM27 19h2v1h-2zM0 20h2v1h-2zM4 20h3v1h-3zM9 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM17 20h1v1h-1zM19 20h7v1h-7zM28 20h1v1h-1zM8 21h1v1h-1zM12 21h5v1h-5zM18 21h3v1h-3zM24 21h1v1h-1zM28 21h1v1h-1zM0 22h7v1h-7zM8 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h2v1h-2zM12 23h1v1h-1zM14 23h2v1h-2zM17 23h1v1h-1zM19 23h2v1h-2zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h4v1h-4zM17 24h1v1h-1zM19 24h7v1h-7zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM10 25h1v1h-1zM12 25h2v1h-2zM15 25h5v1h-5zM21 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM9 26h2v1h-2zM13 26h1v1h-1zM15 26h3v1h-3zM19 26h3v1h-3zM25 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h2v1h-2zM13 27h1v1h-1zM15 27h1v1h-1zM17 27h2v1h-2zM20 27h1v1h-1zM22 27h2v1h-2zM25 27h1v1h-1zM27 27h2v1h-2zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h3v1h-3zM17 28h1v1h-1zM19 28h2v1h-2zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z" fill="#000"/></svg><div class="qrUrl">https://lex-wood.github.io/filme/</div><button type="button" id="qrVersionBtn" class="qrVersion" title="Version" aria-label="Version"></button><button type="button" id="qrSchliessen" class="schliessenBtn">Schließen</button></dialog>
@@ -1692,10 +1697,18 @@ function kandidatenZusammenfassen(kandidaten){
   String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
 }
 let auswahlKette=Promise.resolve(),auswahlNr=0;
-function auswahl(kandidaten,ueberschrift){
+function auswahl(kandidaten,ueberschrift,nachladen){
  const nr=++auswahlNr;
  const lauf=()=>new Promise(res=>{
   const liste=kandidatenZusammenfassen(kandidaten);
+  // Weitere laden (Lex, 23.12.2026): Die Auswahl zeigt zuerst
+  // 50 Filme; der Knopf links unten haengt je Klick 50 weitere
+  // an und positioniert auf den ersten neu hinzugefuegten Film.
+  // Der Nachlade-Weg kommt zentral vom Kandidaten-Lieferanten
+  // (teilnameKandidaten), damit Dialog- und Mehrdeutigkeits-
+  // Auswahl gleich funktionieren.
+  const lader=nachladen||(kandidaten&&kandidaten.weitereLaden
+   ?{hatWeitere:!!kandidaten.hatWeitere,laden:kandidaten.weitereLaden}:null);
   let beantwortet=false;const antw=v=>{if(!beantwortet){beantwortet=true;res(v)}};
   $('auswahlDlg').classList.remove('kategorieWahl');
   $('auswahlTitel').textContent=ueberschrift||'Mehrere Filme mit diesem Titel';
@@ -1724,8 +1737,21 @@ function auswahl(kandidaten,ueberschrift){
   const auswahlPlakatErsatz=async(btn,k,url)=>{
    const ersatz=await plakatFinden({title:k.title,year:k.year}).catch(()=>null);
    if(ersatz&&ersatz!==url)auswahlPlakatSetzen(btn,k,ersatz,true)};
-  const ohnePlakat=[];
-  liste.forEach(k=>{
+  const ohnePlakat=[];let auswahlPlakatIndex=0,auswahlPlakatAktiv=0;
+  const auswahlPlakatArbeiter=async()=>{
+   auswahlPlakatAktiv++;
+   try{while(auswahlPlakatIndex<ohnePlakat.length){
+    const [btn,k]=ohnePlakat[auswahlPlakatIndex++];
+    const url=await plakatQuelle({title:k.title,year:k.year}).catch(()=>null);
+    if(url)auswahlPlakatSetzen(btn,k,url)}}
+   finally{auswahlPlakatAktiv--}};
+  const auswahlPlakatStarten=()=>{
+   while(auswahlPlakatAktiv<4&&auswahlPlakatIndex<ohnePlakat.length)
+    auswahlPlakatArbeiter()};
+  const gezeigt=new Set();
+  const schluessel=k=>k.tmdbId?'t'+k.tmdbId:k.imdbId?'i'+k.imdbId:
+   normTitle(k.title||'')+'|'+k.year;
+  const kachelHinzufuegen=k=>{
    const btn=document.createElement('button');btn.type='button';btn.className='kachel';
    btn.title=String(k.title)+' ('+k.year+')';
    btn.innerHTML='<span class="kachelBild">'+(k.poster?'<img class="kachelPlakat" src="'+esc(k.poster)+'" alt="">'
@@ -1733,19 +1759,44 @@ function auswahl(kandidaten,ueberschrift){
      (k.year?'<span class="kachelJahr">'+esc(k.year)+'</span>':'')+'</span>'+
      '<span class="kachelTitel"><span class="kachelTitelText">'+esc(k.title)+'</span></span>';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
-   raster.append(btn);
+   raster.append(btn);gezeigt.add(schluessel(k));
    if(k.poster){const img=btn.querySelector('.kachelPlakat');
     if(img)img.onerror=()=>auswahlPlakatErsatz(btn,k,k.poster)}
    else ohnePlakat.push([btn,k]);
-  });
+   return btn};
+  liste.forEach(kachelHinzufuegen);
   body.append(raster);
-  let auswahlPlakatIndex=0;
-  const auswahlPlakatArbeiter=async()=>{
-   while(auswahlPlakatIndex<ohnePlakat.length){
-    const [btn,k]=ohnePlakat[auswahlPlakatIndex++];
-    const url=await plakatQuelle({title:k.title,year:k.year}).catch(()=>null);
-    if(url)auswahlPlakatSetzen(btn,k,url)}};
-  for(let i=0;i<Math.min(4,ohnePlakat.length);i++)auswahlPlakatArbeiter();
+  auswahlPlakatStarten();
+  const mehrBtn=$('auswahlMehr');
+  let mehrLaeuft=false;
+  const mehrZeigen=hat=>{mehrBtn.hidden=!hat;mehrBtn.disabled=false;
+   mehrBtn.textContent='Weitere laden ...'};
+  mehrZeigen(!!(lader&&lader.hatWeitere));
+  mehrBtn.onclick=async()=>{
+   if(mehrLaeuft||!lader)return;mehrLaeuft=true;
+   mehrBtn.disabled=true;mehrBtn.textContent='Weitere laden ...';
+   let block=null;
+   try{block=await lader.laden()}catch(e){}
+   mehrLaeuft=false;
+   // Waehrend des Ladens abgebrochen oder schon die naechste
+   // Auswahl offen: nichts mehr in dieses Popup haengen.
+   if(beantwortet||nr!==auswahlNr||!$('auswahlDlg').open)return;
+   const neue=kandidatenZusammenfassen(block||[])
+    .filter(k=>!gezeigt.has(schluessel(k)));
+   let erste=null;
+   neue.forEach(k=>{const btn=kachelHinzufuegen(k);if(!erste)erste=btn});
+   auswahlPlakatStarten();
+   mehrZeigen(!!(block&&block.hatWeitere));
+   if(erste){
+    // Positionierung auf den ersten neu hinzugefuegten Film des
+    // 50er-Blocks (Lex, 23.12.2026): Er steht oben im sichtbaren
+    // Bereich des Popups, statt dass man erst ans Ende scrollen
+    // muss.
+    requestAnimationFrame(()=>{
+     if(!erste.isConnected)return;
+     const br=body.getBoundingClientRect(),kr=erste.getBoundingClientRect();
+     body.scrollTop+=kr.top-br.top-4;
+     erste.focus({preventScroll:true})})}};
   $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
   $('auswahlDlg').oncancel=()=>{if(nr===auswahlNr)antw(null)};
   $('auswahlDlg').onclose=()=>{if(nr===auswahlNr&&!$('auswahlDlg').open)antw(null)};
@@ -1766,6 +1817,7 @@ function kategorieFragen(anzahl){
  const lauf=()=>new Promise(res=>{
   let beantwortet=false;const antw=v=>{if(!beantwortet){beantwortet=true;res(v)}};
   $('auswahlDlg').classList.add('kategorieWahl');
+  $('auswahlMehr').hidden=true;$('auswahlMehr').onclick=null;
   $('auswahlTitel').textContent='Kategorie wählen';
   $('auswahlNote').textContent=anzahl+(anzahl===1?' Film hat':' Filme haben')+
    ' keine Kategorie in der Datei.\nIn welche Kategorie '+(anzahl===1?'soll er':'sollen sie')+' importiert werden?';
@@ -4032,14 +4084,26 @@ async function teilnameKandidaten(title,year){
   istSpielfilm(k)&&(!year||Math.abs(k.year-year)<=1);
  let liste=[];const dokumentationen=[];
  const key=(tmdbSchluessel||'').trim();
+ // Weitere laden (Lex, 23.12.2026): Die Auswahl zeigt zuerst
+ // 50 Filme und haengt je Klick auf "Weitere laden ..." 50
+ // weitere an, statt wie bisher bei 40 abzuschneiden (Suche
+ // "Killer" hat bei TMDB ca. 5000 Treffer). Dafuer merkt sich
+ // die Teilname-Suche die naechste deutsche TMDB-Seite und
+ // eine Warteschlange bereits geladener, noch nicht gezeigter
+ // Kandidaten; geladen wird nur blockweise auf Klick, nicht
+ // alles auf einmal (Performance).
+ let tmdbSeite=null,deNaechsteSeite=1,deGesamtSeiten=0;
  if(key){
   const gesehenIds=new Set();
-  const tmdbSeite=async(lang,extra={})=>{
+  tmdbSeite=async(lang,extra={})=>{
    try{const a=tmdbAnfrage('/search/movie',key,{query:title,language:lang,
      include_adult:'false',page:'1',...extra});
     const r=await fetchMitFrist(a.url,a.opts,8000);
     if(!r.ok)return 0;
     const j=await r.json();const erg=j.results||[];
+    if(lang==='de-DE'&&!extra.primary_release_year){
+     deGesamtSeiten=j.total_pages||deGesamtSeiten;
+     deNaechsteSeite=Math.max(deNaechsteSeite,(+extra.page||1)+1)}
      erg.forEach(x=>{if(x.id&&gesehenIds.has(x.id))return;
       if(x.id)gesehenIds.add(x.id);
       const k={title:x.title||x.original_title,original:x.original_title||null,
@@ -4129,11 +4193,55 @@ async function teilnameKandidaten(title,year){
  }
  const reihenTitel=k=>normTitle(k.title).startsWith(normTitle(title))||
   (k.original&&normTitle(k.original).startsWith(normTitle(title)))?0:1;
- liste=kandidatenZusammenfassen(liste.filter(gueltig)
-  .sort((a,b)=>(reihenTitel(a)-reihenTitel(b))||
-   (a.rang||0)-(b.rang||0))).slice(0,40);
- liste.dokumentationen=dokumentationen;
- return liste;
+ const kandidatSchluessel=k=>k.tmdbId?'t'+k.tmdbId:k.imdbId?'i'+k.imdbId:
+  normTitle(k.title||'')+'|'+k.year;
+ const gezeigtListe=[];let warteschlange=[];
+ const schonDa=(k,andere)=>andere.some(x=>
+  kandidatSchluessel(x)===kandidatSchluessel(k)||
+  (normTitle(x.title||'')===normTitle(k.title||'')&&
+   Math.abs(x.year-k.year)<=1&&
+   !(k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)&&
+   !(k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId)));
+ const warteschlangeFuellen=()=>{
+  const pool=liste.filter(k=>gueltig(k)&&
+   !schonDa(k,gezeigtListe)&&!schonDa(k,warteschlange));
+  const sortiert=kandidatenZusammenfassen(pool.sort((a,b)=>
+   (reihenTitel(a)-reihenTitel(b))||(a.rang||0)-(b.rang||0)));
+  warteschlange.push(...sortiert.filter(k=>!schonDa(k,warteschlange)))};
+ const hatWeitere=()=>warteschlange.length>0||
+  !!(tmdbSeite&&deNaechsteSeite<=deGesamtSeiten);
+ let mehrLaeuft=false;
+ const blockLaden=async(erster)=>{
+  if(mehrLaeuft){const leer=[];leer.hatWeitere=hatWeitere();
+   leer.weitereLaden=()=>blockLaden(false);return leer}
+  mehrLaeuft=true;
+  try{
+   warteschlangeFuellen();
+   // Block auf 50 auffuellen: weitere deutsche TMDB-Seiten
+   // laden, bis 50 gueltige neue Kandidaten da sind oder die
+   // Seiten zu Ende sind. Hoechstens 10 Seiten je Block, damit
+   // ein Klick bei starkem Filter (z. B. Jahr) nicht hunderte
+   // Seiten durchsucht; der Knopf bleibt dann fuer den
+   // naechsten Block stehen. Beim ersten Block hoechstens
+   // 3 Zusatzseiten (seltene Titel sollen nicht erst viele
+   // Seiten durchsuchen, bevor die Auswahl aufgeht) und mit
+   // angegebenem Jahr gar nicht zusaetzlich suchen (gezielte
+   // Jahr-Suche oben hat schon geladen), erst auf Klick.
+   let seiten=0;const maxSeiten=erster?3:10;
+   while(warteschlange.length<50&&tmdbSeite&&
+       deNaechsteSeite<=deGesamtSeiten&&seiten<maxSeiten&&
+       (!erster||!year)){
+    const n=await tmdbSeite('de-DE',{page:String(deNaechsteSeite)});
+    seiten++;if(!n)break;
+    warteschlangeFuellen()}
+   const block=warteschlange.splice(0,50);
+   block.forEach(k=>gezeigtListe.push(k));
+   block.dokumentationen=dokumentationen;
+   block.hatWeitere=hatWeitere();
+   block.weitereLaden=()=>blockLaden(false);
+   return block;
+  }finally{mehrLaeuft=false}};
+ return await blockLaden(true);
 }
 async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=false){
  if(teilname&&mitAuswahl){
@@ -4177,7 +4285,27 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
     if(treffer)return{...k,title:treffer.title,year:treffer.year,poster:treffer.poster||k.poster||null};
     return (echte.dokumentationen||[]).some(d=>
      Math.abs(d.year-k.year)<=1&&titelGleich(d.title,k.title))?null:k}).filter(Boolean);
-   angereichert=kandidatenZusammenfassen(angereichert)}catch(e){}
+   angereichert=kandidatenZusammenfassen(angereichert);
+   // Weitere laden auch hier (Lex, 23.12.2026): Naechste
+   // Teilname-Bloecke laden und daraus nur gleichnamige Filme
+   // und Fortsetzungen anhaengen, wie oben zugeordnet.
+   if(echte.weitereLaden){
+    let echteHatWeitere=!!echte.hatWeitere;const reserve=[];
+    angereichert.hatWeitere=echteHatWeitere;
+    angereichert.weitereLaden=async()=>{
+     let versuche=0;
+     while(reserve.length<50&&echteHatWeitere&&versuche<3){
+      const block=await echte.weitereLaden();
+      echteHatWeitere=!!block.hatWeitere;versuche++;
+      reserve.push(...block.filter(e=>
+       titelIdentisch(e.title,title)||
+       (!artikelNurUnterschied(e.title,title)&&
+        (titelErweiterung(title,e.title)||titelErweiterung(e.title,title)))||
+       titelGleich(e.title,title)))}
+     const erg=reserve.splice(0,50);
+     erg.hatWeitere=echteHatWeitere||reserve.length>0;
+     erg.weitereLaden=angereichert.weitereLaden;
+     return erg}}}catch(e){}
   const wahl=await auswahl(angereichert);
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
   m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,auswahl:true,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genre_ids:wahl.genre_ids||wahl.genreIds||[]};
