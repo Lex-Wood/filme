@@ -925,7 +925,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 21:19</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 21:26</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2802,7 +2802,11 @@ const STREAM_TMDB_IDS={prime:[9,119],netflix:[8,1796],
 const STREAM_NAME_MUSTER={prime:/prime video|amazon prime/,
  netflix:/netflix/,disney:/disney/,apple:/apple tv/};
 function streamDiensteAusTmdb(j){
- const at=j&&j.results&&j.results.AT;
+ // Auch die Detail-Antwort mit append_to_response=
+ // watch/providers (filmsucheAnreichern) wird angenommen.
+ const ergebnisse=j&&(j.results||
+  (j['watch/providers']&&j['watch/providers'].results));
+ const at=ergebnisse&&ergebnisse.AT;
  if(!at)return null;
  const anbieter=[...(at.flatrate||[]),...(at.free||[]),
   ...(at.ads||[])];
@@ -4920,7 +4924,10 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // Tagesliste ohne Prime im Cache stand (Lex, 23.12.2026).
  // Tages-Cache verwerfen, damit einmal frisch und mit den
  // erweiterten Abrufwegen vollstaendig geladen wird.
- return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|7'};
+ // |8: Verfuegbarkeit aller vier Dienste wird beim Laden
+ // mitgeprueft und in anbieterIds uebernommen - alte Liste
+ // kennt nur den Dienst des Neu-Zugangs (Lex, 23.12.2026).
+ return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|8'};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -5019,6 +5026,19 @@ function sucheStatusSetzen(text){
 // ein Film bei mehreren
 // Diensten traegt alle Anbieter-Kennungen und bleibt sichtbar,
 // solange einer davon gewaehlt ist.
+// Dienste eines Such-Films zentral: neu hinzugekommen bei
+// (anbieterIds) plus geprueft verfuegbar (Cache der Detail-/
+// Suchlisten-Pruefung). Filter und Plakat-Logos muessen
+// dieselben Dienste kennen (Lex, 23.12.2026): "The Good
+// Neighbor" kam neu bei Disney+ dazu, ist aber auch bei
+// Prime im Abo - mit nur Prime im Filter fehlte er, obwohl
+// das Plakat beide Logos zeigte.
+function sucheFilmDienste(f){
+ const ids=new Set(f.anbieterIds||[]);
+ const gemerkt=streamCache[streamCacheSchluessel(f.title,f.year)];
+ if(gemerkt&&Array.isArray(gemerkt.dienste))
+  gemerkt.dienste.forEach(id=>ids.add(id));
+ return [...ids]}
 function sucheSichtbareFilme(){
  if(!sucheTyp)return[];
  const laender=filmsucheLaender(sucheTyp);
@@ -5035,7 +5055,7 @@ function sucheSichtbareFilme(){
   if(weg&&!anzeige.includes('entfernt'))return false;
   // Dienst nur bei Stream: mindestens ein gewaehlter Anbieter.
   if(sucheTyp==='stream'&&
-   !(f.anbieterIds||[]).some(id=>
+   !sucheFilmDienste(f).some(id=>
     filmsucheEinstellung.anbieter.includes(id)))return false;
   // Land: "Alle" (leere Auswahl) = genau die sechs Laender
   // (Lex, 23.12.2026), Einzel-/Mehrfachwahl = Teilmenge davon.
@@ -5060,10 +5080,9 @@ function sucheAnzahlStatusSetzen(zusatz){
 // mehrere stehen klein nebeneinander rechtsbuendig ueber
 // dem Jahr.
 function suchePlakatDienste(f,geprueft){
- const ids=new Set(geprueft||[]);
+ const ids=new Set([...(geprueft||[]),...sucheFilmDienste(f)]);
  if(sucheTyp==='stream'){
   // Wie bisher nur gewaehlte Dienste anzeigen.
-  (f.anbieterIds||[]).forEach(id=>ids.add(id));
   [...ids].forEach(id=>{
    if(!filmsucheEinstellung.anbieter.includes(id))ids.delete(id)})}
  return FILMSUCHE_ANBIETER.filter(a=>ids.has(a.id)).map(a=>a.id)}
@@ -5084,6 +5103,8 @@ function sucheDienstPruefen(kachel,f){
    sucheDienstAktiv++;
    streamDiensteHolen(film.title,film.year,film.tmdbId)
     .then(dienste=>{
+     if(dienste)film.anbieterIds=[...new Set(
+      [...(film.anbieterIds||[]),...dienste])];
      if(dienste&&k.isConnected){
       const ziel=k.querySelector('[data-plakat-dienste]');
       if(ziel)ziel.innerHTML=suchePlakatLogoHtml(film,dienste)}})
@@ -5635,13 +5656,24 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
         filmTrefferPasst(f.title,f.year,treffer.name||f.title,
          treffer.original_title,treffer.year)){
       const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
-       {language:'de-DE',append_to_response:'alternative_titles'});
+       {language:'de-DE',
+        append_to_response:'alternative_titles,watch/providers'});
       const r=await fetchMitFrist(a.url,a.opts,8000);
       if(r.ok){const d=await r.json();
        if(tmdbDetailsPasst(f.title,f.year,d)){
         f.tmdbId=treffer.tmdbId;
         f.genreIds=(d.genres||[]).map(g=>g.id);
         f.laender=(d.production_countries||[]).map(c=>c.iso_3166_1);
+        // Verfuegbarkeit gleich mitpruefen (kein Zusatz-
+        // Abruf): Ein Film, der neu bei einem Dienst dazu-
+        // kam, aber auch bei einem anderen im Abo ist,
+        // muss im Filter dieses Dienstes erscheinen (Lex,
+        // 23.12.2026, "The Good Neighbor" Prime/Disney+).
+        const dienste=streamDiensteAusTmdb(d);
+        if(dienste){f.anbieterIds=[...new Set(
+         [...(f.anbieterIds||[]),...dienste])];
+         streamCache[streamCacheSchluessel(f.title,f.year)]=
+          {dienste,zeit:Date.now()}}
         if(!f.poster&&d.poster_path)
          f.poster='https://image.tmdb.org/t/p/w500'+d.poster_path;
        }else f.tmdbId=null}}
@@ -5653,6 +5685,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
    }catch(e){}
    fertig++;if(fortschritt)fortschritt(fertig,filme.length)}};
  await Promise.all(Array.from({length:Math.min(4,filme.length)},arbeiter));
+ streamCacheSpeichern();
  return filme.filter(f=>{
   if(Array.isArray(f.genreIds)&&
      (f.genreIds.includes(99)||f.genreIds.includes(10764)))return false;
