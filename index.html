@@ -456,18 +456,19 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    breiteren Kreuzes 4 px links der Plakatmitte; Kreuz und Jahr
    bleiben darueber lesbar. Die Logo-Schriften skalieren mit der
    Bildbreite (cqw), damit dasselbe Bild klein wie gross stimmt. */
-.plakatDienst{position:absolute;left:calc(50% - 4px);bottom:7px;z-index:1;width:clamp(42px,36%,72px);aspect-ratio:86/38;transform:translateX(-50%);container-type:inline-size;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.plakatDienst{position:absolute;left:calc(50% - 4px);bottom:7px;z-index:1;width:clamp(36px,30%,56px);aspect-ratio:86/38;transform:translateX(-50%);container-type:inline-size;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
 .plakatDienst .anbieterLogo{width:100%;height:100%;border:1px solid rgba(255,255,255,.45);border-radius:9.3cqw}
 .plakatDienst .logoPrime{font-size:15.1cqw;gap:2.3cqw}.plakatDienst .logoPrime svg{width:60.5cqw;height:10.5cqw}
 .plakatDienst .logoNetflix{font-size:34.9cqw}.plakatDienst .logoApple{font-size:22.1cqw;gap:3.5cqw}.plakatDienst .logoApple svg{width:24.4cqw;height:24.4cqw}
 .plakatDienst .logoDisney{font-size:19.8cqw}
 /* Handy (Lex, 23.12.2026): Zwischen Kreuz (36 px) und Jahr
    bleiben nur ca. 30 px, auch ein auf Jahr-Hoehe verkleinertes
-   Logo (21 px hoch, ca. 48 px breit) passt dort nicht hinein.
-   Deshalb steht es am Handy in Jahr-Hoehe genau ueber dem Jahr,
+   Logo passt dort nicht hinein.
+   Deshalb steht es am Handy kleiner (18 px hoch, 40 px breit,
+   Lex 23.12.2026) genau ueber dem Jahr,
    rechtsbuendig mit ihm (gleicher rechter Abstand 4 px,
    4 px Abstand ueber der Jahr-Anzeige). */
-@media(max-width:640px),(orientation:landscape) and (max-width:900px){.plakatDienst{left:auto;right:4px;bottom:29px;width:48px;height:21px;transform:none}}
+@media(max-width:640px),(orientation:landscape) and (max-width:900px){.plakatDienst{left:auto;right:4px;bottom:29px;width:40px;height:18px;transform:none}}
 /* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
    aussen in der Farbe der Kategorie, die Innenflaeche bleibt
    ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
@@ -855,7 +856,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 13:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 14:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1644,6 +1645,26 @@ const istSpielfilm=x=>!!x&&(!x.media_type||x.media_type==='movie')&&
   (g.id===99||/^(documentary|dokumentation)$/i.test(String(g.name||g)))))&&
  !/^(documentary|dokumentation)$/i.test(String(x.primaryGenreName||x.genre||''));
 
+// Personen-Filmografie und Dialog-Filmauswahl (Lex, 23.12.2026):
+// nur bereits existierende
+// Filme. Ein Film braucht ein gueltiges Veroeffentlichungsdatum, das
+// nicht in der Zukunft liegt; geplante/angedrehte Filme ohne Datum
+// (z. B. „Untitled Fred Astaire Biopic“) und kuenftige Starts fallen
+// weg. Ein fehlendes Plakat allein schliesst einen veroeffentlichten
+// Film nicht aus. Zentral im Rendern, damit TMDB- und Wikidata-Weg
+// gleich behandelt werden.
+const filmExistiert=x=>{
+ if(!x||istPlatzhalterTitel(x.title))return false;
+ const datum=String(x.release_date||x.date||'').slice(0,10);
+ const m=datum.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(m){
+  const d=new Date(+m[1],+m[2]-1,+m[3]),heute=new Date();
+  heute.setHours(23,59,59,999);
+  return +m[1]>=1900&&d.getFullYear()===+m[1]&&
+   d.getMonth()===+m[2]-1&&d.getDate()===+m[3]&&d<=heute}
+ const jahr=+x.year;
+ return jahr>=1900&&jahr<=new Date().getFullYear()};
+
 // Kandidaten zentral zusammenfassen, egal aus welcher Stufe sie kommen:
 // Gleiches Jahr nur einmal. Derselbe Film wird von Quellen oft mit um
 // 1 Jahr abweichendem Erscheinungsjahr gemeldet (Premiere Vorjahr,
@@ -1654,7 +1675,7 @@ const istSpielfilm=x=>!!x&&(!x.media_type||x.media_type==='movie')&&
 function kandidatenZusammenfassen(kandidaten){
  const liste=[];
  (kandidaten||[]).filter(k=>k&&k.year&&istSpielfilm(k)&&
-  !istPlatzhalterTitel(k.title)).forEach(k=>{
+  filmExistiert(k)).forEach(k=>{
   const t=normTitle(k.title||'');
   // Verschiedene Eintraege derselben Quelle sind verschiedene Filme,
   // auch bei gleichem Titel und nur 1 Jahr Abstand (Locked In 2022
@@ -2743,9 +2764,10 @@ async function personOhneTmdb(name){
    const r5=await fetchMitFrist('https://query.wikidata.org/sparql?query='+encodeURIComponent(q)+'&format=json',{},12000);
    if(r5.ok){const j5=await r5.json();
     filme=(j5.results?.bindings||[]).map(b=>({title:b.filmLabel?.value||'',
+     date:String(b.date?.value||'').slice(0,10)||null,
      year:+(String(b.date?.value||'').slice(0,4))||null,
      poster_url:b.image?.value?b.image.value+'?width=342':null}))
-     .filter(x=>x.title&&x.year>=1900)} }catch(err){}
+     .filter(x=>x.title&&filmExistiert(x))} }catch(err){}
   return{name:e.labels?.de?.value||e.labels?.en?.value||name,
    profile_url:bild?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(bild)+'?width=500':null,
    birthday:String(wert('P569')?.time||'').slice(1,11)||null,
@@ -2758,7 +2780,7 @@ let personFilmeListe=[];
 function personSeiteRendern(p,d){
  const foto=d.profile_url||(d.profile_path?'https://image.tmdb.org/t/p/w500'+d.profile_path:null);
  const geb=personDatum(d.birthday),tod=personDatum(d.deathday);
- const filme=(d.filme||[]).filter(istSpielfilm)
+ const filme=(d.filme||[]).filter(x=>istSpielfilm(x)&&filmExistiert(x))
   .sort((a,b)=>((b.year||0)-(a.year||0))||
    String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
  personFilmeListe=filme;
@@ -2824,10 +2846,11 @@ async function personSeiteOeffnen(p){
   d.filme=[...((d.combined_credits&&d.combined_credits.cast)||[]),
    ...(((d.combined_credits&&d.combined_credits.crew)||[]).filter(x=>x.job==='Director'))]
    .filter(x=>istSpielfilm(x)&&x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
-   .map(x=>({tmdbId:x.id,title:x.title,
+   .map(x=>({tmdbId:x.id,title:x.title,release_date:x.release_date||null,
     year:+(String(x.release_date||'').slice(0,4))||null,
     poster_path:x.poster_path||null,popularity:x.popularity||0,
     vote_count:x.vote_count||0,genre_ids:x.genre_ids||[]}))
+   .filter(filmExistiert)
    .sort((a,b)=>((b.year||0)-(a.year||0))||String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
   d.imdb_id=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null;
   personSeiteRendern(p,d);
@@ -3757,7 +3780,7 @@ async function tmdbSuche(title,year){
      return{...erg(best),ambiguous:true,
       kandidaten:kandidatenZusammenfassen(pool
        .filter(t=>Math.abs(t.yr-year)<=1)
-       .map(t=>({title:t.x.title||title,year:t.yr,tmdbId:t.x.id,
+       .map(t=>({title:t.x.title||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
         genre_ids:t.x.genre_ids||[],
         url:'https://www.themoviedb.org/movie/'+t.x.id,
         poster:t.x.poster_path?'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null})))};
@@ -3766,7 +3789,7 @@ async function tmdbSuche(title,year){
    if(!exakt.length)return null;
    const spielfilme=exakt.filter(t=>istSpielfilm(t.x));
    const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:t.x.title||title,
-    year:t.yr,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
+    year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
     url:'https://www.themoviedb.org/movie/'+t.x.id,
     poster:t.x.poster_path?'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null})));
    if(kandidaten.length<=1){
@@ -3856,19 +3879,20 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
     if(typen.length&&!typen.some(t=>filmTypen.includes(t)))continue;
     const genreIds=(c.P136||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
     const dokumentation=typen.includes('Q93204')||genreIds.includes('Q93204');
-    const yr=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5);
+    const datum=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,11);
+    const yr=datum?.slice(0,4);
     // Exakt gleichnamige Filme auch bei groesserem Jahresabstand als
     // Kandidaten behalten (Sortierung unten nimmt den naechstliegenden);
     // Untertitel-Varianten nur mit bekanntem Jahr (+-1), sonst koennte
     // eine Fortsetzung ("Avatar: The Way of Water") als "Avatar" gelten.
-    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,exact,identisch,id,dokumentation})}
+    if(yr&&(exact||((year||out.year)&&Math.abs(+yr-(year||out.year))<=1)))cand.push({name:e.labels?.de?.value||e.labels?.en?.value,yr,release_date:datum||null,exact,identisch,id,dokumentation})}
    // Exakt geschriebener Titel inklusive Artikel schlaegt die
    // Artikel-Variante, wenn es beide Filme gibt (Runner/The Runner).
    if(cand.some(x=>x.identisch)){const identische=cand.filter(x=>x.identisch);cand.length=0;cand.push(...identische)}
    jahreMerken(cand.filter(x=>x.exact).map(x=>+x.yr));
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1){out.ambiguous=true;
-    addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,
+    addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,release_date:x.release_date||null,
      genre_ids:x.dokumentation?[99]:[],
      url:'https://www.wikidata.org/wiki/'+x.id})))}
    else if(cand.length){cand.sort((a,b)=>(b.identisch-a.identisch)||(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
@@ -3946,7 +3970,7 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
     const exact=exactRoh.some(x=>titelIdentisch(x.trackName,title))?exactRoh.filter(x=>titelIdentisch(x.trackName,title)):exactRoh;
     const exactYears=new Set(exact.map(x=>new Date(x.releaseDate).getFullYear()));
     if(exactYears.size>1){out.ambiguous=true;
-     addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),
+     addKandidaten(exact.map(x=>({title:x.trackName,year:new Date(x.releaseDate).getFullYear(),release_date:String(x.releaseDate).slice(0,10),
       primaryGenreName:x.primaryGenreName||null,
       url:suchLink('https://www.imdb.com/find/?q=',x.trackName+' '+new Date(x.releaseDate).getFullYear())})))}
     else hit=exact[0]||null}
@@ -4019,7 +4043,7 @@ async function teilnameKandidaten(title,year){
      erg.forEach(x=>{if(x.id&&gesehenIds.has(x.id))return;
       if(x.id)gesehenIds.add(x.id);
       const k={title:x.title||x.original_title,original:x.original_title||null,
-      year:+(String(x.release_date||'').slice(0,4))||null,tmdbId:x.id||null,
+      year:+(String(x.release_date||'').slice(0,4))||null,release_date:x.release_date||null,tmdbId:x.id||null,
       genre_ids:x.genre_ids||[],
       poster:x.poster_path?'https://image.tmdb.org/t/p/w185'+x.poster_path:null,
       rang:-(x.popularity||0)};
@@ -4098,7 +4122,7 @@ async function teilnameKandidaten(title,year){
  if(!liste.filter(gueltig).length){
   try{const res=await appleSuche(title,'AT',year);
    liste.push(...res.map((x,i)=>({title:x.trackName,
-    year:new Date(x.releaseDate).getFullYear(),primaryGenreName:x.primaryGenreName||null,
+    year:new Date(x.releaseDate).getFullYear(),release_date:String(x.releaseDate).slice(0,10),primaryGenreName:x.primaryGenreName||null,
     poster:(x.artworkUrl100||'').replace('100x100','200x300')||null,rang:i}))
     .filter(k=>!dokumentationen.some(d=>
      Math.abs(d.year-k.year)<=1&&titelGleich(d.title,k.title))))}catch(e){}
