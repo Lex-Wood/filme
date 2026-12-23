@@ -446,6 +446,23 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .kategorieHaken.wunsch{color:#f87171;border-color:#f87171}
 .kategorieHaken.verfuegbar{color:#facc15;border-color:#facc15}
 .kategorieHaken.gesehen{color:#4ade80;border-color:#4ade80}
+/* Dienst-Logo mittig unten im Stream-Plakat (Lex, 23.12.2026):
+   kleines Bild wie in der Dienst-Auswahl, zwischen Kreuz links
+   und Jahr rechts. Die Mitte des freien Raums liegt wegen des
+   breiteren Kreuzes 4 px links der Plakatmitte; Kreuz und Jahr
+   bleiben darueber lesbar. Die Logo-Schriften skalieren mit der
+   Bildbreite (cqw), damit dasselbe Bild klein wie gross stimmt. */
+.plakatDienst{position:absolute;left:calc(50% - 4px);bottom:7px;z-index:1;width:clamp(42px,36%,72px);aspect-ratio:86/38;transform:translateX(-50%);container-type:inline-size;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.plakatDienst .anbieterLogo{width:100%;height:100%;border:1px solid rgba(255,255,255,.45);border-radius:9.3cqw}
+.plakatDienst .logoPrime{font-size:15.1cqw;gap:2.3cqw}.plakatDienst .logoPrime svg{width:60.5cqw;height:10.5cqw}
+.plakatDienst .logoNetflix{font-size:34.9cqw}.plakatDienst .logoApple{font-size:22.1cqw;gap:3.5cqw}.plakatDienst .logoApple svg{width:24.4cqw;height:24.4cqw}
+.plakatDienst .logoDisney{font-size:19.8cqw}
+/* Handy: Zwischen Kreuz (36 px) und Jahr bleiben nur ca. 30 px,
+   das Logo waere dort verdeckt/unlesbar. Deshalb steht es am
+   Handy knapp ueber dieser Reihe, weiterhin mittig unten im
+   Plakat; mit Kategorie-Haken rueckt es etwas nach rechts,
+   damit es den Haken nicht verdeckt. */
+@media(max-width:640px),(orientation:landscape) and (max-width:900px){.plakatDienst{left:50%;bottom:47px;width:56px}.sucheKachel.mitHaken .plakatDienst{left:calc(50% + 12px)}}
 /* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
    aussen in der Farbe der Kategorie, die Innenflaeche bleibt
    ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
@@ -595,7 +612,7 @@ summary{cursor:pointer;font-weight:600}
    Grund wie Titelbalken, Abstand zum Rand, nur Haupt-Kacheln.
    Wrapper bleibt beim Plakat-Nachladen stehen, Badge bleibt. */
 .kachelBild{position:relative;display:block;width:100%}
-.kachelJahr{position:absolute;right:4px;bottom:4px;background:#3a3f47;color:#f5f5f5;font-size:12.5px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
+.kachelJahr{position:absolute;right:4px;bottom:4px;z-index:2;background:#3a3f47;color:#f5f5f5;font-size:12.5px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
 .kachelLeer .filmplakatIcon{width:54px;height:54px;object-fit:contain}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -833,7 +850,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 12:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 12:45</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4244,15 +4261,20 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // ohne Weiterverzweigung; Kategorien ausgegraut, Vorschlag
 // (Stream=Verfuegbar, Kino=Wunschliste) nur umrandet, Klick
 // speichert/verschiebt direkt und kehrt in die Liste zurueck.
+// Reihenfolge zentral = Dienst-Auswahl und Anzeige-Prioritaet im
+// Plakat (Lex, 23.12.2026): Prime, Netflix, Disney Plus,
+// Apple TV zuletzt. Bei Ueberschneidungen gewinnt der erste
+// dieser Dienste, der auch im Dienst-Filter gewaehlt ist.
 const FILMSUCHE_ANBIETER=[
  {id:'prime',name:'Amazon Prime Video',slug:'amazon-prime-video',paket:'prv',
   logo:'<span class="anbieterLogo logoPrime"><span>prime video</span><svg viewBox="0 0 40 12" aria-hidden="true"><path d="M3 3c9 6 25 6 34 0" fill="none" stroke="#00a8e1" stroke-width="2.6" stroke-linecap="round"/><path d="M33 0l4 3-5 2z" fill="#00a8e1"/></svg></span>'},
  {id:'netflix',name:'Netflix',slug:'netflix',paket:'nfx',
   logo:'<span class="anbieterLogo logoNetflix">N</span>'},
- {id:'apple',name:'Apple TV',slug:'apple-tv',paket:'atp',
-  logo:'<span class="anbieterLogo logoApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg><span>tv</span></span>'},
  {id:'disney',name:'Disney Plus',slug:'disney-plus',paket:'dnp',
-  logo:'<span class="anbieterLogo logoDisney">Disney+</span>'}];
+  logo:'<span class="anbieterLogo logoDisney">Disney+</span>'},
+ {id:'apple',name:'Apple TV',slug:'apple-tv',paket:'atp',
+  logo:'<span class="anbieterLogo logoApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg><span>tv</span></span>'}
+];
 // Produktionslaender der Land-Auswahl (Lex, 22.12.2026), in dieser
 // Reihenfolge; leer = Alle. Frankreich/Deutschland sind neu dabei.
 const FILMSUCHE_LAENDER=[{code:'US',name:'USA'},
@@ -4563,8 +4585,15 @@ function sucheListeRendern(){
   const kat=bestand&&KAT[bestand.status]?bestand.status:null;
   const haken=kat?`<span class="kategorieHaken ${kat}" title="${KAT[kat]}" aria-label="${KAT[kat]}" role="img">✓</span>`:'';
   const weg=istEntfernt(f,sucheTyp);
-  return `<div class="kachel sucheKachel" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-    <span class="kachelBild">${f.poster?`<img class="kachelPlakat" src="${esc(f.poster)}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${haken}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
+  // Nur Stream: Dienst-Logo mittig unten im Plakat, erster
+  // gefundener Dienst in Prioritaets-Reihenfolge, der im
+  // Dienst-Filter gewaehlt ist (Lex, 23.12.2026).
+  const dienst=sucheTyp==='stream'?FILMSUCHE_ANBIETER.find(a=>
+   (f.anbieterIds||[]).includes(a.id)&&
+   filmsucheEinstellung.anbieter.includes(a.id)):null;
+  const dienstLogo=dienst?`<span class="plakatDienst" data-plakat-dienst="${dienst.id}" title="${dienst.name}" aria-label="${dienst.name}" role="img">${dienst.logo}</span>`:'';
+  return `<div class="kachel sucheKachel${kat?' mitHaken':''}" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
+    <span class="kachelBild">${f.poster?`<img class="kachelPlakat" src="${esc(f.poster)}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
     <span class="kachelTitel"><span class="kachelTitelText">${esc(f.title)}</span></span></div>`}).join('')+'</div>';
  body.querySelectorAll('[data-suche-entfernen]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();
