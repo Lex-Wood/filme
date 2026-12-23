@@ -262,6 +262,13 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .dialogKopfFilm h2{margin:0;min-width:0}
 .dlgPlakatBereich{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 0 6px;overflow:hidden}
 #dlgPoster{width:auto;height:auto;max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#333;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+/* Identifizierter Film ohne Plakat (Lex, 23.12.2026, Killer
+   Waiting): Platzhalter an Plakatstelle, Klick oeffnet wie beim
+   Plakat die Detailseite, damit vor dem Speichern Informationen
+   geprueft werden koennen. */
+#dlgPosterLeer{width:min(220px,60vw);max-height:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;border:1px solid var(--line);background:#222;color:#ddd;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:15px;text-align:center;padding:12px}
+#dlgPosterLeer[hidden]{display:none}
+#dlgPosterLeer .filmplakatIcon{width:72px;height:72px;object-fit:contain}
 /* Nur so breit wie der Text (Lex, 21.12.2026): Der Knopf zog sich
    sonst als Flex-Kind ueber die ganze Dialogbreite. */
 #jahrUebernehmen{margin-top:8px;align-self:flex-start;width:auto;max-width:100%;white-space:nowrap}
@@ -843,7 +850,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <div><label>Jahr</label><input id="fYearIn" name="filme-jahr-kein-autofill" type="number" inputmode="numeric" min="1900" max="2100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"></div>
 <label>Kategorie</label>
 <div id="fStatusKat" class="katWahl" role="group" aria-label="Kategorie"></div>
-<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden></div></div>
+<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden><button type="button" id="dlgPosterLeer" title="Detailseite öffnen" aria-label="Kein Filmplakat – Detailseite öffnen" hidden></button></div></div>
 <div class="bar dialogFuss aktionsLeiste"><button class="primary" type="submit">Speichern</button>
 <button type="button" id="delBtn" class="loeschenBtn">Löschen</button>
 <button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button></div>
@@ -861,7 +868,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 15:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 15:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1769,7 +1776,9 @@ function auswahl(kandidaten,ueberschrift,nachladen){
   auswahlPlakatStarten();
   const mehrBtn=$('auswahlMehr');
   let mehrLaeuft=false;
-  const mehrZeigen=hat=>{mehrBtn.hidden=!hat;mehrBtn.disabled=false;
+  // Am Ende bleibt der Knopf sichtbar und wird ausgegraut
+  // (Lex, 23.12.2026), statt zu verschwinden.
+  const mehrZeigen=hat=>{mehrBtn.hidden=false;mehrBtn.disabled=!hat;
    mehrBtn.textContent='Weitere laden ...'};
   mehrZeigen(!!(lader&&lader.hatWeitere));
   mehrBtn.onclick=async()=>{
@@ -2463,6 +2472,18 @@ addEventListener('popstate',()=>{
  if(dialogVerlaufIgnorieren){dialogVerlaufIgnorieren=false;return}
  if(importVerlaufIgnorieren){importVerlaufIgnorieren=false;return}
  if(sucheVerlaufIgnorieren){sucheVerlaufIgnorieren=false;return}
+ // Browser-/Android-Zurueck bei offenem Popup (Lex, 23.12.2026,
+ // Auswahl-Dialog): Nur das oberste Popup schliessen (wie
+ // Abbrechen), die Seite darunter bleibt offen - vorher wurde
+ // gleich die ganze Dialogseite abgebrochen. Der durch Zurueck
+ // verbrauchte Verlaufseintrag wird ersetzt, damit das naechste
+ // Zurueck die Seite darunter schliesst statt die App zu
+ // verlassen. Gilt zentral fuer alle Popups (Auswahl, Frage,
+ // Suche laeuft, Plakat, QR, Logo, Dropbox, TMDB).
+ const popup=document.querySelector('dialog[open]');
+ if(popup){popup.close();
+  try{history.pushState({popupZurueck:popup.id},'')}catch(e){}
+  return}
  if(dialogOffen()){dialogVerlaufAktiv=false;dialogAbbrechen(true);return}
  // Oberste sichtbare Seite zuerst schliessen: Info/Person ueber
  // Import-Ergebnis/Einstellungen, Ergebnis ueber Einstellungen.
@@ -3301,6 +3322,20 @@ function dialogIdentifiziertSetzen(film){
  dialogIdentifiziert=film&&film.title&&film.year?
   {title:film.title,year:+film.year,tmdbId:film.tmdbId||null}:null;
  $('dlgPoster').title='Detailseite öffnen';
+ dialogPlakatPlatzhalterAktualisieren();
+}
+// Kein Plakat, aber Film identifiziert (bestandene Filmpruefung,
+// Auswahl oder Bestand): Platzhalter zeigen, damit die Detailseite
+// vor dem Speichern erreichbar bleibt (Lex, 23.12.2026). Ohne
+// Identifizierung oder mit Plakat bleibt er weg.
+function dialogPlakatPlatzhalterAktualisieren(){
+ const leer=$('dlgPosterLeer'),img=$('dlgPoster');
+ const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
+ const zeigen=!!dialogIdentifiziert&&img.hidden&&
+  filmTrefferPasst(t,y,dialogIdentifiziert.title,null,dialogIdentifiziert.year);
+ if(zeigen&&!leer.innerHTML)
+  leer.innerHTML=FILMPLAKAT_ICON+'<span>Kein Filmplakat<br>Detailseite öffnen</span>';
+ leer.hidden=!zeigen;
 }
 // Plakat nur zeigen, wenn es nachweislich zu Titel und Jahr im
 // Dialog passt (Lex, 20.12.2026): kein altes Plakat vor der Suche,
@@ -3311,20 +3346,21 @@ function dialogPlakatZeigen(url,film,ersatzVersucht){
  const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
  if(!url||!film||!film.title||!film.year||!t||
     !filmTrefferPasst(t,y,film.title,film.original_title,film.year)){
-  img.hidden=true;img.removeAttribute('src');return}
+  img.hidden=true;img.removeAttribute('src');
+  dialogPlakatPlatzhalterAktualisieren();return}
  // Bildfehler nicht einfach leer stehen lassen (Lex, 20.12.2026,
  // iPhone): Laedt das TMDB-Bild dort nicht, Ersatzplakat ueber die
  // zentrale Rueckfall-Suche holen und den kaputten Cache-Eintrag
  // entfernen, statt das Plakat still auszublenden.
  img.onerror=async()=>{
-  img.hidden=true;
+  img.hidden=true;dialogPlakatPlatzhalterAktualisieren();
   const schluessel=film.title.toLowerCase()+'|'+film.year;
   if(plakatCache[schluessel]&&url.includes(plakatCache[schluessel].split('/').pop())){
    delete plakatCache[schluessel];plakatCacheSpeichern()}
   if(ersatzVersucht||!dialogOffen())return;
   const ersatz=await plakatFinden({title:film.title,year:film.year}).catch(()=>null);
   if(ersatz&&ersatz!==url&&dialogOffen())dialogPlakatZeigen(ersatz,film,true)};
- img.src=url;img.hidden=false;
+ img.src=url;img.hidden=false;$('dlgPosterLeer').hidden=true;
 }
 // Verzögerte Tipp-Plakatsuche zentral abbrechen: Filmprüfung und
 // Speichern sind massgeblich und duerfen nicht nachtraeglich von
@@ -3397,8 +3433,8 @@ function dialogDetailZurueck(ohneVerlauf){
  dialogWiederOeffnen(r);
  if(!ohneVerlauf){dialogDetailVerlaufIgnorieren=true;history.back()}
 }
-$('dlgPoster').onclick=()=>{const img=$('dlgPoster');
- if(img.hidden||!img.src||dialogLaeuft)return;
+const dialogDetailAusDialogOeffnen=()=>{const img=$('dlgPoster');
+ if((img.hidden&&$('dlgPosterLeer').hidden)||dialogLaeuft)return;
  // Plakat-Klick = Detailseite (Lex, 21.12.2026). Das Plakat wird
  // nur bei passendem Titel/Jahr gezeigt, der Film ist damit
  // identifiziert; ohne Identifizierung gelten Titel/Jahr aus dem
@@ -3409,7 +3445,7 @@ $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
  dialogPlakatSucheAbbrechen();
  const mitte=document.querySelector('#dlg .dialogMitte');
  dialogRueckkehr={editId,title:t,year:y,kategorie:dialogKategorie,
-  dlgTitle:$('dlgTitle').textContent,poster:img.src,
+  dlgTitle:$('dlgTitle').textContent,poster:img.hidden?null:img.src,
   identifiziert:dialogIdentifiziert,lookupMsg:$('lookupMsg').textContent,
   formErr:$('formErr').textContent,moeglichBestaetigt,auswahlBestaetigt,
   infoNachDialogId,
@@ -3424,6 +3460,8 @@ $('dlgPoster').onclick=()=>{const img=$('dlgPoster');
   tmdbId:ziel.tmdbId||null};
  $('dlg').hidden=true;
  infoSeiteOeffnen(film)};
+$('dlgPoster').onclick=dialogDetailAusDialogOeffnen;
+$('dlgPosterLeer').onclick=dialogDetailAusDialogOeffnen;
 // Plakat nach bestandener Filmpruefung zentral nachladen (Lex,
 // 20.12.2026, Bad Day 2026 ohne TMDB-Schluessel): Die Pruefung
 // liefert ohne TMDB oft nur Titel/Jahr, kein Plakat. Dann dieselbe
@@ -4621,11 +4659,13 @@ let sucheStatusZusatz='';
 const sucheCache={stream:null,kino:null};
 const sucheLadevorgaenge={stream:null,kino:null};
 const sucheCacheSchluessel=typ=>{const d=new Date();
- // |5: Tagesabfragen liefen ueber Abrufwege, die die noetige
- // POST-Abfrage nicht uebermitteln konnten; die Liste blieb
- // unvollstaendig ("Nicht geladen"), obwohl die Filme des
- // Seitenpakets sichtbar waren (Lex, 23.12.2026).
- return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|5'};
+ // |6: Prime-Filme vom 22.12. ("65", "Life" 2017, beide in der
+ // Datenbank als Gesehen) fehlten auch mit gesetztem Haken
+ // (gespeicherte Filme anzeigen), weil die unvollstaendige
+ // Tagesliste ohne Prime im Cache stand (Lex, 23.12.2026).
+ // Tages-Cache verwerfen, damit einmal frisch und mit den
+ // erweiterten Abrufwegen vollstaendig geladen wird.
+ return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|6'};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -4945,8 +4985,16 @@ async function justwatchGraphql(query){
  // Proxy-Sperre aus anderen Abfragen (z. B. Filmplakat/Detail)
  // darf die Tagesabfragen nicht vergiften (sperreIgnorieren).
  const ziel='https://apis.justwatch.com/graphql';
+ // Mehrere POST-faehige Wege zuerst, dann GET-Formen (Lex,
+ // 23.12.2026: Prime blieb "Nicht geladen", "65"/"Life" fehlten
+ // auch mit Haken - ein einzelner POST-Weg ist zu wenig, wenn
+ // er auf dem Geraet gedrosselt/blockiert ist).
  const wege=[
   ()=>fetchMitFrist('https://api.cors.lol/?url='+encodeURIComponent(ziel),
+   opts,15000),
+  ()=>fetchMitFrist('https://api.codetabs.com/v1/proxy/?quest='+
+   encodeURIComponent(ziel),opts,15000),
+  ()=>fetchMitFrist('https://corsproxy.io/?url='+encodeURIComponent(ziel),
    opts,15000),
   ()=>proxyFetch('https://proxy.cors.dev/'+ziel+'?query='+
    encodeURIComponent(query),{frist:15000,ersatzFrist:15000,sperreIgnorieren:true}),
@@ -4954,8 +5002,10 @@ async function justwatchGraphql(query){
    ziel+'?query='+encodeURIComponent(query)),null,15000),
   ()=>fetchMitFrist('https://api.cors.lol/?url='+encodeURIComponent(
    ziel+'?query='+encodeURIComponent(query)),null,15000),
-  ()=>fetchMitFrist('https://corsproxy.io/?url='+encodeURIComponent(ziel),
-   opts,15000),
+  ()=>fetchMitFrist('https://api.allorigins.win/raw?url='+encodeURIComponent(
+   ziel+'?query='+encodeURIComponent(query)),null,15000),
+  ()=>fetchMitFrist('https://corsproxy.io/?url='+encodeURIComponent(
+   ziel+'?query='+encodeURIComponent(query)),null,15000),
   ()=>fetchMitFrist(ziel,opts,12000),
   ()=>proxyFetch('https://proxy.cors.dev/'+ziel,
    {...opts,frist:15000,sperreIgnorieren:true})];
@@ -5400,7 +5450,18 @@ function sucheFehlendeAnbieterNachladen(eintrag){
  const vorgang=(async()=>{
   try{
    cacheFehlerLoeschen();
-   const erg=await streamFilmeSuchen(fehlend,true);
+   let erg=await streamFilmeSuchen(fehlend,true);
+   // Zweiter Versuch nach kurzer Pause (Lex, 23.12.2026):
+   // Scheitert der fehlende Anbieter einmal an Drosselung/
+   // Abrufweg, darf die Liste nicht den ganzen Tag ohne ihn
+   // bleiben ("65"/"Life" fehlten auch mit Haken).
+   if(erg.fehler.length&&generation===sucheNachladeGeneration){
+    await new Promise(r=>setTimeout(r,2500));
+    if(generation!==sucheNachladeGeneration)return;
+    cacheFehlerLoeschen();
+    const erg2=await streamFilmeSuchen(fehlend,true).catch(()=>null);
+    if(erg2&&(erg2.fehler.length<erg.fehler.length||
+       erg2.liste.length>erg.liste.length))erg=erg2}
    if(generation!==sucheNachladeGeneration)return;
    const geprueft=await filmsuchePruefen(erg.liste,[],null,()=>true,null);
    if(generation!==sucheNachladeGeneration)return;
@@ -5507,6 +5568,11 @@ async function sucheStarten(typ,neuLaden){
   if(lauf!==sucheLauf||sucheTyp!==typ)return;
   sucheCacheAnzeigen(typ,eintrag,behalten?
    ' · Nicht neu geladen':undefined);
+  // Auch nach ausdruecklichem Neuladen fehlende Anbieter sofort
+  // im Hintergrund nachlesen, nicht erst beim naechsten
+  // Einstieg (Lex, 23.12.2026: Prime-Filme fehlten trotz Haken).
+  if(typ==='stream'&&eintrag.fehler.length)
+   sucheFehlendeAnbieterNachladen(eintrag);
  }catch(e){
   if(lauf!==sucheLauf||sucheTyp!==typ)return;
   // Neuladen gescheitert: vorhandene Liste behalten statt leerer
