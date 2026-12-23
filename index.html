@@ -510,6 +510,24 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    rechtsbuendig mit ihm (gleicher rechter Abstand 4 px,
    4 px Abstand ueber der Jahr-Anzeige). */
 @media(max-width:640px),(orientation:landscape) and (max-width:900px){.plakatDienst{left:auto;right:4px;bottom:29px;width:48px;height:21px;transform:none}}
+/* Mehrere Dienst-Logos im Such-Plakat (Lex, 23.12.2026):
+   Ist ein Film bei mehreren der vier Dienste verfuegbar,
+   stehen alle kleinen Bilder nebeneinander rechtsbuendig
+   ueber dem Jahr im Plakat (Stream und Kino). Ein einzelnes
+   Logo bleibt wie bisher gross (.plakatDienst). */
+.plakatDienste{position:absolute;right:4px;bottom:29px;z-index:1;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:76px;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.plakatDienste .kopfDienstLogo{height:16px}
+.plakatDienste .kopfLogo-prime{width:29px}.plakatDienste .kopfLogo-netflix{width:18px}
+.plakatDienste .kopfLogo-disney{width:35px}.plakatDienste .kopfLogo-apple{width:26px}
+.plakatDienste .logoPrime{font-size:8.5px}.plakatDienste .logoPrime svg{width:20px;height:5px}
+.plakatDienste .logoNetflix{font-size:13px}.plakatDienste .logoDisney{font-size:8.5px}
+.plakatDienste .logoApple{font-size:9px}.plakatDienste .logoApple svg{width:10px;height:10px}
+@media(min-width:641px){.plakatDienste{max-width:96px}.plakatDienste .kopfDienstLogo{height:21px}
+.plakatDienste .kopfLogo-prime{width:38px}.plakatDienste .kopfLogo-netflix{width:24px}
+.plakatDienste .kopfLogo-disney{width:46px}.plakatDienste .kopfLogo-apple{width:34px}
+.plakatDienste .logoPrime{font-size:11px}.plakatDienste .logoPrime svg{width:26px;height:6px}
+.plakatDienste .logoNetflix{font-size:17px}.plakatDienste .logoDisney{font-size:11.5px}
+.plakatDienste .logoApple{font-size:12px}.plakatDienste .logoApple svg{width:13px;height:13px}}
 /* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
    aussen in der Farbe der Kategorie, die Innenflaeche bleibt
    ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
@@ -713,6 +731,14 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoYoutube{display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:linear-gradient(180deg,#ff3b30,#d90000);box-shadow:0 3px 10px rgba(0,0,0,.45);padding:0}
 .infoYoutube svg{width:34px;height:34px;fill:#fff;display:block}
 .infoAktionen{flex:1;min-width:0;display:flex;align-items:flex-end;align-self:stretch;gap:10px;padding-top:0}
+/* Stream-Verfuegbarkeit in der Detailseite (Lex, 23.12.2026,
+   testweise): kleine Dienst-Bilder wie im Suchkopf, oben ganz
+   rechts zwischen YouTube und Gesehen, mehrere nebeneinander
+   rechtsbuendig in der Reihenfolge der Dienst-Auswahl (Prime,
+   Netflix, Disney+, Apple TV). Hochformat: absolut im freien
+   Raum zwischen Logo-Zeile und Kategorie-Knoepfen, ohne das
+   Layout zu verschieben. */
+.infoStreamDienste{position:absolute;right:6px;top:16px;z-index:3;display:flex;gap:4px;justify-content:flex-end;align-items:center;min-height:21px}
 .infoImdb{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
 .infoJw{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;color:#f5c518}
 .infoImdbLogo,.infoJwLogo{width:78px;height:54px;box-sizing:border-box}
@@ -796,8 +822,8 @@ button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transp
    bei den Kategorien, mehr Freiraum dorthin), gleich breit und hoch
    wie die drei Kategorie-Schaltflaechen, Wertung unter IMDb.
    Hochformat (Handy) unveraendert. */
-@media(orientation:landscape),(min-width:641px){.infoAktionen{flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px}.infoLogos{position:static;left:auto;right:auto;top:auto;width:100%;gap:6px;margin-top:12px;margin-bottom:32px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{flex:1 1 0;width:auto;max-width:none;height:44px}.infoImdbLogo,.infoJwLogo{height:44px}.infoKat{flex:none;margin-top:auto}}
-@media(orientation:landscape) and (max-height:500px){.infoLogos{margin-top:8px;margin-bottom:24px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:40px}.infoImdbLogo,.infoJwLogo{height:40px}}
+@media(orientation:landscape),(min-width:641px){.infoAktionen{flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px}.infoLogos{position:static;left:auto;right:auto;top:auto;width:100%;gap:6px;margin-top:12px;margin-bottom:32px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{flex:1 1 0;width:auto;max-width:none;height:44px}.infoImdbLogo,.infoJwLogo{height:44px}.infoStreamDienste{position:static;right:auto;top:auto;margin-top:-32px;min-height:24px}.infoKat{flex:none;margin-top:auto}}
+@media(orientation:landscape) and (max-height:500px){.infoLogos{margin-top:8px;margin-bottom:24px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{height:40px}.infoImdbLogo,.infoJwLogo{height:40px}.infoStreamDienste{margin-top:-26px;min-height:21px}}
 
 /* iPhone/Safe-Area zentral (Lex, 20.12.2026): viewport-fit=cover
    laesst die App unter Notch/Home-Indikator laufen; feste Seiten
@@ -896,7 +922,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 18:16</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 20:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2741,6 +2767,90 @@ async function infoOhneTmdb(f){
   imdb_id:imdbId,trailer_url:trailerSucheUrl(id.name||f.title,id.year||f.year),
   hinweis:'Ohne TMDB-Schlüssel: Angaben können unvollständig sein.'};
 }
+
+// Stream-Verfuegbarkeit in der Detailseite (Lex, 23.12.2026,
+// testweise): Beim Aufruf der Detail-Info wird unbemerkt im
+// Hintergrund geprueft, ob der Film bei einem der vier Stream-
+// Dienste (Prime, Netflix, Disney+, Apple TV) in Oesterreich
+// kostenlos oder im Abonnement verfuegbar ist. Quelle sind die
+// Anbieter-Angaben zu TMDB (JustWatch-Daten, Land AT), nur
+// flatrate/free/ads - Leihen/Kaufen und kostenpflichtige
+// Channels zaehlen nicht. Das Ergebnis steht im Cache
+// (localStorage, 24 Stunden): Beim naechsten Aufruf stehen die
+// kleinen Dienst-Bilder sofort da, erst nach einem Tag wird im
+// Hintergrund neu geprueft. Ohne TMDB-Schluessel/Kennung wird
+// nur der Cache gezeigt, die Detailseite wartet nie darauf.
+const streamCache=(()=>{try{const c=JSON.parse(
+ localStorage.getItem('filme-stream-cache'))||{};
+ return c&&typeof c==='object'?c:{}}catch(e){return{}}})();
+const streamCacheSpeichern=()=>{try{
+ const keys=Object.keys(streamCache);
+ if(keys.length>500)keys.sort((a,b)=>
+  (streamCache[a].zeit||0)-(streamCache[b].zeit||0))
+  .slice(0,keys.length-500).forEach(k=>delete streamCache[k]);
+ localStorage.setItem('filme-stream-cache',
+  JSON.stringify(streamCache))}catch(e){}};
+// TMDB-Anbieter-Kennungen der vier Dienste (Prime 9/119,
+// Netflix 8/1796 mit Werbung, Disney+ 337, Apple TV 2/350);
+// Namens-Abgleich als Rueckfall fuer Varianten wie
+// "Amazon Prime Video with Ads", Channels ausgenommen.
+const STREAM_TMDB_IDS={prime:[9,119],netflix:[8,1796],
+ disney:[337],apple:[2,350]};
+const STREAM_NAME_MUSTER={prime:/prime video|amazon prime/,
+ netflix:/netflix/,disney:/disney/,apple:/apple tv/};
+function streamDiensteAusTmdb(j){
+ const at=j&&j.results&&j.results.AT;
+ if(!at)return null;
+ const anbieter=[...(at.flatrate||[]),...(at.free||[]),
+  ...(at.ads||[])];
+ return FILMSUCHE_ANBIETER.filter(a=>anbieter.some(p=>{
+  const name=String(p.provider_name||'').toLowerCase();
+  if(name.includes('channel'))return false;
+  return STREAM_TMDB_IDS[a.id].includes(p.provider_id)||
+   STREAM_NAME_MUSTER[a.id].test(name)})).map(a=>a.id)}
+const streamCacheSchluessel=(titel,jahr)=>normTitle(titel)+'|'+jahr;
+// Kleine Dienst-Bilder wie im Suchkopf, Prime verkuerzt.
+const streamLogoHtml=id=>{
+ const a=FILMSUCHE_ANBIETER.find(x=>x.id===id);
+ return a?'<span class="kopfDienstLogo kopfLogo-'+a.id+
+  '" data-stream-dienst="'+a.id+'" title="'+a.name+
+  ': kostenlos oder im Abonnement verfügbar" aria-label="'+
+  a.name+': kostenlos oder im Abonnement verfügbar" role="img">'+
+  a.logo.replace('prime video','prime')+'</span>':''};
+// Verfuegbarkeit zentral holen (Detailseite und Suchliste):
+// frischer Cache (24 Stunden) ohne Abruf, sonst Hintergrund-
+// Abruf und Cache fortschreiben. null = nicht pruefbar.
+async function streamDiensteHolen(titel,jahr,tmdbId){
+ const schluessel=streamCacheSchluessel(titel,jahr);
+ const gemerkt=streamCache[schluessel];
+ if(gemerkt&&Array.isArray(gemerkt.dienste)&&
+  Date.now()-(gemerkt.zeit||0)<24*3600*1000)return gemerkt.dienste;
+ const key=(tmdbSchluessel||'').trim();
+ if(!tmdbId||!key)return gemerkt&&Array.isArray(gemerkt.dienste)
+  ?gemerkt.dienste:null;
+ try{
+  const a=tmdbAnfrage('/movie/'+tmdbId+'/watch/providers',key,{});
+  const r=await fetchMitFrist(a.url,a.opts,10000);
+  if(!r.ok)return null;
+  const dienste=streamDiensteAusTmdb(await r.json());
+  if(!dienste)return null;
+  streamCache[schluessel]={dienste,zeit:Date.now()};
+  streamCacheSpeichern();
+  return dienste;
+ }catch(e){return null}}
+async function streamLogosAnzeigen(f,d){
+ const titel=(d&&d.title)||f.title;
+ const jahr=f.year||String((d&&d.release_date)||'').slice(0,4);
+ const schluessel=streamCacheSchluessel(titel,jahr);
+ const zeigen=ids=>{
+  const el=$('infoStreamDienste');
+  if(!el||infoFilmId!==f.id)return;
+  el.innerHTML=ids.map(streamLogoHtml).join('')};
+ const gemerkt=streamCache[schluessel];
+ if(gemerkt&&Array.isArray(gemerkt.dienste))zeigen(gemerkt.dienste);
+ const dienste=await streamDiensteHolen(titel,jahr,
+  (d&&d.id)||f.tmdbId);
+ if(dienste)zeigen(dienste)}
 function infoSeiteRendern(f,d){
  const poster=d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null);
  const backdrop=d.backdrop_url||(d.backdrop_path?'https://image.tmdb.org/t/p/w1280'+d.backdrop_path:poster);
@@ -2768,6 +2878,7 @@ function infoSeiteRendern(f,d){
    <div class="infoLogos">   <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
    <button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>
 <a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
+   <div class="infoStreamDienste" id="infoStreamDienste"></div>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
  <div class="infoTitel"><span class="infoTitelText">${esc(d.title||f.title)}</span>${d.original_title&&!titelGleich(d.original_title,d.title||f.title)?`<div class="infoOriginalTitel">(${esc(d.original_title)})</div>`:''}</div>
@@ -2822,6 +2933,9 @@ function infoSeiteRendern(f,d){
  if(imdbId)imdbWertungHolen(imdbId).then(w=>{
   const el=$('infoImdbWert');if(el&&infoFilmId===f.id)el.textContent=w||'--'});
  else{const el=$('infoImdbWert');if(el)el.textContent='--'}
+ // Stream-Verfuegbarkeit unbemerkt im Hintergrund pruefen und
+ // Dienst-Bilder anzeigen, sobald sie da sind (Lex, 23.12.2026).
+ streamLogosAnzeigen(f,d);
 }
 async function infoSeiteOeffnen(f,ausStapel=false){
  if(!f)return;
@@ -4933,6 +5047,44 @@ function sucheAnzahlStatusSetzen(zusatz){
  if(zusatz!==undefined)sucheStatusZusatz=zusatz;
  const n=sucheSichtbareFilme().length;
  sucheStatusSetzen(n+(n===1?' Film':' Filme')+sucheStatusZusatz)}
+// Dienst-Logos im Such-Plakat (Lex, 23.12.2026): ebenfalls
+// alle vier Dienste, Stream und Kino. Gezeigt wird die
+// Vereinigung aus gepruefter Verfuegbarkeit (Cache/Hintergrund-
+// Pruefung wie in der Detailseite) und - bei Stream - den
+// Diensten, bei denen der Film neu hinzugekommen ist. Ein
+// einzelnes Logo bleibt gross wie bisher, mehrere stehen
+// klein nebeneinander rechtsbuendig ueber dem Jahr.
+function suchePlakatDienste(f,geprueft){
+ const ids=new Set(geprueft||[]);
+ if(sucheTyp==='stream'){
+  // Wie bisher nur gewaehlte Dienste anzeigen.
+  (f.anbieterIds||[]).forEach(id=>ids.add(id));
+  [...ids].forEach(id=>{
+   if(!filmsucheEinstellung.anbieter.includes(id))ids.delete(id)})}
+ return FILMSUCHE_ANBIETER.filter(a=>ids.has(a.id)).map(a=>a.id)}
+function suchePlakatLogoHtml(f,geprueft){
+ const ids=suchePlakatDienste(f,geprueft);
+ if(!ids.length)return'';
+ if(ids.length===1){
+  const a=FILMSUCHE_ANBIETER.find(x=>x.id===ids[0]);
+  return `<span class="plakatDienst" data-plakat-dienst="${a.id}" title="${a.name}" aria-label="${a.name}" role="img">${a.logo}</span>`}
+ return '<span class="plakatDienste">'+ids.map(streamLogoHtml).join('')+'</span>'}
+let sucheDienstBeobachter=null;
+const sucheDienstWarteschlange=[];let sucheDienstAktiv=0;
+function sucheDienstPruefen(kachel,f){
+ sucheDienstWarteschlange.push([kachel,f]);
+ const weiter=()=>{
+  while(sucheDienstAktiv<4&&sucheDienstWarteschlange.length){
+   const[k,film]=sucheDienstWarteschlange.shift();
+   sucheDienstAktiv++;
+   streamDiensteHolen(film.title,film.year,film.tmdbId)
+    .then(dienste=>{
+     if(dienste&&k.isConnected){
+      const ziel=k.querySelector('[data-plakat-dienste]');
+      if(ziel)ziel.innerHTML=suchePlakatLogoHtml(film,dienste)}})
+    .catch(()=>{})
+    .finally(()=>{sucheDienstAktiv--;weiter()})}};
+ weiter()}
 function sucheListeRendern(){
  const body=$('filmsucheBody');if(!body)return;
  // Vollstaendige gepruefte Liste bleibt erhalten; Checkbox und
@@ -4953,10 +5105,9 @@ function sucheListeRendern(){
   // Nur Stream: Dienst-Logo mittig unten im Plakat, erster
   // gefundener Dienst in Prioritaets-Reihenfolge, der im
   // Dienst-Filter gewaehlt ist (Lex, 23.12.2026).
-  const dienst=sucheTyp==='stream'?FILMSUCHE_ANBIETER.find(a=>
-   (f.anbieterIds||[]).includes(a.id)&&
-   filmsucheEinstellung.anbieter.includes(a.id)):null;
-  const dienstLogo=dienst?`<span class="plakatDienst" data-plakat-dienst="${dienst.id}" title="${dienst.name}" aria-label="${dienst.name}" role="img">${dienst.logo}</span>`:'';
+  const gemerkt=streamCache[streamCacheSchluessel(f.title,f.year)];
+  const dienstLogo='<span data-plakat-dienste="'+i+'">'+
+   suchePlakatLogoHtml(f,gemerkt&&gemerkt.dienste)+'</span>';
   return `<div class="kachel sucheKachel${kat?' mitHaken':''}" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
     <span class="kachelBild">${f.poster?`<img class="kachelPlakat" src="${esc(f.poster)}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
     <span class="kachelTitel"><span class="kachelTitelText">${esc(f.title)}</span></span></div>`}).join('')+'</div>';
@@ -4988,7 +5139,17 @@ function sucheListeRendern(){
   infoSeiteOeffnen(bestand?{...bestand,tmdbId:f.tmdbId||null}
    :{id:'tmp-suche-'+normTitle(f.title)+'-'+(f.year||''),
     title:f.title,year:f.year||null,status:null,tmdbId:f.tmdbId||null})};
+ if(sucheDienstBeobachter)sucheDienstBeobachter.disconnect();
+ sucheDienstWarteschlange.length=0;
+ sucheDienstBeobachter=new IntersectionObserver(eintraege=>{
+  eintraege.forEach(e=>{
+   if(!e.isIntersecting)return;
+   sucheDienstBeobachter.unobserve(e.target);
+   const f=sucheListeDaten[+e.target.dataset.sucheFilm];
+   if(f)sucheDienstPruefen(e.target,f)})},
+  {root:$('sucheSeite'),rootMargin:'200px'});
  body.querySelectorAll('[data-suche-film]').forEach(k=>{
+  sucheDienstBeobachter.observe(k);
   k.onclick=e=>{if(!e.target.closest('[data-suche-entfernen]'))
    oeffnen(+k.dataset.sucheFilm)};
   k.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();
