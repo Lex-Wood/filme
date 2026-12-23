@@ -28,6 +28,7 @@
 --verlauf-gruen:linear-gradient(90deg,#4ade80,#16a34a 55%,#166534);
 --verlauf-orange:linear-gradient(90deg,#ffa85c,#ff7c0a 55%,#cc5f00);
 --verlauf-violett:linear-gradient(90deg,#c79df1,#994ce6 55%,#731dc9);
+--stream-orange:#ff7c0a;--kino-violett:#994ce6;
 --icon-gelb:#facc15;
 --knopf-glanz:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.35)}
 *{box-sizing:border-box}html{background:#000}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}
@@ -391,7 +392,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    Kino Violett - im Hauptbild-Dropdown und im Suchkopf gleich.
    Die aktive/vorausgewaehlte Wahl bleibt durch weissen Innenrahmen
    und aria-pressed erkennbar, statt blau ueberschrieben zu werden. */
-.leisteOptionen button.streamBtn,.sucheKopfKnoepfe button.streamBtn{background:var(--verlauf-orange);color:#4d2600;border-color:#ff7c0a;font-weight:800;text-shadow:0 1px 1px rgba(255,255,255,.5)}
+#filmsucheTitel.stream{color:var(--stream-orange)} #filmsucheTitel.kino{color:var(--kino-violett)} .leisteOptionen button.streamBtn,.sucheKopfKnoepfe button.streamBtn{background:var(--verlauf-orange);color:#4d2600;border-color:#ff7c0a;font-weight:800;text-shadow:0 1px 1px rgba(255,255,255,.5)}
 .leisteOptionen button.kinoBtn,.sucheKopfKnoepfe button.kinoBtn{background:var(--verlauf-violett);color:#fff;border-color:#994ce6;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .leisteOptionen button.streamBtn.aktiv,.sucheKopfKnoepfe button.streamBtn.aktiv{background:var(--verlauf-orange);color:#4d2600;border-color:#fff;outline:2px solid #fff;outline-offset:-3px}
 .leisteOptionen button.kinoBtn.aktiv,.sucheKopfKnoepfe button.kinoBtn.aktiv{background:var(--verlauf-violett);color:#fff;border-color:#fff;outline:2px solid #fff;outline-offset:-3px}
@@ -771,6 +772,13 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  .infoKopfBild{height:72vh;height:72dvh}
  .infoPlakatWrap{margin-top:-32vh;margin-top:-32dvh}
 }
+/* PC/Maus (Lex, 23.12.2026): Aktionsknoepfe der Film-Dialogseite
+   (Hinzufuegen/Aendern/Uebernehmen) und des Import-Ergebnisses nicht
+   fast am unteren Bildschirmrand, sondern mit deutlichem Abstand.
+   Handy/Touch bleibt unveraendert kompakt. */
+@media(hover:hover) and (pointer:fine){
+ #dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(20px + var(--safe-unten))}
+}
 </style>
 </head>
 <body>
@@ -824,7 +832,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 12:14</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 12:17</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5478,6 +5486,8 @@ const FILMSUCHE_TITEL={stream:['Neu im Stream','Neu Stream','Stream','Neu'],
 function filmsucheUeberschriftAktualisieren(){
  const h=$('filmsucheTitel');if(!h)return;
  const varianten=FILMSUCHE_TITEL[sucheTyp]||['Neue Filme'];
+ h.classList.toggle('stream',sucheTyp==='stream');
+ h.classList.toggle('kino',sucheTyp==='kino');
  h.title=varianten[0];h.setAttribute('aria-label',varianten[0]);
  $('sucheSeite').setAttribute('aria-label',varianten[0]);
  if($('sucheSeite').hidden){h.textContent=varianten[0];return}
