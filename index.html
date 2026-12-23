@@ -309,15 +309,20 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .sucheKopfKnoepfe button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .sucheKopfKnoepfe button.aktiv[aria-expanded="true"]{color:#082f49}
 #filmsucheGespeicherteBtn{width:40px;padding:0}
-#filmsucheGespeicherteBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#filmsucheGespeicherteBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sucheKopfWrap{position:sticky;top:0;z-index:6;background:var(--bg)}
 .sucheLeiste{left:0;right:0;top:calc(100% + 2px)}
 .sucheLeiste .leisteOptionen{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:50vh;max-height:50dvh;overflow:auto}
 #filmsucheOptionen.landOptionen{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 #filmsucheOptionen.anzeigeOptionen{grid-template-columns:repeat(3,1fr)}
 #filmsucheOptionen.anzeigeOptionen button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 10px;white-space:normal;text-align:center;line-height:1.2}
-#filmsucheOptionen.anzeigeOptionen svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:640px){#filmsucheOptionen.anzeigeOptionen{grid-template-columns:1fr}}
+#filmsucheOptionen.anzeigeOptionen svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:640px){#filmsucheOptionen.anzeigeOptionen{grid-template-columns:1fr}
+ /* Hochformat (Lex, 23.12.2026): Icons buendig links, Text
+    daneben zentriert im Block wie bisher. */
+ #filmsucheOptionen.anzeigeOptionen button{position:relative;justify-content:center;text-align:center}
+ #filmsucheOptionen.anzeigeOptionen button svg{position:absolute;left:10px}
+ #filmsucheOptionen.anzeigeOptionen button span{flex:1;padding:0 34px}}
 /* Dienst wie Land/Jahr (Lex, 22.12.2026): "Alle" steht als
    erster Text-Knopf vor den vier Logos und ist aktiv, wenn alle
    Dienste intern verwendet werden; die vier Anbieter sind dann
@@ -711,7 +716,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary>Import / Export / Sicherung</summary>
-<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche „Neue Filme“ (Such-Symbol im Hauptbild oben vor den Einstellungen): Es klappt im Hauptbild eine Auswahl „Stream“ oder „Kino“ aus, zuletzt gewählte Suche vorausgewählt; die Auswahl öffnet direkt die jeweilige Suche („Neu im Stream“ bzw. „Neu im Kino“, Überschrift bei Platzmangel abgekürzt) – „Stream“ zeigt Streamingstarts der letzten 7 Tage (Quelle JustWatch), „Kino“ die Kinostarts des aktuellen Monats (Quelle: MovieJones), das Stream-Ergebnis ist nach Jahr absteigend und dann Filmtitel A–Z sortiert, das Kino-Ergebnis nach Filmtitel A–Z. Die Knöpfe oben rechts neben dem Titel sind je ein Filterkriterium: „Land“ (Produktionsland, Mehrfachauswahl: Alle, USA, Großbritannien, Australien, Kanada, Frankreich, Deutschland), bei Stream „Dienst“ (Streaming-Anbieter: „Alle“ plus die Logos der vier Dienste) und ein Symbol für gespeicherte/entfernte Filme (Standard „Gespeicherte und entfernte Filme ausblenden“; „Gespeicherte Filme anzeigen“ und „Entfernte Filme anzeigen“ sind einzeln oder zusammen wählbar); die Auswahl klappt wie im Hauptbild über den Kacheln aus und wieder zu; „Alle“ bei Land und Dienst sowie „Alle Jahre“ im Hauptbild setzen den Filter zurück und schließen die Leiste automatisch; geladen wird immer alles (alle Dienste, alle Länder), jede Filteränderung wirkt sofort nur auf der schon geladenen Liste, ohne neue Suche. Einmal geladene Stream- und Kino-Listen bleiben gemerkt: Wechsel zwischen Stream und Kino und erneutes Öffnen lesen nicht neu (Stream bis zum nächsten Tag, Kino bis zum nächsten Monat); erneutes Antippen des aktiven Stream- oder Kino-Knopfs lädt ausdrücklich neu. Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Ist ein Film schon eingetragen, zeigt ein Haken über dem Kreuz links unten im Plakat seine Kategorie (Wunschliste rot, Verfügbar gelb, Gesehen grün). Das Kreuz schaltet ohne Rückfrage um: Weiß auf Rot bedeutet entfernt, Rot auf Weiß bedeutet nicht entfernt; ein Klick schreibt den Eintrag in die Entfernt-Datei bzw. löscht ihn wieder. Entfernte Filme werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite ohne Weiterverzweigung; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag: nur der Rahmen in der Kategoriefarbe, Inhalt ausgegraut). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p><p class="note">Die Bedienungsanleitung ist im Programm selbst gespeichert: Unter „Datei importieren“ kann sie mit „Bedienungsanleitung herunterladen (.pdf)“ jederzeit – auch ohne Internet – als PDF heruntergeladen werden.</p></details>
+<details><summary style="font-size:.92em;font-weight:600">Beschreibung</summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Wiederherstellung: Hier die gesicherte filme.json importieren oder Dropbox neu verbinden.</p><p class="note">Filmsuche „Neue Filme“ (Such-Symbol im Hauptbild oben vor den Einstellungen): Es klappt im Hauptbild eine Auswahl „Stream“ oder „Kino“ aus, zuletzt gewählte Suche vorausgewählt; die Auswahl öffnet direkt die jeweilige Suche („Neu im Stream“ bzw. „Neu im Kino“, Überschrift bei Platzmangel abgekürzt) – „Stream“ zeigt Streamingstarts der letzten 7 Tage (Quelle: JustWatch), „Kino“ die Kinostarts des aktuellen Monats (Quelle: MovieJones), das Stream-Ergebnis ist nach Jahr absteigend und dann Filmtitel A–Z sortiert, das Kino-Ergebnis nach Filmtitel A–Z. Die Knöpfe oben rechts neben dem Titel sind je ein Filterkriterium: „Land“ (Produktionsland, Mehrfachauswahl: Alle, USA, Großbritannien, Australien, Kanada, Frankreich, Deutschland), bei Stream „Dienst“ (Streaming-Anbieter: „Alle“ plus die Logos der vier Dienste) und ein Symbol für gespeicherte/entfernte Filme (Standard „Gespeicherte und entfernte Filme ausblenden“; „Gespeicherte Filme anzeigen“ und „Entfernte Filme anzeigen“ sind einzeln oder zusammen wählbar, ein gespeicherter und entfernter Film erscheint nur bei beiden Kriterien); die Auswahl klappt wie im Hauptbild über den Kacheln aus und wieder zu; „Alle“ bei Land und Dienst sowie „Alle Jahre“ im Hauptbild setzen den Filter zurück und schließen die Leiste automatisch; werden bei Dienst alle Anbieter abgewählt, gilt automatisch wieder „Alle“; geladen wird immer alles (alle Dienste, alle Länder), jede Filteränderung wirkt sofort nur auf der schon geladenen Liste, ohne neue Suche. Einmal geladene Stream- und Kino-Listen bleiben gemerkt: Wechsel zwischen Stream und Kino und erneutes Öffnen lesen nicht neu (Stream bis zum nächsten Tag, Kino bis zum nächsten Monat); erneutes Antippen des aktiven Stream- oder Kino-Knopfs lädt ausdrücklich neu. Alle gefundenen Filme laufen vor der Anzeige durch die Filmprüfung; gezeigt werden nur Filme, die sie bestehen. Ist ein Film schon eingetragen, zeigt ein Haken über dem Kreuz links unten im Plakat seine Kategorie (Wunschliste rot, Verfügbar gelb, Gesehen grün). Das Kreuz schaltet ohne Rückfrage um: Weiß auf Rot bedeutet entfernt, Rot auf Weiß bedeutet nicht entfernt; ein Klick schreibt den Eintrag in die Entfernt-Datei bzw. löscht ihn wieder. Entfernte Filme werden lokal und bei Dropbox-Verbindung in der Datei entfernt.json gemerkt und nach Ablauf des Zeitraums automatisch wieder gelöscht. Klick auf einen Film öffnet die Detailseite ohne Weiterverzweigung; dort speichert ein Klick auf eine Kategorie den Film direkt (Vorschlag: nur der Rahmen in der Kategoriefarbe, Inhalt ausgegraut). Der Jahresfilter oben erlaubt mehrere Jahre gleichzeitig; „Alle Jahre“ setzt ihn zurück.</p><p class="note">Excel-Import (.xlsx/.csv) braucht die Spalten Filmtitel, Jahr, Kategorie und fügt die Filme hinzu (Jahr und Kategorie dürfen fehlen – ohne Kategorie wird beim Import die Kategorie abgefragt, das Jahr findet die Filmprüfung). Kein Film wird ungeprüft in die Datenbank geschrieben: Jeder importierte Film wird vorher zwingend geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern. Nur geprüft gefundene Filme werden übernommen; weicht das gefundene Jahr bei eindeutigem Titel um genau 1 Jahr ab, wird es automatisch übernommen. Nicht gefundene, mehrdeutige oder um mehr als 1 Jahr abweichende Filme stehen im Import-Ergebnis und können dort bearbeitet werden (beim Speichern wird erneut geprüft), einfaches Schließen fügt sie nicht hinzu. Doppelte Filme (gleicher Titel + gleiches Jahr) und mögliche Duplikate (gleicher Titel, Jahr fehlt beim vorhandenen Film oder weicht um 1 ab) werden ebenfalls nicht hinzugefügt, sondern orange gezeigt. Unterscheidet sich nur die Sprache des Artikels und ist das Jahr verschieden (z. B. „Der Killer“ 2023 und „The Killer“ 2024), sind es zwei verschiedene Filme und kein Duplikat. Wird die Filmprüfung abgebrochen, ist der gesamte Import abgebrochen: Bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt und stehen entsprechend im Import-Ergebnis. Unplausible Jahre (vor 1900 oder in ferner Zukunft) gelten als fehlend und werden von der Filmprüfung gesucht. Auch beim Hinzufügen, Bearbeiten und Übernehmen eines Films läuft vor dem Speichern immer die Filmprüfung; nicht gefundene Filme werden nicht gespeichert.</p><p class="note">Der Import einer gesicherten filme.json ist dagegen eine Wiederherstellung der eigenen Sicherung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p><p class="note">Die Bedienungsanleitung ist im Programm selbst gespeichert: Unter „Datei importieren“ kann sie mit „Bedienungsanleitung herunterladen (.pdf)“ jederzeit – auch ohne Internet – als PDF heruntergeladen werden.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -721,7 +726,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 04:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 05:12</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4049,7 +4054,7 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // "Neu Kino", dann "Stream"/"Kino", dann "Neu" abkuerzen, erst
 // danach darf der Kopf mehrzeilig werden. Der zuletzt im
 // Suchbild gewaehlte Typ ist im Hauptbild-Dropdown vorausgewaehlt.
-// Stream = Streamingstarts der letzten 7 Tage (Quelle JustWatch, nur
+// Stream = Streamingstarts der letzten 7 Tage (Quelle: JustWatch, nur
 // Abonnement/kostenlos), Kino = Kinostarts des aktuellen Monats
 // (MovieJones). Keine IMDb-Einschraenkung, nur Spielfilme
 // (keine Dokumentationen/Reality). Alle gefundenen Filme laufen
@@ -4098,8 +4103,12 @@ const filmsucheEinstellung=(()=>{
   streamAnzeige:[],kinoAnzeige:[]};
  try{const roh=JSON.parse(localStorage.getItem('filme-filmsuche')||'null');
   if(roh&&typeof roh==='object'){
-   if(Array.isArray(roh.anbieter))standard.anbieter=
+   if(Array.isArray(roh.anbieter)){standard.anbieter=
     roh.anbieter.filter(id=>FILMSUCHE_ANBIETER.some(a=>a.id===id));
+    // Kein Dienst gewaehlt gibt es nicht (Lex, 23.12.2026):
+    // dann gilt automatisch "Alle".
+    if(!standard.anbieter.length)
+     standard.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id)}
    const laender=(liste,alt)=>Array.isArray(liste)
     ?FILMSUCHE_LAENDER.map(l=>l.code).filter(c=>liste.includes(c))
     :alt==='premium'?['US','GB','AU','CA']:[];
@@ -4142,9 +4151,9 @@ const FILMSUCHE_ANZEIGE=[
  {id:'',text:'Gespeicherte und entfernte Filme ausblenden',
   icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 12h13"/></svg>'},
  {id:'gespeichert',text:'Gespeicherte Filme anzeigen',
-  icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'},
+  icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>'},
  {id:'entfernt',text:'Entfernte Filme anzeigen',
-  icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}];
+  icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'}];
 // Entfernte Filme: lokal immer, in der Dropbox als entfernt.json
 // neben filme.json/tmdb.json (gleiche generische Datei-Technik).
 const ENTFERNT_DBX_PATH='/entfernt.json';
@@ -4315,8 +4324,11 @@ function sucheSichtbareFilme(){
   // Nur gespeicherte/entfernte Filme werden gefiltert, alle
   // anderen immer angezeigt (Lex, 23.12.2026).
   const gespeichert=filmInDb(f.title,f.year),weg=istEntfernt(f,sucheTyp);
-  if((gespeichert||weg)&&!((gespeichert&&anzeige.includes('gespeichert'))||
-   (weg&&anzeige.includes('entfernt'))))return false;
+  // Sowohl als auch (Lex, 23.12.2026): Ein gespeicherter UND
+  // entfernter Film erscheint nur, wenn beide Kriterien
+  // gewaehlt sind; weder gespeichert noch entfernt immer.
+  if(gespeichert&&!anzeige.includes('gespeichert'))return false;
+  if(weg&&!anzeige.includes('entfernt'))return false;
   // Dienst nur bei Stream: mindestens ein gewaehlter Anbieter.
   if(sucheTyp==='stream'&&
    !(f.anbieterIds||[]).some(id=>
@@ -4964,7 +4976,7 @@ $('sucheZurueck').onclick=()=>sucheSchliessen();
 // Untertitel im Suchbild; Kino mit Monat und Jahr (Lex, 22.12.2026).
 function filmsucheNote(typ){const d=new Date();
  return typ==='stream'
-  ?'Streamingstarts der letzten 7 Tage (Quelle JustWatch)'
+  ?'Streamingstarts der letzten 7 Tage (Quelle: JustWatch)'
   :'Kinostarts '+MONAT_NAME[d.getMonth()]+' '+d.getFullYear()+
    ' (Quelle: MovieJones).'}
 let filmsucheOffeneLeiste=null;
@@ -5069,6 +5081,10 @@ function filmsucheOptionenAufbauen(){
     if(auswahl.has(id))auswahl.delete(id);else auswahl.add(id)}
    filmsucheEinstellung.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id)
     .filter(x=>auswahl.has(x));
+   // Letzten Dienst abgewaehlt: automatisch wieder "Alle"
+   // (Lex, 23.12.2026), Leiste bleibt offen und zeigt es.
+   if(!filmsucheEinstellung.anbieter.length)
+    filmsucheEinstellung.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id);
    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
    filmsucheOptionenAufbauen();filmsucheLokalFiltern()});
  }}
