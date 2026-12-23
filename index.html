@@ -850,7 +850,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <div><label>Jahr</label><input id="fYearIn" name="filme-jahr-kein-autofill" type="number" inputmode="numeric" min="1900" max="2100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"></div>
 <label>Kategorie</label>
 <div id="fStatusKat" class="katWahl" role="group" aria-label="Kategorie"></div>
-<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden><button type="button" id="dlgPosterLeer" title="Detailseite öffnen" aria-label="Kein Filmplakat – Detailseite öffnen" hidden></button></div></div>
+<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden><button type="button" id="dlgPosterLeer" title="Detailseite öffnen" aria-label="Kein Filmplakat vorhanden. Detailseite öffnen" hidden></button></div></div>
 <div class="bar dialogFuss aktionsLeiste"><button class="primary" type="submit">Speichern</button>
 <button type="button" id="delBtn" class="loeschenBtn">Löschen</button>
 <button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button></div>
@@ -868,7 +868,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 15:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 15:40</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2367,7 +2367,7 @@ function plakatGrossZeigen(url,titel,mitVersion){
  versionBtn.hidden=!mitVersion;
  if(mitVersion)versionBtn.textContent=$('versionBtn').textContent;
  const gross=url?url.replace('/w342','/w780').replace('/w500','/w780'):null;
- $('posterBody').innerHTML=gross?'<img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>':'<p class="note">Kein Filmplakat gefunden.</p>';
+ $('posterBody').innerHTML=gross?'<img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>':'<p class="note">Kein Filmplakat vorhanden.</p>';
  if(mitVersion){const bild=$('posterBody').querySelector('img');
   if(bild)doppelKlick(bild,qrPopupOeffnen,appTeilen)}
  zeigeDialog('posterDlg');
@@ -2727,7 +2727,7 @@ function infoSeiteRendern(f,d){
   <div class="infoNav"><button id="infoZurueck" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
   <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div></div>
  <div class="infoOberteil">
-  <div class="infoPlakatWrap">${poster?`<img class="infoPlakat" src="${esc(poster)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat</div>'}
+  <div class="infoPlakatWrap">${poster?`<img class="infoPlakat" src="${esc(poster)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat vorhanden.</div>'}
 </div>
   <div class="infoAktionen">
    <div class="infoLogos">   <button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>
@@ -3394,7 +3394,7 @@ function dialogPlakatPlatzhalterAktualisieren(){
  const zeigen=!!dialogIdentifiziert&&img.hidden&&
   filmTrefferPasst(t,y,dialogIdentifiziert.title,null,dialogIdentifiziert.year);
  if(zeigen&&!leer.innerHTML)
-  leer.innerHTML=FILMPLAKAT_ICON+'<span>Kein Filmplakat<br>Detailseite öffnen</span>';
+  leer.innerHTML=FILMPLAKAT_ICON+'<span>Kein Filmplakat vorhanden.<br>Detailseite öffnen</span>';
  leer.hidden=!zeigen;
 }
 // Plakat nur zeigen, wenn es nachweislich zu Titel und Jahr im
@@ -4566,13 +4566,13 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // Apple TV zuletzt. Bei Ueberschneidungen gewinnt der erste
 // dieser Dienste, der auch im Dienst-Filter gewaehlt ist.
 const FILMSUCHE_ANBIETER=[
- {id:'prime',name:'Amazon Prime Video',slug:'amazon-prime-video',paket:'prv',
+ {id:'prime',name:'Amazon Prime Video',slug:'amazon-prime-video',paket:'amp',
   logo:'<span class="anbieterLogo logoPrime"><span>prime video</span><svg viewBox="0 0 40 12" aria-hidden="true"><path d="M3 3c9 6 25 6 34 0" fill="none" stroke="#00a8e1" stroke-width="2.6" stroke-linecap="round"/><path d="M33 0l4 3-5 2z" fill="#00a8e1"/></svg></span>'},
  {id:'netflix',name:'Netflix',slug:'netflix',paket:'nfx',
   logo:'<span class="anbieterLogo logoNetflix">N</span>'},
  {id:'disney',name:'Disney Plus',slug:'disney-plus',paket:'dnp',
   logo:'<span class="anbieterLogo logoDisney">Disney+</span>'},
- {id:'apple',name:'Apple TV',slug:'apple-tv',paket:'atp',
+ {id:'apple',name:'Apple TV',slug:'apple-tv',paket:'itu',
   logo:'<span class="anbieterLogo logoApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg><span>tv</span></span>'}
 ];
 // Produktionslaender der Land-Auswahl (Lex, 22.12.2026), in dieser
@@ -4735,13 +4735,16 @@ let sucheStatusZusatz='';
 const sucheCache={stream:null,kino:null};
 const sucheLadevorgaenge={stream:null,kino:null};
 const sucheCacheSchluessel=typ=>{const d=new Date();
+ // |7: Abfrage-Klammer/Paket-Kuerzel/Seiten-Parser korrigiert
+ // (siehe justwatchNeuQuery/justwatchNeuParsen) - alte, ohne
+ // Prime-Filme gecachte Tagesliste verwerfen.
  // |6: Prime-Filme vom 22.12. ("65", "Life" 2017, beide in der
  // Datenbank als Gesehen) fehlten auch mit gesetztem Haken
  // (gespeicherte Filme anzeigen), weil die unvollstaendige
  // Tagesliste ohne Prime im Cache stand (Lex, 23.12.2026).
  // Tages-Cache verwerfen, damit einmal frisch und mit den
  // erweiterten Abrufwegen vollstaendig geladen wird.
- return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|6'};
+ return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|7'};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -5066,6 +5069,11 @@ async function justwatchGraphql(query){
  // auch mit Haken - ein einzelner POST-Weg ist zu wenig, wenn
  // er auf dem Geraet gedrosselt/blockiert ist).
  const wege=[
+  // corsproxy.site uebermittelt POST und antwortet mit
+  // CORS-Freigabe (echt geprueft 23.12.2026: Prime 22.12.
+  // lieferte 17 Filme inkl. "65"/"Life"); cors.lol verlangt
+  // inzwischen einen Schluessel, corsproxy.io ebenfalls.
+  ()=>fetchMitFrist('https://corsproxy.site/?'+ziel,opts,15000),
   ()=>fetchMitFrist('https://api.cors.lol/?url='+encodeURIComponent(ziel),
    opts,15000),
   ()=>fetchMitFrist('https://api.codetabs.com/v1/proxy/?quest='+
@@ -5105,10 +5113,18 @@ function justwatchNeuQuery(paket,datum,after,laender,variante){
  const filter=['packages:['+JSON.stringify(paket)+']',
   'objectTypes:[MOVIE]','monetizationTypes:[FLATRATE,FREE,ADS]'];
  const cursor=after?','+(variante===2?'cursor':'after')+':'+JSON.stringify(after):'';
+ // Klammer vor pageInfo (Lex, 23.12.2026: "65"/"Life" fehlten
+ // weiterhin): Vorher fehlte sie, pageInfo stand innerhalb von
+ // edges und die ganze Abfrage war ungueltig - JustWatch
+ // antwortete nur mit Fehler, jede Tagesabfrage scheiterte und
+ // nur das Seitenpaket war sichtbar. Echt geprueft: Mit Klammer
+ // und Paket "amp" liefert Prime 22.12. 17 Filme inkl.
+ // "65"/"Life" (2017); "prv"/"atp" waren falsche Kuerzel
+ // (richtig "amp"/"itu", aus der Anbieter-Seite gelesen).
  return 'query{newTitles(country:"AT",date:'+JSON.stringify(datum)+
   ',pageType:NEW,first:50'+cursor+',filter:{'+filter.join(',')+'})'+
   '{edges{cursor node{__typename ... on Movie{content(country:"AT",language:"de")'+
-  '{title fullPath originalReleaseYear externalIds{tmdbId} genres{shortName}}}}'+
+  '{title fullPath originalReleaseYear externalIds{tmdbId} genres{shortName}}}}}'+
   'pageInfo{hasNextPage endCursor}}}'}
 // Einen Tag je Anbieter vollstaendig laden (Lex, 23.12.2026:
 // "Life", "The West and the Ruthless" und "You Might Be the
@@ -5226,6 +5242,31 @@ function justwatchNeuParsen(html){
     laufen(wurzel,null,0);
    }}}
  catch(e){/* Rueckfall unten */}
+ if(filme.length)return filme;
+ // Timeline-Abschnitte der Seite direkt lesen (Lex, 23.12.2026:
+ // "65"/"Life" fehlten weiterhin): Die Seite enthaelt keinen
+ // __APOLLO_STATE__-Block mehr, und der Regex-Rueckfall unten
+ // schluckte mit seinem Tag-Muster die Folge-Links eines
+ // Abschnitts (nur der erste Film je Tag kam an, mit falschem
+ // Datum). Die Abschnitte tragen ihr Datum in der Klasse
+ // (timeline__timeframe--JJJJ-MM-TT), darin stehen je Tag die
+ // ersten Filme mit Plakat-Alttext als Titel.
+ try{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('[class*="timeline__timeframe--"]').forEach(ab=>{
+   const dm=String(ab.className).match(
+    /timeline__timeframe--(\d{4}-\d{2}-\d{2})(?![\d-])/);
+   if(!dm)return;
+   ab.querySelectorAll('a[href^="/at/Film/"]').forEach(a=>{
+    const slug=(a.getAttribute('href')||'').split('/').pop();
+    const img=a.querySelector('img');
+    const alt=img?(img.getAttribute('alt')||'').trim():'';
+    const jahrM=slug.match(/-(\d{4})$/);
+    dazu(alt||slug.replace(/-\d{4}$/,'').replace(/-/g,' ')
+     .replace(/\b\w/g,c=>c.toUpperCase()),
+     jahrM?+jahrM[1]:null,
+     img?(img.getAttribute('src')||null):null,dm[1],slug,null)})});
+ }catch(e){/* Regex-Rueckfall unten */}
  if(filme.length)return filme;
  // Rueckfall: Datums-Ueberschriften und Film-Verweise der Reihe nach.
  const muster=/(?:(\d{4})-(\d{2})-(\d{2}))|(?:(\d{1,2})\.\s*(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(\d{4}))|href="\/at\/Film\/([A-Za-z0-9-]+)"[^>]*>(?:\s*<[^>]+>)*\s*(?:<img[^>]+(?:src="([^"]+)"[^>]+alt="([^"]*)"|alt="([^"]*)"[^>]+src="([^"]+)")[^>]*>)?/g;
