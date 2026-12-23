@@ -476,9 +476,32 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Einzelner Stream-Anbieter im Suchkopf (Lex, 23.12.2026):
    Ist nur ein Anbieter gewaehlt, steht statt "Stream" sein
    Logo-Bild im Filter-Knopf (Prime dabei verkuerzt auf
-   "prime"); gleiche Skalierung wie im Plakat. */
-.kopfDienstLogo{display:block;width:48px;aspect-ratio:86/38;container-type:inline-size;flex:none}
-@media(min-width:641px){.kopfDienstLogo{width:56px}}
+   "prime"). Das Bild ist je Anbieter nur so breit wie sein
+   Inhalt, mit moeglichst wenig schwarzem Rand links/rechts,
+   damit im Kopf kein Platz verschwendet wird; die Schrift
+   bleibt dabei gleich gross lesbar. */
+#filmsucheDienstBtn:has(.kopfDienstLogo){padding:0 3px}
+.kopfDienstLogo{display:block;height:21px;container-type:inline-size;flex:none}
+.kopfDienstLogo .anbieterLogo{border-radius:5px}
+.kopfLogo-prime{width:38px}.kopfLogo-netflix{width:24px}
+.kopfLogo-disney{width:46px}.kopfLogo-apple{width:34px}
+.kopfDienstLogo .logoPrime{font-size:11px;gap:1px}
+.kopfDienstLogo .logoPrime svg{width:26px;height:6px}
+.kopfDienstLogo .logoNetflix{font-size:17px}
+.kopfDienstLogo .logoDisney{font-size:11.5px}
+.kopfDienstLogo .logoApple{font-size:12px;gap:2px}
+.kopfDienstLogo .logoApple svg{width:13px;height:13px}
+@media(min-width:641px){
+ #filmsucheDienstBtn:has(.kopfDienstLogo){padding:0 4px}
+ .kopfDienstLogo{height:24px}
+ .kopfLogo-prime{width:44px}.kopfLogo-netflix{width:28px}
+ .kopfLogo-disney{width:52px}.kopfLogo-apple{width:38px}
+ .kopfDienstLogo .logoPrime{font-size:12.5px}
+ .kopfDienstLogo .logoPrime svg{width:30px;height:7px}
+ .kopfDienstLogo .logoNetflix{font-size:19px}
+ .kopfDienstLogo .logoDisney{font-size:13px}
+ .kopfDienstLogo .logoApple{font-size:13.5px}
+ .kopfDienstLogo .logoApple svg{width:15px;height:15px}}
 /* Handy (Lex, 23.12.2026): Zwischen Kreuz (36 px) und Jahr
    bleiben nur ca. 30 px, auch ein auf Jahr-Hoehe verkleinertes
    Logo passt dort nicht hinein.
@@ -873,7 +896,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 18:01</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 18:16</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4600,7 +4623,7 @@ const FILMSUCHE_ANBIETER=[
 // Reihenfolge; leer = "Alle" und bedeutet genau diese sechs
 // Laender, nicht alle Laender der Welt (Lex, 23.12.2026: Filme
 // aus Japan/Indien duerfen bei "Alle" nicht erscheinen).
-const FILMSUCHE_LAENDER=[{code:'US',name:'USA'},
+const FILMSUCHE_LAENDER=[{code:'US',kurz:'USA',name:'USA'},
  {code:'GB',name:'Großbritannien'},{code:'AU',name:'Australien'},
  {code:'CA',name:'Kanada'},{code:'FR',name:'Frankreich'},
  {code:'DE',name:'Deutschland'}];
@@ -6003,11 +6026,11 @@ function filmsucheKriterienAktualisieren(){
  if(zeigen){const laender=filmsucheLaender(sucheTyp);
   land.classList.toggle('aktiv',!!laender.length);
   // Einzelnes Land im Kopf (Lex, 23.12.2026): statt "Land"
-  // das Kuerzel US/GB/AU/CA/FR/DE; bei Alle oder mehreren
-  // Laendern bleibt "Land".
+  // USA/GB/AU/CA/FR/DE (bei den USA nicht nur US); bei Alle
+  // oder mehreren Laendern bleibt "Land".
   const einzel=laender.length===1
    ?FILMSUCHE_LAENDER.find(l=>l.code===laender[0]):null;
-  land.textContent=einzel?einzel.code:'Land';
+  land.textContent=einzel?(einzel.kurz||einzel.code):'Land';
   land.title=einzel?'Produktionsland: '+einzel.name:'Produktionsland';
   land.setAttribute('aria-label',land.title)}
  const dienst=$('filmsucheDienstBtn');dienst.hidden=!stream;
@@ -6020,7 +6043,7 @@ function filmsucheKriterienAktualisieren(){
   ?FILMSUCHE_ANBIETER.find(a=>a.id===filmsucheEinstellung.anbieter[0])
   :null;
  if(einzelAnbieter){
-  dienst.innerHTML='<span class="kopfDienstLogo" aria-hidden="true">'+
+  dienst.innerHTML='<span class="kopfDienstLogo kopfLogo-'+einzelAnbieter.id+'" aria-hidden="true">'+
    einzelAnbieter.logo.replace('prime video','prime')+'</span>';
   dienst.dataset.kopfAnbieter=einzelAnbieter.id;
   dienst.title='Streamingdienst: '+einzelAnbieter.name;
