@@ -868,7 +868,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 15:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 15:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1088,6 +1088,26 @@ const artikelNurUnterschied=(a,b)=>titelGleich(a,b)&&!titelIdentisch(a,b);
 const artikelSprachVariante=(a,b)=>{
  const aa=normTitle(a).match(/^(die|der|das|the) /),bb=normTitle(b).match(/^(die|der|das|the) /);
  return !!aa&&!!bb&&aa[1]!==bb[1]&&titelIdentisch(a,b)};
+// Fast gleicher Titel zentral (Lex, 23.12.2026): Quellen fuehren
+// denselben Film teils mit einem Tippfehler, z. B. TMDB "Killer
+// aus Florida" (1983) und IMDb "Killer aus Forida" (1983) - das
+// ist EIN Film, keine zwei Auswahl-Kacheln. Nur bei langem Titel,
+// genau einem fehlenden Buchstaben und gleichen Zahlen; kurze
+// Titel und Titel mit ausgetauschtem Buchstaben (Heat/Head,
+// Killer Heat Wave / Killer Head Wave) bleiben getrennt. Die
+// Aufrufer verlangen zusaetzlich exakt gleiches Jahr und keine
+// verschiedenen Nummern derselben Quelle.
+const titelFastGleich=(a,b)=>{
+ const x=ohneArtikel(a||'').replace(/ /g,''),y=ohneArtikel(b||'').replace(/ /g,'');
+ if(x.length<10||y.length<10||Math.abs(x.length-y.length)!==1||
+    titelZahlen(a)!==titelZahlen(b))return false;
+ const kurz=x.length<y.length?x:y,lang=x.length<y.length?y:x;
+ let i=0,j=0,fehlt=0;
+ while(i<kurz.length&&j<lang.length){
+  if(kurz[i]===lang[j]){i++;j++;continue}
+  if(++fehlt>1)return false;
+  j++}
+ return fehlt+(lang.length-j)<=1};
 // Unterschiedliche Zahlen im Titel (Fortsetzung/Teil) sind ein anderer
 // Film, auch wenn alle uebrigen Woerter gleich sind - auch im Untertitel:
 // "John Wick: Chapter 4" oder "Film: Teil 2" ist nicht "John Wick"/"Film".
@@ -1694,11 +1714,24 @@ function kandidatenZusammenfassen(kandidaten){
   // und Locked In 2023, Lex 21.12.2026): nicht zusammenfassen.
   // Ohne Quellen-Nummer (Apple/Wikidata/JustWatch) bleibt es bei
   // der +-1-Regel fuer denselben Film aus mehreren Quellen.
-  const doppelt=liste.some(x=>normTitle(x.title||'')===t&&
-   Math.abs(+k.year-x.year)<=1&&
+  const vorhanden=liste.find(x=>
    !(k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)&&
-   !(k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId));
-  if(!doppelt)liste.push({...k,year:+k.year})});
+   !(k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId)&&
+   ((normTitle(x.title||'')===t&&Math.abs(+k.year-x.year)<=1)||
+    // Tippfehler einer Quelle bei exakt gleichem Jahr (Killer
+    // aus Florida / Forida, beide 1983): derselbe Film.
+    (+k.year===x.year&&titelFastGleich(x.title,k.title))));
+  if(!vorhanden)liste.push({...k,year:+k.year});
+  else{
+   // Die TMDB-Schreibweise gewinnt gegen den Tippfehler einer
+   // anderen Quelle, fehlende Angaben werden ergaenzt.
+   if(k.tmdbId&&!vorhanden.tmdbId){
+    vorhanden.title=k.title;vorhanden.tmdbId=k.tmdbId;
+    if(k.original)vorhanden.original=k.original;
+    if(k.release_date)vorhanden.release_date=k.release_date;
+    if(k.genre_ids)vorhanden.genre_ids=k.genre_ids}
+   if(!vorhanden.poster&&k.poster)vorhanden.poster=k.poster;
+   if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId}});
  // Filmauswahl (Lex, 21.12.2026): Jahr absteigend, dann Titel A-Z.
  return liste.sort((a,b)=>(b.year-a.year)||
   String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
@@ -1755,7 +1788,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
   const auswahlPlakatStarten=()=>{
    while(auswahlPlakatAktiv<4&&auswahlPlakatIndex<ohnePlakat.length)
     auswahlPlakatArbeiter()};
-  const gezeigt=new Set();
+  const gezeigt=new Set();const gezeigtKandidaten=[];
   const schluessel=k=>k.tmdbId?'t'+k.tmdbId:k.imdbId?'i'+k.imdbId:
    normTitle(k.title||'')+'|'+k.year;
   const kachelHinzufuegen=k=>{
@@ -1767,6 +1800,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
      '<span class="kachelTitel"><span class="kachelTitelText">'+esc(k.title)+'</span></span>';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
    raster.append(btn);gezeigt.add(schluessel(k));
+   gezeigtKandidaten.push([btn,k]);
    if(k.poster){const img=btn.querySelector('.kachelPlakat');
     if(img)img.onerror=()=>auswahlPlakatErsatz(btn,k,k.poster)}
    else ohnePlakat.push([btn,k]);
@@ -1791,7 +1825,33 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    // Auswahl offen: nichts mehr in dieses Popup haengen.
    if(beantwortet||nr!==auswahlNr||!$('auswahlDlg').open)return;
    const neue=kandidatenZusammenfassen(block||[])
-    .filter(k=>!gezeigt.has(schluessel(k)));
+    .filter(k=>{
+     if(gezeigt.has(schluessel(k)))return false;
+     // Derselbe Film darf auch blockuebergreifend nur einmal
+     // stehen, selbst wenn eine Quelle ihn mit Tippfehler
+     // fuehrt (Killer aus Forida im ersten Block, Killer aus
+     // Florida spaeter von TMDB): Dann wird die vorhandene
+     // Kachel auf die richtige Schreibweise gebracht statt
+     // eine zweite Kachel anzulegen.
+     const treffer=gezeigtKandidaten.find(([,x])=>
+      !(k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)&&
+      !(k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId)&&
+      ((normTitle(x.title||'')===normTitle(k.title||'')&&
+        Math.abs(x.year-k.year)<=1)||
+       (+x.year===+k.year&&titelFastGleich(x.title,k.title))));
+     if(!treffer)return true;
+     const [btn,x]=treffer;
+     if(k.tmdbId&&!x.tmdbId){
+      x.title=k.title;x.tmdbId=k.tmdbId;
+      if(k.original)x.original=k.original;
+      if(k.release_date)x.release_date=k.release_date;
+      if(k.genre_ids)x.genre_ids=k.genre_ids;
+      btn.title=String(x.title)+' ('+x.year+')';
+      const text=btn.querySelector('.kachelTitelText');
+      if(text)text.textContent=x.title;
+      if(!x.poster&&k.poster)auswahlPlakatSetzen(btn,x,k.poster)}
+     if(!x.imdbId&&k.imdbId)x.imdbId=k.imdbId;
+     return false});
    let erste=null;
    neue.forEach(k=>{const btn=kachelHinzufuegen(k);if(!erste)erste=btn});
    auswahlPlakatStarten();
@@ -4211,7 +4271,7 @@ async function teilnameKandidaten(title,year){
    // es beide gibt. Nur wenn kein identischer Kandidat da ist, darf
    // die Artikel-Variante derselben Quelle verschmolzen werden.
    const vorhanden=liste.find(x=>gueltig(x)&&+x.year===+k.year&&
-     (titelIdentisch(k.title,x.title)||
+     (titelIdentisch(k.title,x.title)||titelFastGleich(k.title,x.title)||
       (!artikelNurUnterschied(k.title,x.title)&&
        (titelErweiterung(x.title,k.title)||titelErweiterung(k.title,x.title)))))
     ||(!liste.some(x=>gueltig(x)&&+x.year===+k.year&&titelIdentisch(k.title,x.title))
@@ -4219,6 +4279,7 @@ async function teilnameKandidaten(title,year){
    if(!vorhanden){liste.push(k);return}
    if(normTitle(k.title).length>normTitle(vorhanden.title).length){
     vorhanden.title=k.title;vorhanden.year=k.year}
+   if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId;
    if(!vorhanden.poster&&k.poster)vorhanden.poster=k.poster});
  }catch(e){}
  if(!liste.filter(gueltig).length){
@@ -4234,12 +4295,27 @@ async function teilnameKandidaten(title,year){
  const kandidatSchluessel=k=>k.tmdbId?'t'+k.tmdbId:k.imdbId?'i'+k.imdbId:
   normTitle(k.title||'')+'|'+k.year;
  const gezeigtListe=[];let warteschlange=[];
- const schonDa=(k,andere)=>andere.some(x=>
-  kandidatSchluessel(x)===kandidatSchluessel(k)||
-  (normTitle(x.title||'')===normTitle(k.title||'')&&
-   Math.abs(x.year-k.year)<=1&&
-   !(k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)&&
-   !(k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId)));
+ const schonDa=(k,andere)=>andere.some(x=>{
+  if(kandidatSchluessel(x)===kandidatSchluessel(k))return true;
+  if((k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)||
+     (k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId))return false;
+  if(normTitle(x.title||'')===normTitle(k.title||'')&&
+     Math.abs(x.year-k.year)<=1)return true;
+  // Tippfehler-Variante (Killer aus Forida von IMDb, Killer aus
+  // Florida von TMDB, beide 1983) darf nicht noch einmal kommen.
+  if(+x.year!==+k.year||!titelFastGleich(x.title,k.title))return false;
+  if(k.tmdbId&&!x.tmdbId){
+   // Steht die Tippfehler-Kachel schon im Popup, muss der
+   // TMDB-Kandidat durchgelassen werden, damit die Auswahl die
+   // Kachel auf die richtige Schreibweise bringen kann; steht
+   // sie erst in der Warteschlange, wird sie hier korrigiert.
+   if(andere===gezeigtListe)return false;
+   x.title=k.title;x.tmdbId=k.tmdbId;
+   if(k.original)x.original=k.original;
+   if(k.release_date)x.release_date=k.release_date;
+   if(k.genre_ids)x.genre_ids=k.genre_ids;
+   if(!x.poster&&k.poster)x.poster=k.poster}
+  return true});
  const warteschlangeFuellen=()=>{
   const pool=liste.filter(k=>gueltig(k)&&
    !schonDa(k,gezeigtListe)&&!schonDa(k,warteschlange));
