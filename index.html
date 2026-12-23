@@ -462,17 +462,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .kategorieHaken.wunsch{color:#f87171;border-color:#f87171}
 .kategorieHaken.verfuegbar{color:#facc15;border-color:#facc15}
 .kategorieHaken.gesehen{color:#4ade80;border-color:#4ade80}
-/* Dienst-Logo mittig unten im Stream-Plakat (Lex, 23.12.2026):
-   kleines Bild wie in der Dienst-Auswahl, zwischen Kreuz links
-   und Jahr rechts. Die Mitte des freien Raums liegt wegen des
-   breiteren Kreuzes 4 px links der Plakatmitte; Kreuz und Jahr
-   bleiben darueber lesbar. Die Logo-Schriften skalieren mit der
-   Bildbreite (cqw), damit dasselbe Bild klein wie gross stimmt. */
-.plakatDienst{position:absolute;left:calc(50% - 4px);bottom:7px;z-index:1;width:clamp(36px,30%,56px);aspect-ratio:86/38;transform:translateX(-50%);container-type:inline-size;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
-.plakatDienst .anbieterLogo,.kopfDienstLogo .anbieterLogo{width:100%;height:100%;border:1px solid rgba(255,255,255,.45);border-radius:9.3cqw}
-.plakatDienst .logoPrime,.kopfDienstLogo .logoPrime{font-size:15.1cqw;gap:2.3cqw}.plakatDienst .logoPrime svg,.kopfDienstLogo .logoPrime svg{width:60.5cqw;height:10.5cqw}
-.plakatDienst .logoNetflix,.kopfDienstLogo .logoNetflix{font-size:34.9cqw}.plakatDienst .logoApple,.kopfDienstLogo .logoApple{font-size:22.1cqw;gap:3.5cqw}.plakatDienst .logoApple svg,.kopfDienstLogo .logoApple svg{width:24.4cqw;height:24.4cqw}
-.plakatDienst .logoDisney,.kopfDienstLogo .logoDisney{font-size:19.8cqw}
+/* Einzelnes Dienst-Logo im Such-Plakat (Lex, 23.12.2026):
+   dasselbe kleine Bild wie im Suchkopf und in der
+   Detailseite (Prime verkuerzt auf "prime", nicht das
+   grosse "prime video" der Dienst-Auswahl), am PC mittig
+   unten zwischen Kreuz links und Jahr rechts. Die Mitte
+   des freien Raums liegt wegen des breiteren Kreuzes 4 px
+   links der Plakatmitte. */
+.plakatDienst{position:absolute;left:calc(50% - 4px);bottom:7px;z-index:1;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.kopfDienstLogo .anbieterLogo{width:100%;height:100%;border:1px solid rgba(255,255,255,.45)}
 /* Einzelner Stream-Anbieter im Suchkopf (Lex, 23.12.2026):
    Ist nur ein Anbieter gewaehlt, steht statt "Stream" sein
    Logo-Bild im Filter-Knopf (Prime dabei verkuerzt auf
@@ -505,16 +503,21 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Handy (Lex, 23.12.2026): Zwischen Kreuz (36 px) und Jahr
    bleiben nur ca. 30 px, auch ein auf Jahr-Hoehe verkleinertes
    Logo passt dort nicht hinein.
-   Deshalb steht es am Handy wieder etwas groesser (21 px hoch,
-   48 px breit, Lex 23.12.2026) genau ueber dem Jahr,
-   rechtsbuendig mit ihm (gleicher rechter Abstand 4 px,
-   4 px Abstand ueber der Jahr-Anzeige). */
-@media(max-width:640px),(orientation:landscape) and (max-width:900px){.plakatDienst{left:auto;right:4px;bottom:29px;width:48px;height:21px;transform:none}}
+   Deshalb steht das kleine Bild am Handy genau ueber dem
+   Jahr, rechtsbuendig mit ihm (gleicher rechter Abstand
+   4 px, 4 px Abstand ueber der Jahr-Anzeige). */
+@media(max-width:640px),(orientation:landscape) and (max-width:900px){.plakatDienst{left:auto;right:4px;bottom:29px;transform:none}
+.plakatDienst .kopfDienstLogo{height:21px}.plakatDienst .kopfLogo-prime{width:38px}
+.plakatDienst .kopfLogo-netflix{width:24px}.plakatDienst .kopfLogo-disney{width:46px}
+.plakatDienst .kopfLogo-apple{width:34px}.plakatDienst .logoPrime{font-size:11px}
+.plakatDienst .logoPrime svg{width:26px;height:6px}.plakatDienst .logoNetflix{font-size:17px}
+.plakatDienst .logoDisney{font-size:11.5px}.plakatDienst .logoApple{font-size:12px}
+.plakatDienst .logoApple svg{width:13px;height:13px}}
 /* Mehrere Dienst-Logos im Such-Plakat (Lex, 23.12.2026):
    Ist ein Film bei mehreren der vier Dienste verfuegbar,
    stehen alle kleinen Bilder nebeneinander rechtsbuendig
    ueber dem Jahr im Plakat (Stream und Kino). Ein einzelnes
-   Logo bleibt wie bisher gross (.plakatDienst). */
+   Logo ist dasselbe kleine Bild (.plakatDienst). */
 .plakatDienste{position:absolute;right:4px;bottom:29px;z-index:1;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:76px;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
 .plakatDienste .kopfDienstLogo{height:16px}
 .plakatDienste .kopfLogo-prime{width:29px}.plakatDienste .kopfLogo-netflix{width:18px}
@@ -922,7 +925,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 20:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 21:19</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5051,9 +5054,11 @@ function sucheAnzahlStatusSetzen(zusatz){
 // alle vier Dienste, Stream und Kino. Gezeigt wird die
 // Vereinigung aus gepruefter Verfuegbarkeit (Cache/Hintergrund-
 // Pruefung wie in der Detailseite) und - bei Stream - den
-// Diensten, bei denen der Film neu hinzugekommen ist. Ein
-// einzelnes Logo bleibt gross wie bisher, mehrere stehen
-// klein nebeneinander rechtsbuendig ueber dem Jahr.
+// Diensten, bei denen der Film neu hinzugekommen ist. Auch
+// ein einzelnes Logo ist das kleine Bild wie im Suchkopf
+// und in der Detailseite (Prime verkuerzt auf "prime");
+// mehrere stehen klein nebeneinander rechtsbuendig ueber
+// dem Jahr.
 function suchePlakatDienste(f,geprueft){
  const ids=new Set(geprueft||[]);
  if(sucheTyp==='stream'){
@@ -5067,7 +5072,7 @@ function suchePlakatLogoHtml(f,geprueft){
  if(!ids.length)return'';
  if(ids.length===1){
   const a=FILMSUCHE_ANBIETER.find(x=>x.id===ids[0]);
-  return `<span class="plakatDienst" data-plakat-dienst="${a.id}" title="${a.name}" aria-label="${a.name}" role="img">${a.logo}</span>`}
+  return `<span class="plakatDienst" data-plakat-dienst="${a.id}">${streamLogoHtml(a.id)}</span>`}
  return '<span class="plakatDienste">'+ids.map(streamLogoHtml).join('')+'</span>'}
 let sucheDienstBeobachter=null;
 const sucheDienstWarteschlange=[];let sucheDienstAktiv=0;
