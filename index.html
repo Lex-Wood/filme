@@ -989,7 +989,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 08:17</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 08:39</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3202,6 +3202,14 @@ function streamDiensteAusTmdb(j){
   if(name.includes('channel'))return false;
   return STREAM_TMDB_IDS[a.id].includes(p.provider_id)||
    STREAM_NAME_MUSTER[a.id].test(name)})).map(a=>a.id)}
+// Dienstmenge zentral vereinigen und in fester Reihenfolge
+// Prime -> Netflix -> Disney+ -> Apple TV ausgeben, damit
+// Plakat und Detailseite dieselben Logos zeigen (Lex,
+// 24.12.2026, John Wick Kapitel 3: Plakat Prime+Disney+,
+// Detail nur Disney+).
+const streamDiensteVereinigen=(...listen)=>{
+ const ids=new Set();listen.forEach(l=>(l||[]).forEach(id=>ids.add(id)));
+ return FILMSUCHE_ANBIETER.filter(a=>ids.has(a.id)).map(a=>a.id)};
 const streamCacheSchluessel=(titel,jahr)=>normTitle(titel)+'|'+jahr;
 // Kleine Dienst-Bilder wie im Suchkopf, Prime verkuerzt.
 const streamLogoHtml=id=>{
@@ -3226,8 +3234,13 @@ async function streamDiensteHolen(titel,jahr,tmdbId){
   const a=tmdbAnfrage('/movie/'+tmdbId+'/watch/providers',key,{});
   const r=await fetchMitFrist(a.url,a.opts,10000);
   if(!r.ok)return null;
-  const dienste=streamDiensteAusTmdb(await r.json());
-  if(!dienste)return null;
+  const geprueft=streamDiensteAusTmdb(await r.json());
+  if(!geprueft)return null;
+  // Frischen Cache (z. B. neu hinzugekommener Dienst aus der
+  // Suchliste) nicht durch engere Pruefung ueberschreiben.
+  const dienste=streamDiensteVereinigen(geprueft,
+   gemerkt&&Date.now()-(gemerkt.zeit||0)<24*3600*1000
+    ?gemerkt.dienste:[]);
   streamCache[schluessel]={dienste,zeit:Date.now()};
   streamCacheSpeichern();
   return dienste;
@@ -3241,18 +3254,24 @@ async function streamLogosAnzeigen(f,d){
   if(!el||infoFilmId!==f.id)return;
   el.innerHTML=ids.map(streamLogoHtml).join('')};
  const gemerkt=streamCache[schluessel];
- if(gemerkt&&Array.isArray(gemerkt.dienste))zeigen(gemerkt.dienste);
+ // Neu hinzugekommene Dienste des Such-Films (anbieterIds)
+ // gehoeren zur selben Menge wie die gepruefte Verfuegbarkeit.
+ const basis=streamDiensteVereinigen(f.anbieterIds,
+  gemerkt&&Array.isArray(gemerkt.dienste)&&
+   Date.now()-(gemerkt.zeit||0)<24*3600*1000?gemerkt.dienste:[]);
+ if(basis.length)zeigen(basis);
  // Verfuegbarkeit kommt mit dem Detail-Abruf mit (Lex,
  // 24.12.2026): kein zweiter Abruf danach. Nur ohne diese
  // Angaben (Rueckfall ohne TMDB-Details) gesondert holen.
  if(d&&d['watch/providers']){
-  const dienste=streamDiensteAusTmdb(d);
-  if(dienste){streamCache[schluessel]={dienste,zeit:Date.now()};
+  const geprueft=streamDiensteAusTmdb(d);
+  if(geprueft){const dienste=streamDiensteVereinigen(basis,geprueft);
+   streamCache[schluessel]={dienste,zeit:Date.now()};
    streamCacheSpeichern();zeigen(dienste)}
   return}
  const dienste=await streamDiensteHolen(titel,jahr,
   (d&&d.id)||f.tmdbId);
- if(dienste)zeigen(dienste)}
+ if(dienste)zeigen(streamDiensteVereinigen(basis,dienste))}
 function infoSeiteRendern(f,d){
  const poster=d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null);
  const backdrop=d.backdrop_url||(d.backdrop_path?'https://image.tmdb.org/t/p/w1280'+d.backdrop_path:poster);
@@ -3344,7 +3363,12 @@ function infoSeiteRendern(f,d){
 async function infoSeiteOeffnen(f,ausStapel=false){
  if(!f)return;
  const key=(tmdbSchluessel||'').trim();
+ const uebergeben=f;
  f=db.films.find(x=>x.id===f.id)||{...f};
+ // Dienstmenge/TMDB-Kennung aus der Suchliste nicht verlieren,
+ // wenn der gespeicherte Bestand sie nicht kennt.
+ if(uebergeben.anbieterIds)f={...f,anbieterIds:uebergeben.anbieterIds};
+ if(uebergeben.tmdbId&&!f.tmdbId)f={...f,tmdbId:uebergeben.tmdbId};
  if(!f.id)f.id='tmp-'+normTitle(f.title)+'-'+(f.year||'');
  const lauf=++infoLauf;
  infoFilm=f;infoFilmId=f.id;infoDaten=null;infoTrailerUrl=null;
@@ -3394,7 +3418,7 @@ async function infoSeiteOeffnen(f,ausStapel=false){
   // Erst die Suche (nie tot), Direktlink erst nach Lebend-Pruefung
   // des TMDB-Videos einsetzen, sonst bleibt es bei der Suche.
   infoTrailerUrl=trailerSucheUrl(f.title,f.year);
-  infoSeiteRendern(db.films.find(x=>x.id===f.id)||f,d);
+  infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
   trailerUrlAusVideos(f,d.videos&&d.videos.results).then(url=>{
    if(lauf!==infoLauf)return;infoTrailerUrl=url;
    const el=$('infoTrailer');if(el)el.href=url});
@@ -3405,7 +3429,7 @@ async function infoSeiteOeffnen(f,ausStapel=false){
    if(lauf!==infoLauf)return;
    if(!d)throw new Error('nicht gefunden');
    infoDaten=d;infoTrailerUrl=d.trailer_url||null;
-   infoSeiteRendern(db.films.find(x=>x.id===f.id)||f,d);
+   infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
   }catch(e2){
    if(lauf!==infoLauf)return;
    const el=document.querySelector('.infoLaden');
@@ -5781,7 +5805,7 @@ function sucheFilmDienste(f){
  const gemerkt=streamCache[streamCacheSchluessel(f.title,f.year)];
  if(gemerkt&&Array.isArray(gemerkt.dienste))
   gemerkt.dienste.forEach(id=>ids.add(id));
- return [...ids]}
+ return streamDiensteVereinigen([...ids])}
 function sucheSichtbareFilme(){
  if(!sucheTyp)return[];
  const laender=filmsucheLaender(sucheTyp);
@@ -5851,8 +5875,11 @@ function sucheDienstPruefen(kachel,f){
    sucheDienstAktiv++;
    streamDiensteHolen(film.title,film.year,film.tmdbId)
     .then(dienste=>{
-     if(dienste)film.anbieterIds=[...new Set(
-      [...(film.anbieterIds||[]),...dienste])];
+     if(dienste){film.anbieterIds=streamDiensteVereinigen(
+       film.anbieterIds,dienste);
+      streamCache[streamCacheSchluessel(film.title,film.year)]=
+       {dienste:film.anbieterIds,zeit:Date.now()};
+      streamCacheSpeichern()}
      if(dienste&&k.isConnected){
       const ziel=k.querySelector('[data-plakat-dienste]');
       if(ziel)ziel.innerHTML=suchePlakatLogoHtml(film,dienste)}})
@@ -5911,9 +5938,11 @@ function sucheListeRendern(){
   sucheRueckkehr={typ:sucheTyp,vorschlag:sucheVorschlag(sucheTyp),
    tiefe:seitenStapel.length+1};
   const bestand=filmBestand(f.title,f.year);
-  infoSeiteOeffnen(bestand?{...bestand,tmdbId:f.tmdbId||null}
+  infoSeiteOeffnen(bestand?{...bestand,tmdbId:f.tmdbId||null,
+    anbieterIds:sucheFilmDienste(f)}
    :{id:'tmp-suche-'+normTitle(f.title)+'-'+(f.year||''),
-    title:f.title,year:f.year||null,status:null,tmdbId:f.tmdbId||null})};
+    title:f.title,year:f.year||null,status:null,tmdbId:f.tmdbId||null,
+    anbieterIds:sucheFilmDienste(f)})};
  if(sucheDienstBeobachter)sucheDienstBeobachter.disconnect();
  sucheDienstWarteschlange.length=0;
  sucheDienstBeobachter=new IntersectionObserver(eintraege=>{
@@ -6410,7 +6439,7 @@ function filmsucheDetailsUebernehmen(f,d){
  if(dienste){f.anbieterIds=[...new Set(
   [...(f.anbieterIds||[]),...dienste])];
   streamCache[streamCacheSchluessel(f.title,f.year)]=
-   {dienste,zeit:Date.now()}}
+   {dienste:f.anbieterIds,zeit:Date.now()}}
  if(!f.poster&&(d.poster_path||d.backdrop_path))
   f.poster='https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path)}
 // Enger Pruef-Cache je TMDB-Kennung nur fuer die Suche (Lex,
