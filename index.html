@@ -1013,7 +1013,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 15:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 15:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1927,6 +1927,10 @@ document.querySelectorAll('dialog').forEach(d=>{
 // erste Rueckfrage nie beantwortet werden).
 let frageKette=Promise.resolve(),frageNr=0;
 function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
+ // Button-Beschriftungen sind Aktionen, keine Fragen (Lex, 24.12.2026):
+ // Fragezeichen zentral von allen Dialog-Buttons entfernen.
+ jaText=String(jaText).replace(/\?+\s*$/,'');
+ if(extraText)extraText=String(extraText).replace(/\?+\s*$/,'');
  const lauf=()=>new Promise(res=>{
   // Jede Rueckfrage bekommt eine Nummer: Das close-Ereignis der
   // vorherigen Rueckfrage trifft erst ein, wenn die naechste schon
@@ -8750,8 +8754,8 @@ async function konsistenzPruefung(){
   return}
  if(!db.films.length){await meldung('Keine Filme gespeichert.');return}
  // Sicherheitsabfrage vor dem Start (Lex, 24.12.2026): Text
- // exakt wie die Beschreibung, Buttons Fortfahren?/Abbrechen.
- if(!await frage('Konsistenzprüfung der gesamten Filmdatenbank: prüft alle gespeicherten Filme über TMDB. Kann bei vielen Einträgen länger dauern.',true,'Fortfahren?'))
+ // exakt wie die Beschreibung, Buttons Fortfahren/Abbrechen.
+ if(!await frage('Konsistenzprüfung der gesamten Filmdatenbank: prüft alle gespeicherten Filme über TMDB. Kann bei vielen Einträgen länger dauern.',true,'Fortfahren'))
   return;
  const filme=db.films.map(f=>({id:f.id,title:f.title,year:f.year||null,status:f.status}));
  const status=new Map(),duplikatInfo=new Map();
@@ -8870,7 +8874,7 @@ async function importRows(rows){
  // Vorgelagerte Rueckfrage mit Hinweis auf die zwingende Filmpruefung
  // und ihre moegliche lange Dauer (Lex, 19.12.2026). Keine weitere
  // Nachfrage, ob gesucht werden soll - die Pruefung ist Pflicht.
- if(!await frage('ACHTUNG: Filme werden hinzugefügt!\n\nDie Datei enthält '+filme.length+(filme.length===1?' Film':' Filme')+'.\n\nJeder Film wird vor dem Übernehmen geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern.\n\nNur geprüft gefundene Filme werden übernommen. Abbrechen der Filmprüfung bricht den gesamten Import ab; bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt.\n\nFortfahren?')){
+ if(!await frage('ACHTUNG: Filme werden hinzugefügt!\n\nDie Datei enthält '+filme.length+(filme.length===1?' Film':' Filme')+'.\n\nJeder Film wird vor dem Übernehmen geprüft (Filmprüfung: existiert der Film, stimmt das Jahr bzw. wird es gefunden). Kann bei sehr vielen Filmen länger dauern.\n\nNur geprüft gefundene Filme werden übernommen. Abbrechen der Filmprüfung bricht den gesamten Import ab; bereits geprüft übernommene Filme bleiben, noch nicht geprüfte werden nicht hinzugefügt.',true,'Fortfahren')){
   $('ioMsg').textContent='Import abgebrochen – nichts geändert.';return}
  const ohneKat=filme.filter(f=>!f.status);
  if(ohneKat.length){
@@ -8914,7 +8918,7 @@ $('file').onchange=async e=>{
  try{
   if(/\.json$/i.test(file.name)){const j=JSON.parse(await dateiText(file));
    if(Array.isArray(j.films)){
-    if((db.films.length||j.films.length)&&!await frage('ACHTUNG: Filme werden überschrieben!\n\nWiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert). Fortfahren?')){
+    if((db.films.length||j.films.length)&&!await frage('ACHTUNG: Filme werden überschrieben!\n\nWiederherstellung: Die Datei enthält '+j.films.length+' Filme und ersetzt den aktuellen Bestand von '+db.films.length+' Filmen vollständig (wird auch nach Dropbox synchronisiert).',true,'Fortfahren')){
      $('ioMsg').textContent='Import abgebrochen – nichts geändert.'}
     else{db={films:filmeSaeubern(j.films),updatedAt:Date.now()};
      idsNormalisieren();save();render();$('ioMsg').textContent=db.films.length+' Filme aus der Sicherungsdatei wiederhergestellt.'}}
