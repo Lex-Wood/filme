@@ -114,6 +114,21 @@ body.zieht .tab{opacity:.9}
    dadurch war die Film-Seite rechts abgeschnitten. Gilt fuer
    alle Eingabefelder (Suche, Titel, Jahr, Schluessel). */
 input,select,textarea{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font-size:16px}
+/* Loesch-X in jedem Eingabefeld zentral (Lex, 24.12.2026):
+   eigenes X statt Browser-System-X, nur bei Inhalt sichtbar,
+   Platz rechts immer reserviert, damit nichts springt und der
+   Text nicht verdeckt wird. Native Loesch-/Such-Abbruchzeichen
+   und Zahl-Pfeile unterdrueckt, damit nichts doppelt steht. */
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration,input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;display:none}
+input::-ms-clear{display:none}
+.feldMitX{position:relative;display:block}
+header .feldMitX{flex:1 1 auto;min-width:0}
+.abJahrFeld .feldMitX{flex:1;min-width:0}
+.feldMitX>input{width:100%;padding-right:40px}
+#q{padding-right:40px}
+.feldX{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--muted);font-size:22px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer}
+.feldMitX.hatInhalt>.feldX{display:flex}
+.feldX:hover,.feldX:focus-visible{color:var(--text)}
 /* Autofill/Vorschlaege am Handy nicht weiss, sondern im App-Design dunkel */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--card) inset;box-shadow:0 0 0 1000px var(--card) inset;-webkit-text-fill-color:var(--text);caret-color:var(--text);transition:background-color 9999s ease-in-out 0s}
 input:autofill,select:autofill,textarea:autofill{background:var(--card);color:var(--text)}
@@ -967,7 +982,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 07:16</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 07:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1147,9 +1162,55 @@ function autofillAus(wurzel=document){
  });
 }
 autofillAus();
+// Loesch-X in jedem Eingabefeld zentral (Lex, 24.12.2026):
+// eine Funktion fuer alle Text-/Such-/Zahl-/Passwortfelder
+// (Film hinzufuegen/aendern/uebernehmen Titel und Jahr, Suche
+// im Hauptbild-Kopf, "ab Jahr" in Hauptbild und Suchliste,
+// TMDB-Schluessel - dort leert das X nur die neue Eingabe,
+// leer bedeutet unveraendert, der gespeicherte Schluessel
+// bleibt). X nur bei Inhalt; Loeschen loest dieselben
+// input/change-Ereignisse aus wie manuelles Loeschen, dazu
+// "feldGeloescht" fuer Felder mit eigener Leer-Logik
+// ("ab Jahr" zurueck auf Alle). Fokus bleibt im Feld.
+const FELD_X_TYPEN=new Set(['','text','search','number','password','email','tel','url']);
+function feldLoeschenEinrichten(wurzel=document){
+ wurzel.querySelectorAll('input').forEach(el=>{
+  if(el.dataset.feldX||!FELD_X_TYPEN.has((el.type||'').toLowerCase())||
+   !el.parentNode)return;
+  el.dataset.feldX='1';
+  const wrap=document.createElement('span');wrap.className='feldMitX';
+  el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
+  const x=document.createElement('button');x.type='button';
+  x.className='feldX';x.textContent='\u00d7';x.tabIndex=-1;
+  x.title='Eingabe löschen';x.setAttribute('aria-label','Eingabe löschen');
+  wrap.appendChild(x);
+  const zeigen=()=>wrap.classList.toggle('hatInhalt',!!el.value);
+  el.addEventListener('input',zeigen);
+  el.addEventListener('change',zeigen);
+  // Auch programmatisch gesetzte Werte (Dialog oeffnen,
+  // Auswahl uebernehmen) zeigen/verstecken das X.
+  const desc=Object.getOwnPropertyDescriptor(
+   HTMLInputElement.prototype,'value');
+  if(desc&&desc.get&&desc.set)Object.defineProperty(el,'value',{
+   configurable:true,
+   get(){return desc.get.call(this)},
+   set(v){desc.set.call(this,v);zeigen()}});
+  // Fokus/Tastatur im Feld lassen statt auf den Knopf springen.
+  x.addEventListener('pointerdown',e=>e.preventDefault());
+  x.onclick=()=>{
+   if(el.disabled||el.readOnly||!el.value)return;
+   el.value='';zeigen();
+   el.dispatchEvent(new Event('input',{bubbles:true}));
+   el.dispatchEvent(new Event('change',{bubbles:true}));
+   el.dispatchEvent(new Event('feldGeloescht',{bubbles:true}));
+   el.focus()};
+  zeigen()})}
+feldLoeschenEinrichten();
 new MutationObserver(muts=>muts.forEach(m=>m.addedNodes.forEach(n=>{
  if(n.nodeType===1&&(n.matches('form,input,textarea,select')||
-  n.querySelector('form,input,textarea,select')))autofillAus(n.parentElement||document)})))
+  n.querySelector('form,input,textarea,select'))){
+  autofillAus(n.parentElement||document);
+  feldLoeschenEinrichten(n.parentElement||document)}})))
  .observe(document.body,{childList:true,subtree:true});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Jahr-Filter-Optionen zentral aufbauen (Hauptbild und
@@ -1182,7 +1243,11 @@ function jahrFilterAufbauen(ziel,jahreListe,jahre,abJahr,alleText,beiAenderung){
  ziel.querySelector('[data-jahr-ab-ok]').onclick=uebernehmen;
  feld.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();uebernehmen()}});
- autofillAus(ziel)}
+ // X im Feld (Lex, 24.12.2026): sofort zurueck auf Alle,
+ // wie leere Eingabe mit OK. Manuelles Loeschen einzelner
+ // Ziffern loest das nicht aus, damit man neu tippen kann.
+ feld.addEventListener('feldGeloescht',()=>beiAenderung([],null,true));
+ autofillAus(ziel);feldLoeschenEinrichten(ziel)}
 const filmAnzeige=f=>f.title+(f.year?' ('+f.year+')':'');
 // Abweichungsmeldung zentral (Lex, 19.12.2026): gefundenes Jahr
 // fett, in Ergebnis-Seite und Dialog gleich.
