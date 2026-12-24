@@ -451,14 +451,24 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheStatus{margin:12px 2px;font-size:15px}
 .sucheKachel{position:relative;cursor:pointer;text-align:left}
 .entfernenBtn.nichtEntfernt{background:linear-gradient(180deg,#fff,#e5e7eb);color:#dc2626;border-color:#dc2626}
-.entfernenBtn{position:absolute;left:6px;bottom:6px;z-index:2;width:36px;height:36px;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:var(--verlauf-rot);box-shadow:var(--knopf-glanz),0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:19px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
-/* Kategorie-Haken im Suchbild-Plakat (Lex, 22.12.2026): Ist der
-   Film schon eingetragen, steht ueber dem roten Kreuz ein Haken
-   in der Farbe seiner Kategorie (Wunschliste rot, Verfuegbar
-   gelb, Gesehen gruen), dunkler Kreis dahinter, damit er auf
-   jedem Plakat lesbar bleibt. Sichtbar, wenn gespeicherte Filme
-   angezeigt werden (Checkbox an). */
-.kategorieHaken{position:absolute;left:6px;bottom:48px;z-index:2;width:36px;height:36px;border:2px solid;border-radius:50%;background:rgba(10,14,22,.78);box-shadow:0 2px 8px rgba(0,0,0,.55);font-size:21px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.entfernenBtn{position:absolute;left:5px;bottom:5px;z-index:2;width:28px;height:28px;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:var(--verlauf-rot);box-shadow:var(--knopf-glanz),0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+/* Mit Kategorie-Haken steht das Kreuz darueber, der Haken ganz
+   unten links (Lex, 24.12.2026); ohne Haken bleibt das Kreuz
+   links unten wie bisher. */
+.sucheKachel.mitHaken .entfernenBtn{bottom:37px}
+/* Kategorie-Haken auf Filmplakaten (Lex, 22./24.12.2026): Ist
+   der Film schon eingetragen, steht links unten ein kleiner
+   Haken in der Farbe seiner Kategorie (Wunschliste rot,
+   Verfuegbar gelb, Gesehen gruen), dunkler Kreis dahinter,
+   damit er auf jedem Plakat lesbar bleibt. In jeder
+   Plakatliste ausser dem Hauptbild (dort nach Kategorie
+   geordnet): Filmauswahl, Personen-Filmografie, Suchliste.
+   In der Suchliste steht der Haken ganz unten und das
+   Entfernen-Kreuz darueber. */
+.kategorieHaken{position:absolute;left:5px;bottom:5px;z-index:2;width:28px;height:28px;border:2px solid;border-radius:50%;background:rgba(10,14,22,.78);box-shadow:0 2px 8px rgba(0,0,0,.55);font-size:16px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
+/* Personen-Filmografie: Titelbalken liegt unten im Plakat,
+   Haken knapp darueber links unten, Titel bleibt lesbar. */
+.kategorieHaken.person{bottom:40px}
 .kategorieHaken.wunsch{color:#f87171;border-color:#f87171}
 .kategorieHaken.verfuegbar{color:#facc15;border-color:#facc15}
 .kategorieHaken.gesehen{color:#4ade80;border-color:#4ade80}
@@ -925,7 +935,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 23.12.2026 – 21:26</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 06:07</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1559,7 +1569,7 @@ async function justwatchSeiteLaden(slug){
   // "Chase - Nichts haelt ihn auf - Online Stream anschauen". Beide
   // Zusaetze zentral abschneiden, sonst erkennt kein Aufrufer den
   // Seitentitel als den gesuchten Film wieder.
-  return{year:+ym[1],poster:ogBild,
+  return{year:+ym[1],poster:ogBild,beschreibung:ogWert('description')||'',
    titel:ogTitel?ogTitel.replace(/ - (Film:|Online Stream\b|Jetzt online Stream\b).*$/,''):null}}catch(e){return{fehler:true}}}
 // Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
@@ -1614,7 +1624,8 @@ async function jwKandidaten(slugs,title,altTitle,year){
    if(!seite)return;
    const exact=jwExact(slug,seite,title,altTitle,year);
    if(exact&&jahrPasst(seite.year,year))
-    cand.push({slug,year:seite.year,exact,poster:seite.poster})});
+    cand.push({slug,year:seite.year,exact,poster:seite.poster,
+     beschreibung:seite.beschreibung||''})});
   if(year&&cand.some(c=>c.exact&&c.year===+year))break;
   // Proxy nicht erreichbar: restliche Varianten nicht auch noch
   // durchhaemmern (verlaengert Sperre und Suche), sofort melden.
@@ -1725,14 +1736,127 @@ addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))feh
 addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 
 
-// Nur Spielfilme, keine Dokumentationen (Lex, 21.12.2026):
-// zentral fuer Personen-Filmografie und Filmauswahl. TMDB-Genre
-// 99 = Dokumentation; andere Quellen melden den Genre-Namen.
-const istSpielfilm=x=>!!x&&(!x.media_type||x.media_type==='movie')&&
- !(Array.isArray(x.genre_ids)&&x.genre_ids.includes(99))&&
- !(Array.isArray(x.genres)&&x.genres.some(g=>g&&
-  (g.id===99||/^(documentary|dokumentation)$/i.test(String(g.name||g)))))&&
- !/^(documentary|dokumentation)$/i.test(String(x.primaryGenreName||x.genre||''));
+// Nur echte Spielfilme in jeglichen Suchen (Lex, 21./24.12.2026):
+// zentral fuer Personen-Filmografie, Filmauswahl, Filmpruefung,
+// Import-Auswahl und Stream-/Kino-Suche, egal aus welcher Quelle.
+// Genre "Musik" allein ist KEIN Ausschluss: Musicals und Spielfilme
+// ueber Musik (La La Land: Komoedie/Drama/Musik/Romanze) bleiben.
+// Ausgeschlossen werden Dokumentationen, Serien, Reality/News/
+// Talk/Soap sowie Konzert-/Live-Auftritte, Musikdokus, Stand-up,
+// Sportuebertragungen und sicher erkennbare Kurzfilme. Signale:
+// TMDB media_type/video (video=true markiert bei TMDB ausdruecklich
+// Konzert-, Sport-, Stand-up- und Theater-Aufzeichnungen), Genre-
+// Kennungen/-Namen/-Kuerzel, Form-Schluesselwoerter, vorsichtige
+// Titelmuster (Live at/in/from, In Concert, Stand-up, Comedy
+// Special) und Rollen "Self" - letztere nur in Verbindung mit
+// Musik-/Komoedie-allein oder Auftritts-Titel, damit ein Self-
+// Gastauftritt in einem Spielfilm nicht verloren geht. Laufzeit
+// allein schliesst nie aus (nur mit Kurzfilm-Schluesselwort).
+const istSpielfilm=x=>{
+ if(!x)return false;
+ if(x.media_type&&x.media_type!=='movie')return false;
+ if(x.video===true)return false;
+ if((+x.number_of_episodes>1)||(+x.number_of_seasons>0)||
+    (Array.isArray(x.episode_run_time)&&x.episode_run_time.length))
+  return false;
+ if(/^(documentary|news|reality|talk show|video)$/i.test(
+    String(x.type||'')))return false;
+ if(/^(short|tvSeries|tvEpisode|video|videoGame)$/.test(
+    String(x.qid||'')))return false;
+ if(x.kind&&x.kind!=='feature-movie')return false;
+ const genreIds=[...(Array.isArray(x.genre_ids)?x.genre_ids:[]),
+  ...(Array.isArray(x.genreIds)?x.genreIds:[]),
+  ...(Array.isArray(x.genres)?x.genres.map(g=>g&&g.id):[])]
+  .map(Number).filter(Boolean);
+ const genreNamen=[...(Array.isArray(x.genres)?x.genres.map(
+   g=>String((g&&g.name)||g||'')):[]),
+  String(x.primaryGenreName||''),String(x.genre||''),
+  ...(Array.isArray(x.genreNamen)?x.genreNamen:[]),
+  ...(Array.isArray(x.typenNamen)?x.typenNamen:[])]
+  .map(s=>s.trim().toLowerCase()).filter(Boolean);
+ const kuerzel=(Array.isArray(x.genreKuerzel)?x.genreKuerzel:[])
+  .map(s=>String(s).toLowerCase());
+ const qids=[...(Array.isArray(x.typen)?x.typen:[]),
+  ...(Array.isArray(x.genreQids)?x.genreQids:[])];
+ // Dokumentation/Reality/News/Talk/Soap und reine TV-Genres.
+ if(genreIds.some(id=>[99,10759,10762,10763,10764,10765,10766,
+    10767,10768].includes(id)))return false;
+ if(kuerzel.some(g=>g==='doc'||g==='rly'))return false;
+ if(qids.includes('Q93204'))return false;
+ if(genreNamen.some(n=>/documentary|dokumentation|dokumentarfilm|reality|news|nachrichten|talk|soap|seifenoper|television series|fernsehserie|concert film|konzertfilm|stand[- ]?up|comedy special|sports show|sportübertragung|sportuebertragung/.test(n)))
+  return false;
+ const kwRoh=Array.isArray(x.keywords)?x.keywords:
+  (x.keywords&&Array.isArray(x.keywords.keywords)?
+   x.keywords.keywords:[]);
+ const kwIds=kwRoh.map(k=>+(k&&k.id)).filter(Boolean);
+ const kwNamen=kwRoh.map(k=>String((k&&k.name)||k||'')
+  .trim().toLowerCase()).filter(Boolean);
+ const titel=String(x.title||x.name||x.original_title||
+  x.trackName||'');
+ const text=(titel+' '+(x.original_title||'')).toLowerCase();
+ const inhalt=String(x.overview||x.longDescription||
+  x.shortDescription||'').toLowerCase();
+ // Erzaehlende Genres schuetzen echte Spielfilme (Musical,
+ // Musikdrama, Sportdrama, Komoedie ueber Stand-up) vor blossen
+ // Themen-Signalen wie Konzert/Sport/Talkshow im Inhalt.
+ const erzaehlIds=[28,12,16,80,18,10751,14,36,27,9648,10749,
+  878,53,10752,37];
+ const erzaehlNamen=/^(action|adventure|abenteuer|animation|crime|krimi|drama|family|familie|fantasy|history|historie|horror|mystery|romance|romanze|science fiction|thriller|war|krieg|western)$/;
+ const erzaehlend=genreIds.some(id=>erzaehlIds.includes(id))||
+  genreNamen.some(n=>erzaehlNamen.test(n))||
+  kuerzel.some(g=>['act','ani','crm','drm','fam','fnt','hst',
+   'hrr','mys','rma','scf','thr','war','wsn'].includes(g));
+ const musikAllein=(genreIds.length||genreNamen.length||
+   kuerzel.length)&&
+  genreIds.every(id=>id===10402)&&
+  genreNamen.every(n=>/^(music|musik)$/.test(n))&&
+  kuerzel.every(g=>g==='msc');
+ const komoedieAllein=(genreIds.length||genreNamen.length||
+   kuerzel.length)&&
+  genreIds.every(id=>id===35)&&
+  genreNamen.every(n=>/^(comedy|komödie|komoedie)$/.test(n))&&
+  kuerzel.every(g=>g==='cmy');
+ const auftrittTitel=/\blive\s+(at|in|from|on|beim|im|aus)\b|\bin concert\b|\bconcert film\b|\blive concert\b|\blive[- ]konzert\b|\bkonzertfilm\b|\bstand[- ]?up\b|\bcomedy special\b/.test(text)||
+  ((musikAllein||!erzaehlend)&&
+   /\b(world|stadium|arena) tour\b/.test(text));
+ const auftrittInhalt=/auftritt[^.]{0,80}festival|concert performance|live performance|recorded live|stand[- ]?up (comedy )?special|comedy special|live coverage|broadcast of the (match|game|race)/.test(inhalt)||
+  /\bis an? [^.]{0,60}\b(documentary|concert|short) film\b/.test(inhalt)||
+  /\bist ein[^.]{0,60}(dokumentarfilm|konzertfilm|kurzfilm)\b/.test(inhalt);
+ const selbstRolle=/^(self|himself|herself|selbst)\b/i.test(
+  String(x.character||x.rolle||'').trim());
+ const besetzung=(x.credits&&Array.isArray(x.credits.cast))?
+  x.credits.cast.slice(0,5):(Array.isArray(x.cast)?x.cast.slice(0,5):[]);
+ const selbstBesetzung=besetzung.length>0&&
+  besetzung.filter(c=>/^(self|himself|herself|selbst)\b/i.test(
+   String((c&&c.character)||'').trim())).length>=
+   Math.ceil(besetzung.length/2);
+ const selbst=selbstRolle||selbstBesetzung;
+ // Form-Schluesselwoerter: Konzert-/Musikdoku-/Benefizkonzert
+ // sind keine Spielfilme; Stand-up/Live-Musik nur ohne
+ // erzaehlendes Genre oder mit Self-/Auftritts-Signal, damit
+ // ein Spielfilm ueber einen Stand-up-Komiker bleibt.
+ if(kwIds.some(id=>[156205,318730,246377,217042,247049]
+    .includes(id))||
+    kwNamen.some(n=>/^(concert film|live concert|music documentary|benefit concert|theatre concert|sports show)$/.test(n)))
+  return false;
+ if((kwIds.includes(9716)||kwNamen.includes('stand-up comedy'))&&
+    (!erzaehlend||selbst||auftrittTitel))return false;
+ if((kwIds.includes(198299)||kwNamen.includes('live music'))&&
+    (musikAllein||selbst||auftrittTitel))return false;
+ // Kurzfilm nur sicher erkannt: Schluesselwort plus kurze
+ // Laufzeit (Anthologie-Spielfilme mit demselben Wort bleiben).
+ if((kwIds.includes(263548)||kwNamen.includes('short film')||
+     genreNamen.some(n=>/short film|kurzfilm/.test(n)))&&
+    +x.runtime>0&&+x.runtime<=40)return false;
+ if((auftrittTitel||auftrittInhalt)&&!erzaehlend)return false;
+ if(selbst&&(musikAllein||komoedieAllein||auftrittTitel||
+    auftrittInhalt))return false;
+ // Sportuebertragung: "A vs. B" nur mit Sport-/Self-Signal und
+ // ohne erzaehlendes Genre; Sport-Spielfilme bleiben.
+ if(/\bvs\.?\b/.test(text)&&!erzaehlend&&
+    (kuerzel.includes('spt')||genreNamen.some(n=>/sport/.test(n))||
+     selbst))return false;
+ return true};
 
 // Personen-Filmografie und Dialog-Filmauswahl (Lex, 23.12.2026):
 // nur bereits existierende
@@ -1763,8 +1887,12 @@ const filmExistiert=x=>{
 // auseinander und bleiben getrennt (Dune 1984/2021).
 function kandidatenZusammenfassen(kandidaten){
  const liste=[];
- (kandidaten||[]).filter(k=>k&&k.year&&istSpielfilm(k)&&
-  filmExistiert(k)).forEach(k=>{
+ // Nicht-Spielfilme nicht einfach wegfiltern, sondern als
+ // Ausschluss merken: Derselbe Film darf nicht ueber eine zweite
+ // Quelle ohne Genre-Angabe (IMDb/Apple) wieder hereinkommen,
+ // wenn TMDB ihn als Konzert/Doku/Serie erkannt hat.
+ (kandidaten||[]).filter(k=>k&&k.year&&filmExistiert(k)).forEach(k=>{
+  const spielfilm=istSpielfilm(k);
   const t=normTitle(k.title||'');
   // Verschiedene Eintraege derselben Quelle sind verschiedene Filme,
   // auch bei gleichem Titel und nur 1 Jahr Abstand (Locked In 2022
@@ -1778,19 +1906,23 @@ function kandidatenZusammenfassen(kandidaten){
     // Tippfehler einer Quelle bei exakt gleichem Jahr (Killer
     // aus Florida / Forida, beide 1983): derselbe Film.
     (+k.year===x.year&&titelFastGleich(x.title,k.title))));
-  if(!vorhanden)liste.push({...k,year:+k.year});
+  if(!vorhanden)liste.push({...k,year:+k.year,
+   _nichtSpielfilm:!spielfilm});
   else{
+   if(!spielfilm)vorhanden._nichtSpielfilm=true;
    // Die TMDB-Schreibweise gewinnt gegen den Tippfehler einer
    // anderen Quelle, fehlende Angaben werden ergaenzt.
    if(k.tmdbId&&!vorhanden.tmdbId){
     vorhanden.title=k.title;vorhanden.tmdbId=k.tmdbId;
     if(k.original)vorhanden.original=k.original;
     if(k.release_date)vorhanden.release_date=k.release_date;
-    if(k.genre_ids)vorhanden.genre_ids=k.genre_ids}
+    if(k.genre_ids)vorhanden.genre_ids=k.genre_ids;
+    if(k.overview&&!vorhanden.overview)vorhanden.overview=k.overview;
+    if(k.video!==undefined)vorhanden.video=k.video}
    if(!vorhanden.poster&&k.poster)vorhanden.poster=k.poster;
    if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId}});
  // Filmauswahl (Lex, 21.12.2026): Jahr absteigend, dann Titel A-Z.
- return liste.sort((a,b)=>(b.year-a.year)||
+ return liste.filter(k=>!k._nichtSpielfilm).sort((a,b)=>(b.year-a.year)||
   String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
 }
 let auswahlKette=Promise.resolve(),auswahlNr=0;
@@ -1853,7 +1985,8 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    btn.title=String(k.title)+' ('+k.year+')';
    btn.innerHTML='<span class="kachelBild">'+(k.poster?'<img class="kachelPlakat" src="'+esc(k.poster)+'" alt="">'
       :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
-     (k.year?'<span class="kachelJahr">'+esc(k.year)+'</span>':'')+'</span>'+
+     (k.year?'<span class="kachelJahr">'+esc(k.year)+'</span>':'')+
+     kategorieHakenHtml(k)+'</span>'+
      '<span class="kachelTitel"><span class="kachelTitelText">'+esc(k.title)+'</span></span>';
    btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
    raster.append(btn);gezeigt.add(schluessel(k));
@@ -1990,7 +2123,8 @@ async function lookupImdbLaden(f,signal){
   const r=await proxyFetch('https://proxy.cors.dev/'+inner,{signal:ctrl.signal});
   const j=await r.json();
   const norm=normTitle;
-  const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt'));
+  const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt')&&
+   ['movie','tvMovie'].includes(x.h.qid)&&istSpielfilm({title:x.h.l,qid:x.h.qid}));
   // Exakter Titel schlaegt das Jahr; bei gleichem Titel gewinnt das dem
   // Suchjahr naechstliegende Jahr. Der Jahresabstand ist nicht gedeckelt,
   // und Listenplatz/Typ/Plakat sind nur Bruchteile, damit sie einen
@@ -2000,7 +2134,7 @@ async function lookupImdbLaden(f,signal){
    if(+f.year&&h.y)s-=Math.abs(h.y-+f.year)*3;
    else if(+f.year)s-=110;
    s-=x.i/100;
-   if(['movie','tvMovie','short'].includes(h.qid))s+=0.5;
+   if(['movie','tvMovie'].includes(h.qid))s+=0.5;
    if(h.i&&h.i.imageUrl)s+=0.25;
    return s};
   hits.sort((a,b)=>score(b)-score(a));
@@ -2855,6 +2989,14 @@ async function streamLogosAnzeigen(f,d){
   el.innerHTML=ids.map(streamLogoHtml).join('')};
  const gemerkt=streamCache[schluessel];
  if(gemerkt&&Array.isArray(gemerkt.dienste))zeigen(gemerkt.dienste);
+ // Verfuegbarkeit kommt mit dem Detail-Abruf mit (Lex,
+ // 24.12.2026): kein zweiter Abruf danach. Nur ohne diese
+ // Angaben (Rueckfall ohne TMDB-Details) gesondert holen.
+ if(d&&d['watch/providers']){
+  const dienste=streamDiensteAusTmdb(d);
+  if(dienste){streamCache[schluessel]={dienste,zeit:Date.now()};
+   streamCacheSpeichern();zeigen(dienste)}
+  return}
  const dienste=await streamDiensteHolen(titel,jahr,
   (d&&d.id)||f.tmdbId);
  if(dienste)zeigen(dienste)}
@@ -2970,7 +3112,7 @@ async function infoSeiteOeffnen(f,ausStapel=false){
   if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year))
    throw new Error('nicht gefunden');
   const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
-   {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations',
+   {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations,watch/providers',
     include_video_language:'de,en,null'});
   const r=await fetchMitFrist(a.url,a.opts,10000);
   if(!r.ok)throw new Error('tmdb');
@@ -3058,14 +3200,16 @@ async function personOhneTmdb(name){
     if(r4.ok){const j4=await r4.json();bio=Object.values(j4.query?.pages||{})[0]?.extract||''}}catch(err){}}
   let filme=[];
   try{
-   const q='SELECT ?filmLabel ?date ?image WHERE { ?film (wdt:P161|wdt:P57) wd:'+id+'; wdt:P577 ?date; wdt:P31/wdt:P279* wd:Q11424. FILTER NOT EXISTS { ?film wdt:P136 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31 wd:Q93204. } OPTIONAL { ?film wdt:P18 ?image. } SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } } ORDER BY DESC(?date) LIMIT 200';
+   const q='SELECT ?film ?filmLabel ?date ?image (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|") AS ?genres) (GROUP_CONCAT(DISTINCT ?typeLabel; separator="|") AS ?types) WHERE { ?film (wdt:P161|wdt:P57) wd:'+id+'; wdt:P577 ?date; wdt:P31/wdt:P279* wd:Q11424. FILTER NOT EXISTS { ?film wdt:P136 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31 wd:Q93204. } OPTIONAL { ?film wdt:P18 ?image. } OPTIONAL { ?film wdt:P136 ?genre. } OPTIONAL { ?film wdt:P31 ?type. } SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } } GROUP BY ?film ?filmLabel ?date ?image ORDER BY DESC(?date) LIMIT 200';
    const r5=await fetchMitFrist('https://query.wikidata.org/sparql?query='+encodeURIComponent(q)+'&format=json',{},12000);
    if(r5.ok){const j5=await r5.json();
     filme=(j5.results?.bindings||[]).map(b=>({title:b.filmLabel?.value||'',
      date:String(b.date?.value||'').slice(0,10)||null,
      year:+(String(b.date?.value||'').slice(0,4))||null,
+     genreNamen:String(b.genres?.value||'').split('|').filter(Boolean),
+     typenNamen:String(b.types?.value||'').split('|').filter(Boolean),
      poster_url:b.image?.value?b.image.value+'?width=342':null}))
-     .filter(x=>x.title&&filmExistiert(x))} }catch(err){}
+     .filter(x=>x.title&&istSpielfilm(x)&&filmExistiert(x))} }catch(err){}
   return{name:e.labels?.de?.value||e.labels?.en?.value||name,
    profile_url:bild?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(bild)+'?width=500':null,
    birthday:String(wert('P569')?.time||'').slice(1,11)||null,
@@ -3095,7 +3239,7 @@ function personSeiteRendern(p,d){
  <div class="infoRubrik"><h3>Bekannt für:${filme.length?' ('+filme.length+(filme.length===1?' Film':' Filme')+')':''}</h3>
  <div class="personFilme">${filme.map((x,i)=>`
    <button class="personFilm" data-person-film="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><span class="personFilmBild" style="display:block">${x.poster_url||x.poster_path?`<img src="${esc(x.poster_url||('https://image.tmdb.org/t/p/w342'+x.poster_path))}" alt="" loading="lazy">`:'<span class="personFilmLeer">🎬</span>'}
-   <span class="personFilmTitel">${esc(x.title)}</span></span><span class="personFilmJahr" style="display:block">${x.year||'–'}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
+   <span class="personFilmTitel">${esc(x.title)}</span>${kategorieHakenHtml(x,'person')}</span><span class="personFilmJahr" style="display:block">${x.year||'–'}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}`;
  $('personZurueck').onclick=()=>history.back();
  $('personImdbBtn').onclick=()=>window.open(d.imdb_id?'https://www.imdb.com/name/'+d.imdb_id+'/':
@@ -3147,7 +3291,9 @@ async function personSeiteOeffnen(p){
    .map(x=>({tmdbId:x.id,title:x.title,release_date:x.release_date||null,
     year:+(String(x.release_date||'').slice(0,4))||null,
     poster_path:x.poster_path||null,popularity:x.popularity||0,
-    vote_count:x.vote_count||0,genre_ids:x.genre_ids||[]}))
+    vote_count:x.vote_count||0,genre_ids:x.genre_ids||[],
+    character:x.character||'',overview:x.overview||'',
+    video:x.video===true}))
    .filter(filmExistiert)
    .sort((a,b)=>((b.year||0)-(a.year||0))||String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
   d.imdb_id=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null;
@@ -3981,20 +4127,38 @@ async function tmdbSuche(title,year){
     const ids=new Set(roh.map(x=>x.id));
     roh=[...roh,...weitere.filter(x=>!ids.has(x.id))]};
    if(year&&!exaktImJahr(roh)){
-    for(const y of [year,year-1,year+1]){
-     dazu(await suchen(title,'de-DE',true,y));
-     if(exaktImJahr(roh))break;
-     dazu(await suchen(title,'en-US',true,y));
-     if(exaktImJahr(roh))break}}
+    // Jahr-/Sprachvarianten in kleinen parallelen Gruppen
+    // (Lex, 24.12.2026), Anwendung in fester Reihenfolge, damit
+    // Ergebnis und Mehrdeutigkeit gleich bleiben. +-1 beide
+    // Seiten pruefen, sonst koennte ein gleichnamiger Film auf
+    // der anderen Seite uebersehen und falsch uebernommen werden.
+    const jahrGruppe=y=>Promise.all([
+     suchen(title,'de-DE',true,y),suchen(title,'en-US',true,y)]);
+    const [deJahr,enJahr]=await jahrGruppe(year);
+    dazu(deJahr);if(!exaktImJahr(roh))dazu(enJahr);
+    const exaktJahr=()=>roh.some(x=>
+     (titelGleich(x.title,title)||titelGleich(x.original_title,title))&&
+     (+String(x.release_date||'').slice(0,4)||0)===year);
+    if(!exaktJahr()){
+     const [minus,plus]=await Promise.all(
+      [jahrGruppe(year-1),jahrGruppe(year+1)]);
+     [...minus,...plus].forEach(dazu)}}
    else if(!year&&roh.length>=20&&exaktImJahr(roh)){
-    let letzte=await suchen(title,'de-DE',false,null,2);
-    dazu(letzte);
     const exaktAnzahl=()=>roh.filter(x=>
      titelGleich(x.title,title)||titelGleich(x.original_title,title)).length;
-    for(let seite=3;letzte&&letzte.length>=20&&seite<=5&&
-        exaktAnzahl()>=8;seite++){
-     letzte=await suchen(title,'de-DE',false,null,seite);
-     dazu(letzte)}}
+    // Seiten paarweise parallel holen, aber nur in der bisherigen
+    // Reihenfolge/Bedingung uebernehmen (Mehrdeutigkeit ohne Jahr
+    // vollstaendig wie bisher erkennen).
+    let seite=2,letzte=null;
+    while(seite<=5){
+     const paar=await Promise.all([
+      suchen(title,'de-DE',false,null,seite),
+      seite<5?suchen(title,'de-DE',false,null,seite+1)
+       :Promise.resolve(null)]);
+     letzte=paar[0];dazu(letzte);
+     if(!letzte||letzte.length<20||seite>=5||exaktAnzahl()<8)break;
+     letzte=paar[1];dazu(letzte);seite+=2;
+     if(!letzte||letzte.length<20||exaktAnzahl()<8)break}}
    // Titelvarianten zentral (Lex, 19.12.2026): Apostroph (Dont ->
    // Don't), ohne Artikel, englische Suche und Suche mit Jahr -
    // deutscher Titel wie "Das Leben des Brian" (1979) muss den
@@ -4036,10 +4200,13 @@ async function tmdbSuche(title,year){
     const laeufe=[...varianten.map(v=>[v,'de-DE',false]),
      [title,'en-US',false],[title,'de-DE',true],[title,'en-US',true],
      ...varianten.map(v=>[v,'en-US',true])];
-    for(const[q,lang,mitJahr]of laeufe){
-     const r2=await suchen(q,lang,mitJahr);
-     if(r2&&r2.length){const ids=new Set(roh.map(x=>x.id));
-      roh=[...roh,...r2.filter(x=>!ids.has(x.id))];
+    for(let i=0;i<laeufe.length&&!passtRoh(roh);i+=3){
+     const gruppe=laeufe.slice(i,i+3);
+     const ergebnisse=await Promise.all(gruppe.map(
+      ([q,lang,mitJahr])=>suchen(q,lang,mitJahr)));
+     for(const r2 of ergebnisse){
+      if(r2&&r2.length){const ids=new Set(roh.map(x=>x.id));
+       roh=[...roh,...r2.filter(x=>!ids.has(x.id))]}
       if(passtRoh(roh))break}}}
    const j={results:roh};
    const maxY=new Date().getFullYear()+1;
@@ -4071,8 +4238,11 @@ async function tmdbSuche(title,year){
    const exakt=exaktRoh.some(t=>t.identisch)?exaktRoh.filter(t=>t.identisch):exaktRoh;
    const liste=exakt.length?exakt:treffer;
    const erg=t=>({found:true,tmdbId:t.x.id,name:(t.x._altTitel&&!istPlatzhalterTitel(t.x._altTitel)?t.x._altTitel:null)||(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,year:t.yr,ambiguous:false,
-    genre_ids:t.x.genre_ids||[],kandidaten:[],poster:t.x.poster_path?
+    genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',
+    video:t.x.video===true,kandidaten:[],poster:t.x.poster_path?
      'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null});
+   const keinSpielfilm={found:false,nichtSpielfilm:true,name:title,
+    year:null,ambiguous:false,kandidaten:[],poster:null};
    if(year){
     // Naechstliegendes Jahr gewinnt. Weicht es um genau 1 Jahr ab
     // und ist der Titel eindeutig, uebernimmt die zentrale
@@ -4081,8 +4251,9 @@ async function tmdbSuche(title,year){
     // bisher. Nur Untertitel-Treffer zaehlen mit bekanntem Jahr
     // (+-1), sonst koennte eine Fortsetzung als der gesuchte Film
     // gelten.
-    const pool=exakt.length?exakt:liste.filter(t=>Math.abs(t.yr-year)<=1);
-    if(!pool.length)return null;
+    const poolRoh=exakt.length?exakt:liste.filter(t=>Math.abs(t.yr-year)<=1);
+    const pool=poolRoh.filter(t=>istSpielfilm(t.x));
+    if(!pool.length)return poolRoh.length?keinSpielfilm:null;
     pool.sort((a,b)=>(b.exaktGeschrieben-a.exaktGeschrieben)||Math.abs(a.yr-year)-Math.abs(b.yr-year)||(b.exact-a.exact)||(b.x.vote_count||0)-(a.x.vote_count||0)||(b.x.popularity||0)-(a.x.popularity||0));
     const best=pool[0];
     // Nicht eindeutig: Ein anderer gleichnamiger Film liegt
@@ -4096,20 +4267,22 @@ async function tmdbSuche(title,year){
       kandidaten:kandidatenZusammenfassen(pool
        .filter(t=>Math.abs(t.yr-year)<=1)
        .map(t=>({title:t.x.title||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
-        genre_ids:t.x.genre_ids||[],
+        genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',
+        video:t.x.video===true,
         url:'https://www.themoviedb.org/movie/'+t.x.id,
         poster:t.x.poster_path?'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null})))};
     return erg(best);
    }
    if(!exakt.length)return null;
    const spielfilme=exakt.filter(t=>istSpielfilm(t.x));
+   if(!spielfilme.length)return keinSpielfilm;
    const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:t.x.title||title,
     year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
+    overview:t.x.overview||'',video:t.x.video===true,
     url:'https://www.themoviedb.org/movie/'+t.x.id,
     poster:t.x.poster_path?'https://image.tmdb.org/t/p/w500'+t.x.poster_path:null})));
    if(kandidaten.length<=1){
     if(spielfilme.length===1)return erg(spielfilme[0]);
-    if(exakt.length===1)return erg(exakt[0]);
     return{found:false,name:title,year:null,ambiguous:true,kandidaten};}
    // Klarer Hauptfilm (Stimmenzahl um ein Vielfaches hoeher als
    // beim naechsten gleichnamigen Spielfilm) wird direkt genommen,
@@ -4132,6 +4305,12 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
  // einen falschen Quellen-Titel ueber dieselbe Quelle bestaetigen.
  if(nurTmdb&&(tmdbSchluessel||'').trim())
   return{found:false,name:title,year:null,ambiguous:false,kandidaten:[],poster:null};
+ // Auftritts-Titel ohne TMDB-Gegenbeweis (Live at ..., In Concert,
+ // Stand-up ...): Die Rueckfall-Quellen kennen oft kein Genre und
+ // wuerden den Konzert-/Stand-up-Eintrag sonst bestaetigen.
+ if(!istSpielfilm({title}))
+  return{found:false,nichtSpielfilm:true,name:title,year:null,
+   ambiguous:false,kandidaten:[],poster:null};
  const out={found:false,name:title,year:null,ambiguous:false,kandidaten:[],poster:null};
  // Kandidaten aller Stufen zentral sammeln (nicht nur JustWatch), damit die
  // Auswahl-Liste auch kommt, wenn z. B. nur Apple/IMDb die Mehrdeutigkeit sehen.
@@ -4143,20 +4322,23 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
  // (Lex, 21.12.2026, zentral wie bei TMDB).
  const exakteJahre=new Set();
  const jahreMerken=liste=>(liste||[]).forEach(y=>{if(y)exakteJahre.add(+y)});
- const take=(name,y)=>{
+ const nichtSpielfilmJahre=new Set();
+ const take=(name,y,prioritaet=9)=>{
   const yy=(y&&+y>=1900&&+y<=new Date().getFullYear()+1)?+y:null;
-  if(!yy)return;
-  // Liegt ein spaeterer Treffer naeher am Suchjahr als der bisherige,
-  // ersetzt er ihn als Einheit (Jahr+Name), damit kein Jahr eines
-  // gleichnamigen anderen Films haengen bleibt.
+  if(!yy||nichtSpielfilmJahre.has(yy))return;
+  // Parallele Stufen (Lex, 24.12.2026): Ein weiter vom Suchjahr
+  // entfernter Treffer darf einen naeheren nie verdraengen;
+  // bei gleichem Jahr gewinnt die Quellen-Prioritaet fuer den
+  // Namen (Wikidata deutsch vor IMDb usw.), nicht die Laufzeit.
+  if(year&&out.year&&Math.abs(yy-year)>Math.abs(out.year-year))return;
   if(year&&out.year&&Math.abs(yy-year)<Math.abs(out.year-year)){
-   out.found=true;out.year=yy;if(name)out.name=name;return}
-  // Treffer eines anderen gleichnamigen Films (Jahr weit weg vom
-  // bisherigen und nicht naeher am Suchjahr) gar nicht uebernehmen.
+   out.found=true;out.year=yy;
+   if(name){out.name=name;out._namePrioritaet=prioritaet}return}
   if(out.year&&Math.abs(yy-out.year)>1)return;
   out.found=true;
-  // Name und Jahr immer als Einheit desselben Treffers.
-  if(name&&(yy!==out.year||!out.year))out.name=name;
+  if(name&&(yy!==out.year||!out.year||
+     prioritaet<(out._namePrioritaet||9))){
+   out.name=name;out._namePrioritaet=prioritaet}
   out.year=yy};
  // Fertig, wenn ein Jahr nahe am Suchjahr gefunden ist; sonst
  // weitersuchen, ob eine spaetere Stufe einen gleichnamigen Film
@@ -4168,13 +4350,14 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
  // dauerten sonst ~10 Sekunden pro Film, auch bei beruehmten Filmen).
  if(year){try{const slugs=await justwatchSlugs(title,null,year,true);
   const cand=await jwKandidaten(slugs,title,null,year);
-  const hit=cand.find(x=>x.exact&&Math.abs(x.year-year)<=1);
+  const hit=cand.find(x=>x.exact&&Math.abs(x.year-year)<=1&&
+   istSpielfilm({title,overview:x.beschreibung||''}));
   if(hit){out.found=true;out.year=hit.year;out.poster=hit.poster||null;
    jahreMerken(cand.filter(x=>x.exact).map(x=>x.year));
    if(Math.abs(out.year-year)===1&&[...exakteJahre].some(y=>
       Math.abs(y-year)<=1&&Math.abs(y-out.year)>1))out.ambiguous=true;
    return out}}catch(e){}}
- if(!done()){try{
+ const wikidataStufe=async()=>{try{
   const r=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(title)+'&language=de&limit=20&format=json&origin=*');
   const j=await r.json();const ids=(j.search||[]).map(x=>x.id).slice(0,20);
   if(ids.length){const r2=await fetchMitFrist('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels|aliases&languages=de|en&format=json&origin=*');
@@ -4193,7 +4376,7 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
     const filmTypen=['Q11424','Q24869','Q24862','Q506240','Q202866','Q29168811','Q93204','Q229390'];
     if(typen.length&&!typen.some(t=>filmTypen.includes(t)))continue;
     const genreIds=(c.P136||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
-    const dokumentation=typen.includes('Q93204')||genreIds.includes('Q93204');
+    const dokumentation=!istSpielfilm({title:names[0]||title,typen,genreQids:genreIds});
     const datum=c.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,11);
     const yr=datum?.slice(0,4);
     // Exakt gleichnamige Filme auch bei groesserem Jahresabstand als
@@ -4205,17 +4388,21 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
    // Artikel-Variante, wenn es beide Filme gibt (Runner/The Runner).
    if(cand.some(x=>x.identisch)){const identische=cand.filter(x=>x.identisch);cand.length=0;cand.push(...identische)}
    jahreMerken(cand.filter(x=>x.exact).map(x=>+x.yr));
+   cand.filter(x=>x.dokumentation).forEach(x=>nichtSpielfilmJahre.add(+x.yr));
    const candYears=new Set(cand.map(x=>+x.yr));
    if(!(year||out.year)&&candYears.size>1){out.ambiguous=true;
     addKandidaten(cand.filter(x=>x.exact).map(x=>({title:x.name||title,year:+x.yr,release_date:x.release_date||null,
      genre_ids:x.dokumentation?[99]:[],
      url:'https://www.wikidata.org/wiki/'+x.id})))}
-   else if(cand.length){cand.sort((a,b)=>(b.identisch-a.identisch)||(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
-    take(cand[0].name,cand[0].yr)}}}catch(e){}}
- if(!done()){const info=await lookupImdb({title,year:year||null},out);
-  if(info){take(info.title,info.year);
-   if(info.poster&&jahrPasst(info.year,out.year))out.poster=info.poster}}
- if(!done()){ // JustWatch-Seite: Jahr aus dem HTML
+   else if(cand.some(x=>!x.dokumentation)){const spielfilme=cand.filter(x=>!x.dokumentation);
+    spielfilme.sort((a,b)=>(b.identisch-a.identisch)||(b.exact-a.exact)||Math.abs(+a.yr-(year||out.year||a.yr))-Math.abs(+b.yr-(year||out.year||b.yr)));
+    take(spielfilme[0].name,spielfilme[0].yr,1)}}}catch(e){}};
+ const imdbStufe=async()=>{
+  const info=await lookupImdb({title,year:year||null},out);
+  if(info){take(info.title,info.year,2);
+   if(info.poster&&info.year===out.year&&!out.poster)
+    out.poster=info.poster}};
+ const jwStufe=async()=>{try{ // JustWatch-Seite: Jahr aus dem HTML
   const slugs=await justwatchSlugs(title,out.name,year);
   const cand=[];
   // Wie jwKandidaten in kleinen Gruppen statt alle Adressen auf
@@ -4228,7 +4415,8 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
    gruppe.forEach((slug,j)=>{const seite=seiten[j];if(!seite||seite.fehler)return;
     const exact=jwExact(slug,seite,title,out.name,year||out.year);
     const knownY=year||out.year;if(knownY&&Math.abs(seite.year-knownY)>1&&!exact)return;
-    cand.push({yr:seite.year,exact,slug,poster:seite.poster||null})});
+    if(istSpielfilm({title,overview:seite.beschreibung||''}))
+     cand.push({yr:seite.year,exact,slug,poster:seite.poster||null})});
    if(year&&cand.some(c=>c.exact&&c.yr===+year))break}
   jahreMerken(cand.filter(x=>x.exact).map(x=>x.yr));
   const candYears=new Set(cand.filter(x=>x.exact).map(x=>x.yr).filter(Boolean));
@@ -4244,8 +4432,8 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
    const liste=cand.filter(x=>x.exact).map(x=>({title,year:x.yr,url:'https://www.justwatch.com/at/Film/'+x.slug}));
    if(out.year&&!liste.some(x=>x.year===out.year))liste.unshift({title,year:out.year,url:suchLink('https://www.justwatch.com/at/Suche?q=',title+' '+out.year)});
    addKandidaten(liste)}
-  else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr);if(ex[0].poster)out.poster=ex[0].poster}}
- if(!done()){for(const lang of ['de','en']){if(done())break;
+  else if(cand.some(x=>x.exact)){const ex=cand.filter(x=>x.exact);ex.sort((a,b)=>Math.abs(a.yr-(year||out.year||a.yr))-Math.abs(b.yr-(year||out.year||b.yr)));take(null,ex[0].yr,3);if(ex[0].poster&&ex[0].yr===out.year&&!out.poster)out.poster=ex[0].poster}}catch(e){}};
+ const wikipediaLang=async lang=>{
   try{const r=await fetchMitFrist('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(title+' Film')+'&format=json&origin=*');
    const j=await r.json();const hitsRoh=(j.query?.search||[]).filter(h=>!/^(List of|Liste)/i.test(h.title)&&titelGleich(h.title.replace(/\s*\(.*\)\s*$/,''),title));
    const hits=hitsRoh.some(h=>titelIdentisch(h.title.replace(/\s*\(.*\)\s*$/,''),title))?hitsRoh.filter(h=>titelIdentisch(h.title.replace(/\s*\(.*\)\s*$/,''),title)):hitsRoh;
@@ -4254,13 +4442,13 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
     addKandidaten(hits.map(h=>{const ym=h.title.match(/\((\d{4})/);
      return ym?{title,year:+ym[1],
       url:'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(h.title.replace(/ /g,'_'))}:null}).filter(Boolean));
-    continue}
+    return}
    const knownY0=year||out.year;
    const hit=[...hits].sort((a,b)=>{
     const pa=a.title.match(/\((\d{4})/),pb=b.title.match(/\((\d{4})/);
     const da=knownY0&&pa?Math.abs(+pa[1]-knownY0):999;
     const db=knownY0&&pb?Math.abs(+pb[1]-knownY0):999;
-    return da-db})[0];if(!hit)continue;
+    return da-db})[0];if(!hit)return;
    const r2=await fetchMitFrist('https://'+lang+'.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&explaintext=1&rvprop=content&rvslots=main&titles='+encodeURIComponent(hit.title)+'&format=json&origin=*');
    const j2=await r2.json();const page=Object.values(j2.query?.pages||{})[0];
    const txt=(page?.extract||'')+' '+(page?.revisions?.[0]?.slots?.main?.['*']||'');
@@ -4270,7 +4458,46 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
    // liegen, wenn noch kein Jahr gefunden ist oder er naeher liegt.
    const coherent=!knownY||!yr||Math.abs(+yr[1]-knownY)<=1||(!out.year&&year)||
     (year&&out.year&&Math.abs(+yr[1]-year)<Math.abs(out.year-year));
-   if(yr&&coherent)take(hit.title.replace(/\s*\(.*\)\s*$/,''),yr[1])}catch(e){}}}
+   if(yr&&coherent&&istSpielfilm({title,overview:page?.extract||''}))
+    take(hit.title.replace(/\s*\(.*\)\s*$/,''),yr[1],4)}catch(e){}};
+ const wikipediaStufe=async()=>{
+  // Mit bekanntem Jahr Deutsch/Englisch parallel, ohne Jahr
+  // nacheinander wie bisher (Mehrdeutigkeit vollstaendig).
+  if(year)await Promise.all([wikipediaLang('de'),wikipediaLang('en')]);
+  else for(const lang of ['de','en'])await wikipediaLang(lang)};
+ // Unabhaengige Rueckfall-Stufen bei bekanntem Jahr parallel
+ // (Lex, 24.12.2026), erster exakter Treffer zaehlt - aber erst
+ // wenn Wikidata fertig ist, damit ein dort erkannter Nicht-
+ // Spielfilm (Doku/Konzert) nicht ueberholt wird. +-1-Treffer
+ // warten alle Stufen ab (anderer Film auf der anderen Seite /
+ // exaktes Jahr). Ohne Jahr nacheinander wie bisher, damit
+ // Mehrdeutigkeit vollstaendig erkannt wird. Apple bleibt
+ // zuletzt (3-s-Taktung nicht mit unnoetigen Abrufen belegen).
+ if(year){
+  const offen=new Map([
+   ['wikidata',wikidataStufe()],['imdb',imdbStufe()],
+   ['justwatch',jwStufe()],['wikipedia',wikipediaStufe()]]
+   .map(([name,promise])=>[name,promise.then(()=>name,()=>name)]));
+  let wikidataFertig=false;
+  while(offen.size){
+   const name=await Promise.race(offen.values());
+   offen.delete(name);
+   if(name==='wikidata'){wikidataFertig=true;
+    if(out.year&&nichtSpielfilmJahre.has(out.year)){
+     out.found=false;out.year=null;out.name=title;out.poster=null}}
+   if(wikidataFertig&&out.found&&out.year===year){
+    const erg={...out,kandidaten:[...out.kandidaten]};
+    delete erg._namePrioritaet;return erg}}
+  // JustWatch lief parallel nur mit dem Eingabetitel; hat eine
+  // andere Stufe den Originaltitel geliefert und noch kein
+  // passendes Jahr, damit noch einmal gezielt suchen.
+  if(!done()&&out.name&&out.name!==title)await jwStufe();
+ }else{
+  await wikidataStufe();
+  await imdbStufe();
+  await jwStufe();
+  await wikipediaStufe();
+ }
  // Apple zuletzt (Lex, 19.12.2026): Die Taktung (3 s Abstand,
  // Drosselung) bremste jede Pruefung, obwohl JustWatch/Wikidata/
  // IMDb/Wikipedia das Jahr meist schon liefern. Apple laeuft nur
@@ -4292,7 +4519,7 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
    else{jahreMerken(res.filter(x=>titelGleich(x.trackName,title))
      .map(x=>new Date(x.releaseDate).getFullYear()));
     hit=jahrHit({title,year:year||out.year||0},res)}
-   if(hit){take(hit.trackName,new Date(hit.releaseDate).getFullYear());if(hit.artworkUrl100)out.poster=hit.artworkUrl100.replace('100x100','600x600')}}
+   if(hit&&istSpielfilm({title:hit.trackName,primaryGenreName:hit.primaryGenreName||'',overview:hit.longDescription||hit.shortDescription||''})){const hy=new Date(hit.releaseDate).getFullYear();take(hit.trackName,hy,5);if(hit.artworkUrl100&&hy===out.year&&!out.poster)out.poster=hit.artworkUrl100.replace('100x100','600x600')}}
  // Endpruefung: Kandidaten zentral zusammenfassen (derselbe Film mit
  // Jahr +-1 ist ein Kandidat, siehe kandidatenZusammenfassen).
  // Bleibt nur ein Kandidat uebrig, ist der Titel nicht mehrdeutig -
@@ -4317,6 +4544,7 @@ async function sucheFilmDaten(title,year,nurTmdb=false){
  if(year&&out.year&&Math.abs(out.year-year)===1&&
     [...exakteJahre].some(y=>Math.abs(y-year)<=1&&Math.abs(y-out.year)>1))
   out.ambiguous=true;
+ delete out._namePrioritaet;
  return out;
 }
 
@@ -4347,6 +4575,15 @@ async function teilnameKandidaten(title,year){
   istSpielfilm(k)&&(!year||Math.abs(k.year-year)<=1);
  let liste=[];const dokumentationen=[];
  const key=(tmdbSchluessel||'').trim();
+ // IMDb-Vorschlaege gleich parallel zu TMDB starten (Lex,
+ // 24.12.2026); ausgewertet wird erst nach TMDB, damit
+ // Dokumentationen/Ausschluesse und Verschmelzung gleich bleiben.
+ const imdbRoh=(async()=>{try{
+  const inner='https://v3.sg.media-imdb.com/suggestion/'+
+   encodeURIComponent((title[0]||'a').toLowerCase())+'/'+
+   encodeURIComponent(title.toLowerCase())+'.json';
+  const r=await proxyFetch('https://proxy.cors.dev/'+inner);
+  return await r.json()}catch(e){return null}})();
  // Weitere laden (Lex, 23.12.2026): Die Auswahl zeigt zuerst
  // 50 Filme und haengt je Klick auf "Weitere laden ..." 50
  // weitere an, statt wie bisher bei 40 abzuschneiden (Suche
@@ -4355,15 +4592,18 @@ async function teilnameKandidaten(title,year){
  // eine Warteschlange bereits geladener, noch nicht gezeigter
  // Kandidaten; geladen wird nur blockweise auf Klick, nicht
  // alles auf einmal (Performance).
- let tmdbSeite=null,deNaechsteSeite=1,deGesamtSeiten=0;
+ let tmdbSeite=null,tmdbSeiteRoh=null,tmdbSeiteVerarbeiten=null,deNaechsteSeite=1,deGesamtSeiten=0;
  if(key){
   const gesehenIds=new Set();
-  tmdbSeite=async(lang,extra={})=>{
+  tmdbSeiteRoh=async(lang,extra={})=>{
    try{const a=tmdbAnfrage('/search/movie',key,{query:title,language:lang,
      include_adult:'false',page:'1',...extra});
     const r=await fetchMitFrist(a.url,a.opts,8000);
-    if(!r.ok)return 0;
-    const j=await r.json();const erg=j.results||[];
+    if(!r.ok)return null;
+    return await r.json()}catch(e){return null}};
+  tmdbSeiteVerarbeiten=(lang,extra,j)=>{
+   try{if(!j)return 0;
+    const erg=j.results||[];
     if(lang==='de-DE'&&!extra.primary_release_year){
      deGesamtSeiten=j.total_pages||deGesamtSeiten;
      deNaechsteSeite=Math.max(deNaechsteSeite,(+extra.page||1)+1)}
@@ -4371,7 +4611,7 @@ async function teilnameKandidaten(title,year){
       if(x.id)gesehenIds.add(x.id);
       const k={title:x.title||x.original_title,original:x.original_title||null,
       year:+(String(x.release_date||'').slice(0,4))||null,release_date:x.release_date||null,tmdbId:x.id||null,
-      genre_ids:x.genre_ids||[],
+      genre_ids:x.genre_ids||[],overview:x.overview||'',video:x.video===true,
       poster:x.poster_path?'https://image.tmdb.org/t/p/w185'+x.poster_path:null,
       rang:-(x.popularity||0)};
       // Dokumentationen merken, damit IMDb/Apple sie nicht ohne
@@ -4380,34 +4620,57 @@ async function teilnameKandidaten(title,year){
        if(x.original_title&&x.original_title!==k.title)
         dokumentationen.push({...k,title:x.original_title})}
       liste.push(k)});return erg.length}catch(e){return 0}};
-  let ersteSeite=0;
-  for(const lang of ['de-DE','en-US']){
-   const n=await tmdbSeite(lang);if(lang==='de-DE')ersteSeite=n;
-   if(liste.filter(gueltig).length>=5)break}
+  tmdbSeite=async(lang,extra={})=>
+   tmdbSeiteVerarbeiten(lang,extra,await tmdbSeiteRoh(lang,extra));
+  // Deutsch/Englisch parallel holen, Deutsch zuerst auswerten
+  // (englische Titel duerfen deutsche nicht verdraengen);
+  // Englisch nur uebernehmen, wenn Deutsch zu wenig liefert.
+  const [deRoh,enRoh]=await Promise.all(
+   [tmdbSeiteRoh('de-DE'),tmdbSeiteRoh('en-US')]);
+  let ersteSeite=tmdbSeiteVerarbeiten('de-DE',{},deRoh);
+  if(liste.filter(gueltig).length<5)
+   tmdbSeiteVerarbeiten('en-US',{},enRoh);
   // Haeufiger Titel (Life 2015, Lex 22.12.2026): Erste Seite ohne
   // den gesuchten Film -> mit Jahr gezielt nachsuchen (Jahr, dann
   // +-1), ohne Jahr bei voller Seite die zweite Seite dazu.
   const exaktDa=()=>liste.some(k=>titelGleich(k.title,title)&&
    (!year||Math.abs(k.year-year)<=1));
   if(year&&!exaktDa()){
-   for(const y of [year,year-1,year+1]){
-    await tmdbSeite('de-DE',{primary_release_year:String(y)});
-    if(exaktDa())break;
-    await tmdbSeite('en-US',{primary_release_year:String(y)});
-    if(exaktDa())break}}
+   const jahrGruppe=y=>Promise.all([
+    tmdbSeiteRoh('de-DE',{primary_release_year:String(y)}),
+    tmdbSeiteRoh('en-US',{primary_release_year:String(y)})]);
+   const [deJahr,enJahr]=await jahrGruppe(year);
+   tmdbSeiteVerarbeiten('de-DE',{primary_release_year:String(year)},deJahr);
+   if(!exaktDa())
+    tmdbSeiteVerarbeiten('en-US',{primary_release_year:String(year)},enJahr);
+   if(!exaktDa()){
+    const [minus,plus]=await Promise.all(
+     [jahrGruppe(year-1),jahrGruppe(year+1)]);
+    for(const [y,gruppe]of [[year-1,minus],[year+1,plus]]){
+     tmdbSeiteVerarbeiten('de-DE',{primary_release_year:String(y)},gruppe[0]);
+     if(exaktDa())break;
+     tmdbSeiteVerarbeiten('en-US',{primary_release_year:String(y)},gruppe[1]);
+     if(exaktDa())break}}}
   else if(!year&&ersteSeite>=20){
-   let letzte=await tmdbSeite('de-DE',{page:'2'});
    const reihe=()=>liste.filter(k=>gueltig(k)&&
     (normTitle(k.title).startsWith(normTitle(title))||
      (k.original&&normTitle(k.original).startsWith(normTitle(title))))).length;
    // Lange Filmreihe (viele Titel beginnen mit der Eingabe, z. B.
    // "James Bond"): TMDB sortiert nach Popularitaet, die aeltesten
-   // Teile stehen erst auf Seite 3-5. Weiterladen, solange die
-   // Seiten voll sind; Einzelwort-Suchen ohne Reihe bleiben bei
-   // zwei Seiten wie bisher.
-   for(let seite=3;letzte>=20&&seite<=5&&
-       ((woerter.length>=2&&reihe()>=8)||reihe()>=15);seite++)
-    letzte=await tmdbSeite('de-DE',{page:String(seite)});}
+   // Teile stehen erst auf Seite 3-5. Seiten paarweise parallel
+   // holen, nur in bisheriger Reihenfolge/Bedingung uebernehmen.
+   let seite=2,letzte=0;
+   while(seite<=5){
+    const paar=await Promise.all([
+     tmdbSeiteRoh('de-DE',{page:String(seite)}),
+     seite<5?tmdbSeiteRoh('de-DE',{page:String(seite+1)})
+      :Promise.resolve(null)]);
+    letzte=tmdbSeiteVerarbeiten('de-DE',{page:String(seite)},paar[0]);
+    if(letzte<20||seite>=5||
+       !((woerter.length>=2&&reihe()>=8)||reihe()>=15))break;
+    letzte=tmdbSeiteVerarbeiten('de-DE',{page:String(seite+1)},paar[1]);
+    seite+=2;
+    if(letzte<20||!((woerter.length>=2&&reihe()>=8)||reihe()>=15))break}}
  }
  // IMDb-Titel immer ergaenzend (Lex, 20.12.2026): TMDB liefert
  // Fortsetzungen teils nur unter dem Grundtitel ("Rambo" 1985),
@@ -4416,11 +4679,7 @@ async function teilnameKandidaten(title,year){
  // genauere Titel gewinnt, Plakat bleibt von TMDB. Fehlende
  // Teile, die nur IMDb kennt, werden ergaenzt. Verschmelzen nur
  // bei exakt gleichem Jahr (siehe unten, Locked In 2022/2023).
- try{const inner='https://v3.sg.media-imdb.com/suggestion/'+
-   encodeURIComponent((title[0]||'a').toLowerCase())+'/'+
-   encodeURIComponent(title.toLowerCase())+'.json';
-  const r=await proxyFetch('https://proxy.cors.dev/'+inner);
-  const j=await r.json();
+ try{const j=await imdbRoh;if(!j)throw new Error('imdb');
   const imdb=(j.d||[]).filter(h=>['movie','tvMovie'].includes(h.qid))
    .map((h,i)=>({title:h.l,year:h.y||null,imdbId:h.id||null,poster:h.i?h.i.imageUrl:null,rang:i}))
    .filter(k=>gueltig(k)&&!dokumentationen.some(d=>
@@ -4451,6 +4710,7 @@ async function teilnameKandidaten(title,year){
   try{const res=await appleSuche(title,'AT',year);
    liste.push(...res.map((x,i)=>({title:x.trackName,
     year:new Date(x.releaseDate).getFullYear(),release_date:String(x.releaseDate).slice(0,10),primaryGenreName:x.primaryGenreName||null,
+    overview:x.longDescription||x.shortDescription||'',
     poster:(x.artworkUrl100||'').replace('100x100','200x300')||null,rang:i}))
     .filter(k=>!dokumentationen.some(d=>
      Math.abs(d.year-k.year)<=1&&titelGleich(d.title,k.title))))}catch(e){}
@@ -4510,9 +4770,21 @@ async function teilnameKandidaten(title,year){
    while(warteschlange.length<50&&tmdbSeite&&
        deNaechsteSeite<=deGesamtSeiten&&seiten<maxSeiten&&
        (!erster||!year)){
-    const n=await tmdbSeite('de-DE',{page:String(deNaechsteSeite)});
-    seiten++;if(!n)break;
-    warteschlangeFuellen()}
+    // Bis drei Seiten parallel holen, in Reihenfolge auswerten
+    // und nur so viele uebernehmen wie bisher noetig.
+    const startSeite=deNaechsteSeite;
+    const anzahl=Math.min(3,maxSeiten-seiten,
+     deGesamtSeiten-startSeite+1);
+    const rohSeiten=await Promise.all(Array.from({length:anzahl},
+     (_,i)=>tmdbSeiteRoh('de-DE',{page:String(startSeite+i)})));
+    let abbruch=false;
+    for(let i=0;i<anzahl;i++){
+     if(warteschlange.length>=50||seiten>=maxSeiten)break;
+     const n=tmdbSeiteVerarbeiten('de-DE',
+      {page:String(startSeite+i)},rohSeiten[i]);
+     seiten++;if(!n){abbruch=true;break}
+     warteschlangeFuellen()}
+    if(abbruch)break}
    const block=warteschlange.splice(0,50);
    block.forEach(k=>gezeigtListe.push(k));
    block.dokumentationen=dokumentationen;
@@ -4610,7 +4882,13 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
  // im Dialog/Import nicht gespeichert.
  if(istPlatzhalterTitel(m.name||title))
   return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]};
- return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
+ // Nur echte Spielfilme bestehen (Lex, 24.12.2026): Konzert-/
+ // Live-Auftritt, Doku, Reality, Stand-up, Serie usw. gelten als
+ // nicht gefunden und werden nirgends angezeigt/gespeichert.
+ if(!istSpielfilm({title:m.name||title,genre_ids:m.genre_ids||m.genreIds||[],
+    overview:m.overview||'',video:m.video===true}))
+  return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]};
+ return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[],overview:m.overview||'',video:m.video===true};
 }
 
 // Alle Suchknoepfe im Dialog gleich: ohne Filmtitel nur die Meldung,
@@ -4887,6 +5165,21 @@ const filmBestand=(title,year)=>{
  const p=duplikatPruefung(title,year||null,null);
  return p.sicher||p.moeglich.find(x=>!x.year||!year)||null};
 const filmInDb=(title,year)=>!!filmBestand(title,year);
+// Zentraler Kategorie-Haken fuer alle Plakatlisten ausser dem
+// Hauptbild (Lex, 24.12.2026): Abgleich mit der Datenbank ueber
+// Titel+Jahr (die Datenbank speichert keine TMDB-ID, nur
+// Titel/Jahr/Kategorie), ersatzweise Originaltitel+Jahr, damit
+// ein Film auch unter seinem Originaltitel erkannt wird.
+// Nicht gespeicherte Filme bekommen keinen Haken.
+function kategorieHakenHtml(film,klasse){
+ if(!film)return'';
+ const bestand=filmBestand(film.title,film.year)||
+  ((film.original||film.original_title)&&
+   filmBestand(film.original||film.original_title,film.year));
+ const kat=bestand&&KAT[bestand.status]?bestand.status:null;
+ return kat?'<span class="kategorieHaken '+kat+(klasse?' '+klasse:'')+
+  '" data-kategorie-haken="'+kat+'" title="'+KAT[kat]+
+  '" aria-label="'+KAT[kat]+'" role="img">✓</span>':''}
 let sucheTyp=null,sucheListeDaten=[],sucheLauf=0,filmsucheLaeuft=false;
 let sucheStatusZusatz='';
 // Cache der geprueften Listen je Suche (Lex, 22.12.2026): Vorher
@@ -4927,7 +5220,17 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |8: Verfuegbarkeit aller vier Dienste wird beim Laden
  // mitgeprueft und in anbieterIds uebernommen - alte Liste
  // kennt nur den Dienst des Neu-Zugangs (Lex, 23.12.2026).
- return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|8'};
+ // |9: Nur echte Spielfilme (Konzert/Stand-up/Doku/Reality
+ // zentral ausgeschlossen, Lex 24.12.2026) - alte Liste verwerfen.
+ // |10: Laender-/Genre-Filter in der JustWatch-Abfrage und
+ // TMDB-Direktpruefung - einmal frisch mit weniger Filmen laden.
+ return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|10'};
+const sucheStreamVortagSchluessel=()=>{
+ const d=new Date();d.setDate(d.getDate()-1);
+ return datumIso(d)+'|10'};
+const sucheCacheSchluesselOk=(typ,schluessel)=>
+ schluessel===sucheCacheSchluessel(typ)||
+ (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -4943,7 +5246,7 @@ try{const roh=JSON.parse(
    sucheCache[typ]={schluessel:e.schluessel||'',liste:e.liste,
     fehler:e.fehler,zeit:+e.zeit||0,mitSchluessel:!!e.mitSchluessel};
   if(sucheCache[typ]&&
-     sucheCache[typ].schluessel!==sucheCacheSchluessel(typ))
+     !sucheCacheSchluesselOk(typ,sucheCache[typ].schluessel))
    sucheCache[typ]=null}
 }catch(e){}
 function sucheCacheLokalSpeichern(){
@@ -4966,7 +5269,7 @@ const sucheCacheBereit=(async()=>{
   if(roh&&typeof roh==='object')for(const typ of['stream','kino']){
    const e=roh[typ];
    if(e&&Array.isArray(e.liste)&&Array.isArray(e.fehler)&&
-      e.schluessel===sucheCacheSchluessel(typ)&&
+      sucheCacheSchluesselOk(typ,e.schluessel)&&
       e.liste.every(f=>f&&typeof f.title==='string')&&
       (!sucheCache[typ]||(+e.zeit||0)>(sucheCache[typ].zeit||0)))
     sucheCache[typ]={schluessel:e.schluessel,liste:e.liste,
@@ -5045,6 +5348,7 @@ function sucheSichtbareFilme(){
  const mitSchluessel=!!(tmdbSchluessel||'').trim();
  const anzeige=filmsucheAnzeige(sucheTyp);
  return filmsucheSortieren(sucheListeDaten.filter(f=>{
+  if(!istSpielfilm(f))return false;
   // Nur gespeicherte/entfernte Filme werden gefiltert, alle
   // anderen immer angezeigt (Lex, 23.12.2026).
   const gespeichert=filmInDb(f.title,f.year),weg=istEntfernt(f,sucheTyp);
@@ -5116,17 +5420,18 @@ function sucheListeRendern(){
  // Vollstaendige gepruefte Liste bleibt erhalten; Checkbox und
  // Entfernt-Stand blenden nur aus (Umschalten ohne neue Suche).
  const liste=sucheSichtbareFilme();
+ // Fehlende Plakate (auch aus dem Cache) im Hintergrund
+ // nachladen, Platzhalter steht sofort (Lex, 24.12.2026).
+ liste.forEach(f=>suchePlakatNachladen(f));
  if(!liste.length){body.innerHTML='<div class="empty">'+
   (sucheTyp==='stream'&&!filmsucheEinstellung.anbieter.length
    ?'Bitte mindestens einen Streamingdienst auswählen.'
    :'Keine neuen Filme gefunden.')+'</div>';return}
  body.innerHTML='<div class="auswahlKacheln sucheKacheln">'+liste.map(f=>{
   const i=sucheListeDaten.indexOf(f);
-  // Kategorie-Haken ueber dem roten Kreuz (Lex, 22.12.2026):
-  // rot/gelb/gruen je nach Rubrik, in der der Film schon steht.
-  const bestand=filmBestand(f.title,f.year);
-  const kat=bestand&&KAT[bestand.status]?bestand.status:null;
-  const haken=kat?`<span class="kategorieHaken ${kat}" title="${KAT[kat]}" aria-label="${KAT[kat]}" role="img">✓</span>`:'';
+  // Kategorie-Haken ganz unten links, Entfernen-Kreuz darueber
+  // (Lex, 24.12.2026), zentral wie in allen Plakatlisten.
+  const haken=kategorieHakenHtml(f);const kat=!!haken;
   const weg=istEntfernt(f,sucheTyp);
   // Nur Stream: Dienst-Logo mittig unten im Plakat, erster
   // gefundener Dienst in Prioritaets-Reihenfolge, der im
@@ -5212,13 +5517,14 @@ async function seiteHolen(url,marker){
  // brach das Lesen kurz nach dem ersten Marker ab (JustWatch "Neu"
  // steht schon ganz oben, MovieJones "Kinostart am" vor den
  // Filmen) - der Parser fand dann keine bzw. nur wenige Filme.
+ const frist=20000;
  const wege=[
   ()=>proxyFetch('https://proxy.cors.dev/'+url,
    {frist:15000,ersatzFrist:15000}),
   ()=>fetchMitFrist('https://api.codetabs.com/v1/proxy/?quest='+
-   encodeURIComponent(url),null,15000),
+   encodeURIComponent(url),null,frist),
   ()=>fetchMitFrist('https://api.cors.lol/?url='+
-   encodeURIComponent(url),null,15000),
+   encodeURIComponent(url),null,frist),
   ()=>fetchMitFrist(url,null,12000)];
  let letzter=null;
  for(const weg of wege){
@@ -5279,11 +5585,21 @@ function justwatchApolloDaten(html){
  }catch(e){/* Rueckfall: bisheriger Parser */}
  return{filme,pakete}}
 let jwAbfrageVariante=1,jwRoute=0;
-async function justwatchGraphql(query){
+async function justwatchGraphql(query,aliasse){
+ // aliasse gesetzt = gebuendelte Tagesabfragen eines Anbieters
+ // (Lex, 24.12.2026): eine Abfrage mit sieben Alias-Feldern statt
+ // sieben Einzelabfragen; Antwort ist groesser, Frist laenger.
+ const frist=aliasse&&aliasse.length?25000:15000;
  const opts={method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({query})};
  const lesen=async r=>{if(!r||!r.ok)return null;
   try{const j=await r.json();
+   if(aliasse&&aliasse.length){
+    if(!j||!j.data||!aliasse.some(a=>a in j.data))return null;
+    // Teilfehler je Tag merken: Alias fehlt/null mit Fehler =
+    // Tag unvollstaendig; null ohne Fehler = leerer Tag.
+    j.data.__fehler=!!(j.errors&&j.errors.length);
+    return j.data}
    if(!j||!j.data||!('newTitles' in j.data))return null;
    // Kein Tages-Bucket (z. B. heute noch keine Zugaenge) ist ein
    // vollstaendig leerer Tag, kein Ladefehler (Lex, 23.12.2026:
@@ -5318,26 +5634,26 @@ async function justwatchGraphql(query){
   // CORS-Freigabe (echt geprueft 23.12.2026: Prime 22.12.
   // lieferte 17 Filme inkl. "65"/"Life"); cors.lol verlangt
   // inzwischen einen Schluessel, corsproxy.io ebenfalls.
-  ()=>fetchMitFrist('https://corsproxy.site/?'+ziel,opts,15000),
+  ()=>fetchMitFrist('https://corsproxy.site/?'+ziel,opts,frist),
   ()=>fetchMitFrist('https://api.cors.lol/?url='+encodeURIComponent(ziel),
-   opts,15000),
+   opts,frist),
   ()=>fetchMitFrist('https://api.codetabs.com/v1/proxy/?quest='+
-   encodeURIComponent(ziel),opts,15000),
+   encodeURIComponent(ziel),opts,frist),
   ()=>fetchMitFrist('https://corsproxy.io/?url='+encodeURIComponent(ziel),
-   opts,15000),
+   opts,frist),
   ()=>proxyFetch('https://proxy.cors.dev/'+ziel+'?query='+
-   encodeURIComponent(query),{frist:15000,ersatzFrist:15000,sperreIgnorieren:true}),
+   encodeURIComponent(query),{frist:frist,ersatzFrist:frist,sperreIgnorieren:true}),
   ()=>fetchMitFrist('https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(
-   ziel+'?query='+encodeURIComponent(query)),null,15000),
+   ziel+'?query='+encodeURIComponent(query)),null,frist),
   ()=>fetchMitFrist('https://api.cors.lol/?url='+encodeURIComponent(
-   ziel+'?query='+encodeURIComponent(query)),null,15000),
+   ziel+'?query='+encodeURIComponent(query)),null,frist),
   ()=>fetchMitFrist('https://api.allorigins.win/raw?url='+encodeURIComponent(
-   ziel+'?query='+encodeURIComponent(query)),null,15000),
+   ziel+'?query='+encodeURIComponent(query)),null,frist),
   ()=>fetchMitFrist('https://corsproxy.io/?url='+encodeURIComponent(
-   ziel+'?query='+encodeURIComponent(query)),null,15000),
-  ()=>fetchMitFrist(ziel,opts,12000),
+   ziel+'?query='+encodeURIComponent(query)),null,frist),
+  ()=>fetchMitFrist(ziel,opts,frist===25000?20000:12000),
   ()=>proxyFetch('https://proxy.cors.dev/'+ziel,
-   {...opts,frist:15000,sperreIgnorieren:true})];
+   {...opts,frist:frist,sperreIgnorieren:true})];
  const reihenfolge=[jwRoute,...wege.keys()]
   .filter((v,i,a)=>a.indexOf(v)===i&&Date.now()>=(jwRouteFehlerBis[v]||0));
  for(const i of reihenfolge){
@@ -5348,29 +5664,32 @@ async function justwatchGraphql(query){
   // anderen Anbieter gesperrt.
   if(!jwRouteErfolg[i])jwRouteFehlerBis[i]=Date.now()+5*60000}
  return null}
-function justwatchNeuQuery(paket,datum,after,laender,variante){
- // Bewusst einfache Abfrage (Lex, 23.12.2026): kein posterUrl
- // (Feld kann Profil/Format-Argumente verlangen und dann die
- // ganze Abfrage scheitern lassen; Plakat kommt aus dem
- // Seitenpaket bzw. der Filmpruefung) und kein excludeGenres
- // (Dokumentationen/Reality werden lokal ueber genreKuerzel
- // aussortiert). Nur Cursor-Form variiert: after, sonst cursor.
+function justwatchNeuFeld(paket,datum,after,laender,variante,alias){
+ // Laender-/Genre-Filter direkt in der Abfrage (Lex, 24.12.2026,
+ // echt getestet: 116 eindeutige Filme -> 76): nur die sechs
+ // Produktionslaender (Koproduktion mit einem davon bleibt) und
+ // keine Dokumentation/Reality. Lokale Filter bleiben Sicherung.
+ // Kein posterUrl (Feld kann Argumente verlangen; Plakat kommt
+ // aus TMDB bzw. Hintergrund-Rueckfall). Cursor-Form variiert:
+ // after, sonst cursor.
+ const codes=(laender&&laender.length?laender:FILMSUCHE_LAENDER_CODES)
+  .filter(c=>/^[A-Z]{2}$/.test(c));
  const filter=['packages:['+JSON.stringify(paket)+']',
-  'objectTypes:[MOVIE]','monetizationTypes:[FLATRATE,FREE,ADS]'];
+  'objectTypes:[MOVIE]','monetizationTypes:[FLATRATE,FREE,ADS]',
+  'productionCountries:['+codes.join(',')+']',
+  'excludeGenres:[doc,rly]'];
  const cursor=after?','+(variante===2?'cursor':'after')+':'+JSON.stringify(after):'';
- // Klammer vor pageInfo (Lex, 23.12.2026: "65"/"Life" fehlten
- // weiterhin): Vorher fehlte sie, pageInfo stand innerhalb von
- // edges und die ganze Abfrage war ungueltig - JustWatch
- // antwortete nur mit Fehler, jede Tagesabfrage scheiterte und
- // nur das Seitenpaket war sichtbar. Echt geprueft: Mit Klammer
- // und Paket "amp" liefert Prime 22.12. 17 Filme inkl.
- // "65"/"Life" (2017); "prv"/"atp" waren falsche Kuerzel
- // (richtig "amp"/"itu", aus der Anbieter-Seite gelesen).
- return 'query{newTitles(country:"AT",date:'+JSON.stringify(datum)+
+ return (alias?alias+':':'')+'newTitles(country:"AT",date:'+JSON.stringify(datum)+
   ',pageType:NEW,first:50'+cursor+',filter:{'+filter.join(',')+'})'+
   '{edges{cursor node{__typename ... on Movie{content(country:"AT",language:"de")'+
-  '{title fullPath originalReleaseYear externalIds{tmdbId} genres{shortName}}}}}'+
-  'pageInfo{hasNextPage endCursor}}}'}
+  '{title fullPath originalReleaseYear externalIds{tmdbId} genres{shortName}}}}}' +
+  'pageInfo{hasNextPage endCursor}}'}
+function justwatchNeuQuery(paket,datum,after,laender,variante){
+ return 'query{'+justwatchNeuFeld(paket,datum,after,laender,variante)+'}'}
+const justwatchNeuAlias=i=>'tag'+i;
+function justwatchNeuBuendelQuery(paket,tage,laender){
+ return 'query{'+tage.map((tag,i)=>
+  justwatchNeuFeld(paket,tag,null,laender,1,justwatchNeuAlias(i))).join(' ')+'}'}
 // Einen Tag je Anbieter vollstaendig laden (Lex, 23.12.2026:
 // "Life", "The West and the Ruthless" und "You Might Be the
 // Killer" - alle Prime-Zugaenge vom 22.12. - fehlten auch nach
@@ -5385,7 +5704,7 @@ function justwatchNeuQuery(paket,datum,after,laender,variante){
 // versuchen. Bleibt der Tag unvollstaendig, wird das ehrlich
 // gemeldet (vollstaendig:false), damit der Anbieter als "Nicht
 // geladen" gilt und beim naechsten Einstieg nachgelesen wird.
-async function justwatchNeuTag(paket,datum,laender){
+async function justwatchNeuTag(paket,datum,laender,startConn){
  const filme=[],gesehen=new Set();
  let cursor=null,letzteKante=null;
  const filmVon=edge=>{
@@ -5409,7 +5728,7 @@ async function justwatchNeuTag(paket,datum,laender){
    const k=v+'|'+(wert||'');
    if(versuchKeys.has(k))continue;
    versuchKeys.add(k);versuche.push([v,wert])}
-  let conn=null;
+  let conn=(seite===0&&startConn)?startConn:null;
   // Wiederholung nur bei Folgeseiten: Bei der ersten Seite wurden
   // schon alle Abfrage-Varianten und Abrufwege versucht.
   for(let runde=0;runde<(seite>0?2:1)&&!conn;runde++){
@@ -5438,6 +5757,32 @@ async function justwatchNeuTag(paket,datum,laender){
    return{filme,vollstaendig:false};
   cursor=naechster}
  return{filme,vollstaendig:false}}
+// Alle 7 Tage eines Anbieters in einer Abfrage (Lex, 24.12.2026):
+// 4 gebuendelte Abfragen statt 28 Tagesabfragen. Folgeseiten nur
+// bei hasNextPage je Tag. Fehlerzuordnung bleibt je Anbieter:
+// fehlt ein Tag oder ist er unvollstaendig, gilt der Anbieter als
+// nicht vollstaendig geladen ("Nicht geladen: ...").
+async function justwatchAnbieterNeu(anbieter,tage,laender){
+ const aliasse=tage.map((_,i)=>justwatchNeuAlias(i));
+ const daten=await justwatchGraphql(
+  justwatchNeuBuendelQuery(anbieter.paket,tage,laender),aliasse);
+ if(!daten)return{filme:[],erfolgreich:0,vollstaendig:false};
+ const filme=[];let erfolgreich=0,vollstaendig=true;
+ const aufgaben=tage.map((tag,i)=>({tag,conn:daten[aliasse[i]]}));
+ // Folgeseiten weniger Tage parallel (hoechstens zwei), wie
+ // bisher die Tagesabfragen, um den Abrufweg nicht zu drosseln.
+ let naechste=0;
+ await Promise.all(Array.from({length:Math.min(2,aufgaben.length)},async()=>{
+  while(naechste<aufgaben.length){
+   const{tag,conn}=aufgaben[naechste++];
+   if(conn===null&&!daten.__fehler){
+    erfolgreich++;continue} // leerer Tag, vollstaendig
+   if(!conn||!Array.isArray(conn.edges)){vollstaendig=false;continue}
+   erfolgreich++;
+   const erg=await justwatchNeuTag(anbieter.paket,tag,laender,conn);
+   filme.push(...erg.filme);
+   if(!erg.vollstaendig)vollstaendig=false}}));
+ return{filme,erfolgreich,vollstaendig}}
 // JustWatch-Timeline auslesen: zuerst der eingebettete Apollo-
 // Datenblock (Titel, Jahr, Plakat, Datum je Tages-Abschnitt),
 // sonst die Film-Verweise im HTML mit vorangehendem Datum.
@@ -5576,7 +5921,7 @@ function moviejonesParsen(html,heute){
     links.map(a=>a.closest('article,li,div')).find(Boolean)||
     kandidaten[0].a.parentElement;
    const text=karte?karte.textContent||'':'';
-   const genreM=text.match(/(Dokumentation|Reality|Animation|Action|Drama|Komödie|Horror|Thriller|Science Fiction|Krimi|Abenteuer|Fantasy|Romanze|Familie|Krieg|Western|Musik|Historie|Mystery)[^·\n]*/);
+   const genreM=text.match(/(Dokumentation|Reality|News|Talk|Soap|Sport|Animation|Action|Drama|Komödie|Horror|Thriller|Science Fiction|Krimi|Abenteuer|Fantasy|Romanze|Familie|Krieg|Western|Musik|Historie|Mystery)[^·\n]*/);
    const img=(karte?karte.querySelector('img'):null)||
     links.map(a=>a.querySelector('img')).find(Boolean);
    let poster=img?(img.getAttribute('src')||img.getAttribute('data-src')):null;
@@ -5603,6 +5948,143 @@ function moviejonesParsen(html,heute){
 // erscheinen einmal. quelleKey merkt die Quellen-Schreibweise,
 // damit frueher per rotem Kreuz entfernte Filme auch nach
 // Titel-/Jahr-Korrektur nicht wieder erscheinen.
+// TMDB-Details zentral in einen Such-Film uebernehmen (Genre,
+// Land, Keywords, Verfuegbarkeit, Plakat): gleich fuer Direkt-
+// pruefung ueber die JustWatch-TMDB-Kennung und Anreicherung
+// nach der allgemeinen Filmpruefung.
+function filmsucheDetailsUebernehmen(f,d){
+ f.genreIds=(d.genres||[]).map(g=>g.id);
+ f.keywords=(d.keywords&&d.keywords.keywords)||[];
+ f.video=d.video===true;f.runtime=d.runtime||null;
+ f.overview=d.overview||f.overview||'';
+ f.laender=(d.production_countries||[]).map(c=>c.iso_3166_1);
+ // Verfuegbarkeit gleich mitpruefen (kein Zusatz-Abruf): Ein
+ // Film, der neu bei einem Dienst dazukam, aber auch bei einem
+ // anderen im Abo ist, muss im Filter dieses Dienstes
+ // erscheinen (Lex, 23.12.2026, "The Good Neighbor").
+ const dienste=streamDiensteAusTmdb(d);
+ if(dienste){f.anbieterIds=[...new Set(
+  [...(f.anbieterIds||[]),...dienste])];
+  streamCache[streamCacheSchluessel(f.title,f.year)]=
+   {dienste,zeit:Date.now()}}
+ if(!f.poster&&d.poster_path)
+  f.poster='https://image.tmdb.org/t/p/w500'+d.poster_path}
+// Enger Pruef-Cache je TMDB-Kennung nur fuer die Suche (Lex,
+// 24.12.2026): Titel/Jahr/Land/Genre/Plakat einer bereits
+// bestandenen Direktpruefung, 30 Tage gueltig, hoechstens 500
+// Eintraege (aelteste zuletzt genutzte fallen weg), versioniert.
+// Bei Titel-/Jahr-Abweichung wird der Eintrag verworfen und neu
+// geprueft. Stream-Verfuegbarkeit steht NICHT hier, sie bleibt
+// im 24-Stunden-Cache (streamCache). Kein allgemeiner Detail-
+// Cache fuer die Detailseite.
+const SUCH_PRUEF_CACHE_VERSION=1;
+const suchPruefCache=(()=>{try{
+ const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
+ if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
+    roh.eintraege&&typeof roh.eintraege==='object')
+  return roh.eintraege}catch(e){}return{}})();
+function suchPruefCacheSpeichern(){
+ const grenze=Date.now()-30*864e5;
+ for(const[id,e]of Object.entries(suchPruefCache))
+  if(!e||!(+e.zeit>grenze))delete suchPruefCache[id];
+ const ids=Object.keys(suchPruefCache);
+ if(ids.length>500)ids.sort((a,b)=>
+  (suchPruefCache[a].zuletzt||suchPruefCache[a].zeit||0)-
+  (suchPruefCache[b].zuletzt||suchPruefCache[b].zeit||0))
+  .slice(0,ids.length-500).forEach(id=>delete suchPruefCache[id]);
+ try{localStorage.setItem('filme-such-pruef-cache',JSON.stringify(
+  {version:SUCH_PRUEF_CACHE_VERSION,eintraege:suchPruefCache}))}catch(e){}}
+function suchPruefCacheMerken(f){
+ if(!f||!f.tmdbId)return;
+ suchPruefCache[f.tmdbId]={title:f.title,year:f.year,
+  original_title:f.original_title||null,
+  genreIds:f.genreIds||[],laender:f.laender||[],
+  poster:f.poster||null,zeit:Date.now(),zuletzt:Date.now()}}
+function suchPruefCacheHolen(f,laender){
+ const e=suchPruefCache[f.tmdbId];
+ if(!e)return null;
+ const platzhalter=istPlatzhalterTitel(f.title);
+ const passt=Date.now()-(+e.zeit||0)<=30*864e5&&e.title&&e.year&&
+  (!f.year||Math.abs(e.year-f.year)<=1)&&
+  (platzhalter?!istPlatzhalterTitel(e.title)
+   :filmTrefferPasst(f.title,f.year,e.title,e.original_title,e.year))&&
+  istSpielfilm({title:e.title,genreIds:e.genreIds||[]})&&
+  filmsucheLandPasst({laender:e.laender||[]},laender,true);
+ if(!passt){delete suchPruefCache[f.tmdbId];return null}
+ e.zuletzt=Date.now();
+ const geprueft={...f,quelleKey:entferntKey(f),title:e.title,
+  year:e.year,tmdbId:+f.tmdbId||f.tmdbId,
+  poster:e.poster||f.poster||null,
+  original_title:e.original_title||f.original_title||null,
+  genreIds:e.genreIds||[],laender:e.laender||[]};
+ // Verfuegbarkeit nur aus dem 24-Stunden-Cache uebernehmen,
+ // nie aelter; sichtbare Kacheln pruefen sie sonst im
+ // Hintergrund nach (sucheDienstPruefen).
+ const gemerkt=streamCache[streamCacheSchluessel(e.title,e.year)];
+ if(gemerkt&&Array.isArray(gemerkt.dienste)&&
+    Date.now()-(gemerkt.zeit||0)<24*3600*1000)
+  geprueft.anbieterIds=[...new Set(
+   [...(f.anbieterIds||[]),...gemerkt.dienste])];
+ return geprueft}
+// TMDB-Kennung von JustWatch direkt nutzen (Lex, 24.12.2026):
+// Filmpruefung und Anreicherung in einem Detail-Abruf je Film
+// statt Suche plus Detail. Titel/Original-/Alternativtitel und
+// Jahr werden streng gegengeprueft; bei Abweichung, fehlender
+// Kennung oder Fehler Rueckfall auf die bisherige Suche, damit
+// eine falsche Kennung nie einen falschen Film anzeigt.
+async function filmsucheDirektPruefen(f,laender){
+ const key=(tmdbSchluessel||'').trim();
+ if(!key||!f.tmdbId)return null;
+ const gecacht=suchPruefCacheHolen(f,laender);
+ if(gecacht)return gecacht;
+ try{
+  const a=tmdbAnfrage('/movie/'+f.tmdbId,key,{language:'de-DE',
+   append_to_response:'alternative_titles,watch/providers,keywords,external_ids'});
+  const r=await fetchMitFrist(a.url,a.opts,8000);
+  if(!r.ok)return null;
+  const d=await r.json();
+  const jahr=+(String(d.release_date||'').slice(0,4))||null;
+  if(!jahr||(f.year&&Math.abs(jahr-f.year)>1))return null;
+  const platzhalter=istPlatzhalterTitel(f.title);
+  if(platzhalter?!d.title||istPlatzhalterTitel(d.title)
+     :!tmdbDetailsPasst(f.title,f.year,d))return null;
+  const alt=tmdbAltTitel(d,f.title);
+  const geprueft={...f,quelleKey:entferntKey(f),
+   title:platzhalter?d.title:
+    (alt&&!titelGleich(d.title,f.title)?alt:(d.title||f.title)),
+   year:jahr,tmdbId:d.id||f.tmdbId,
+   poster:d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path
+    :(f.poster||null),
+   original_title:d.original_title||f.original_title||null};
+  filmsucheDetailsUebernehmen(geprueft,d);
+  if(!istSpielfilm(geprueft))return null;
+  if(!filmsucheLandPasst(geprueft,laender,true))return null;
+  suchPruefCacheMerken(geprueft);
+  return geprueft;
+ }catch(e){return null}}
+// Plakat-Rueckfall erst nach der Anreicherung und nicht
+// arbeiterblockierend (Lex, 24.12.2026): Film sofort mit
+// Platzhalter anzeigen, Plakat im Hintergrund nachladen
+// (hoechstens zwei gleichzeitig) und dann Kachel/Cache
+// aktualisieren. Ein Versuch je Film und Sitzung.
+const suchePlakatVersucht=new WeakSet();
+const suchePlakatWarteschlange=[];let suchePlakatAktiv=0;
+function suchePlakatNachladen(f){
+ if(!f||f.poster||suchePlakatVersucht.has(f))return;
+ suchePlakatVersucht.add(f);suchePlakatWarteschlange.push(f);
+ const weiter=()=>{
+  while(suchePlakatAktiv<2&&suchePlakatWarteschlange.length){
+   const film=suchePlakatWarteschlange.shift();
+   suchePlakatAktiv++;
+   plakatQuelle({title:film.title,year:film.year}).then(poster=>{
+    if(!poster)return;
+    film.poster=poster;
+    if(Object.values(sucheCache).some(e=>e&&e.liste.includes(film)))
+     sucheCacheLokalSpeichern();
+    if(sucheListeDaten.includes(film)&&!$('sucheSeite').hidden)
+     sucheListeRendern();
+   }).catch(()=>{}).finally(()=>{suchePlakatAktiv--;weiter()})}};
+ weiter()}
 async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
  cacheFehlerLoeschen();
  const ergebnisse=new Array(filme.length),gesehen=new Set();
@@ -5611,28 +6093,42 @@ async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
   while(index<filme.length&&(!aktiv||aktiv())){
    const i=index++,f=filme[i];
    try{
-    const p=await filmPruefung(f.title,f.year||null,false,false,!!(tmdbSchluessel||'').trim());
-    if(p&&p.ok&&(!aktiv||aktiv())){
-     const geprueft={...f,quelleKey:entferntKey(f),
-      title:p.name||f.title,year:p.year,
-      poster:p.poster||f.poster||null,
-      tmdbId:p.tmdbId||f.tmdbId||null,
-      genreIds:(p.genreIds&&p.genreIds.length)?p.genreIds:(f.genreIds||[]),
-      original_title:p.original_title||f.original_title||null};
-     if(!geprueft.poster)geprueft.poster=await plakatQuelle(
-      {title:geprueft.title,year:geprueft.year}).catch(()=>null);
-     const angereichert=await filmsucheAnreichern([geprueft],laender);
-     if(angereichert.length&&(!aktiv||aktiv())){
-      const k=entferntKey(angereichert[0]);
-      if(!gesehen.has(k)){gesehen.add(k);ergebnisse[i]=angereichert[0]}
-      else{const da=ergebnisse.find(x=>x&&entferntKey(x)===k);
-       if(da)da.anbieterIds=[...new Set([...(da.anbieterIds||[]),
-        ...(angereichert[0].anbieterIds||[])])]}
-      if(onBestanden)onBestanden(ergebnisse.filter(Boolean))}}
+    // Direkt ueber die TMDB-Kennung (ein Abruf), sonst bisherige
+    // zentrale Filmpruefung plus Anreicherung.
+    let angereichert=null;
+    const direkt=await filmsucheDirektPruefen(f,laender);
+    if(direkt)angereichert=[direkt];
+    else{
+     const p=await filmPruefung(f.title,f.year||null,false,false,!!(tmdbSchluessel||'').trim());
+     if(p&&p.ok&&(!aktiv||aktiv())){
+      const geprueft={...f,quelleKey:entferntKey(f),
+       title:p.name||f.title,year:p.year,
+       poster:p.poster||f.poster||null,
+       tmdbId:p.tmdbId||f.tmdbId||null,
+       genreIds:(p.genreIds&&p.genreIds.length)?p.genreIds:(f.genreIds||[]),
+       original_title:p.original_title||f.original_title||null};
+      angereichert=await filmsucheAnreichern([geprueft],laender)}}
+    if(angereichert&&angereichert.length&&(!aktiv||aktiv())){
+     const k=entferntKey(angereichert[0]);
+     let ziel=null;
+     if(!gesehen.has(k)){gesehen.add(k);ergebnisse[i]=angereichert[0];
+      ziel=angereichert[0]}
+     else{const da=ergebnisse.find(x=>x&&entferntKey(x)===k);
+      if(da){da.anbieterIds=[...new Set([...(da.anbieterIds||[]),
+        ...(angereichert[0].anbieterIds||[])])];
+       if(!da.poster&&angereichert[0].poster)da.poster=angereichert[0].poster;
+       ziel=da}}
+     if(onBestanden)onBestanden(ergebnisse.filter(Boolean));
+     // Plakat erst jetzt und im Hintergrund, Arbeiter frei.
+     if(ziel)suchePlakatNachladen(ziel)}
    }catch(e){/* nicht bestanden: nicht anzeigen */}
    fertig++;if(fortschritt)fortschritt(fertig,filme.length)}};
+ // Sechs Arbeiter (Lex, 24.12.2026): TMDB-Direktabrufe sind
+ // kurz; Rueckfall-Quellen bleiben zentral begrenzt (Proxy-
+ // Warteschlange, Apple-Taktung), damit nichts gedrosselt wird.
  await Promise.all(Array.from(
-  {length:Math.min(4,filme.length)},arbeiter));
+  {length:Math.min(6,filme.length)},arbeiter));
+ streamCacheSpeichern();suchPruefCacheSpeichern();
  return ergebnisse.filter(Boolean)}
 // Anreicherung zentral ueber TMDB (Genre, Land, fehlendes Plakat):
 // fuer Kino (MovieJones kennt kein Land) und fehlende Angaben bei
@@ -5657,39 +6153,24 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
          treffer.original_title,treffer.year)){
       const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
        {language:'de-DE',
-        append_to_response:'alternative_titles,watch/providers'});
+        append_to_response:'alternative_titles,watch/providers,keywords,external_ids'});
       const r=await fetchMitFrist(a.url,a.opts,8000);
       if(r.ok){const d=await r.json();
        if(tmdbDetailsPasst(f.title,f.year,d)){
         f.tmdbId=treffer.tmdbId;
-        f.genreIds=(d.genres||[]).map(g=>g.id);
-        f.laender=(d.production_countries||[]).map(c=>c.iso_3166_1);
-        // Verfuegbarkeit gleich mitpruefen (kein Zusatz-
-        // Abruf): Ein Film, der neu bei einem Dienst dazu-
-        // kam, aber auch bei einem anderen im Abo ist,
-        // muss im Filter dieses Dienstes erscheinen (Lex,
-        // 23.12.2026, "The Good Neighbor" Prime/Disney+).
-        const dienste=streamDiensteAusTmdb(d);
-        if(dienste){f.anbieterIds=[...new Set(
-         [...(f.anbieterIds||[]),...dienste])];
-         streamCache[streamCacheSchluessel(f.title,f.year)]=
-          {dienste,zeit:Date.now()}}
-        if(!f.poster&&d.poster_path)
-         f.poster='https://image.tmdb.org/t/p/w500'+d.poster_path;
+        filmsucheDetailsUebernehmen(f,d);
+        if(istSpielfilm(f)&&filmsucheLandPasst(f,laender,true))
+         suchPruefCacheMerken(f);
        }else f.tmdbId=null}}
-    }else if(f.slug&&!f.poster){
-     const seite=await justwatchSeite(f.slug).catch(()=>null);
-     if(seite&&!seite.fehler&&seite.poster&&
-        titelGleich(seite.titel,f.title)&&jahrPasst(seite.year,f.year))
-      f.poster=seite.poster}
+    }
+    // Fehlendes Plakat nicht hier blockierend holen: Anzeige
+    // mit Platzhalter, Hintergrund-Nachladen zentral in
+    // filmsuchePruefen/sucheListeRendern (Lex, 24.12.2026).
    }catch(e){}
    fertig++;if(fortschritt)fortschritt(fertig,filme.length)}};
- await Promise.all(Array.from({length:Math.min(4,filme.length)},arbeiter));
- streamCacheSpeichern();
+ await Promise.all(Array.from({length:Math.min(6,filme.length)},arbeiter));
  return filme.filter(f=>{
-  if(Array.isArray(f.genreIds)&&
-     (f.genreIds.includes(99)||f.genreIds.includes(10764)))return false;
-  if(/dokumentation|reality/i.test(f.genre||''))return false;
+  if(!istSpielfilm(f))return false;
   if(!filmsucheLandPasst(f,laender,!!key))return false;
   // Mit TMDB-Schluessel nur sicher ermittelte Filme anzeigen
   // (Lex, 23.12.2026): Ohne TMDB-Kennung ist der korrekte Film
@@ -5700,45 +6181,37 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
   // lokal filtert (laender leer), und griff deshalb nicht.
   if(key&&!f.tmdbId)return false;
   return true})}
-async function streamFilmeSuchen(nurAnbieter,hintergrund){
+async function streamFilmeSuchen(nurAnbieter,hintergrund,tageAnzahl=7){
  const laender=FILMSUCHE_LAENDER_CODES; // nur sechs Laender suchen, Auswahl lokal filtern
  const heute=new Date();heute.setHours(0,0,0,0);
- const von=datumIso(new Date(heute.getTime()-6*864e5));
+ const von=datumIso(new Date(heute.getTime()-(tageAnzahl-1)*864e5));
  const bis=datumIso(heute);
  const alle=[];const fehler=[];let geladen=0,erkannt=0,beantwortet=0;
  const gewaehlt=nurAnbieter&&nurAnbieter.length?nurAnbieter:FILMSUCHE_ANBIETER; // alles laden, lokal filtern; Nachlesen nur fehlende Anbieter
  const uebernehmen=(f,anbieter)=>{
-  if(f.datum&&f.datum>=von&&f.datum<=bis&&
-     !(f.genreKuerzel||[]).some(g=>g==='doc'||g==='rly'))
+  if(f.datum&&f.datum>=von&&f.datum<=bis&&istSpielfilm(f))
    alle.push({...f,anbieter:anbieter.name,
     anbieterIds:[anbieter.id]})};
- const tage=Array.from({length:7},(_,i)=>
-  datumIso(new Date(heute.getTime()-(6-i)*864e5)));
- // Vollstaendig nachladen: jeder der 7 Tage je Anbieter-Paket,
- // zwei Abfragen parallel (Proxy-Drosselung vermeiden). Gibt zurueck, wie viele Tages-Abfragen
- // ueberhaupt beantwortet wurden (0 = Abfrageweg tot, nicht leer)
- // und ob alle Tage vollstaendig waren. Ein einzelner
- // unvollstaendiger Tag macht den ganzen Anbieter unvollstaendig
- // (Lex, 23.12.2026) - vorher fehlten dessen restliche Filme
- // still, obwohl die Liste als vollstaendig galt.
- const nachladen=async(anbieter,pakete)=>{
-  const aufgaben=[];
-  pakete.forEach(paket=>tage.forEach(tag=>aufgaben.push([paket,tag])));
-  let naechste=0,erfolgreich=0,vollstaendig=true;
-  await Promise.all(Array.from({length:Math.min(2,aufgaben.length)},async()=>{
-   while(naechste<aufgaben.length){
-    const[paket,tag]=aufgaben[naechste++];
-    try{const mehr=await justwatchNeuTag(paket,tag,laender);
-     if(mehr&&mehr.filme.length){erfolgreich++;
-      erkannt+=mehr.filme.length;
-      mehr.filme.forEach(f=>uebernehmen(f,anbieter))}
-     else if(mehr&&mehr.vollstaendig)erfolgreich++;
-     if(!mehr||!mehr.vollstaendig)vollstaendig=false;
-    }catch(e){vollstaendig=false/* Seiten-Filme bleiben */}}}));
-  return{erfolgreich,vollstaendig}};
+ const tage=Array.from({length:tageAnzahl},(_,i)=>
+  datumIso(new Date(heute.getTime()-(tageAnzahl-1-i)*864e5)));
+ // Anbieter-Seiten nicht mehr standardmaessig laden (Lex,
+ // 24.12.2026): Paket-Kuerzel sind bekannt, die gebuendelte
+ // Abfrage liefert alle 7 Tage; Plakat kommt aus TMDB bzw.
+ // Hintergrund-Rueckfall. HTML-Seite nur noch Rueckfall, wenn
+ // die Abfrage fuer einen Anbieter komplett scheitert (kein Tag
+ // beantwortet); dann bleibt der Anbieter ehrlich "Nicht
+ // geladen", weil die Seite nur das erste Paket je Tag kennt.
  for(const anbieter of gewaehlt){
   if(sucheTyp==='stream'&&!hintergrund)
    sucheStatusSetzen('Stream wird geladen … '+anbieter.name);
+  let erg=null;
+  try{erg=await justwatchAnbieterNeu(anbieter,tage,laender)}catch(e){}
+  if(erg&&erg.erfolgreich){
+   geladen++;beantwortet+=erg.erfolgreich;
+   erkannt+=erg.filme.length;
+   erg.filme.forEach(f=>uebernehmen(f,anbieter));
+   if(!erg.vollstaendig)fehler.push(anbieter.name);
+   continue}
   try{
    const html=await seiteHolen(justwatchNeuUrl(anbieter,laender),
     /newTitles|__APOLLO_STATE__|\/at\/Film\//);
@@ -5747,26 +6220,8 @@ async function streamFilmeSuchen(nurAnbieter,hintergrund){
    const roh=daten.filme.length?daten.filme:justwatchNeuParsen(html);
    erkannt+=roh.length;
    roh.forEach(f=>uebernehmen(f,anbieter));
-   // Liefert der Apollo-Block keine Anbieter-Pakete (geaeenderte
-   // Seitenstruktur), mit dem bekannten Kuerzel des Anbieters
-   // nachladen statt gar nicht. Fehler hier lassen die
-   // Seiten-Filme stehen, statt die ganze Liste zu verwerfen.
-   const pakete=daten.pakete.size?daten.pakete:new Set([anbieter.paket]);
-   const nach=await nachladen(anbieter,pakete);
-   beantwortet+=nach.erfolgreich;
-   if(!nach.vollstaendig)fehler.push(anbieter.name);
-  }catch(e){
-   // Seite nicht ladbar (Proxy-Sperre o. ae.): trotzdem die
-   // bekannte JustWatch-Abfrage mit dem Anbieter-Kuerzel
-   // versuchen, statt den Anbieter ganz ausfallen zu lassen
-   // (Lex, 22.12.2026: "Liste konnte nicht geladen werden").
-   cacheFehlerLoeschen();
-   const nach=await nachladen(anbieter,
-    new Set([anbieter.paket])).catch(
-    ()=>({erfolgreich:0,vollstaendig:false}));
-   beantwortet+=nach.erfolgreich;
-   if(nach.erfolgreich&&nach.vollstaendig)geladen++;
-   else fehler.push(anbieter.name)}}
+  }catch(e){/* auch Seite nicht ladbar */}
+  fehler.push(anbieter.name)}
  if(!alle.length&&fehler.length===gewaehlt.length)
   throw new Error('stream');
  // Seite(n) geladen, aber kein einziger Film erkannt: ehrlich melden
@@ -5789,7 +6244,7 @@ async function kinoFilmeSuchen(){
  const rohKino=moviejonesParsen(html,heute);
  if(!rohKino.length)throw new Error('erkannt');
  const liste=filmsucheSortieren(rohKino
-  .filter(f=>!/dokumentation|reality/i.test(f.genre||'')),'kino');
+  .filter(f=>istSpielfilm(f)),'kino');
  return{liste,fehler:[]}}
 function filmsucheListeSperren(gesperrt){
  filmsucheLaeuft=gesperrt;
@@ -5884,22 +6339,64 @@ function sucheFehlendeAnbieterNachladen(eintrag){
 // des Ladens, Zurueck ins Hauptbild und wieder oeffnen), wird der
 // laufende Vorgang fortgesetzt statt ein zweiter gestartet; er
 // laeuft auch im Hintergrund zu Ende und fuellt den Cache.
-async function sucheDatenLaden(typ,fortschritt,bestandenAnzeigen){
+// Listen mischen zentral (inkrementelles Laden/Nachladen):
+// Duplikat einmal, Anbieter-Mengen vereinigen, neuestes Datum.
+function sucheListenMischen(alt,neu){
+ const jeFilm=new Map(),liste=[];
+ const schluessel=f=>[f.tmdbId?'t'+f.tmdbId:null,
+  f.quelleKey||null,entferntKey(f)].filter(Boolean);
+ for(const f of alt){liste.push(f);
+  schluessel(f).forEach(k=>jeFilm.set(k,f))}
+ for(const f of neu){
+  const da=schluessel(f).map(k=>jeFilm.get(k)).find(Boolean);
+  if(!da){liste.push(f);schluessel(f).forEach(k=>jeFilm.set(k,f));continue}
+  da.anbieterIds=[...new Set([...(da.anbieterIds||[]),
+   ...(f.anbieterIds||[])])];
+  if(f.anbieter&&da.anbieter&&!da.anbieter.includes(f.anbieter))
+   da.anbieter+=', '+f.anbieter;
+  if(f.datum&&(!da.datum||f.datum>da.datum))da.datum=f.datum;
+  if(!da.poster&&f.poster)da.poster=f.poster;
+  if(!da.tmdbId&&f.tmdbId)da.tmdbId=f.tmdbId}
+ return liste}
+async function sucheDatenLaden(typ,fortschritt,bestandenAnzeigen,neuLaden){
  if(sucheLadevorgaenge[typ])return sucheLadevorgaenge[typ];
  const vorgang=(async()=>{
   // Ausdrueckliches Laden: gemerkte Proxy-Sperren/Fehler aus einem
   // vorigen Lauf duerfen den erneuten Versuch nicht blockieren.
   cacheFehlerLoeschen();
   await entferntAbgleich();
-  const erg=typ==='kino'?await kinoFilmeSuchen():await streamFilmeSuchen();
+  // Inkrementell (Lex, 24.12.2026): Vollstaendige Vortags-Liste
+  // im Cache -> nur letzte 3 Tage je Anbieter neu laden und mit
+  // den noch gueltigen aelteren Tagen (4.-7. Tag) mischen.
+  // Rueckdatierte Filme der letzten 3 Tage werden gefunden;
+  // aeltere Rueckdatierung erst beim ausdruecklichen Neuladen
+  // (aktiver Stream-Knopf, volle 7 Tage). Unvollstaendige
+  // Vortags-Liste ist keine Basis. Kino bleibt Monats-Cache.
+  const basis=(typ==='stream'&&!neuLaden&&sucheCache.stream&&
+   sucheCache.stream.schluessel===sucheStreamVortagSchluessel()&&
+   !sucheCache.stream.fehler.length&&
+   sucheCache.stream.mitSchluessel===!!(tmdbSchluessel||'').trim())
+   ?sucheCache.stream:null;
+  let basisListe=[];
+  if(basis){
+   const heute=new Date();heute.setHours(0,0,0,0);
+   const aeltestes=datumIso(new Date(heute.getTime()-6*864e5));
+   const frischAb=datumIso(new Date(heute.getTime()-2*864e5));
+   basisListe=basis.liste.filter(f=>f.datum&&
+    f.datum>=aeltestes&&f.datum<frischAb&&istSpielfilm(f))}
+  const erg=typ==='kino'?await kinoFilmeSuchen()
+   :await streamFilmeSuchen(null,false,basis?3:7);
   // Gemeinsamer Weg: alle gefundenen Filme zentral pruefen, nur
   // bestandene anzeigen (fortschreitend). Gespeicherte werden
   // mitgeprueft; die Checkbox blendet sie nur aus.
   // Auch entfernte Filme mitpruefen und cachen, damit sie per
   // Anzeige-Filter wieder eingeblendet werden koennen.
   const zuPruefen=erg.liste;
-  const liste=await filmsuchePruefen(zuPruefen,FILMSUCHE_LAENDER_CODES,fortschritt,
-   ()=>true,bestandenAnzeigen);
+  const geprueft=await filmsuchePruefen(zuPruefen,FILMSUCHE_LAENDER_CODES,fortschritt,
+   ()=>true,bestandenAnzeigen?bestanden=>
+    bestandenAnzeigen(sucheListenMischen(
+     basisListe.map(f=>({...f})),bestanden)):null);
+  const liste=sucheListenMischen(basisListe,geprueft);
   return sucheCacheSetzen(typ,liste,erg.fehler)})();
  sucheLadevorgaenge[typ]=vorgang;
  try{return await vorgang}
@@ -5931,14 +6428,31 @@ async function sucheStarten(typ,neuLaden){
   sucheListeDaten=[];$('filmsucheBody').innerHTML=''}
  sucheStatusSetzen('Filme werden geladen …');
  const name=typ==='kino'?'Kino':'Stream';
+ // Fortschritts-Anzeige drosseln (Lex, 24.12.2026): Liste und
+ // Status hoechstens alle 500 ms neu rendern statt je Film;
+ // erster und Endstand sofort, Endstand unten immer.
+ let renderZuletzt=0,renderTimer=null,renderOffen=null,statusOffen=null;
+ const renderJetzt=()=>{
+  renderTimer=null;renderZuletzt=Date.now();
+  if(sucheTyp!==typ||$('sucheSeite').hidden)return;
+  if(statusOffen)sucheStatusSetzen(statusOffen);
+  if(renderOffen){sucheListeDaten=filmsucheSortieren(renderOffen,typ);
+   sucheListeRendern()}
+  statusOffen=null;renderOffen=null};
+ const renderPlanen=sofort=>{
+  if(sofort){if(renderTimer)clearTimeout(renderTimer);renderJetzt();return}
+  const warte=500-(Date.now()-renderZuletzt);
+  if(warte<=0)renderJetzt();
+  else if(!renderTimer)renderTimer=setTimeout(renderJetzt,warte)};
  try{
   const{ eintrag,behalten}=await sucheDatenLaden(typ,
-   (fertig,gesamt)=>{if(sucheTyp===typ)
-    sucheStatusSetzen(name+
-     ' wird geladen … Filmprüfung '+fertig+' von '+gesamt)},
+   (fertig,gesamt)=>{if(sucheTyp!==typ)return;
+    statusOffen=name+' wird geladen … Filmprüfung '+
+     fertig+' von '+gesamt;
+    renderPlanen(fertig>=gesamt)},
    bestanden=>{if(sucheTyp!==typ||$('sucheSeite').hidden)return;
-    sucheListeDaten=filmsucheSortieren(bestanden,typ);
-    sucheListeRendern()});
+    renderOffen=bestanden;renderPlanen(false)},neuLaden);
+  if(renderTimer)clearTimeout(renderTimer);
   if(lauf!==sucheLauf||sucheTyp!==typ)return;
   sucheCacheAnzeigen(typ,eintrag,behalten?
    ' · Nicht neu geladen':undefined);
@@ -5948,6 +6462,7 @@ async function sucheStarten(typ,neuLaden){
   if(typ==='stream'&&eintrag.fehler.length)
    sucheFehlendeAnbieterNachladen(eintrag);
  }catch(e){
+  if(renderTimer)clearTimeout(renderTimer);
   if(lauf!==sucheLauf||sucheTyp!==typ)return;
   // Neuladen gescheitert: vorhandene Liste behalten statt leerer
   // Fehlerseite (Lex, 22.12.2026: Ergebnisse verschwanden).
@@ -6963,9 +7478,22 @@ async function filmPruefungAlle(filme,onProgress){
  $('importBtn').disabled=true;
  const status=new Map(),duplikate=[],hinzugefuegt=[],duplikatInfo=new Map(),grund=new Map();
  let ergaenzt=0,bearbeitet=0,naechster=0,gesamt=filme.length;
- const fortschritt=()=>{if(gen===sucheGeneration&&!sucheAbbrechen){
-  sucheFortschritt(bearbeitet,gesamt,ergaenzt);
-  if(onProgress)onProgress(bearbeitet,gesamt,ergaenzt)}};
+ // Fortschritt hoechstens alle 500 ms rendern (Lex, 24.12.2026),
+ // Endstand/Wiederholungslauf sofort.
+ let fortschrittZuletzt=0,fortschrittTimer=null;
+ const fortschrittJetzt=()=>{fortschrittTimer=null;
+  fortschrittZuletzt=Date.now();
+  if(gen===sucheGeneration&&!sucheAbbrechen){
+   sucheFortschritt(bearbeitet,gesamt,ergaenzt);
+   if(onProgress)onProgress(bearbeitet,gesamt,ergaenzt)}};
+ const fortschritt=sofort=>{
+  if(sofort||bearbeitet>=gesamt){
+   if(fortschrittTimer)clearTimeout(fortschrittTimer);
+   fortschrittJetzt();return}
+  const warte=500-(Date.now()-fortschrittZuletzt);
+  if(warte<=0)fortschrittJetzt();
+  else if(!fortschrittTimer)
+   fortschrittTimer=setTimeout(fortschrittJetzt,warte)};
  const bearbeite=async(f,mitAuswahl)=>{
   try{
    let iv;const p=await Promise.race([filmPruefung(f.title,f.year,mitAuswahl),
@@ -6998,7 +7526,11 @@ async function filmPruefungAlle(filme,onProgress){
    fortschritt();
   }};
  try{
-  await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
+  // Mit TMDB-Schluessel sechs Filme parallel, ohne Schluessel
+  // drei (Rueckfall-Quellen/Apple-Taktung, Lex 24.12.2026).
+  const arbeiterZahl=(tmdbSchluessel||'').trim()?6:3;
+  await Promise.all(Array.from(
+   {length:Math.min(arbeiterZahl,filme.length)},arbeiter));
   // Wiederholungslauf einzeln nacheinander, wie im Dialog: rot
   // (evtl. Drosselung) und mehrdeutig (Auswahl-Liste) erneut.
   // Abweichendes Jahr wird nicht wiederholt, das Ergebnis stuende
@@ -7007,14 +7539,15 @@ async function filmPruefungAlle(filme,onProgress){
    (status.get(f.id)==='gelb'&&grund.get(f.id)==='mehrdeutig'));
   if(offen.length&&!sucheAbbrechen&&gen===sucheGeneration){
    cacheFehlerLoeschen();
-   gesamt=filme.length+offen.length;fortschritt();
+   gesamt=filme.length+offen.length;fortschritt(true);
    for(const f of offen){
     if(sucheAbbrechen||gen!==sucheGeneration)break;
     await bearbeite(f,true);
-    bearbeitet++;fortschritt();
+    bearbeitet++;fortschritt(true);
    }
   }
  }finally{
+  if(fortschrittTimer)clearTimeout(fortschrittTimer);
   filme.forEach(f=>{if(!status.has(f.id))status.set(f.id,'abbruch')});
   if(gen===sucheGeneration){sucheUiZuruecksetzen(sucheAbbrechen?'Filmprüfung abgebrochen – Import abgebrochen.':'');
    save();render()}
