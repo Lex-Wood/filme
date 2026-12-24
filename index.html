@@ -597,10 +597,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    unterscheiden. Grauer Verlauf statt Graustufen-Filter, weil
    der Filter auch den farbigen Rahmen ausgrauen wuerde.
    Nicht vorausgewaehlt. */
-.infoKat button.nichtInDb.vorschlag{filter:none;opacity:.75;background:linear-gradient(90deg,#9ca3af,#6b7280 55%,#4b5563);color:#e5e7eb;text-shadow:0 1px 2px rgba(0,0,0,.45);outline:3px solid #fff;outline-offset:2px;position:relative;z-index:1}
-.infoKat button.vorschlag.wunsch{outline-color:#f87171}
-.infoKat button.vorschlag.verfuegbar{outline-color:#facc15}
-.infoKat button.vorschlag.gesehen{outline-color:#4ade80}
+.infoKat button.nichtInDb.vorschlag,.katWahl button.nichtInDb.vorschlag{filter:none;opacity:.75;background:linear-gradient(90deg,#9ca3af,#6b7280 55%,#4b5563);color:#e5e7eb;text-shadow:0 1px 2px rgba(0,0,0,.45);outline:3px solid #fff;outline-offset:2px;position:relative;z-index:1}
+.infoKat button.vorschlag.wunsch,.katWahl button.vorschlag.wunsch{outline-color:#f87171}
+.infoKat button.vorschlag.verfuegbar,.katWahl button.vorschlag.verfuegbar{outline-color:#facc15}
+.infoKat button.vorschlag.gesehen,.katWahl button.vorschlag.gesehen{outline-color:#4ade80}
 @media(min-width:641px){#auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,600px)}#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre}}
 /* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
@@ -851,7 +851,7 @@ button.infoPerson{background:transparent;border:0;box-shadow:none;padding:0;text
    Darsteller nur anzeigen, keine Weiterverzweigung zur Person. */
 button.infoPerson:disabled,.infoRegieBtn:disabled{opacity:1;cursor:default;color:inherit}
 .infoRegieBtn:disabled{text-decoration:none}
-.infoKat button.nichtInDb{filter:grayscale(1);opacity:.55}
+.infoKat button.nichtInDb,.katWahl button.nichtInDb{filter:grayscale(1);opacity:.55}
 #personSeite{position:fixed;inset:0;z-index:28;background:#000;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:inherit}
 .personInnen{max-width:980px;margin:auto;background:#000;min-height:100%}
 .personKopf{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;background:#000;padding:10px 14px;border-bottom:2px solid #3a3f47}
@@ -982,7 +982,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 07:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 07:38</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2834,7 +2834,7 @@ function infoKatButtons(f){
  // wird erst dort gespeichert, hier nur Anzeige (deaktiviert),
  // sonst speicherte ein Klick hier und der Dialog danach doppelt.
  if(dialogRueckkehr)return Object.keys(KAT).map(k=>
-  `<button class="move ${k}${k===dialogRueckkehr.kategorie?' active':''}" disabled title="${KAT[k]}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('');
+  `<button class="move ${k}${k===dialogRueckkehr.kategorie?' active':''}${!dialogRueckkehr.kategorie?' nichtInDb':''}${!dialogRueckkehr.kategorie&&k===dialogRueckkehr.vorschlag?' vorschlag':''}" disabled title="${KAT[k]}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('');
  // Film noch nicht in der Datenbank (z. B. ueber eine Person
  // gefunden, Lex 20.12.2026): alle Kategorien ausgegraut, Klick
  // auf die gewuenschte Kategorie speichert den Film dort.
@@ -2843,8 +2843,9 @@ function infoKatButtons(f){
  // Vorschlag (Stream=Verfuegbar, Kino=Wunschliste) nur umrandet,
  // nicht vorausgewaehlt; Klick speichert direkt. Verschachtelt
  // ueber eine Person kein Such-Vorschlag.
- if(!bestand)return Object.keys(KAT).map(k=>
-  `<button class="move ${k} nichtInDb${sucheWurzelDetail()&&sucheRueckkehr.vorschlag===k?' vorschlag':''}" data-info-move="${k}" title="In ${KAT[k]} speichern" aria-label="In ${KAT[k]} speichern">${KAT[k]}</button>`).join('');
+ if(!bestand){const vorschlag=sucheWurzelDetail()?sucheRueckkehr.vorschlag:(KAT[f.status]?f.status:null);
+  return Object.keys(KAT).map(k=>
+  `<button class="move ${k} nichtInDb${vorschlag===k?' vorschlag':''}" data-info-move="${k}" title="In ${KAT[k]} speichern" aria-label="In ${KAT[k]} speichern">${KAT[k]}</button>`).join('')}
  return Object.keys(KAT).map(k=>
   `<button class="move ${k}${k===bestand.status?' active':''}"${k===bestand.status?'':` data-info-move="${k}"`} title="${KAT[k]}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('')}
 function infoAktionenAktualisieren(f){
@@ -4035,7 +4036,7 @@ function dialogWiederOeffnen(r){
  // Stand ist massgeblich (sonst ueberschreibt sie ihn nachtraeglich).
  dialogPlakatSucheAbbrechen();
  editId=r.editId;$('fTitle').value=r.title;$('fYearIn').value=r.year||'';
- dialogKategorieSetzen(r.kategorie);$('dlgTitle').textContent=r.dlgTitle;
+ dialogKategorieSetzen(r.kategorie,r.vorschlag);$('dlgTitle').textContent=r.dlgTitle;
  aktionsPlatz($('delBtn'),!!bestand);
  $('lookupMsg').textContent=r.lookupMsg||'';$('formErr').textContent=r.formErr||'';
  moeglichBestaetigt=r.moeglichBestaetigt||null;
@@ -4082,7 +4083,7 @@ const dialogDetailAusDialogOeffnen=()=>{const img=$('dlgPoster');
  if(!ziel)return;
  dialogPlakatSucheAbbrechen();
  const mitte=document.querySelector('#dlg .dialogMitte');
- dialogRueckkehr={editId,title:t,year:y,kategorie:dialogKategorie,
+ dialogRueckkehr={editId,title:t,year:y,kategorie:dialogKategorie,vorschlag:dialogKategorieVorschlag,
   dlgTitle:$('dlgTitle').textContent,poster:img.hidden?null:img.src,
   identifiziert:dialogIdentifiziert,lookupMsg:$('lookupMsg').textContent,
   formErr:$('formErr').textContent,moeglichBestaetigt,auswahlBestaetigt,
@@ -4094,7 +4095,7 @@ const dialogDetailAusDialogOeffnen=()=>{const img=$('dlgPoster');
  const bestand=editId?db.films.find(x=>x.id===editId):null;
  const film={id:bestand&&titelIdentisch(bestand.title,ziel.title)&&+bestand.year===ziel.year
    ?bestand.id:'tmp-dialog-'+normTitle(ziel.title)+'-'+ziel.year,
-  title:ziel.title,year:ziel.year,status:dialogKategorie,
+  title:ziel.title,year:ziel.year,status:dialogKategorie||dialogKategorieVorschlag,
   tmdbId:ziel.tmdbId||null};
  $('dlg').hidden=true;
  infoSeiteOeffnen(film)};
@@ -4179,11 +4180,18 @@ function dialogAbweichungAnzeigen(p,zielId,rest){dialogIdentifiziertSetzen(null)
 // Kategorie im Dialog zentral als drei farbige Schaltflaechen
 // (Lex, 20.12.2026) statt Dropdown: aktive hervorgehoben,
 // andere gedimmt, wie auf der Info-Seite.
-let dialogKategorie=null;
-function dialogKategorieSetzen(wert){
+let dialogKategorie=null,dialogKategorieVorschlag=null;
+// Kategorie-Vorschlag (Lex, 24.12.2026): Vorbelegung aus Hauptliste,
+// Datenuebernahme oder Suchdetail ist nur ein Vorschlag - farbig
+// umrandet, innen ausgegraut wie im Suchdetail, NICHT ausgefuellt.
+// Ausgefuellt ist nur eine ausdruecklich gewaehlte bzw. beim
+// Bearbeiten die echte gespeicherte Kategorie. Ohne ausdrueckliche
+// Wahl ist dialogKategorie null und Speichern meldet das.
+function dialogKategorieSetzen(wert,vorschlag){
  dialogKategorie=['wunsch','verfuegbar','gesehen'].includes(wert)?wert:null;
+ dialogKategorieVorschlag=!dialogKategorie&&['wunsch','verfuegbar','gesehen'].includes(vorschlag)?vorschlag:null;
  $('fStatusKat').innerHTML=Object.keys(KAT).map(k=>
-  `<button type="button" class="move ${k}${k===dialogKategorie?' active':''}" data-dialog-kat="${k}" title="${KAT[k]}" aria-label="${KAT[k]}" aria-pressed="${k===dialogKategorie}">${KAT[k]}</button>`).join('');
+  `<button type="button" class="move ${k}${k===dialogKategorie?' active':''}${!dialogKategorie?' nichtInDb':''}${k===dialogKategorieVorschlag?' vorschlag':''}" data-dialog-kat="${k}" title="${KAT[k]}${k===dialogKategorieVorschlag?' (Vorschlag)':''}" aria-label="${KAT[k]}${k===dialogKategorieVorschlag?' (Vorschlag)':''}" aria-pressed="${k===dialogKategorie}">${KAT[k]}</button>`).join('');
  document.querySelectorAll('[data-dialog-kat]').forEach(b=>b.onclick=()=>dialogKategorieSetzen(b.dataset.dialogKat));
 }
 function dialogSperre(an){
@@ -4196,11 +4204,13 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
  $('dlgTitle').textContent=inDb?'Film bearbeiten':'Film hinzufügen';
  aktionsPlatz($('delBtn'),inDb);$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
- // Urspruengliche Kategorie-Hervorhebung (Lex, 20.12.2026):
- // Neuer Film startet mit der Kategorie der Ausgangsliste
- // vorgewaehlt, vorhandener Film mit seiner eigenen Kategorie,
- // Datenuebernahme setzt danach die Link-Kategorie.
- dialogKategorieSetzen(inDb?f.status:(f?.status||tab));
+ // Kategorie (Lex, 24.12.2026): Vorhandener Film mit seiner
+ // echten Kategorie ausgefuellt; neuer Film nur mit Vorschlag
+ // (Ausgangsliste bzw. Herkunft), erst ausdrueckliche Wahl
+ // macht Speichern moeglich. Datenuebernahme setzt danach die
+ // Link-Kategorie ebenfalls nur als Vorschlag.
+ if(inDb)dialogKategorieSetzen(f.status);
+ else dialogKategorieSetzen(null,f?.status||tab);
  $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
  dialogIdentifiziertSetzen(f&&f.title&&f.year?f:null);
  dialogSeiteOeffnen();dialogPlakatAktualisieren();
@@ -7165,7 +7175,8 @@ function filmsucheKriterienAufbauen(){
      FILMSUCHE_GRUPPEN_FILTER.includes(filmsucheOffeneLeiste))
    filmsucheLeisteSchliessen();
   filmsucheFilterGruppeAktualisieren();
-  filmsucheUeberschriftAktualisieren()};
+  filmsucheUeberschriftAktualisieren();
+  filmsucheLandTextAnpassen()};
  // Daneben tippen oder Esc schliesst die Leiste wie im Hauptbild.
  document.addEventListener('click',e=>{
   if(!e.target.isConnected)return;
@@ -7234,13 +7245,29 @@ function filmsucheUeberschriftAktualisieren(){
 }
 addEventListener('resize',()=>{
  if(!$('sucheSeite').hidden){filmsucheFilterGruppeAktualisieren();
-  filmsucheUeberschriftAktualisieren()}});
+  filmsucheUeberschriftAktualisieren();filmsucheLandTextAnpassen()}});
 addEventListener('orientationchange',()=>setTimeout(()=>{
  if(!$('sucheSeite').hidden){filmsucheFilterGruppeAktualisieren();
-  filmsucheUeberschriftAktualisieren()}},60));
+  filmsucheUeberschriftAktualisieren();filmsucheLandTextAnpassen()}},60));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
  if(!$('sucheSeite').hidden){filmsucheFilterGruppeAktualisieren();
-  filmsucheUeberschriftAktualisieren()}});
+  filmsucheUeberschriftAktualisieren();filmsucheLandTextAnpassen()}});
+// Land-Name nur ausgeschrieben, wenn er wirklich passt (Lex,
+// 24.12.2026): am echten Knopf gemessen (Filterzeile Handy
+// oder Kopf PC), sonst Abkuerzung, Text nie abgeschnitten.
+function filmsucheLandTextAnpassen(){
+ const land=$('filmsucheLandBtn');
+ if(!land||!land.dataset.landName)return;
+ land.textContent=land.dataset.landName;
+ if(land.hidden||!land.offsetParent)return;
+ const zeile=$('filmsucheFilterZeile');
+ const inZeile=zeile&&zeile.contains(land);
+ const kopf=document.querySelector('.sucheKopf');
+ const passt=land.scrollWidth<=land.clientWidth+1&&
+  (inZeile?zeile.scrollWidth<=zeile.clientWidth+1
+   :!kopf||kopf.scrollWidth<=kopf.clientWidth+1);
+ if(!passt){land.textContent=land.dataset.landKurz;
+  if(!inZeile)filmsucheUeberschriftAktualisieren()}}
 function filmsucheKriterienAktualisieren(){
  document.querySelectorAll('[data-filmsuche-typ]').forEach(b=>{
   const aktiv=b.dataset.filmsucheTyp===sucheTyp;
@@ -7278,12 +7305,16 @@ function filmsucheKriterienAktualisieren(){
  const land=$('filmsucheLandBtn');land.hidden=!zeigen;
  if(zeigen){const laender=filmsucheLaender(sucheTyp);
   land.classList.toggle('aktiv',!!laender.length);
-  // Einzelnes Land im Kopf (Lex, 23.12.2026): statt "Land"
-  // USA/GB/AU/CA/FR/DE (bei den USA nicht nur US); bei Alle
-  // oder mehreren Laendern bleibt "Land".
+  // Einzelnes Land (Lex, 23./24.12.2026): Name ausgeschrieben
+  // (z. B. Grossbritannien statt GB), wenn er platzmaessig
+  // ausgeht, sonst Abkuerzung USA/GB/AU/CA/FR/DE; bei Alle
+  // oder mehreren Laendern bleibt "Land". Gemessen wird nach
+  // der Ueberschrift in filmsucheLandTextAnpassen.
   const einzel=laender.length===1
    ?FILMSUCHE_LAENDER.find(l=>l.code===laender[0]):null;
-  land.textContent=einzel?(einzel.kurz||einzel.code):'Land';
+  land.textContent=einzel?einzel.name:'Land';
+  land.dataset.landName=einzel?einzel.name:'';
+  land.dataset.landKurz=einzel?(einzel.kurz||einzel.code):'';
   land.title=einzel?'Produktionsland: '+einzel.name:'Produktionsland';
   land.setAttribute('aria-label',land.title)}
  const dienst=$('filmsucheDienstBtn');dienst.hidden=!stream;
@@ -7309,7 +7340,8 @@ function filmsucheKriterienAktualisieren(){
  $('filmsucheBeschreibung').textContent=
   sucheTyp?filmsucheNote(sucheTyp):'';
  filmsucheFilterGruppeAktualisieren();
- filmsucheUeberschriftAktualisieren()}
+ filmsucheUeberschriftAktualisieren();
+ filmsucheLandTextAnpassen()}
 filmsucheKriterienAufbauen();filmsucheStartAuswahlAktualisieren();
 
 // Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
@@ -8786,7 +8818,7 @@ async function datenUebernahme(){
  openDlg(null);
  if(pruef.moeglich.length)moeglichBestaetigt=title+'|'+year;
  $('fTitle').value=title;$('fYearIn').value=year||'';
- dialogKategorieSetzen(ziel);
+ dialogKategorieSetzen(null,ziel);
  $('dlgTitle').textContent='Film übernehmen';dialogPlakatAktualisieren();
 }
 
