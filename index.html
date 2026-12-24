@@ -1006,7 +1006,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 09:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 09:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3300,6 +3300,46 @@ const streamDiensteVereinigen=(...listen)=>{
  const ids=new Set();listen.forEach(l=>(l||[]).forEach(id=>ids.add(id)));
  return FILMSUCHE_ANBIETER.filter(a=>ids.has(a.id)).map(a=>a.id)};
 const streamCacheSchluessel=(titel,jahr)=>normTitle(titel)+'|'+jahr;
+// Cache zentral lesen/schreiben (Lex, 24.12.2026, Cliff Booth:
+// Detail aus Streamliste zeigte Netflix, aus Wunschliste/Link
+// nicht): Neu hinzugekommener Dienst (JustWatch) und gepruefte
+// Verfuegbarkeit (TMDB) stehen getrennt im Eintrag. Kennt TMDB
+// fuer AT noch keine Anbieter (unveroeffentlichter Film), ist
+// die Pruefung leer/unbekannt - das Neu-Wissen muss trotzdem
+// gespeichert werden, sonst wissen Wunschliste und Link-Detail
+// nichts davon. Geprueft gilt 24 Stunden, ein leeres Ergebnis
+// nur 1 Stunde (darf frische Treffer nicht einen Tag
+// blockieren), Neu-Zugang 7 Tage wie die Streamliste.
+const streamCacheEintrag=(titel,jahr)=>
+ streamCache[streamCacheSchluessel(titel,jahr)];
+const streamCachePruefZeit=e=>(e&&(e.pruefZeit||e.zeit))||0;
+const streamCacheGeprueft=e=>e?(Array.isArray(e.geprueft)
+ ?e.geprueft:(Array.isArray(e.dienste)?e.dienste:[])):[];
+const streamCacheFrisch=e=>!!e&&Date.now()-streamCachePruefZeit(e)<
+ (streamCacheGeprueft(e).length?24:1)*3600*1000;
+const streamCacheNeuFrisch=e=>!!e&&Array.isArray(e.neu)&&
+ Date.now()-(e.neuZeit||0)<7*24*3600*1000;
+const streamCacheAnzeigeEintrag=e=>streamDiensteVereinigen(
+ streamCacheFrisch(e)?streamCacheGeprueft(e):[],
+ streamCacheNeuFrisch(e)?e.neu:[]);
+const streamCacheAnzeige=(titel,jahr)=>
+ streamCacheAnzeigeEintrag(streamCacheEintrag(titel,jahr));
+function streamCacheMerken(titel,jahr,geprueft,neu,tmdbId){
+ if(!titel)return streamCacheAnzeige(titel,jahr);
+ const schluessel=streamCacheSchluessel(titel,jahr);
+ const e=streamCache[schluessel]||{};
+ if(Array.isArray(geprueft)){
+  e.geprueft=streamDiensteVereinigen(geprueft,
+   streamCacheFrisch(e)?streamCacheGeprueft(e):[],
+   streamCacheNeuFrisch(e)?e.neu:[]);
+  e.pruefZeit=Date.now()}
+ if(Array.isArray(neu)&&neu.length){
+  e.neu=streamDiensteVereinigen(neu,
+   streamCacheNeuFrisch(e)?e.neu:[]);e.neuZeit=Date.now()}
+ if(tmdbId)e.tmdbId=tmdbId;
+ e.dienste=streamCacheAnzeigeEintrag(e);e.zeit=Date.now();
+ streamCache[schluessel]=e;streamCacheSpeichern();
+ return e.dienste}
 // Kleine Dienst-Bilder wie im Suchkopf, Prime verkuerzt.
 const streamLogoHtml=id=>{
  const a=FILMSUCHE_ANBIETER.find(x=>x.id===id);
@@ -3312,56 +3352,54 @@ const streamLogoHtml=id=>{
 // frischer Cache (24 Stunden) ohne Abruf, sonst Hintergrund-
 // Abruf und Cache fortschreiben. null = nicht pruefbar.
 async function streamDiensteHolen(titel,jahr,tmdbId){
- const schluessel=streamCacheSchluessel(titel,jahr);
- const gemerkt=streamCache[schluessel];
- if(gemerkt&&Array.isArray(gemerkt.dienste)&&
-  Date.now()-(gemerkt.zeit||0)<24*3600*1000)return gemerkt.dienste;
+ const gemerkt=streamCacheEintrag(titel,jahr);
+ const anzeige=streamCacheAnzeigeEintrag(gemerkt);
+ if(streamCacheFrisch(gemerkt))return anzeige;
  const key=(tmdbSchluessel||'').trim();
- if(!tmdbId||!key)return gemerkt&&Array.isArray(gemerkt.dienste)
-  ?gemerkt.dienste:null;
+ if(!tmdbId||!key)return anzeige.length?anzeige:
+  (gemerkt?anzeige:null);
  try{
   const a=tmdbAnfrage('/movie/'+tmdbId+'/watch/providers',key,{});
   const r=await fetchMitFrist(a.url,a.opts,10000);
-  if(!r.ok)return null;
+  if(!r.ok)return anzeige.length?anzeige:null;
   const geprueft=streamDiensteAusTmdb(await r.json());
-  if(!geprueft)return null;
-  // Frischen Cache (z. B. neu hinzugekommener Dienst aus der
-  // Suchliste) nicht durch engere Pruefung ueberschreiben.
-  const dienste=streamDiensteVereinigen(geprueft,
-   gemerkt&&Date.now()-(gemerkt.zeit||0)<24*3600*1000
-    ?gemerkt.dienste:[]);
-  streamCache[schluessel]={dienste,zeit:Date.now(),
-   tmdbId:tmdbId||(gemerkt&&gemerkt.tmdbId)||null};
-  streamCacheSpeichern();
-  return dienste;
- }catch(e){return null}}
+  // Kein AT-Eintrag bei TMDB (null): Neu-Wissen bleibt, kein
+  // leerer Cache, der spaetere Treffer blockiert.
+  if(!geprueft)return anzeige.length?anzeige:null;
+  return streamCacheMerken(titel,jahr,geprueft,null,tmdbId);
+ }catch(e){return anzeige.length?anzeige:null}}
 async function streamLogosAnzeigen(f,d){
  const titel=(d&&d.title)||f.title;
  const jahr=f.year||String((d&&d.release_date)||'').slice(0,4);
- const schluessel=streamCacheSchluessel(titel,jahr);
  const zeigen=ids=>{
   const el=$('infoStreamDienste');
   if(!el||infoFilmId!==f.id)return;
   el.innerHTML=ids.map(streamLogoHtml).join('')};
- const gemerkt=streamCache[schluessel];
- // Neu hinzugekommene Dienste des Such-Films (anbieterIds)
- // gehoeren zur selben Menge wie die gepruefte Verfuegbarkeit.
+ // Dieselbe Menge unabhaengig vom Einstieg: Neu-Zugang aus der
+ // Suchliste, Cache (geprueft 24 h/leer 1 h, Neu 7 Tage) unter
+ // Detail- und Bestandstitel, frische Pruefung aus dem
+ // Detail-Abruf. Neu-Wissen wird immer in den Cache
+ // geschrieben, auch wenn TMDB fuer AT nichts kennt, damit
+ // Wunschliste und Link-Detail es ebenfalls zeigen.
  const basis=streamDiensteVereinigen(f.anbieterIds,
-  gemerkt&&Array.isArray(gemerkt.dienste)&&
-   Date.now()-(gemerkt.zeit||0)<24*3600*1000?gemerkt.dienste:[]);
+  streamCacheAnzeige(titel,jahr),
+  f.title&&f.title!==titel?streamCacheAnzeige(f.title,jahr):[]);
  if(basis.length)zeigen(basis);
- // Verfuegbarkeit kommt mit dem Detail-Abruf mit (Lex,
- // 24.12.2026): kein zweiter Abruf danach. Nur ohne diese
- // Angaben (Rueckfall ohne TMDB-Details) gesondert holen.
+ const merken=(geprueft,neu)=>{
+  const dienste=streamCacheMerken(titel,jahr,geprueft,neu,
+   (d&&d.id)||f.tmdbId||null);
+  if(f.title&&f.title!==titel)
+   streamCacheMerken(f.title,jahr,geprueft,neu,
+    (d&&d.id)||f.tmdbId||null);
+  return streamDiensteVereinigen(basis,dienste)};
  if(d&&d['watch/providers']){
   const geprueft=streamDiensteAusTmdb(d);
-  if(geprueft){const dienste=streamDiensteVereinigen(basis,geprueft);
-   streamCache[schluessel]={dienste,zeit:Date.now()};
-   streamCacheSpeichern();zeigen(dienste)}
+  zeigen(merken(geprueft,f.anbieterIds));
   return}
  const dienste=await streamDiensteHolen(titel,jahr,
   (d&&d.id)||f.tmdbId);
- if(dienste)zeigen(streamDiensteVereinigen(basis,dienste))}
+ if(dienste)zeigen(merken(null,f.anbieterIds).length?
+  streamDiensteVereinigen(basis,dienste):dienste)}
 function infoSeiteRendern(f,d){
  const poster=d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null);
  const backdrop=d.backdrop_url||(d.backdrop_path?'https://image.tmdb.org/t/p/w1280'+d.backdrop_path:poster);
@@ -3995,10 +4033,10 @@ function hauptDienstPruefen(el){
  const f=db.films.find(x=>x.id===el.dataset.kachel);
  if(!f||(f.status!=='wunsch'&&f.status!=='verfuegbar'))return;
  const ziel=el.querySelector('[data-haupt-dienste]');if(!ziel)return;
- const gemerkt=streamCache[streamCacheSchluessel(f.title,f.year)];
- if(gemerkt&&Array.isArray(gemerkt.dienste)&&
-  Date.now()-(gemerkt.zeit||0)<24*3600*1000){
-  ziel.innerHTML=hauptDiensteHtml(gemerkt.dienste);return}
+ const gemerkt=streamCacheEintrag(f.title,f.year);
+ if(streamCacheFrisch(gemerkt)){
+  ziel.innerHTML=hauptDiensteHtml(
+   streamCacheAnzeigeEintrag(gemerkt));return}
  kachelArbeitEinreihen(async()=>{
   let tmdbId=(gemerkt&&gemerkt.tmdbId)||null;
   if(!tmdbId&&(tmdbSchluessel||'').trim()){
@@ -4053,7 +4091,7 @@ function render(){
  if(darstellung==='kachel'){
   $('list').innerHTML='<div class="kacheln">'+list.map(f=>
    `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${(f.status==='wunsch'||f.status==='verfuegbar')?`<span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml((streamCache[streamCacheSchluessel(f.title,f.year)]||{}).dienste)}</span>`:''}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}</span>
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${(f.status==='wunsch'||f.status==='verfuegbar')?`<span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>`:''}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
     </button>`).join('')+'</div>'+
    (list.length?'':'<div class="empty">'+(gefiltert?'Keine Treffer.':'Keine Filme hier.')+'</div>');
@@ -5923,11 +5961,8 @@ function sucheStatusSetzen(text){
 // Prime im Abo - mit nur Prime im Filter fehlte er, obwohl
 // das Plakat beide Logos zeigte.
 function sucheFilmDienste(f){
- const ids=new Set(f.anbieterIds||[]);
- const gemerkt=streamCache[streamCacheSchluessel(f.title,f.year)];
- if(gemerkt&&Array.isArray(gemerkt.dienste))
-  gemerkt.dienste.forEach(id=>ids.add(id));
- return streamDiensteVereinigen([...ids])}
+ return streamDiensteVereinigen(f.anbieterIds,
+  streamCacheAnzeige(f.title,f.year))}
 function sucheSichtbareFilme(){
  if(!sucheTyp)return[];
  const laender=filmsucheLaender(sucheTyp);
@@ -5995,13 +6030,14 @@ function sucheDienstPruefen(kachel,f){
   while(sucheDienstAktiv<4&&sucheDienstWarteschlange.length){
    const[k,film]=sucheDienstWarteschlange.shift();
    sucheDienstAktiv++;
+   const neuVorher=film.anbieterIds;
    streamDiensteHolen(film.title,film.year,film.tmdbId)
     .then(dienste=>{
-     if(dienste){film.anbieterIds=streamDiensteVereinigen(
+     // Neu-Zugang immer merken, auch ohne TMDB-AT-Daten.
+     streamCacheMerken(film.title,film.year,null,neuVorher,
+      film.tmdbId);
+     if(dienste)film.anbieterIds=streamDiensteVereinigen(
        film.anbieterIds,dienste);
-      streamCache[streamCacheSchluessel(film.title,film.year)]=
-       {dienste:film.anbieterIds,zeit:Date.now()};
-      streamCacheSpeichern()}
      if(dienste&&k.isConnected){
       const ziel=k.querySelector('[data-plakat-dienste]');
       if(ziel)ziel.innerHTML=suchePlakatLogoHtml(film,dienste)}})
@@ -6029,9 +6065,8 @@ function sucheListeRendern(){
   // Nur Stream: Dienst-Logo mittig unten im Plakat, erster
   // gefundener Dienst in Prioritaets-Reihenfolge, der im
   // Dienst-Filter gewaehlt ist (Lex, 23.12.2026).
-  const gemerkt=streamCache[streamCacheSchluessel(f.title,f.year)];
   const dienstLogo='<span data-plakat-dienste="'+i+'">'+
-   suchePlakatLogoHtml(f,gemerkt&&gemerkt.dienste)+'</span>';
+   suchePlakatLogoHtml(f,streamCacheAnzeige(f.title,f.year))+'</span>';
   return `<div class="kachel sucheKachel${kat?' mitHaken':''}" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
     <span class="kachelBild">${bildUrlVon(f)?`<img class="kachelPlakat" src="${esc(bildUrlVon(f))}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
     <span class="kachelTitel"><span class="kachelTitelText">${esc(f.title)}</span></span></div>`}).join('')+'</div>';
@@ -6558,10 +6593,12 @@ function filmsucheDetailsUebernehmen(f,d){
  // anderen im Abo ist, muss im Filter dieses Dienstes
  // erscheinen (Lex, 23.12.2026, "The Good Neighbor").
  const dienste=streamDiensteAusTmdb(d);
- if(dienste){f.anbieterIds=[...new Set(
-  [...(f.anbieterIds||[]),...dienste])];
-  streamCache[streamCacheSchluessel(f.title,f.year)]=
-   {dienste:f.anbieterIds,zeit:Date.now()}}
+ const neuVorher=f.anbieterIds;
+ if(dienste)f.anbieterIds=streamDiensteVereinigen(
+  f.anbieterIds,dienste);
+ // Neu-Zugang auch ohne TMDB-AT-Angaben in den Cache, damit
+ // Detail aus Wunschliste/Link dieselben Logos zeigt.
+ streamCacheMerken(f.title,f.year,dienste,neuVorher,f.tmdbId);
  if(!f.poster&&(d.poster_path||d.backdrop_path))
   f.poster='https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path)}
 // Enger Pruef-Cache je TMDB-Kennung nur fuer die Suche (Lex,
@@ -6619,11 +6656,9 @@ function suchPruefCacheHolen(f,laender){
  // Verfuegbarkeit nur aus dem 24-Stunden-Cache uebernehmen,
  // nie aelter; sichtbare Kacheln pruefen sie sonst im
  // Hintergrund nach (sucheDienstPruefen).
- const gemerkt=streamCache[streamCacheSchluessel(e.title,e.year)];
- if(gemerkt&&Array.isArray(gemerkt.dienste)&&
-    Date.now()-(gemerkt.zeit||0)<24*3600*1000)
-  geprueft.anbieterIds=[...new Set(
-   [...(f.anbieterIds||[]),...gemerkt.dienste])];
+ geprueft.anbieterIds=streamDiensteVereinigen(f.anbieterIds,
+  streamCacheAnzeige(e.title,e.year));
+ streamCacheMerken(e.title,e.year,null,f.anbieterIds,f.tmdbId);
  return geprueft}
 // TMDB-Kennung von JustWatch direkt nutzen (Lex, 24.12.2026):
 // Filmpruefung und Anreicherung in einem Detail-Abruf je Film
