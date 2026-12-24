@@ -1006,7 +1006,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 09:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 13:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1814,6 +1814,67 @@ async function jwKandidaten(slugs,title,altTitle,year){
 }
 
 
+
+// Scrollpositionen ueberall merken (Lex, 24.12.2026): Wer aus
+// einem anderen Bild oder Popup zurueckkommt (OK, Speichern,
+// Abbrechen, Zurueck-Pfeil, Android-Zurueck, Wischen), landet
+// exakt an der Stelle des darunterliegenden Bildes, nicht ganz
+// oben. Zentraler Stapel: Beim Oeffnen einer Seite/eines Popups
+// wird der Stand aller Scrollbehaelter gesichert, beim
+// Schliessen wiederhergestellt. Eine neue Seite selbst startet
+// oben; nur ihre eigene Rueckkehr stellt ihren Stand her
+// (Detail/Person ueber den Seiten-Stapel, siehe unten).
+const scrollBehaelter=()=>({
+ fenster:null,suche:$('sucheSeite'),info:$('infoSeite'),
+ person:$('personSeite'),settings:$('settingsBody'),
+ import:$('importBody'),
+ dialog:document.querySelector('#dlg .dialogMitte')});
+function scrollStandLesen(){
+ const stand={fenster:{top:scrollY,left:scrollX}};
+ for(const [name,el] of Object.entries(scrollBehaelter()))
+  if(el)stand[name]={top:el.scrollTop,left:el.scrollLeft};
+ const dar=document.querySelector('.infoDarsteller');
+ if(dar)stand.darsteller={left:dar.scrollLeft};
+ const pf=document.querySelector('.personFilme');
+ if(pf)stand.personFilme={left:pf.scrollLeft};
+ stand.ergTabellen=[...document.querySelectorAll('.ergTabelle')]
+  .map(el=>el.scrollLeft);
+ return stand}
+function scrollStandAnwenden(stand,nur){
+ if(!stand)return;
+ const setzen=()=>{
+  const beh=scrollBehaelter();
+  for(const [name,wert] of Object.entries(stand)){
+   if(nur&&!nur.includes(name))continue;
+   if(name==='fenster'){if(!document.querySelector('dialog[open]'))
+     scrollTo(wert.left||0,wert.top||0)}
+   else if(name==='darsteller'){
+    const el=document.querySelector('.infoDarsteller');
+    if(el)el.scrollLeft=wert.left||0}
+   else if(name==='personFilme'){
+    const el=document.querySelector('.personFilme');
+    if(el)el.scrollLeft=wert.left||0}
+   else if(name==='ergTabellen'){
+    document.querySelectorAll('.ergTabelle')
+     .forEach((el,i)=>{el.scrollLeft=wert[i]||0})}
+   else if(beh[name]){beh[name].scrollTop=wert.top||0;
+    beh[name].scrollLeft=wert.left||0}}};
+ setzen();
+ // Nachladen (Plakate, Logos) darf die Rueckkehr nicht
+ // verschieben: im naechsten Bild noch einmal exakt setzen.
+ requestAnimationFrame(setzen)}
+const scrollStapel=[];
+function scrollSichern(name){scrollStapel.push({name,stand:scrollStandLesen()})}
+function scrollWiederherstellen(name,nur){
+ for(let i=scrollStapel.length-1;i>=0;i--){
+  if(scrollStapel[i].name!==name)continue;
+  const [eintrag]=scrollStapel.splice(i,1);
+  scrollStandAnwenden(eintrag.stand,nur);return eintrag.stand}
+ return null}
+function scrollVerwerfen(name){
+ for(let i=scrollStapel.length-1;i>=0;i--)
+  if(scrollStapel[i].name===name){scrollStapel.splice(i,1);return}}
+
 // Hintergrund-Scrollen bei offenem Popup zentral sperren (Lex,
 // 18.12.2026): Auf dem Handy scrollte die Filmliste hinter dem Popup
 // beim Auf-/Abwischen mit. Sobald irgendein Dialog offen ist, wird die
@@ -1826,6 +1887,7 @@ let hintergrundScroll=null;
 function dialogScrollSperre(){
  const offen=document.querySelector('dialog[open]');
  if(offen&&hintergrundScroll===null){
+  scrollSichern('popup');
   hintergrundScroll=scrollY;
   document.body.style.top=(-hintergrundScroll)+'px';
   document.body.classList.add('dialogOffen');
@@ -1836,6 +1898,11 @@ function dialogScrollSperre(){
   document.body.style.top='';
   document.documentElement.style.overflow='';
   scrollTo(0,y);
+  // Darunterliegendes Bild exakt wie vor dem Popup (Detail,
+  // Person, Suchliste, Einstellungen, Dialog, Import).
+  scrollWiederherstellen('popup',
+   ['suche','info','person','settings','import','dialog',
+    'darsteller','personFilme','ergTabellen']);
  }
 }
 const dialogBeobachter=new MutationObserver(dialogScrollSperre);
@@ -3048,11 +3115,14 @@ function seitenSchliessen(){
  seitenStapel=[];
  if(!$('sucheSeite').hidden){document.body.style.overflow='hidden';
   render();sucheListeRendern();
-  if(!filmsucheLaeuft)sucheAnzahlStatusSetzen();return}
+  if(!filmsucheLaeuft)sucheAnzahlStatusSetzen();
+  scrollWiederherstellen('wurzel');return}
  document.body.style.overflow='';render();
  if(ergebnisInfoRueckkehr){const r=ergebnisInfoRueckkehr;ergebnisInfoRueckkehr=null;
   const highlight=ergebnisInfoAktualisieren(r);
-  ergebnisSeite(r.neu,r.importKopf?importKopfText(r.importKopf):r.kopf,r.status,r.titel,r.scroll,highlight,r.importKopf,r.duplikatInfo);return}
+  ergebnisSeite(r.neu,r.importKopf?importKopfText(r.importKopf):r.kopf,r.status,r.titel,r.scroll,highlight,r.importKopf,r.duplikatInfo);
+  scrollWiederherstellen('wurzel');return}
+ scrollWiederherstellen('wurzel');
 }
 function infoSeiteSchliessen(ohneVerlauf){
  if(dialogRueckkehr){dialogDetailZurueck(ohneVerlauf);return}
@@ -3084,9 +3154,10 @@ addEventListener('popstate',()=>{
   seitenStapel.pop();
   const ziel=seitenStapel[seitenStapel.length-1];
   if(!ziel){seitenSchliessen();return}
-  if(ziel.typ==='person'){$('personSeite').hidden=false;$('infoSeite').hidden=false;return}
+  if(ziel.typ==='person'){$('personSeite').hidden=false;$('infoSeite').hidden=false;
+   scrollStandAnwenden(ziel.scroll,['person','personFilme']);return}
   $('personSeite').hidden=true;
-  infoSeiteOeffnen(ziel.film,true);return}
+  infoSeiteOeffnen(ziel.film,true,ziel.scroll);return}
  if(!$('importSeite').hidden){importVerlaufAktiv=false;ergebnisSeiteSchliessen(true);return}
  if(!$('sucheSeite').hidden){sucheVerlaufAktiv=false;sucheSchliessen(true);return}
  if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;settingsSchliessen(true);return}});
@@ -3488,7 +3559,7 @@ function infoSeiteRendern(f,d){
  // Dienst-Bilder anzeigen, sobald sie da sind (Lex, 23.12.2026).
  streamLogosAnzeigen(f,d);
 }
-async function infoSeiteOeffnen(f,ausStapel=false){
+async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(!f)return;
  const key=(tmdbSchluessel||'').trim();
  const uebergeben=f;
@@ -3500,7 +3571,15 @@ async function infoSeiteOeffnen(f,ausStapel=false){
  if(!f.id)f.id='tmp-'+normTitle(f.title)+'-'+(f.year||'');
  const lauf=++infoLauf;
  infoFilm=f;infoFilmId=f.id;infoDaten=null;infoTrailerUrl=null;
- if(!ausStapel){seitenStapel.push({typ:'film',film:{...f}});
+ if(!ausStapel){
+  // Herkunfts-Stand sichern: Person/Detail im Seiten-Stapel,
+  // sonst Wurzel (Hauptliste, Suchliste, Import, Einstellungen,
+  // Dialog) fuer die Rueckkehr dorthin.
+  const oben=seitenStapel[seitenStapel.length-1];
+  if(oben&&(!$('personSeite').hidden||!$('infoSeite').hidden))
+   oben.scroll=scrollStandLesen();
+  else if(!seitenStapel.length)scrollSichern('wurzel');
+  seitenStapel.push({typ:'film',film:{...f}});
   try{history.pushState({infoSeite:f.id},'');void 0}catch(e){void 0}}
  $('personSeite').hidden=true;
  $('infoSeite').hidden=false;document.body.style.overflow='hidden';
@@ -3547,6 +3626,7 @@ async function infoSeiteOeffnen(f,ausStapel=false){
   // des TMDB-Videos einsetzen, sonst bleibt es bei der Suche.
   infoTrailerUrl=trailerSucheUrl(f.title,f.year);
   infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
+  if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
   trailerUrlAusVideos(f,d.videos&&d.videos.results).then(url=>{
    if(lauf!==infoLauf)return;infoTrailerUrl=url;
    const el=$('infoTrailer');if(el)el.href=url});
@@ -3558,10 +3638,12 @@ async function infoSeiteOeffnen(f,ausStapel=false){
    if(!d)throw new Error('nicht gefunden');
    infoDaten=d;infoTrailerUrl=d.trailer_url||null;
    infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
+   if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
   }catch(e2){
    if(lauf!==infoLauf)return;
    const el=document.querySelector('.infoLaden');
    if(el)el.textContent='Detailinformationen nicht gefunden.';
+   if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
   }
  }
 }
@@ -3704,6 +3786,8 @@ async function personSeiteOeffnen(p){
  // aus dem Suchbild ist die Verzweigung aktiv (Lex, 23.12.2026).
  if(!p||!p.name||dialogRueckkehr)return;
  const lauf=++personLauf;
+ const oben=seitenStapel[seitenStapel.length-1];
+ if(oben)oben.scroll=scrollStandLesen();
  seitenStapel.push({typ:'person',person:{...p}});
  try{history.pushState({personSeite:p.name},'')}catch(e){}
  $('personSeite').hidden=false;$('personSeite').scrollTop=0;
@@ -4064,6 +4148,7 @@ function kachelnBeobachten(){
  document.querySelectorAll('[data-kachel]').forEach(el=>kachelObserver.observe(el));
 }
 function render(){
+ const fensterY=scrollY;
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  if(filterJahre.length&&years.length)
   filterJahre=filterJahre.filter(j=>years.map(String).includes(j));
@@ -4098,6 +4183,7 @@ function render(){
   document.querySelectorAll('[data-kachel]').forEach(b=>b.onclick=()=>
    infoSeiteOeffnen(db.films.find(f=>f.id===b.dataset.kachel)));
   kachelnBeobachten();
+  if(scrollY!==fensterY)scrollTo(0,fensterY);
   return;
  }
  $('list').innerHTML=(list.length?`<table>`+
@@ -4119,6 +4205,7 @@ function render(){
  document.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>showPoster(db.films.find(f=>f.id===b.dataset.poster)));
  document.querySelectorAll('[data-trailer]').forEach(b=>b.onclick=()=>showTrailer(db.films.find(f=>f.id===b.dataset.trailer)));
  document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>infoSeiteOeffnen(db.films.find(f=>f.id===b.dataset.info)));
+ if(scrollY!==fensterY)scrollTo(0,fensterY);
 }
 $('q').addEventListener('input',render);
 $('sortBtn').onclick=()=>leisteZeigen('sort');
@@ -4223,9 +4310,16 @@ function dialogPlakatSucheAbbrechen(){
 // ueber Verlauf, Zurueck-Pfeil/Abbrechen/Esc gleich. Rueckfragen,
 // Auswahl und Plakat bleiben Popups darueber.
 let dialogVerlaufAktiv=false,dialogVerlaufIgnorieren=false;
+let dialogScrollNichtSichern=false;
 const dialogOffen=()=>!$('dlg').hidden;
 function dialogSeiteOeffnen(){
+ if($('dlg').hidden&&!dialogScrollNichtSichern){scrollSichern('dialog');
+  const oben=seitenStapel[seitenStapel.length-1];
+  if(oben&&!$('infoSeite').hidden)oben.scroll=scrollStandLesen()}
+ dialogScrollNichtSichern=false;
  $('dlg').hidden=false;$('dlg').scrollTop=0;
+ const mitte=document.querySelector('#dlg .dialogMitte');
+ if(mitte)mitte.scrollTop=0;
  document.body.style.overflow='hidden';
  if(!dialogVerlaufAktiv){
   try{history.pushState({dialogSeite:true},'');dialogVerlaufAktiv=true}
@@ -4236,6 +4330,7 @@ function dialogSeiteSchliessen(ohneVerlauf){
  if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&$('importSeite').hidden)
   document.body.style.overflow='';
  nachDialogSchliessen();
+ scrollWiederherstellen('dialog');
  if(dialogVerlaufAktiv&&!ohneVerlauf){
   dialogVerlaufAktiv=false;dialogVerlaufIgnorieren=true;history.back()}
  else if(ohneVerlauf)dialogVerlaufAktiv=false}
@@ -4243,6 +4338,7 @@ function dialogAbbrechen(ohneVerlauf){
  dialogLauf++;dialogSperre(false);dialogSeiteSchliessen(ohneVerlauf)}
 function dialogWiederOeffnen(r){
  const bestand=r.editId?db.films.find(x=>x.id===r.editId):null;
+ dialogScrollNichtSichern=true;
  openDlg(bestand||null);
  // Laufende Plakat-Suche aus openDlg abbrechen, der gespeicherte
  // Stand ist massgeblich (sonst ueberschreibt sie ihn nachtraeglich).
@@ -4274,9 +4370,10 @@ function dialogDetailZurueck(ohneVerlauf){
  infoLauf++;personLauf++;
  seitenStapel.length=Math.min(seitenStapel.length,r.stapelVorher||0);
  const ziel=seitenStapel[seitenStapel.length-1];
+ if(!(r.stapelVorher>0))scrollVerwerfen('wurzel');
  if(r.infoSichtbarVorher&&ziel&&ziel.typ==='film'){
   $('personSeite').hidden=true;
-  infoSeiteOeffnen(ziel.film,true);
+  infoSeiteOeffnen(ziel.film,true,ziel.scroll);
  }else{
   $('infoSeite').hidden=true;$('personSeite').hidden=true;
   infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;
@@ -4452,7 +4549,7 @@ function nachDialogSchliessen(){
   const f=db.films.find(x=>x.id===(zielId||infoFilmId));
   if(f&&zielId){const oben=seitenStapel[seitenStapel.length-1];
    if(oben&&oben.typ==='film')oben.film={...f};
-   infoSeiteOeffnen(f,true)}
+   infoSeiteOeffnen(f,true,oben?oben.scroll:null)}
   else if(f)infoAktionenAktualisieren(f);
   else if(infoFilm&&!infoFilm.status)infoAktionenAktualisieren(infoFilm);
   else infoSeiteSchliessen(true)}
@@ -6046,6 +6143,7 @@ function sucheDienstPruefen(kachel,f){
  weiter()}
 function sucheListeRendern(){
  const body=$('filmsucheBody');if(!body)return;
+ const sucheY=$('sucheSeite').scrollTop;
  // Vollstaendige gepruefte Liste bleibt erhalten; Checkbox und
  // Entfernt-Stand blenden nur aus (Umschalten ohne neue Suche).
  const liste=sucheSichtbareFilme();
@@ -6055,7 +6153,8 @@ function sucheListeRendern(){
  if(!liste.length){body.innerHTML='<div class="empty">'+
   (sucheTyp==='stream'&&!filmsucheEinstellung.anbieter.length
    ?'Bitte mindestens einen Streamingdienst auswählen.'
-   :'Keine neuen Filme gefunden.')+'</div>';return}
+   :'Keine neuen Filme gefunden.')+'</div>';
+  $('sucheSeite').scrollTop=sucheY;return}
  body.innerHTML='<div class="auswahlKacheln sucheKacheln">'+liste.map(f=>{
   const i=sucheListeDaten.indexOf(f);
   // Kategorie-Haken ganz unten links, Entfernen-Kreuz darueber
@@ -6119,6 +6218,8 @@ function sucheListeRendern(){
   img.onerror=()=>{const leer=document.createElement('span');
    leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;
    if(img.isConnected)img.replaceWith(leer)}});
+ // Filtern/Sortieren/Nachladen verschiebt die Liste nicht.
+ if($('sucheSeite').scrollTop!==sucheY)$('sucheSeite').scrollTop=sucheY;
 }
 // Generische Adressen (Lex, 22.12.2026): Anbieter-/Monats-Adresse
 // wird aus den gewaehlten Werten zusammengebaut und die Antwort
@@ -7131,6 +7232,7 @@ async function sucheStarten(typ,neuLaden){
    :'Die Liste konnte nicht geladen werden. Bitte Internetverbindung prüfen und es noch einmal versuchen.')+'</div>';
   sucheStatusSetzen('')}}
 function sucheOeffnen(typ){
+ if($('sucheSeite').hidden)scrollSichern('suche');
  leisteSchliessen();filmsucheLeisteSchliessen();
  filmsucheFilterZeileOffen=false;
  // Ohne Typ nur Stream/Kino zur Auswahl praesentieren, keine
@@ -7156,7 +7258,8 @@ function sucheSchliessen(ohneVerlauf){
   document.body.style.overflow='';
  if(sucheVerlaufAktiv&&!ohneVerlauf){sucheVerlaufAktiv=false;
   sucheVerlaufIgnorieren=true;history.back()}
- else sucheVerlaufAktiv=false}
+ else sucheVerlaufAktiv=false;
+ scrollWiederherstellen('suche',['fenster'])}
 $('sucheZurueck').onclick=()=>sucheSchliessen();
 // Zentrale Kriterien-Komponente im Suchbild (Lex, 22.12.2026):
 // Knoepfe rechts neben dem Titel, Reihenfolge Stream, Kino,
@@ -7582,7 +7685,9 @@ const ioMsgLoeschen=()=>{if(!sucheLaeuft)$('ioMsg').textContent=''};
 let settingsVerlaufAktiv=false;
 function settingsOeffnen(){
  ioMsgLoeschen();
+ if($('settings').hidden)scrollSichern('settings');
  $('settings').hidden=false;$('settings').scrollTop=0;
+ $('settingsBody').scrollTop=0;
  document.body.style.overflow='hidden';
  try{history.pushState({settingsSeite:true},'');settingsVerlaufAktiv=true}catch(e){settingsVerlaufAktiv=false}
  if(sucheLaeuft)fortschrittSichtbar();
@@ -7590,6 +7695,7 @@ function settingsOeffnen(){
 function settingsSchliessen(ohneVerlauf){
  if($('settings').hidden)return;
  $('settings').hidden=true;document.body.style.overflow='';ioMsgLoeschen();
+ scrollWiederherstellen('settings',['fenster']);
  if(settingsVerlaufAktiv&&!ohneVerlauf){settingsVerlaufAktiv=false;history.back()}
  else settingsVerlaufAktiv=false;
 }
@@ -8356,7 +8462,10 @@ const importKopfText=k=>{
 // nur (Verlaufseintrag bleibt), Rueckkehr zeigt sie ohne neuen
 // Eintrag wieder; Schliessen kehrt zu Einstellungen/Liste zurueck.
 let importVerlaufAktiv=false,importVerlaufIgnorieren=false;
+let importScrollGesichert=false;
 function ergebnisSeiteOeffnen(){
+ if(!importScrollGesichert){scrollSichern('import');
+  importScrollGesichert=true}
  $('importSeite').hidden=false;
  document.body.style.overflow='hidden';
  if(!importVerlaufAktiv){
@@ -8365,12 +8474,13 @@ function ergebnisSeiteOeffnen(){
 function ergebnisSeiteVerbergen(){$('importSeite').hidden=true}
 function ergebnisSeiteSchliessen(ohneVerlauf){
  if($('importSeite').hidden)return;
- $('importSeite').hidden=true;
+ $('importSeite').hidden=true;importScrollGesichert=false;
  if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&!dialogOffen())
   document.body.style.overflow='';
  if(importVerlaufAktiv&&!ohneVerlauf){
   importVerlaufAktiv=false;importVerlaufIgnorieren=true;history.back()}
- else if(ohneVerlauf)importVerlaufAktiv=false}
+ else if(ohneVerlauf)importVerlaufAktiv=false;
+ scrollWiederherstellen('import',['settings','fenster'])}
 // Zentrale Ergebnis-Seite fuer den Import: Ampel-Abschnitte, gleiche
 // Rueckkehr nach dem Bearbeiten (inkl. Scroll-Position und Markierung
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
@@ -8480,7 +8590,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const vorhanden=db.films.find(x=>x.id!==f.id&&titelIdentisch(x.title,f.title)&&jahre.includes(+x.year));
   ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,
    editId:f.id,warInDb:db.films.some(x=>x.id===f.id),vorhandenId:vorhanden?vorhanden.id:null};
-  ergebnisSeiteVerbergen();infoSeiteOeffnen(f)});
+  infoSeiteOeffnen(f);ergebnisSeiteVerbergen()});
  const kopfAktualisieren=(infoMap,highlight)=>{
   ergebnisKopfAktualisieren(neu,status,importKopf);
   ergebnisSeite(neu,importKopf?importKopfText(importKopf):kopf,status,titel,$('importBody').scrollTop,highlight,importKopf,infoMap);
@@ -8514,7 +8624,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // werden koennen; Scroll-Position und Ausgangswerte merken.
   ergebnisRueckkehr={neu,kopf,status,titel:titel||'Import-Ergebnis',importKopf,duplikatInfo,
    scroll:$('importBody').scrollTop,editId:f.id,vorher:{...f},warInDb:db.films.some(x=>x.id===f.id)};
-  ergebnisSeiteVerbergen();openDlg(f)});
+  openDlg(f);ergebnisSeiteVerbergen()});
 }
 
 $('importClose').onclick=()=>ergebnisSeiteSchliessen();
