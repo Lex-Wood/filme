@@ -59,7 +59,7 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
 #filmsucheBtn,#settingsBtn{color:var(--icon-gelb)}
 #filmsucheBtn[aria-expanded="true"]{color:var(--icon-gelb);border-color:var(--icon-gelb)}
 #filterBtn.aktiv{color:var(--accent);border-color:var(--accent);font-weight:700;width:auto;padding:0 8px}
-#filterJahr,.filmsucheJahrText{font-size:13px}
+#filterJahr,.filmsucheJahrText{font-size:14px}
 .filterIcon{display:inline-flex;flex:none}.filterIcon svg{width:20px;height:20px;fill:currentColor}
 .kopfWarn{color:#f87171;font-weight:700;font-size:14px;padding:2px 16px 6px}
 .kopfLeiste{position:absolute;left:12px;right:12px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
@@ -484,11 +484,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheOptionen.dienstOptionen button.dienstAlle{font-weight:700;font-size:16px}
 #filmsucheOptionen.dienstOptionen button:not(.aktiv):not(.dienstAlle){opacity:.55}
 #filmsucheOptionen.dienstOptionen.dienstAlleAktiv button:not(.dienstAlle){opacity:1}
-@media(max-width:640px){.sucheKopf{gap:3px}.sucheKopfKnoepfe{gap:2px}.sucheKopfKnoepfe button{padding:0 4px;font-size:11px;height:36px}#filmsucheSortBtn{width:30px}#filmsucheGespeicherteBtn{width:30px}#filmsucheGespeicherteBtn{flex:none}#filmsucheGespeicherteBtn svg{width:20px;height:20px}.sucheKopf #sucheZurueck{width:34px;height:36px;flex:none}#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(2,1fr)}#filmsucheOptionen.dienstOptionen button.dienstAlle{grid-column:1/-1}}
+@media(max-width:640px){.sucheKopf{gap:3px}.sucheKopfKnoepfe{gap:2px}.sucheKopfKnoepfe button{padding:0 5px;font-size:13px;height:36px}#filmsucheSortBtn{width:30px}#filmsucheGespeicherteBtn{width:30px}#filmsucheGespeicherteBtn{flex:none}#filmsucheGespeicherteBtn svg{width:20px;height:20px}.sucheKopf #sucheZurueck{width:34px;height:36px;flex:none}#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(2,1fr)}#filmsucheOptionen.dienstOptionen button.dienstAlle{grid-column:1/-1}}
 /* Sehr schmaler Suchkopf mit Sortierung/Jahr (Lex, 24.12.2026):
-   alles etwas kompakter, damit kein Knopf-Text abgeschnitten
-   wird und der Kopf einzeilig bleibt. */
-@media(max-width:430px){#filmsucheJahrBtn{gap:2px}#filmsucheJahrBtn .filterIcon svg{width:14px;height:14px}.filmsucheJahrText{font-size:11px}.sucheKopf{gap:2px}.sucheKopf h2{font-size:13px}.sucheKopf #sucheZurueck{width:24px}.sucheKopfKnoepfe{gap:1px}.sucheKopfKnoepfe button{font-size:10px;padding:0 3px}#filmsucheSortBtn{width:24px}#filmsucheSortBtn svg{width:16px;height:16px}#filmsucheGespeicherteBtn{width:auto!important;padding:0 3px}#filmsucheGespeicherteBtn svg{width:14px;height:14px}#filmsucheFilterGruppeBtn{width:30px}#filmsucheFilterGruppeBtn .filterIcon svg{width:16px;height:16px}#filmsucheFilterZeile{gap:4px}#filmsucheFilterZeile button{font-size:12px;padding:0 3px}#filmsucheFilterZeile .filmsucheJahrText{font-size:12px}}
+   Knoepfe kompakt, Schrift aber wieder groesser (12,5 px im
+   Kopf, 14 px in der Filterzeile), damit kein Knopf-Text
+   abgeschnitten wird und der Kopf einzeilig bleibt. */
+@media(max-width:430px){#filmsucheJahrBtn{gap:2px}#filmsucheJahrBtn .filterIcon svg{width:14px;height:14px}.filmsucheJahrText{font-size:13px}.sucheKopf{gap:2px}.sucheKopf h2{font-size:13px}.sucheKopf #sucheZurueck{width:24px}.sucheKopfKnoepfe{gap:1px}.sucheKopfKnoepfe button{font-size:12.5px;padding:0 4px}#filmsucheSortBtn{width:24px}#filmsucheSortBtn svg{width:16px;height:16px}#filmsucheGespeicherteBtn{width:auto!important;padding:0 3px}#filmsucheGespeicherteBtn svg{width:14px;height:14px}#filmsucheFilterGruppeBtn{width:30px}#filmsucheFilterGruppeBtn .filterIcon svg{width:16px;height:16px}#filmsucheFilterZeile{gap:4px}#filmsucheFilterZeile button{font-size:14px;padding:0 4px}#filmsucheFilterZeile .filmsucheJahrText{font-size:14px}}
 #filmsucheBeschreibung{margin:8px 2px 2px}
 #filmsucheBody.gesperrt{pointer-events:none;opacity:.55}
 #sucheSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
@@ -982,7 +983,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 07:38</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 07:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
