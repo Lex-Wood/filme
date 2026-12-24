@@ -1013,7 +1013,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 15:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 24.12.2026 – 16:01</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5890,57 +5890,122 @@ try{const roh=JSON.parse(localStorage.getItem('filme-entfernt')||'null');
  if(roh&&typeof roh==='object')for(const typ of['stream','kino'])
   if(Array.isArray(roh[typ]))entfernt[typ]=roh[typ].filter(x=>x&&x.key)}catch(e){}
 const entferntKey=f=>titelIdentitaet(f.title||'').replace(/ /g,'')+'|'+(f.year||'');
-// Noch nicht in die Dropbox geschriebene Loeschungen merken, damit
-// der Abgleich einen lokal geloeschten Eintrag nicht wieder aus
-// der alten Datei zurueckholt; nach erfolgreichem Schreiben leer.
+// Loeschungen (Wieder-Aktivierungen) als Marker mit Zeitstempel
+// merken und in entfernt.json mitschreiben (Lex, 24.12.2026):
+// Nur so erkennt ein anderes Geraet, dass ein Film dort wieder
+// aktiviert wurde - eine reine Vereinigung der Eintraege wuerde
+// ihn sonst aus dem alten lokalen Stand zurueckholen. Je Film
+// gewinnt die juengste Aktion (entfernt oder wieder aktiviert).
+const datumIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+
+ '-'+String(d.getDate()).padStart(2,'0');
 let entferntGeloescht={stream:[],kino:[]};
 try{const roh=JSON.parse(localStorage.getItem('filme-entfernt-geloescht')||'null');
  if(roh&&typeof roh==='object')for(const typ of['stream','kino'])
-  if(Array.isArray(roh[typ]))entferntGeloescht[typ]=roh[typ].filter(x=>typeof x==='string')}catch(e){}
+  if(Array.isArray(roh[typ]))entferntGeloescht[typ]=roh[typ]
+   .map(x=>typeof x==='string'?{key:x,zeit:Date.now(),
+     datum:datumIso(new Date())}:x)
+   .filter(x=>x&&x.key)}catch(e){}
 const entferntGeloeschtSpeichern=()=>{try{
  localStorage.setItem('filme-entfernt-geloescht',JSON.stringify(entferntGeloescht))}catch(e){}};
 const istEntfernt=(f,typ)=>entfernt[typ].some(x=>x.key===entferntKey(f)||
  (f.quelleKey&&x.key===f.quelleKey));
-const datumIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+
- '-'+String(d.getDate()).padStart(2,'0');
 // Bereinigung zentral: Stream-Eintraege aelter als 7 Tage und
 // Kino-Eintraege vor dem aktuellen Monat werden nicht mehr
 // gebraucht, weil die Suche diese Zeitraeume nicht mehr zeigt.
+// Gleiches gilt fuer die Loesch-Marker.
 function entferntBereinigen(){
  const heute=new Date();heute.setHours(0,0,0,0);
  const streamGrenze=datumIso(new Date(heute.getTime()-7*864e5));
  const kinoGrenze=datumIso(new Date(heute.getFullYear(),heute.getMonth(),1));
  let geaendert=false;
  for(const[typ,grenze]of[['stream',streamGrenze],['kino',kinoGrenze]]){
-  const vorher=entfernt[typ].length;
-  entfernt[typ]=entfernt[typ].filter(x=>!x.datum||x.datum>=grenze);
-  if(entfernt[typ].length!==vorher)geaendert=true}
+  for(const liste of[entfernt,entferntGeloescht]){
+   const vorher=liste[typ].length;
+   liste[typ]=liste[typ].filter(x=>!x.datum||x.datum>=grenze);
+   if(liste[typ].length!==vorher)geaendert=true}}
  return geaendert}
 const entferntLokalSpeichern=()=>{try{
- localStorage.setItem('filme-entfernt',JSON.stringify(entfernt))}catch(e){}};
-async function entferntSpeichern(){
+ localStorage.setItem('filme-entfernt',JSON.stringify(entfernt))}catch(e){};
+ entferntGeloeschtSpeichern()};
+const entferntDateiInhalt=()=>JSON.stringify(
+ {stream:entfernt.stream,kino:entfernt.kino,
+  geloescht:entferntGeloescht},null,2);
+// Schreiben und Abgleichen nie gleichzeitig: sonst koennte ein
+// laufender Abgleich eine gerade gesetzte Aenderung ueberschreiben.
+let entferntSyncKette=Promise.resolve();
+function entferntSyncAusfuehren(arbeit){
+ const lauf=entferntSyncKette.then(arbeit,arbeit);
+ entferntSyncKette=lauf.catch(()=>{});return lauf}
+function entferntSpeichern(){
  entferntBereinigen();entferntLokalSpeichern();
- if(dbxStore().refreshToken)try{
-  await dbxDateiSchreiben(ENTFERNT_DBX_PATH,JSON.stringify(entfernt,null,2));
-  entferntGeloescht={stream:[],kino:[]};entferntGeloeschtSpeichern();
- }catch(e){/* lokal bleibt der Stand erhalten */}}
-async function entferntAbgleich(){
- const bereinigt=entferntBereinigen();entferntLokalSpeichern();
+ if(!dbxStore().refreshToken)return Promise.resolve();
+ return entferntSyncAusfuehren(async()=>{try{
+  await dbxDateiSchreiben(ENTFERNT_DBX_PATH,entferntDateiInhalt());
+ }catch(e){/* lokal bleibt der Stand erhalten */}})}
+// Abgleich mit der Dropbox: Eintraege und Loesch-Marker beider
+// Seiten je Film nach Zeitstempel zusammenfuehren. Rueckgabe:
+// ob sich der lokale Stand geaendert hat (dann Liste neu zeigen).
+function entferntAbgleich(){
+ return entferntSyncAusfuehren(async()=>{
+  const vorher=entferntDateiInhalt();
+  entferntBereinigen();entferntLokalSpeichern();
+  if(!dbxStore().refreshToken)return false;
+  try{const remote=await dbxDateiLesen(ENTFERNT_DBX_PATH);
+   if(remote&&remote.data&&typeof remote.data==='object'){
+    for(const typ of['stream','kino']){
+     const aktionen=new Map();
+     const merken=(x,weg)=>{
+      if(!x||!x.key)return;
+      const zeit=+x.zeit||0,da=aktionen.get(x.key);
+      if(!da||zeit>da.zeit||(zeit===da.zeit&&!weg))
+       aktionen.set(x.key,{weg,zeit,eintrag:x})};
+     entfernt[typ].forEach(x=>merken(x,true));
+     entferntGeloescht[typ].forEach(x=>merken(x,false));
+     (Array.isArray(remote.data[typ])?remote.data[typ]:[])
+      .forEach(x=>merken(x,true));
+     const fremdGeloescht=remote.data.geloescht&&
+      Array.isArray(remote.data.geloescht[typ])
+      ?remote.data.geloescht[typ]:[];
+     fremdGeloescht.forEach(x=>merken(
+      typeof x==='string'?{key:x,zeit:0}:x,false));
+     entfernt[typ]=[...aktionen.values()].filter(a=>a.weg)
+      .map(a=>a.eintrag);
+     entferntGeloescht[typ]=[...aktionen.values()]
+      .filter(a=>!a.weg).map(a=>a.eintrag)}
+    entferntBereinigen();entferntLokalSpeichern();
+    // Zusammengefuehrten Stand zurueckschreiben, wenn er von der
+    // Datei abweicht (lokale Aenderungen/Marker uebernehmen).
+    if(entferntDateiInhalt()!==JSON.stringify(remote.data,null,2))
+     await dbxDateiSchreiben(ENTFERNT_DBX_PATH,entferntDateiInhalt());
+   }else if(entfernt.stream.length||entfernt.kino.length||
+      entferntGeloescht.stream.length||entferntGeloescht.kino.length)
+    await dbxDateiSchreiben(ENTFERNT_DBX_PATH,entferntDateiInhalt());
+  }catch(e){/* lokal bleibt der Stand erhalten */}
+  return entferntDateiInhalt()!==vorher})}
+// Hintergrund-Abgleich (Lex, 24.12.2026): Beim Betreten der
+// Suchliste und bei Rueckkehr in die App immer mit der Dropbox
+// abgleichen, damit auf einem anderen Geraet ausgeblendete Filme
+// verschwinden und wieder aktivierte erscheinen - ohne Neusuche
+// und ohne die Anzeige zu blockieren. Die Liste wird danach neu
+// angezeigt; sucheListeRendern erhaelt die Scrollposition.
+let entferntAbgleichZuletzt=0;
+function entferntHintergrundAbgleich(){
  if(!dbxStore().refreshToken)return;
- try{const remote=await dbxDateiLesen(ENTFERNT_DBX_PATH);
-  if(remote&&remote.data&&typeof remote.data==='object'){
-   let geaendert=bereinigt;
-   for(const typ of['stream','kino']){
-    const fremd=Array.isArray(remote.data[typ])?remote.data[typ]:[];
-    for(const x of fremd)if(x&&x.key&&!entferntGeloescht[typ].includes(x.key)&&!entfernt[typ].some(y=>y.key===x.key)){
-     entfernt[typ].push(x);geaendert=true}}
-   entferntBereinigen();entferntLokalSpeichern();
-   if(geaendert||entferntGeloescht.stream.length||entferntGeloescht.kino.length){
-    await dbxDateiSchreiben(ENTFERNT_DBX_PATH,JSON.stringify(entfernt,null,2));
-    entferntGeloescht={stream:[],kino:[]};entferntGeloeschtSpeichern()}
-  }else if(entfernt.stream.length||entfernt.kino.length)
-   await dbxDateiSchreiben(ENTFERNT_DBX_PATH,JSON.stringify(entfernt,null,2));
- }catch(e){/* lokal bleibt der Stand erhalten */}}
+ entferntAbgleichZuletzt=Date.now();
+ entferntAbgleich().then(geaendert=>{
+  if(geaendert&&sucheTyp&&!$('sucheSeite').hidden&&
+     sucheListeDaten.length){
+   sucheListeRendern();sucheAnzahlStatusSetzen()}}).catch(()=>{})}
+// Rueckkehr in die App (sichtbar/Fokus/Seitenwechsel zurueck):
+// einmal abgleichen, Doppelereignisse kurz hintereinander nicht.
+function entferntRueckkehrAbgleich(){
+ if(Date.now()-entferntAbgleichZuletzt<3000)return;
+ entferntHintergrundAbgleich()}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')
+  entferntRueckkehrAbgleich()});
+window.addEventListener('focus',entferntRueckkehrAbgleich);
+window.addEventListener('pageshow',entferntRueckkehrAbgleich);
 const filmBestand=(title,year)=>{
  const p=duplikatPruefung(title,year||null,null);
  return p.sicher||p.moeglich.find(x=>!x.year||!year)||null};
@@ -6244,13 +6309,17 @@ function sucheListeRendern(){
    const wegKeys=entfernt[typ].filter(x=>x.key===key||x.key===f.quelleKey)
     .map(x=>x.key);
    entfernt[typ]=entfernt[typ].filter(x=>!wegKeys.includes(x.key));
-   for(const k of wegKeys)if(!entferntGeloescht[typ].includes(k))
-    entferntGeloescht[typ].push(k);
+   for(const k of wegKeys){
+    entferntGeloescht[typ]=entferntGeloescht[typ]
+     .filter(x=>x.key!==k);
+    entferntGeloescht[typ].push({key:k,zeit:Date.now(),
+     datum:datumIso(new Date())})}
    entferntGeloeschtSpeichern();
   }else{
    entfernt[typ].push({key,title:f.title,year:f.year||null,
-    datum:f.datum||datumIso(new Date())});
-   entferntGeloescht[typ]=entferntGeloescht[typ].filter(k=>k!==key);
+    datum:f.datum||datumIso(new Date()),zeit:Date.now()});
+   entferntGeloescht[typ]=entferntGeloescht[typ]
+    .filter(x=>x.key!==key);
    entferntGeloeschtSpeichern()}
   entferntSpeichern();sucheListeRendern();sucheAnzahlStatusSetzen()});
  const oeffnen=i=>{const f=sucheListeDaten[i];if(!f||filmsucheLaeuft)return;
@@ -7235,6 +7304,9 @@ async function sucheStarten(typ,neuLaden){
  const gecacht=sucheCache[typ];
  if(!neuLaden&&sucheCacheGueltig(typ,gecacht)){
   sucheCacheAnzeigen(typ,gecacht);
+  // Entfernt-Stand eines anderen Geraets im Hintergrund holen
+  // und Liste ohne Neusuche neu anzeigen (Lex, 24.12.2026).
+  entferntHintergrundAbgleich();
   // Unvollstaendig: sofort zeigen, fehlenden Anbieter nur im
   // Hintergrund nachlesen (Lex, 23.12.2026).
   if(typ==='stream')sucheFehlendeAnbieterNachladen(gecacht);
