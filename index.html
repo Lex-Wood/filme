@@ -103,11 +103,22 @@ body.zieht .tab{opacity:.9}
    Schluessel, Rueckfrage ohne Zusatz), bleibt die Mittelspalte als
    unsichtbarer Platzhalter stehen, damit Speichern/Abbrechen nicht
    verrutschen. Zentral fuer Film-Seite, TMDB- und Rueckfrage-Dialog
-   sowie einzelne Abbrechen/Schliessen-Buttons in Popups. */
+   sowie einzelne Abbrechen/Schliessen-Buttons in Popups.
+   Einzel-Button-Regel (Lex, 25.12.2026): Gibt es nur einen einzigen
+   sichtbaren Button und ist es kein Abbrechen (z. B. OK bei einer
+   Meldung, Schliessen im Plakat-Popup oder Import-Ergebnis), steht
+   er immer in der Mitte (aktionsMitte, mittlere Spalte). Ausnahme:
+   Abbrechen allein steht stets rechts (Suche, Filmauswahl ohne
+   Weitere-laden). Zwei Buttons Bestaetigen links/Abbrechen rechts
+   und drei Buttons Speichern/Loeschen/Abbrechen unveraendert.
+   Die Pruefung laeuft zentral in aktionsLeistePruefen(), aufgerufen
+   aus aktionsPlatz(), zeigeDialog() und beim Start fuer alle
+   Leisten - keine Einzelkopien je Popup. */
 .aktionsLeiste{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
 .aktionsLeiste>button{width:100%;min-width:0;padding-left:4px;padding-right:4px;text-align:center}
 .aktionsLeiste>.aktionsPlatz{visibility:hidden;pointer-events:none}
-.aktionsLeiste>.aktionsRechts{grid-column:3} .dbxAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch} .dbxAktionen>button{width:100%;min-width:0;white-space:normal;line-height:1.15}
+.aktionsLeiste>.aktionsRechts{grid-column:3}
+.aktionsLeiste>.aktionsMitte{grid-column:2} .dbxAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch} .dbxAktionen>button{width:100%;min-width:0;white-space:normal;line-height:1.15}
 #lookupAlt{align-items:stretch}
 #lookupAlt button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #lookupGoogle svg{display:block;flex:none}
@@ -323,8 +334,9 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 #posterVersionBtn{grid-column:1/3;background:transparent;border:0;box-shadow:none;color:var(--muted);cursor:pointer;padding:6px 2px;text-align:center}
 /* Filme-App-Logo-Popup (Lex, 23.12.2026): Versionsnummer mittig
    ueber dem ebenfalls mittigen schmalen schwarzen Schliessen-Knopf,
-   wie im LexWood-Popup. Normales Filmplakat-Popup bleibt unveraendert
-   (Schliessen rechts, keine Version). */
+   wie im LexWood-Popup. Normales Filmplakat-Popup ohne Version,
+   Schliessen als einziger Button mittig (Einzel-Button-Regel
+   25.12.2026, zentral ueber aktionsLeistePruefen). */
 #posterDlg.logoAnsicht img{max-height:calc(98dvh - 184px)}
 #posterDlg.logoAnsicht .dialogFuss{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
 #posterDlg.logoAnsicht #posterVersionBtn{width:100%;text-align:center;padding:2px}
@@ -1023,7 +1035,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 05:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 05:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1180,12 +1192,34 @@ let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
  clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Speichern fehlgeschlagen.'))),800)};
 const $=id=>document.getElementById(id);
+// Einzel-Button-Regel zentral (Lex, 25.12.2026): In jeder
+// Aktionsleiste zaehlen die sichtbaren Buttons (ohne Platzhalter
+// aktionsPlatz und ohne hidden). Ist es genau einer und kein
+// Abbrechen, bekommt er aktionsMitte (mittlere Spalte); Abbrechen
+// allein bleibt rechts, bei zwei oder drei Buttons wird nichts
+// verschoben (Bestaetigen links/Abbrechen rechts bzw.
+// Speichern/Loeschen/Abbrechen). Aufrufe: aktionsPlatz() nach
+// jedem Sichtbarkeitswechsel, zeigeDialog() beim Oeffnen (deckt
+// hidden-Wechsel wie Weitere-laden und Plakat-Version ab) und
+// einmal beim Start fuer alle statischen Leisten (Plakat-,
+// Suche-, Auswahl-, Import-Schliessen).
+function aktionsLeistePruefen(leiste){
+ if(!leiste)return;
+ const sichtbar=[...leiste.querySelectorAll(':scope>button')]
+  .filter(b=>!b.hidden&&!b.classList.contains('aktionsPlatz'));
+ const einzeln=sichtbar.length===1?sichtbar[0]:null;
+ [...leiste.querySelectorAll(':scope>button')].forEach(b=>
+  b.classList.toggle('aktionsMitte',
+   b===einzeln&&!b.classList.contains('abbrechen')&&
+   b.textContent.trim()!=='Abbrechen'));}
 // Platzhalter der Aktionsleiste zentral (Lex, 20.12.2026): Button
 // unsichtbar, aber seine Spalte bleibt, damit die uebrigen Buttons
 // immer an derselben Stelle stehen.
 function aktionsPlatz(el,sichtbar){el.classList.toggle('aktionsPlatz',!sichtbar);
  el.disabled=!sichtbar;el.setAttribute('aria-hidden',sichtbar?'false':'true');
- if(sichtbar)el.removeAttribute('tabindex');else el.tabIndex=-1}
+ if(sichtbar)el.removeAttribute('tabindex');else el.tabIndex=-1;
+ aktionsLeistePruefen(el.closest('.aktionsLeiste'))}
+document.querySelectorAll('.aktionsLeiste').forEach(aktionsLeistePruefen);
 // Autofill-Vorschlaege komplett aus (Lex, 20.12.2026), zentral fuer
 // alle Dialogfelder und die Suche, auch kuenftige Felder: kein
 // autocomplete/autocorrect/autocapitalize/spellcheck, dazu
@@ -1983,7 +2017,12 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
 // wenn die Datenuebernahme nach dem Dropbox-Abgleich eintrifft, oder
 // Plakat bei doppeltem Tippen) wird nicht erneut geoeffnet, was sonst mit
 // einem Fehler abbrechen wuerde; sein Inhalt ist schon gesetzt.
-const zeigeDialog=id=>{const d=$(id);if(d.open)return;d.showModal();
+const zeigeDialog=id=>{const d=$(id);if(d.open)return;
+ // Einzel-Button-Regel (25.12.2026) vor dem Oeffnen zentral
+ // pruefen: Sichtbarkeit kann sich per hidden geaendert haben
+ // (Weitere-laden, Plakat-Version), nicht nur per aktionsPlatz.
+ d.querySelectorAll('.aktionsLeiste').forEach(aktionsLeistePruefen);
+ d.showModal();
  // Kein Autofokus in Eingabefelder: showModal fokussiert sonst das erste
  // Feld (Filmtitel) und die Tastatur verdeckt sofort das halbe Popup.
  // Tastatur erst, wenn der Benutzer ein Feld antippt (Lex, 19.12.2026).
