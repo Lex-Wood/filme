@@ -1149,7 +1149,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:37</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2275,6 +2275,36 @@ const laufzeitOderGenre=x=>!!x&&
  !!(laufzeitVon(x)||x._laufzeitBekannt||genreAngabeVon(x));
 const genugFilmInfos=x=>filmInfoAnzahl(x)>=3&&
  laufzeitOderGenre(x);
+// Zusatzpruefung (Lex, 25.12.2026, "Odezwij sie!" 1976: kein
+// Plakat, Genre Drama/TV-Film, 42 Minuten): Fehlt das Plakat
+// ODER ist das Genre TV-Film, muss zusaetzlich ein
+// TMDB-Eintrag vorhanden sein UND die Laufzeit bekannt und
+// mindestens 60 Minuten betragen, sonst faellt der Film weg.
+// TV-Film allein ist kein Ausschluss (mit Plakat, TMDB-Eintrag
+// und 70 Minuten bleibt er), fehlendes Plakat allein auch
+// nicht (mit TMDB-Eintrag und 70 Minuten bleibt er). In
+// istSpielfilm erst nach abgeschlossener Detailpruefung, damit
+// Anreicherung/Plakat-Rueckfall noch retten kann; Endpruefungen
+// (Auswahl, Filmpruefung, Detail, Suchliste) wenden die Regel
+// nach der Anreicherung direkt an.
+const tvFilmGenre=x=>{
+ if(!x)return false;
+ const ids=[...(Array.isArray(x.genre_ids)?x.genre_ids:[]),
+  ...(Array.isArray(x.genreIds)?x.genreIds:[]),
+  ...(Array.isArray(x.genres)?x.genres.map(g=>g&&g.id):[])]
+  .map(Number);
+ if(ids.includes(10770))return true;
+ const namen=[...(Array.isArray(x.genres)?x.genres.map(
+   g=>String((g&&g.name)||g||'')):[]),
+  String(x.primaryGenreName||''),String(x.genre||''),
+  ...(Array.isArray(x.genreNamen)?x.genreNamen:[])]
+  .map(n=>n.trim().toLowerCase());
+ return namen.some(n=>/^(tv movie|tv-film|fernsehfilm)$/.test(n))};
+const zusatzPruefungBestanden=x=>{
+ if(!x)return false;
+ if(plakatVon(x)&&!tvFilmGenre(x))return true;
+ const laufzeit=laufzeitVon(x);
+ return !!(x.tmdbId||x.tmdb_id)&&!!laufzeit&&laufzeit>=60};
 const istSpielfilm=x=>{
  if(!x)return false;
  if(x.media_type&&x.media_type!=='movie')return false;
@@ -2314,6 +2344,7 @@ const istSpielfilm=x=>{
  if(laufzeit&&laufzeit<MINDESTLAUFZEIT)return false;
  if(x._detailGeprueft&&wederLaufzeitNochPlakat(x))return false;
  if(x._detailGeprueft&&!genugFilmInfos(x))return false;
+ if(x._detailGeprueft&&!zusatzPruefungBestanden(x))return false;
  if(genreNamen.some(n=>/documentary|dokumentation|dokumentarfilm|reality|news|nachrichten|talk|soap|seifenoper|television series|fernsehserie|concert film|konzertfilm|stand[- ]?up|comedy special|sports show|sportübertragung|sportuebertragung/.test(n)))
   return false;
  const kwRoh=Array.isArray(x.keywords)?x.keywords:
@@ -2453,7 +2484,13 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
   // "weder Laufzeit noch Plakat" ein Ausschluss, den eine zweite
   // Quelle mit mehr Angaben noch aufheben kann.
   const infoMangel=!!k._detailGeprueft&&!genugFilmInfos(k);
-  const spielfilm=ausnahme||istSpielfilm(k)||weder||infoMangel;
+  // Zusatzpruefung wie weder/info getrennt merken: Eine zweite
+  // Quelle mit Plakat, TMDB-Eintrag oder Laufzeit ab 60 kann
+  // den Kandidaten noch retten.
+  const zusatzMangel=!!k._detailGeprueft&&
+   !zusatzPruefungBestanden(k)&&
+   istSpielfilm({...k,_detailGeprueft:false});
+  const spielfilm=ausnahme||istSpielfilm(k)||weder||infoMangel||zusatzMangel;
   const t=normTitle(k.title||'');
   // Verschiedene Eintraege derselben Quelle sind verschiedene Filme,
   // auch bei gleichem Titel und nur 1 Jahr Abstand (Locked In 2022
@@ -2469,11 +2506,12 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
     (+k.year===x.year&&titelFastGleich(x.title,k.title))));
   if(!vorhanden)liste.push({...k,year:+k.year,
    _nichtSpielfilm:!spielfilm,_wederNoch:weder,
-   _infoMangel:infoMangel});
+   _infoMangel:infoMangel,_zusatzMangel:zusatzMangel});
   else{
    if(!spielfilm)vorhanden._nichtSpielfilm=true;
    if(weder)vorhanden._wederNoch=true;
    if(infoMangel)vorhanden._infoMangel=true;
+   if(zusatzMangel)vorhanden._zusatzMangel=true;
    // Die TMDB-Schreibweise gewinnt gegen den Tippfehler einer
    // anderen Quelle, fehlende Angaben werden ergaenzt.
    if(k.tmdbId&&!vorhanden.tmdbId){
@@ -2506,7 +2544,8 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
  // Filmauswahl (Lex, 21.12.2026): Jahr absteigend, dann Titel A-Z.
  return liste.filter(k=>ausnahme||(!k._nichtSpielfilm&&
   !(k._wederNoch&&wederLaufzeitNochPlakat(k))&&
-  !(k._infoMangel&&!genugFilmInfos(k))))
+  !(k._infoMangel&&!genugFilmInfos(k))&&
+  !(k._zusatzMangel&&!zusatzPruefungBestanden(k))))
   .sort((a,b)=>(b.year-a.year)||
   String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
 }
@@ -2554,7 +2593,8 @@ async function kandidatenAnzeigePruefen(liste){
    {length:Math.min(8,fremd.length)},arbeiter));
   const offen=erg.filter(k=>k.tmdbId&&
    (!k._detailGeprueft||!genreAngabeVon(k)||
-    wederLaufzeitNochPlakat(k)||!genugFilmInfos(k)));
+    wederLaufzeitNochPlakat(k)||!genugFilmInfos(k)||
+    !zusatzPruefungBestanden(k)));
   if(offen.length){
    const ok=new Set(await tmdbKandidatenSpielfilmPruefen(offen));
    erg=erg.filter(k=>!offen.includes(k)||ok.has(k))}}
@@ -2564,7 +2604,8 @@ async function kandidatenAnzeigePruefen(liste){
  // Ein echter Film hat dort Genre/Laufzeit/Inhalt/Regie/
  // Darsteller/Land, ein duenner Eintrag wie "Udo Juergens -
  // Ist er wieder da?" 1973 nicht.
- const duenn=erg.filter(k=>!genugFilmInfos(k));
+ const duenn=erg.filter(k=>!genugFilmInfos(k)||
+  !zusatzPruefungBestanden(k));
  if(duenn.length){
   let index=0;
   const arbeiter=async()=>{
@@ -2589,6 +2630,7 @@ async function kandidatenAnzeigePruefen(liste){
   await Promise.all(Array.from(
    {length:Math.min(8,duenn.length)},arbeiter))}
  return erg.filter(k=>istSpielfilm(k)&&genugFilmInfos(k)&&
+  zusatzPruefungBestanden(k)&&
   !(key&&k.tmdbId&&k._detailGeprueft&&!genreAngabeVon(k)))}
 function auswahl(kandidaten,ueberschrift,nachladen){
  const nr=++auswahlNr;
@@ -4028,7 +4070,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // nicht gespeicherter Film mit weniger gilt als nicht
   // gefunden, statt eine leere Detailseite zu zeigen.
   // Gespeicherte Alt-Eintraege bleiben die Ausnahme.
-  if(!ausnahme&&!genugFilmInfos({...d,tmdbId:treffer.tmdbId}))
+  if(!ausnahme&&(!genugFilmInfos({...d,tmdbId:treffer.tmdbId})||
+      !zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId})))
    throw new Error('zu wenige Angaben');
   infoDaten=d;
   // Erst die Suche (nie tot), Direktlink erst nach Lebend-Pruefung
@@ -4044,8 +4087,9 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   try{
    const d=await infoOhneTmdb(db.films.find(x=>x.id===f.id)||f,ausnahme);
    if(lauf!==infoLauf)return;
-   if(!d||(!ausnahme&&!genugFilmInfos({...d,
-      tmdbId:f.tmdbId||null})))
+   if(!d||(!ausnahme&&(!genugFilmInfos({...d,
+      tmdbId:f.tmdbId||null})||
+      !zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null}))))
     throw new Error('nicht gefunden');
    infoDaten=d;infoTrailerUrl=d.trailer_url||null;
    infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
@@ -4161,8 +4205,8 @@ function personSeiteRendern(p,d){
 // bekannte Laufzeit fallen weg (Lex, 24.12.2026). Scheitert Discover, bleibt die Liste wie
 // bisher (kein Blockieren der Personenseite).
 async function tmdbPersonFilmIds(pid,key){
- const kurzIds=new Set(),laufzeitIds=new Set();
- let laufzeitOk=false;
+ const kurzIds=new Set(),laufzeitIds=new Set(),lang60Ids=new Set();
+ let laufzeitOk=false,lang60Ok=false;
  const seite=async(extra,page)=>{
   try{const a=tmdbAnfrage('/discover/movie',key,
     {language:'de-DE',include_adult:'false',with_people:String(pid),
@@ -4189,9 +4233,14 @@ async function tmdbPersonFilmIds(pid,key){
  const erg=await Promise.all([
   lauf({'with_runtime.lte':String(MINDESTLAUFZEIT-1)},kurzIds),
   lauf({with_keywords:'263548'},kurzIds),
-  lauf({'with_runtime.gte':String(MINDESTLAUFZEIT)},laufzeitIds)]);
- laufzeitOk=erg[2];
- return{kurzIds,laufzeitIds,laufzeitOk}}
+  lauf({'with_runtime.gte':String(MINDESTLAUFZEIT)},laufzeitIds),
+  // Zusatzpruefung Person (Lex, 25.12.2026): Ohne Plakat oder
+  // TV-Film braucht es Laufzeit ab 60 Minuten; TMDB-Eintrag ist
+  // hier immer vorhanden. Scheitert die Abfrage, bleibt die
+  // Liste wie bisher statt durch Ladefehler zu verschwinden.
+  lauf({'with_runtime.gte':'60'},lang60Ids)]);
+ laufzeitOk=erg[2];lang60Ok=erg[3];
+ return{kurzIds,laufzeitIds,laufzeitOk,lang60Ids,lang60Ok}}
 async function personSeiteOeffnen(p){
  // Vom Dialog-Plakat aus keine Weiterverzweigung (Lex, 21.12.2026);
  // aus dem Suchbild ist die Verzweigung aktiv (Lex, 23.12.2026).
@@ -4228,7 +4277,7 @@ async function personSeiteOeffnen(p){
    const r2=await fetchMitFrist(a2.url,a2.opts,8000);
    if(r2.ok)d.biography=(await r2.json()).biography||''}catch(e){}}
   if(lauf!==personLauf)return;
-  const{kurzIds,laufzeitIds,laufzeitOk}=
+  const{kurzIds,laufzeitIds,laufzeitOk,lang60Ids,lang60Ok}=
    await tmdbPersonFilmIds(pid,key);
   if(lauf!==personLauf)return;
   const gesehen=new Set();
@@ -4236,6 +4285,8 @@ async function personSeiteOeffnen(p){
    ...(((d.combined_credits&&d.combined_credits.crew)||[]).filter(x=>x.job==='Director'))]
    .filter(x=>istSpielfilm(x)&&genreAngabeVon(x)&&!kurzIds.has(+x.id)&&
     (x.poster_path||x.backdrop_path||!laufzeitOk||laufzeitIds.has(+x.id))&&
+    (!lang60Ok||((x.poster_path||x.backdrop_path)&&
+      !(x.genre_ids||[]).includes(10770))||lang60Ids.has(+x.id))&&
     x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
    .map(x=>({tmdbId:x.id,title:x.title,release_date:x.release_date||null,
     year:+(String(x.release_date||'').slice(0,4))||null,
@@ -5945,7 +5996,8 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
    const wahl=await auswahl(kandidaten,'Film auswählen');
    if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
    if(wahl.tmdbId)await tmdbKandidatenSpielfilmPruefen([wahl]);
-   if(!istSpielfilm(wahl)||!genugFilmInfos(wahl))
+   if(!istSpielfilm(wahl)||!genugFilmInfos(wahl)||
+    !zusatzPruefungBestanden(wahl))
     return{ok:false,status:'rot',grund:'nichtgefunden',name:wahl.title||title,year:wahl.year||null,poster:null,tmdbId:null,genreIds:[]};
    if(year&&+wahl.year!==+year)
     return{ok:false,status:'gelb',grund:'abweichung',name:wahl.title,year:wahl.year,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genreIds:wahl.genre_ids||wahl.genreIds||[]};
@@ -6001,7 +6053,8 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
   const wahl=await auswahl(angereichert);
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
   if(wahl.tmdbId)await tmdbKandidatenSpielfilmPruefen([wahl]);
-  if(!istSpielfilm(wahl)||!genugFilmInfos(wahl))
+  if(!istSpielfilm(wahl)||!genugFilmInfos(wahl)||
+    !zusatzPruefungBestanden(wahl))
    return{ok:false,status:'rot',grund:'nichtgefunden',name:wahl.title||title,year:wahl.year||null,poster:null,tmdbId:null,genreIds:[]};
   m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,auswahl:true,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genre_ids:wahl.genre_ids||wahl.genreIds||[],runtime:wahl.runtime||null,keywords:wahl.keywords||[],overview:wahl.overview||'',regie:wahl.regie||[],cast:wahl.cast||[],laender:wahl.laender||[]};
  }
@@ -6043,7 +6096,7 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
  // IMDb) holen und mitzaehlen, bevor der Film als nicht
  // gefunden gilt ("Udo Juergens - Ist er wieder da?" 1973 hat
  // gar keine der acht Angaben und faellt hier weg).
- if(!genugFilmInfos(m)){
+ if(!genugFilmInfos(m)||!zusatzPruefungBestanden(m)){
   try{
    const d=await infoOhneTmdb({title:m.name||title,year:m.year});
    if(d){
@@ -6061,7 +6114,7 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
        d.production_countries&&d.production_countries.length)
      m.laender=d.production_countries}
   }catch(e){}
-  if(!genugFilmInfos(m))
+  if(!genugFilmInfos(m)||!zusatzPruefungBestanden(m))
    return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]}}
  return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[],genres:m.genres||[],overview:m.overview||'',video:m.video===true,runtime:m.runtime||null,keywords:m.keywords||[],regie:m.regie||[],cast:m.cast||[],laender:m.laender||[]};
 }
@@ -6616,6 +6669,7 @@ function sucheSichtbareFilme(){
  return filmsucheSortieren(sucheListeDaten.filter(f=>{
   if(!istSpielfilm(f))return false;
   if(!genugFilmInfos(f))return false;
+  if(!zusatzPruefungBestanden(f))return false;
   if(mitSchluessel&&f.tmdbId&&!genreAngabeVon(f))return false;
   // Nur gespeicherte/entfernte Filme werden gefiltert, alle
   // anderen immer angezeigt (Lex, 23.12.2026).
@@ -7305,7 +7359,8 @@ function suchPruefCacheHolen(f,laender){
   genugFilmInfos({...e,tmdbId:f.tmdbId})&&
   istSpielfilm({title:e.title,genreIds:e.genreIds||[],
    runtime:e.runtime||null,keywords:e.keywords||[],
-   overview:e.overview||''})&&
+   overview:e.overview||'',poster:e.poster||f.poster||null,
+   tmdbId:f.tmdbId,_detailGeprueft:true})&&
   filmsucheLandPasst({laender:e.laender||[]},laender,true);
  if(!passt){delete suchPruefCache[f.tmdbId];return null}
  e.zuletzt=Date.now();
@@ -7440,7 +7495,8 @@ async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
        const idx=ergebnisse.indexOf(ziel);
        if(idx>=0)ergebnisse[idx]=undefined;
        gesehen.delete(k);ziel=null}}
-     if(ziel&&!genugFilmInfos(ziel)){
+     if(ziel&&(!genugFilmInfos(ziel)||
+        !zusatzPruefungBestanden(ziel))){
       const idx=ergebnisse.indexOf(ziel);
       if(idx>=0)ergebnisse[idx]=undefined;
       gesehen.delete(k);ziel=null}
