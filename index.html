@@ -1051,6 +1051,45 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  #settingsBody .settingsBild{flex:1 1 auto;min-height:120px;height:auto;padding:6px 0 2px}
  #settingsBody.beschreibungOffen .settingsBild{min-height:min(760px,82vw,calc(var(--sicht-hoehe,100dvh) - 220px))}
 }
+
+/* Kein Scrollbalken in Popups (Lex, 25.12.2026, Screenshot
+   Logo-Popup mit Balken unten/seitlich, auch Copyright/QR):
+   Ursache war u. a. Bildbreite 380px in 380px-Popup (Innen-
+   breite nur 346px). Zentral fuer alle Popups: Dialog selbst
+   scrollt nie, Inhalt passt hinein, Bilder schrumpfen mit
+   Breite und Hoehe, Fusszeile bleibt sichtbar. Nur der
+   Mittelteil langer Popups (Auswahl) darf noch scrollen,
+   aber ohne sichtbaren Balken. */
+dialog{overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog>*{min-width:0;min-height:0;max-width:100%}
+dialog img,dialog svg{max-width:100%}
+dialog>.bar:last-child,dialog>.dialogFuss,dialog>.logoFuss{flex:none}
+dialog.lang .dialogMitte{overflow-x:hidden;scrollbar-width:none}
+dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
+#posterDlg .dialogMitte{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0}
+#posterDlg img{width:auto;max-width:100%;max-height:calc(var(--sicht-hoehe,100dvh) - 170px);object-fit:contain}
+#posterDlg.logoAnsicht img{max-height:calc(var(--sicht-hoehe,100dvh) - 230px)}
+#logoDlg img,#qrDlg #qrBild,#qrDlg #appLogoBild{width:min(320px,100%);height:auto;object-fit:contain}
+#logoDlg img{max-height:max(90px,calc(var(--sicht-hoehe,100dvh) - 370px))}
+#qrDlg #qrBild,#qrDlg #appLogoBild{max-height:max(90px,calc(var(--sicht-hoehe,100dvh) - 250px))}
+#frageText{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}
+#frageText::-webkit-scrollbar{display:none}
+#dbxDlg .note,#tmdbDlg .note{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}
+#dbxDlg .note::-webkit-scrollbar,#tmdbDlg .note::-webkit-scrollbar{display:none}
+@media (max-height:500px){
+ dialog{padding:10px 14px}
+ #logoDlg img{max-height:max(70px,calc(var(--sicht-hoehe,100dvh) - 300px))}
+ #logoDlg .logoText{margin:6px 0 0;font-size:16px}
+ #logoDlg .logoUrheber{margin-bottom:4px}
+ #logoDlg .logoFuss{margin-top:4px}
+ #qrDlg h3{margin-bottom:4px}
+ #qrDlg .qrUrl{margin:4px 0 6px}
+ #dbxDlg .note,#tmdbDlg .note{margin:4px 0;font-size:13px;line-height:1.3}
+ #dbxDlg .bar,#tmdbDlg .bar{margin:5px 0}
+ #dbxDlg label,#tmdbDlg label{margin:4px 0!important}
+ #tmdbDlg .dialogAbschnitt{margin:6px 0 3px}
+}
 </style>
 </head>
 <body>
@@ -1110,7 +1149,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:14</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:21</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
