@@ -976,6 +976,53 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 @media(hover:hover) and (pointer:fine){
  #dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(20px + var(--safe-unten))}
 }
+
+/* PC-Seiten volle Fensterbreite, Popups kompakt (Lex,
+   25.12.2026): Alle eigenen Seiten (Detail, Person, Film
+   hinzufuegen/aendern/uebernehmen, Einstellungen, Import-
+   Ergebnis) nutzen am PC wie Haupt-/Suchbild die ganze
+   Fensterbreite responsiv statt fester 720/980/1100-px-Grenze;
+   Text bleibt durch Spalten/Plakat daneben lesbar. Popups
+   bleiben dagegen kompakt und gehen nicht ueber die ganze
+   Breite (nur Auswahl/Plakat duerfen breiter sein, weil sie
+   Kacheln bzw. ein grosses Bild zeigen). Regel gilt auch fuer
+   zukuenftige Seiten (volle Breite) und Popups (kompakt).
+   Handy unveraendert. */
+@media (min-width:641px) and (min-height:501px){
+ .settingsInnen,.dlgInnen,.importInnen,.infoInnen{max-width:none;width:100%;box-sizing:border-box}
+ .settingsInnen,.dlgInnen,.importInnen{padding-left:max(clamp(12px,2vw,32px),var(--safe-links));padding-right:max(clamp(12px,2vw,32px),var(--safe-rechts))}
+ .infoOberteil{padding-left:clamp(12px,2vw,32px);padding-right:clamp(12px,2vw,32px);gap:clamp(14px,2vw,28px)}
+ .infoTitel,.infoRubrik,.infoDoppel,.infoAendernZeile{margin-left:clamp(12px,2vw,32px);margin-right:clamp(12px,2vw,32px)}
+ .infoKopfBild{height:clamp(340px,40vw,620px)}
+ .infoPlakatWrap{flex-basis:clamp(260px,21vw,380px);max-width:380px;margin-top:clamp(-210px,-11vw,-150px)}
+ .infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{flex:0 1 clamp(170px,16vw,270px);max-width:270px}
+ .infoPerson{flex-basis:clamp(160px,13vw,230px);max-width:230px}
+ .personOberteil,.personBio{max-width:none;margin-left:0;margin-right:0}
+ .personOberteil{padding-left:clamp(12px,2vw,32px);padding-right:clamp(12px,2vw,32px);gap:clamp(16px,2.5vw,36px)}
+ .personFoto,.personFotoLeer{flex-basis:clamp(280px,23vw,420px);width:clamp(280px,23vw,420px);max-width:420px}
+ .personBio{margin-left:clamp(12px,2vw,32px);margin-right:clamp(12px,2vw,32px)}
+ .personFilme{padding-left:clamp(12px,2vw,32px);padding-right:clamp(12px,2vw,32px)}
+ button.personFilm{flex-basis:clamp(150px,12vw,210px);max-width:210px}
+ #dlg .dialogMitte{position:relative;padding-right:min(460px,36vw)}
+ #dlg .dialogMitte>.dlgPlakatBereich{position:absolute;top:0;right:5px;bottom:0;width:min(440px,34vw);padding:10px 0}
+ #dlgPoster{max-width:min(400px,100%);max-height:100%}
+ #dlgPosterLeer{width:min(300px,80%)}
+ #settingsBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-rows:auto auto 1fr;grid-template-areas:"import bild" "sonstiges bild" "meldung bild";column-gap:clamp(16px,2.5vw,40px);align-items:start}
+ #settingsBody>details:nth-of-type(1){grid-area:import}
+ #settingsBody>details:nth-of-type(2){grid-area:sonstiges}
+ #ioMsg{grid-area:meldung}
+ #settingsBody .settingsBild{grid-area:bild;align-self:stretch;min-height:0;height:100%;padding:6px 0 2px}
+ #settingsBody.beschreibungOffen .settingsBild{min-height:min(760px,82vw,calc(var(--sicht-hoehe,100dvh) - 220px))}
+ dialog{width:min(94vw,640px)}
+ #auswahlDlg{width:min(94vw,1180px)}
+ #auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,760px)}
+ #posterDlg{width:min(94vw,760px)}
+ #logoDlg,#qrDlg{width:min(94vw,460px)}
+ #logoDlg img,#qrDlg #qrBild,#qrDlg #appLogoBild{width:min(380px,80vw)}
+}
+@media (min-width:1280px) and (min-height:501px){
+ .personBio{column-count:2;column-gap:48px}
+}
 </style>
 </head>
 <body>
@@ -1035,7 +1082,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 05:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 06:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
