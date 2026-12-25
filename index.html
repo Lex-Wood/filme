@@ -1149,7 +1149,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:37</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:40</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2241,11 +2241,14 @@ const genreAngabeVon=x=>!!x&&(
 // Auswahl, Person, Stream/Kino, Import). Titel und Jahr sind
 // ohnehin Pflicht. Bereits gespeicherte Alt-Eintraege bleiben
 // die Ausnahme: Ihre Detailseite laedt trotzdem (ausnahme).
-// Verschaerfung (Lex, 25.12.2026): Zusaetzlich muss Laufzeit
-// ODER Genre vorhanden sein. Fehlen beide, laesst sich nicht
-// pruefen, ob es ein Kurzfilm ist - der Film gilt dann trotz
-// drei anderer Angaben als nicht geprueft und wird nirgends
-// angezeigt/gespeichert.
+// 1-von-3-Regel (Lex, 25.12.2026): Zusaetzlich muss
+// mindestens eines von TMDB-Eintrag, Laufzeit oder Genre
+// befuellt sein. Fehlen alle drei, gilt der Film trotz drei
+// anderer Angaben als nicht geprueft und wird nirgends
+// angezeigt/gespeichert. Das ersetzt die bisherige
+// Laufzeit-oder-Genre-Pflicht als Mindestbedingung; die
+// uebrigen Regeln (3-von-8, 45 Minuten, Zusatzpruefung bei
+// fehlendem Plakat/TV-Film) bleiben unveraendert.
 const filmInfoAnzahl=x=>{
  if(!x)return 0;let n=0;
  if(plakatVon(x))n++;
@@ -2271,10 +2274,11 @@ const filmInfoAnzahl=x=>{
      x.productionCountries.length)||
     String(x.land||x.country||'').trim())n++;
  return n};
-const laufzeitOderGenre=x=>!!x&&
- !!(laufzeitVon(x)||x._laufzeitBekannt||genreAngabeVon(x));
+const tmdbOderLaufzeitOderGenre=x=>!!x&&
+ !!(x.tmdbId||x.tmdb_id||laufzeitVon(x)||
+  x._laufzeitBekannt||genreAngabeVon(x));
 const genugFilmInfos=x=>filmInfoAnzahl(x)>=3&&
- laufzeitOderGenre(x);
+ tmdbOderLaufzeitOderGenre(x);
 // Zusatzpruefung (Lex, 25.12.2026, "Odezwij sie!" 1976: kein
 // Plakat, Genre Drama/TV-Film, 42 Minuten): Fehlt das Plakat
 // ODER ist das Genre TV-Film, muss zusaetzlich ein
@@ -2631,7 +2635,8 @@ async function kandidatenAnzeigePruefen(liste){
    {length:Math.min(8,duenn.length)},arbeiter))}
  return erg.filter(k=>istSpielfilm(k)&&genugFilmInfos(k)&&
   zusatzPruefungBestanden(k)&&
-  !(key&&k.tmdbId&&k._detailGeprueft&&!genreAngabeVon(k)))}
+  !(key&&k.tmdbId&&k._detailGeprueft&&!genreAngabeVon(k)&&
+  !(genugFilmInfos(k)&&zusatzPruefungBestanden(k))))}
 function auswahl(kandidaten,ueberschrift,nachladen){
  const nr=++auswahlNr;
  const lauf=async()=>{
@@ -4283,7 +4288,8 @@ async function personSeiteOeffnen(p){
   const gesehen=new Set();
   d.filme=[...((d.combined_credits&&d.combined_credits.cast)||[]),
    ...(((d.combined_credits&&d.combined_credits.crew)||[]).filter(x=>x.job==='Director'))]
-   .filter(x=>istSpielfilm(x)&&genreAngabeVon(x)&&!kurzIds.has(+x.id)&&
+   .filter(x=>istSpielfilm(x)&&(genreAngabeVon(x)||
+     genugFilmInfos({...x,tmdbId:x.id}))&&!kurzIds.has(+x.id)&&
     (x.poster_path||x.backdrop_path||!laufzeitOk||laufzeitIds.has(+x.id))&&
     (!lang60Ok||((x.poster_path||x.backdrop_path)&&
       !(x.genre_ids||[]).includes(10770))||lang60Ids.has(+x.id))&&
@@ -5229,7 +5235,8 @@ async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
    // (Trump-Doku 2025 ohne Genre bei TMDB, Lex 25.12.2026).
    // Scheitert der Detail-Abruf (det leer), bleibt der
    // Kandidat wie bisher statt durch Ladefehler zu fallen.
-   erg[i]=(istSpielfilm(k)&&(!det||genreAngabeVon(k)))?k:null}};
+   erg[i]=(istSpielfilm(k)&&(!det||genreAngabeVon(k)||
+     (genugFilmInfos(k)&&zusatzPruefungBestanden(k))))?k:null}};
  await Promise.all(Array.from(
   {length:Math.min(8,liste.length)},arbeiter));
  return erg.filter(Boolean)}
@@ -5740,7 +5747,8 @@ async function teilnameKandidaten(title,year){
  const maxY=new Date().getFullYear()+1;
  const gueltig=k=>k.title&&k.year>=1900&&k.year<=maxY&&
   (passt(k.title)||(k.original&&passt(k.original)))&&
-  istSpielfilm(k)&&(!k.tmdbId||genreAngabeVon(k))&&
+  istSpielfilm(k)&&(!k.tmdbId||genreAngabeVon(k)||
+   (genugFilmInfos(k)&&zusatzPruefungBestanden(k)))&&
   (!year||Math.abs(k.year-year)<=1);
  let liste=[];const dokumentationen=[];
  const key=(tmdbSchluessel||'').trim();
@@ -5786,7 +5794,8 @@ async function teilnameKandidaten(title,year){
       rang:-(x.popularity||0)};
       // Dokumentationen merken, damit IMDb/Apple sie nicht ohne
       // Genre-Angabe wieder in die Auswahl bringen (Lex, 21.12.2026).
-      if((!istSpielfilm(k)||!genreAngabeVon(k))&&k.year){dokumentationen.push(k);
+      if((!istSpielfilm(k)||(!genreAngabeVon(k)&&
+        !(genugFilmInfos(k)&&zusatzPruefungBestanden(k))))&&k.year){dokumentationen.push(k);
        if(x.original_title&&x.original_title!==k.title)
         dokumentationen.push({...k,title:x.original_title})}
       liste.push(k)});return erg.length}catch(e){return 0}};
@@ -6082,8 +6091,7 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
  // Nur echte Spielfilme bestehen (Lex, 24.12.2026): Konzert-/
  // Live-Auftritt, Doku, Reality, Stand-up, Serie usw. gelten als
  // nicht gefunden und werden nirgends angezeigt/gespeichert.
- if((m.tmdbId&&!(m.genre_ids||m.genreIds||[]).length)||
-    !istSpielfilm({title:m.name||title,genre_ids:m.genre_ids||m.genreIds||[],
+ if(!istSpielfilm({title:m.name||title,genre_ids:m.genre_ids||m.genreIds||[],
     genres:m.genres||[],overview:m.overview||'',video:m.video===true,
     runtime:m.runtime||null,keywords:m.keywords||[],
     tmdbId:m.tmdbId||null,regie:m.regie||[],cast:m.cast||[],
@@ -6670,7 +6678,8 @@ function sucheSichtbareFilme(){
   if(!istSpielfilm(f))return false;
   if(!genugFilmInfos(f))return false;
   if(!zusatzPruefungBestanden(f))return false;
-  if(mitSchluessel&&f.tmdbId&&!genreAngabeVon(f))return false;
+  if(mitSchluessel&&f.tmdbId&&!genreAngabeVon(f)&&
+   !(genugFilmInfos(f)&&zusatzPruefungBestanden(f)))return false;
   // Nur gespeicherte/entfernte Filme werden gefiltert, alle
   // anderen immer angezeigt (Lex, 23.12.2026).
   const gespeichert=filmInDb(f.title,f.year),weg=istEntfernt(f,sucheTyp);
@@ -7322,7 +7331,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // geprueft. Stream-Verfuegbarkeit steht NICHT hier, sie bleibt
 // im 24-Stunden-Cache (streamCache). Kein allgemeiner Detail-
 // Cache fuer die Detailseite.
-const SUCH_PRUEF_CACHE_VERSION=5;
+const SUCH_PRUEF_CACHE_VERSION=6;
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -7355,8 +7364,8 @@ function suchPruefCacheHolen(f,laender){
   (!f.year||Math.abs(e.year-f.year)<=1)&&
   (platzhalter?!istPlatzhalterTitel(e.title)
    :filmTrefferPasst(f.title,f.year,e.title,e.original_title,e.year))&&
-  (e.genreIds||[]).length&&
   genugFilmInfos({...e,tmdbId:f.tmdbId})&&
+  zusatzPruefungBestanden({...e,tmdbId:f.tmdbId})&&
   istSpielfilm({title:e.title,genreIds:e.genreIds||[],
    runtime:e.runtime||null,keywords:e.keywords||[],
    overview:e.overview||'',poster:e.poster||f.poster||null,
@@ -7410,8 +7419,8 @@ async function filmsucheDirektPruefen(f,laender){
     :(f.poster||null),
    original_title:d.original_title||f.original_title||null};
   filmsucheDetailsUebernehmen(geprueft,d);
-  if(!istSpielfilm(geprueft)||!genreAngabeVon(geprueft)||
-     !genugFilmInfos(geprueft))return null;
+  if(!istSpielfilm(geprueft)||!genugFilmInfos(geprueft)||
+     !zusatzPruefungBestanden(geprueft))return null;
   // Detailpruefung abgeschlossen; ob der Film weder Laufzeit
   // noch Plakat hat, entscheidet filmsuchePruefen erst nach
   // dem Plakat-Rueckfall, damit ein Plakat aus anderer Quelle
@@ -7558,7 +7567,8 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
   // nach dem Plakat-Rueckfall, nicht schon die Anreicherung.
   if(!istSpielfilm({...f,_detailGeprueft:false}))return false;
   if(!genugFilmInfos(f))return false;
-  if(key&&f.tmdbId&&f._detailGeprueft&&!genreAngabeVon(f))return false;
+  if(key&&f.tmdbId&&f._detailGeprueft&&!genreAngabeVon(f)&&
+   !(genugFilmInfos(f)&&zusatzPruefungBestanden(f)))return false;
   if(!filmsucheLandPasst(f,laender,!!key))return false;
   // Mit TMDB-Schluessel nur sicher ermittelte Filme anzeigen
   // (Lex, 23.12.2026): Ohne TMDB-Kennung ist der korrekte Film
