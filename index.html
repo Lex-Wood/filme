@@ -1110,7 +1110,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 06:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 07:12</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2168,6 +2168,62 @@ const bildUrlVon=(x,groesse)=>{if(!x)return null;
  const pfad=x.poster_path||x.backdrop_path;
  return pfad?'https://image.tmdb.org/t/p/'+(groesse||'w500')+pfad:null};
 const wederLaufzeitNochPlakat=x=>!!x&&!laufzeitVon(x)&&!plakatVon(x);
+// TMDB-Eintrag ohne jede Genre-Angabe ist nicht sicher als
+// Spielfilm ermittelt (Lex, 25.12.2026, "Trump - Er ist wieder
+// da" 2025): TMDB fuehrt diese RTL-Doku ohne Genre, Laufzeit
+// und Besetzung, sie galt deshalb als Spielfilm, erschien in
+// der Filmauswahl und scheiterte erst bei der Uebernahme.
+// Echte Spielfilme haben bei TMDB ein Genre; fehlt es in Suche
+// UND Detail, faellt der Eintrag zentral ueberall weg (Auswahl,
+// Person, Stream/Kino, Filmpruefung/Import), statt erst bei
+// der Wahl zu scheitern. Quellen ohne Genre-Feld (IMDb-Vorschlag)
+// werden in der Auswahl gegen TMDB gegengeprueft; ohne
+// TMDB-Schluessel bleibt der bisherige Rueckfall-Weg.
+const genreAngabeVon=x=>!!x&&(
+ (Array.isArray(x.genre_ids)&&x.genre_ids.length)||
+ (Array.isArray(x.genreIds)&&x.genreIds.length)||
+ (Array.isArray(x.genres)&&x.genres.length)||
+ (Array.isArray(x.genreNamen)&&x.genreNamen.length)||
+ (Array.isArray(x.genreKuerzel)&&x.genreKuerzel.length)||
+ !!String(x.primaryGenreName||x.genre||'').trim());
+// Mindestens drei weitere Angaben neben Titel und Jahr (Lex,
+// 25.12.2026, "Udo Juergens - Ist er wieder da?" 1973: kein
+// Plakat, keine Laufzeit, kein Genre, kein Inhalt, kein
+// Regisseur, keine Darsteller, kein Land - vermutlich Doku,
+// wurde aber als gueltiger Film angezeigt): Aus Filmplakat,
+// Laufzeit, TMDB-Eintrag (Kennung dieses Films, nicht der
+// Nutzer-Schluessel), Genre, Inhalt, Regisseur, Darsteller
+// und Land muessen mindestens drei vorhanden sein, sonst gilt
+// der Film zentral nirgends als gefunden/gueltig (Filmpruefung,
+// Auswahl, Person, Stream/Kino, Import). Titel und Jahr sind
+// ohnehin Pflicht. Bereits gespeicherte Alt-Eintraege bleiben
+// die Ausnahme: Ihre Detailseite laedt trotzdem (ausnahme).
+const filmInfoAnzahl=x=>{
+ if(!x)return 0;let n=0;
+ if(plakatVon(x))n++;
+ if(laufzeitVon(x)||x._laufzeitBekannt)n++;
+ if(x.tmdbId||x.tmdb_id)n++;
+ if(genreAngabeVon(x))n++;
+ if(String(x.overview||x.beschreibung||x.inhalt||
+    x.longDescription||x.shortDescription||'').trim())n++;
+ const crew=(x.credits&&Array.isArray(x.credits.crew))?
+  x.credits.crew:[];
+ if((Array.isArray(x.regie)&&x.regie.length)||
+    (Array.isArray(x.regisseur)&&x.regisseur.length)||
+    String(x.director||'').trim()||
+    crew.some(c=>c&&c.job==='Director'&&c.name))n++;
+ const cast=(x.credits&&Array.isArray(x.credits.cast))?
+  x.credits.cast:(Array.isArray(x.cast)?x.cast:
+   (Array.isArray(x.darsteller)?x.darsteller:[]));
+ if(cast.some(c=>c&&(typeof c==='string'?c.trim():c.name)))n++;
+ if((Array.isArray(x.laender)&&x.laender.length)||
+    (Array.isArray(x.production_countries)&&
+     x.production_countries.length)||
+    (Array.isArray(x.productionCountries)&&
+     x.productionCountries.length)||
+    String(x.land||x.country||'').trim())n++;
+ return n};
+const genugFilmInfos=x=>filmInfoAnzahl(x)>=3;
 const istSpielfilm=x=>{
  if(!x)return false;
  if(x.media_type&&x.media_type!=='movie')return false;
@@ -2205,6 +2261,7 @@ const istSpielfilm=x=>{
  const laufzeit=laufzeitVon(x);
  if(laufzeit&&laufzeit<40)return false;
  if(x._detailGeprueft&&wederLaufzeitNochPlakat(x))return false;
+ if(x._detailGeprueft&&!genugFilmInfos(x))return false;
  if(genreNamen.some(n=>/documentary|dokumentation|dokumentarfilm|reality|news|nachrichten|talk|soap|seifenoper|television series|fernsehserie|concert film|konzertfilm|stand[- ]?up|comedy special|sports show|sportübertragung|sportuebertragung/.test(n)))
   return false;
  const kwRoh=Array.isArray(x.keywords)?x.keywords:
@@ -2282,24 +2339,6 @@ const istSpielfilm=x=>{
      selbst))return false;
  return true};
 
-// TMDB-Eintrag ohne jede Genre-Angabe ist nicht sicher als
-// Spielfilm ermittelt (Lex, 25.12.2026, "Trump - Er ist wieder
-// da" 2025): TMDB fuehrt diese RTL-Doku ohne Genre, Laufzeit
-// und Besetzung, sie galt deshalb als Spielfilm, erschien in
-// der Filmauswahl und scheiterte erst bei der Uebernahme.
-// Echte Spielfilme haben bei TMDB ein Genre; fehlt es in Suche
-// UND Detail, faellt der Eintrag zentral ueberall weg (Auswahl,
-// Person, Stream/Kino, Filmpruefung/Import), statt erst bei
-// der Wahl zu scheitern. Quellen ohne Genre-Feld (IMDb-Vorschlag)
-// werden in der Auswahl gegen TMDB gegengeprueft; ohne
-// TMDB-Schluessel bleibt der bisherige Rueckfall-Weg.
-const genreAngabeVon=x=>!!x&&(
- (Array.isArray(x.genre_ids)&&x.genre_ids.length)||
- (Array.isArray(x.genreIds)&&x.genreIds.length)||
- (Array.isArray(x.genres)&&x.genres.length)||
- (Array.isArray(x.genreNamen)&&x.genreNamen.length)||
- (Array.isArray(x.genreKuerzel)&&x.genreKuerzel.length)||
- !!String(x.primaryGenreName||x.genre||'').trim());
 
 // Personen-Filmografie und Dialog-Filmauswahl (Lex, 23.12.2026):
 // nur bereits existierende
@@ -2340,7 +2379,11 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
   // noch aufheben kann - deshalb getrennt merken statt sofort
   // als Nicht-Spielfilm zu sperren.
   const weder=!!k._detailGeprueft&&wederLaufzeitNochPlakat(k);
-  const spielfilm=ausnahme||istSpielfilm(k)||weder;
+  // Weniger als drei weitere Angaben (Lex, 25.12.2026) ist wie
+  // "weder Laufzeit noch Plakat" ein Ausschluss, den eine zweite
+  // Quelle mit mehr Angaben noch aufheben kann.
+  const infoMangel=!!k._detailGeprueft&&!genugFilmInfos(k);
+  const spielfilm=ausnahme||istSpielfilm(k)||weder||infoMangel;
   const t=normTitle(k.title||'');
   // Verschiedene Eintraege derselben Quelle sind verschiedene Filme,
   // auch bei gleichem Titel und nur 1 Jahr Abstand (Locked In 2022
@@ -2355,10 +2398,12 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
     // aus Florida / Forida, beide 1983): derselbe Film.
     (+k.year===x.year&&titelFastGleich(x.title,k.title))));
   if(!vorhanden)liste.push({...k,year:+k.year,
-   _nichtSpielfilm:!spielfilm,_wederNoch:weder});
+   _nichtSpielfilm:!spielfilm,_wederNoch:weder,
+   _infoMangel:infoMangel});
   else{
    if(!spielfilm)vorhanden._nichtSpielfilm=true;
    if(weder)vorhanden._wederNoch=true;
+   if(infoMangel)vorhanden._infoMangel=true;
    // Die TMDB-Schreibweise gewinnt gegen den Tippfehler einer
    // anderen Quelle, fehlende Angaben werden ergaenzt.
    if(k.tmdbId&&!vorhanden.tmdbId){
@@ -2372,13 +2417,26 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
     if(k.keywords)vorhanden.keywords=k.keywords}
    if(!vorhanden.runtime&&k.runtime)vorhanden.runtime=k.runtime;
    if(!vorhanden.keywords&&k.keywords)vorhanden.keywords=k.keywords;
+   if(!genreAngabeVon(vorhanden)&&genreAngabeVon(k)){
+    vorhanden.genre_ids=k.genre_ids;vorhanden.genreIds=k.genreIds;
+    vorhanden.genres=k.genres;vorhanden.genreNamen=k.genreNamen;
+    vorhanden.genre=k.genre;vorhanden.primaryGenreName=k.primaryGenreName}
+   if(!vorhanden.overview&&k.overview)vorhanden.overview=k.overview;
+   if(!(vorhanden.regie&&vorhanden.regie.length)&&
+      k.regie&&k.regie.length)vorhanden.regie=k.regie;
+   if(!(vorhanden.cast&&vorhanden.cast.length)&&
+      k.cast&&k.cast.length)vorhanden.cast=k.cast;
+   if(!(vorhanden.laender&&vorhanden.laender.length)&&
+      k.laender&&k.laender.length)vorhanden.laender=k.laender;
+   if(k._detailGeprueft)vorhanden._detailGeprueft=true;
    if(!ausnahme&&k.runtime&&k.runtime<40)vorhanden._nichtSpielfilm=true;
    if(!vorhanden.poster&&(k.poster||k.poster_url))
     vorhanden.poster=k.poster||k.poster_url;
    if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId}});
  // Filmauswahl (Lex, 21.12.2026): Jahr absteigend, dann Titel A-Z.
  return liste.filter(k=>ausnahme||(!k._nichtSpielfilm&&
-  !(k._wederNoch&&wederLaufzeitNochPlakat(k))))
+  !(k._wederNoch&&wederLaufzeitNochPlakat(k))&&
+  !(k._infoMangel&&!genugFilmInfos(k))))
   .sort((a,b)=>(b.year-a.year)||
   String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
 }
@@ -2426,11 +2484,41 @@ async function kandidatenAnzeigePruefen(liste){
    {length:Math.min(8,fremd.length)},arbeiter));
   const offen=erg.filter(k=>k.tmdbId&&
    (!k._detailGeprueft||!genreAngabeVon(k)||
-    wederLaufzeitNochPlakat(k)));
+    wederLaufzeitNochPlakat(k)||!genugFilmInfos(k)));
   if(offen.length){
    const ok=new Set(await tmdbKandidatenSpielfilmPruefen(offen));
    erg=erg.filter(k=>!offen.includes(k)||ok.has(k))}}
- return erg.filter(k=>istSpielfilm(k)&&
+ // Kandidaten ohne TMDB-Eintrag mit weniger als drei weiteren
+ // Angaben (z. B. IMDb-Vorschlag nur mit Plakat) zentral per
+ // Wikidata anreichern, bevor sie wegfallen (Lex, 25.12.2026):
+ // Ein echter Film hat dort Genre/Laufzeit/Inhalt/Regie/
+ // Darsteller/Land, ein duenner Eintrag wie "Udo Juergens -
+ // Ist er wieder da?" 1973 nicht.
+ const duenn=erg.filter(k=>!genugFilmInfos(k));
+ if(duenn.length){
+  let index=0;
+  const arbeiter=async()=>{
+   while(index<duenn.length){
+    const k=duenn[index++];
+    try{
+     const w=await wikidataDetails({title:k.title,year:k.year},
+      k.title);
+     if(w&&(!k.year||!w.year||Math.abs(w.year-k.year)<=1)){
+      if(!k.poster&&w.poster_url)k.poster=w.poster_url;
+      if(!k.runtime&&w.runtime)k.runtime=w.runtime;
+      if(!genreAngabeVon(k)&&w.genres&&w.genres.length)
+       k.genres=w.genres;
+      if(!k.overview&&w.overview)k.overview=w.overview;
+      if(!(k.regie&&k.regie.length)&&w.regie&&w.regie.length)
+       k.regie=w.regie;
+      if(!(k.cast&&k.cast.length)&&w.cast&&w.cast.length)
+       k.cast=w.cast;
+      if(!(k.laender&&k.laender.length)&&
+         w.laender&&w.laender.length)k.laender=w.laender}
+    }catch(e){}}};
+  await Promise.all(Array.from(
+   {length:Math.min(8,duenn.length)},arbeiter))}
+ return erg.filter(k=>istSpielfilm(k)&&genugFilmInfos(k)&&
   !(key&&k.tmdbId&&k._detailGeprueft&&!genreAngabeVon(k)))}
 function auswahl(kandidaten,ueberschrift,nachladen){
  const nr=++auswahlNr;
@@ -3853,6 +3941,12 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    const nimm=lang=>(ue.find(x=>x.iso_639_1===lang)||{}).data?.overview||'';
    d.overview=nimm('de')||nimm('en')||''}
   if(lauf!==infoLauf)return;
+  // Mindestens drei weitere Angaben (Lex, 25.12.2026): Ein
+  // nicht gespeicherter Film mit weniger gilt als nicht
+  // gefunden, statt eine leere Detailseite zu zeigen.
+  // Gespeicherte Alt-Eintraege bleiben die Ausnahme.
+  if(!ausnahme&&!genugFilmInfos({...d,tmdbId:treffer.tmdbId}))
+   throw new Error('zu wenige Angaben');
   infoDaten=d;
   // Erst die Suche (nie tot), Direktlink erst nach Lebend-Pruefung
   // des TMDB-Videos einsetzen, sonst bleibt es bei der Suche.
@@ -3867,7 +3961,9 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   try{
    const d=await infoOhneTmdb(db.films.find(x=>x.id===f.id)||f,ausnahme);
    if(lauf!==infoLauf)return;
-   if(!d)throw new Error('nicht gefunden');
+   if(!d||(!ausnahme&&!genugFilmInfos({...d,
+      tmdbId:f.tmdbId||null})))
+    throw new Error('nicht gefunden');
    infoDaten=d;infoTrailerUrl=d.trailer_url||null;
    infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
    if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
@@ -3944,7 +4040,8 @@ let personFilmeListe=[];
 function personSeiteRendern(p,d){
  const foto=d.profile_url||(d.profile_path?'https://image.tmdb.org/t/p/w500'+d.profile_path:null);
  const geb=personDatum(d.birthday),tod=personDatum(d.deathday);
- const filme=(d.filme||[]).filter(x=>istSpielfilm(x)&&filmExistiert(x))
+ const filme=(d.filme||[]).filter(x=>istSpielfilm(x)&&
+  genugFilmInfos(x)&&filmExistiert(x))
   .sort((a,b)=>((b.year||0)-(a.year||0))||
    String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
  personFilmeListe=filme;
@@ -4062,6 +4159,12 @@ async function personSeiteOeffnen(p){
     poster_path:x.poster_path||null,backdrop_path:x.backdrop_path||null,popularity:x.popularity||0,
     vote_count:x.vote_count||0,genre_ids:x.genre_ids||[],
     character:x.character||'',overview:x.overview||'',
+    // Die Person selbst ist Darsteller bzw. Regisseur dieses
+    // Films, bekannte Laufzeit ab 40 Minuten zaehlt als
+    // Laufzeit-Angabe (Info-Regel, Lex 25.12.2026).
+    cast:x.character?[{name:p.name,character:x.character}]:[],
+    regie:x.job==='Director'?[p.name]:[],
+    _laufzeitBekannt:laufzeitIds.has(+x.id),
     video:x.video===true}))
    .filter(filmExistiert)
    .sort((a,b)=>((b.year||0)-(a.year||0))||String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
@@ -4938,10 +5041,13 @@ async function tmdbSpielfilmDetails(id){
   return{runtime:gecacht.runtime||null,
    keywords:gecacht.keywords||[],
    genre_ids:gecacht.genreIds||[],
+   overview:gecacht.overview||'',
+   regie:gecacht.regie||[],cast:gecacht.cast||[],
+   laender:gecacht.laender||[],
    poster:gecacht.poster||null};
  return cacheEintrag(tmdbDetailCache,String(id),async()=>{
   try{const a=tmdbAnfrage('/movie/'+id,key,{language:'de-DE',
-    append_to_response:'keywords'});
+    append_to_response:'keywords,credits'});
    const r=await fetchMitFrist(a.url,a.opts,8000);
    if(!r.ok){if(r.status===429||r.status===403)
      tmdbBlockadeStatus=r.status;return null}
@@ -4950,6 +5056,11 @@ async function tmdbSpielfilmDetails(id){
     keywords:(d.keywords&&d.keywords.keywords)||[],
     genre_ids:(d.genres||[]).map(g=>g.id),
     overview:d.overview||'',video:d.video===true,
+    regie:((d.credits&&d.credits.crew)||[])
+     .filter(c=>c.job==='Director').map(c=>c.name),
+    cast:((d.credits&&d.credits.cast)||[]).slice(0,5)
+     .map(c=>({name:c.name,character:c.character||''})),
+    laender:(d.production_countries||[]).map(c=>c.iso_3166_1),
     poster:(d.poster_path||d.backdrop_path)?'https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path):null};
   }catch(e){return null}},v=>!v)}
 async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
@@ -4961,6 +5072,7 @@ async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
  const arbeiter=async()=>{
   while(index<liste.length){
    const i=index++,k=liste[i];
+   if(!k.tmdbId&&k.id)k.tmdbId=k.id;
    const det=await tmdbSpielfilmDetails(k.tmdbId||k.id);
    if(det){
     // Detailpruefung abgeschlossen: Ab jetzt zaehlt auch
@@ -4972,6 +5084,12 @@ async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
        !(k.genre_ids&&k.genre_ids.length))k.genre_ids=det.genre_ids;
     if(det.video!==undefined)k.video=det.video;
     if(det.overview&&!k.overview)k.overview=det.overview;
+    if(det.regie&&det.regie.length&&
+       !(k.regie&&k.regie.length))k.regie=det.regie;
+    if(det.cast&&det.cast.length&&
+       !(k.cast&&k.cast.length))k.cast=det.cast;
+    if(det.laender&&det.laender.length&&
+       !(k.laender&&k.laender.length))k.laender=det.laender;
     if(!k.poster&&det.poster)k.poster=det.poster}
    // Detail ohne Genre: Form nicht gesichert, kein Spielfilm
    // (Trump-Doku 2025 ohne Genre bei TMDB, Lex 25.12.2026).
@@ -5127,6 +5245,7 @@ async function tmdbSuche(title,year,ausnahme=false){
    const erg=t=>({found:true,tmdbId:t.x.id,name:(t.x._altTitel&&!istPlatzhalterTitel(t.x._altTitel)?t.x._altTitel:null)||(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,year:t.yr,ambiguous:false,
     genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',
     runtime:t.x.runtime||null,keywords:t.x.keywords||[],
+    regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
     _detailGeprueft:!!t.x._detailGeprueft,
     video:t.x.video===true,kandidaten:[],poster:(t.x.poster_path||t.x.backdrop_path)?
      'https://image.tmdb.org/t/p/w500'+(t.x.poster_path||t.x.backdrop_path):null});
@@ -5167,6 +5286,7 @@ async function tmdbSuche(title,year,ausnahme=false){
        .map(t=>({title:t.x.title||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
         genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',
         runtime:t.x.runtime||null,keywords:t.x.keywords||[],
+        regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
         _detailGeprueft:!!t.x._detailGeprueft,
         video:t.x.video===true,
         url:'https://www.themoviedb.org/movie/'+t.x.id,
@@ -5183,6 +5303,7 @@ async function tmdbSuche(title,year,ausnahme=false){
    const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:t.x.title||title,
     year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
     overview:t.x.overview||'',runtime:t.x.runtime||null,
+    regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
     keywords:t.x.keywords||[],video:t.x.video===true,
     url:'https://www.themoviedb.org/movie/'+t.x.id,
     poster:(t.x.poster_path||t.x.backdrop_path)?'https://image.tmdb.org/t/p/w500'+(t.x.poster_path||t.x.backdrop_path):null})),ausnahme);
@@ -5741,11 +5862,11 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
    const wahl=await auswahl(kandidaten,'Film auswählen');
    if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
    if(wahl.tmdbId)await tmdbKandidatenSpielfilmPruefen([wahl]);
-   if(!istSpielfilm(wahl))
+   if(!istSpielfilm(wahl)||!genugFilmInfos(wahl))
     return{ok:false,status:'rot',grund:'nichtgefunden',name:wahl.title||title,year:wahl.year||null,poster:null,tmdbId:null,genreIds:[]};
    if(year&&+wahl.year!==+year)
     return{ok:false,status:'gelb',grund:'abweichung',name:wahl.title,year:wahl.year,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genreIds:wahl.genre_ids||wahl.genreIds||[]};
-   return{ok:true,status:'gruen',auswahl:true,name:wahl.title,year:wahl.year,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genreIds:wahl.genre_ids||wahl.genreIds||[]};
+   return{ok:true,status:'gruen',auswahl:true,name:wahl.title,year:wahl.year,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genreIds:wahl.genre_ids||wahl.genreIds||[],overview:wahl.overview||'',runtime:wahl.runtime||null,regie:wahl.regie||[],cast:wahl.cast||[],laender:wahl.laender||[]};
   }
  }
  let m=await sucheFilmDaten(title,year||null,nurTmdb);
@@ -5797,9 +5918,9 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
   const wahl=await auswahl(angereichert);
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
   if(wahl.tmdbId)await tmdbKandidatenSpielfilmPruefen([wahl]);
-  if(!istSpielfilm(wahl))
+  if(!istSpielfilm(wahl)||!genugFilmInfos(wahl))
    return{ok:false,status:'rot',grund:'nichtgefunden',name:wahl.title||title,year:wahl.year||null,poster:null,tmdbId:null,genreIds:[]};
-  m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,auswahl:true,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genre_ids:wahl.genre_ids||wahl.genreIds||[],runtime:wahl.runtime||null,keywords:wahl.keywords||[]};
+  m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,auswahl:true,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genre_ids:wahl.genre_ids||wahl.genreIds||[],runtime:wahl.runtime||null,keywords:wahl.keywords||[],overview:wahl.overview||'',regie:wahl.regie||[],cast:wahl.cast||[],laender:wahl.laender||[]};
  }
  if(m.ambiguous&&!year)
   return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,year:m.year||null,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
@@ -5827,11 +5948,39 @@ async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=fa
  // nicht gefunden und werden nirgends angezeigt/gespeichert.
  if((m.tmdbId&&!(m.genre_ids||m.genreIds||[]).length)||
     !istSpielfilm({title:m.name||title,genre_ids:m.genre_ids||m.genreIds||[],
-    overview:m.overview||'',video:m.video===true,
+    genres:m.genres||[],overview:m.overview||'',video:m.video===true,
     runtime:m.runtime||null,keywords:m.keywords||[],
+    tmdbId:m.tmdbId||null,regie:m.regie||[],cast:m.cast||[],
+    laender:m.laender||[],
     poster:m.poster||null,_detailGeprueft:!!m._detailGeprueft}))
   return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]};
- return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[],overview:m.overview||'',video:m.video===true,runtime:m.runtime||null,keywords:m.keywords||[]};
+ // Mindestens drei weitere Angaben neben Titel und Jahr (Lex,
+ // 25.12.2026): Die Rueckfall-Kette liefert oft nur Jahr und
+ // Plakat; dann erst die Detaildaten (Wikidata/Wikipedia/Apple/
+ // IMDb) holen und mitzaehlen, bevor der Film als nicht
+ // gefunden gilt ("Udo Juergens - Ist er wieder da?" 1973 hat
+ // gar keine der acht Angaben und faellt hier weg).
+ if(!genugFilmInfos(m)){
+  try{
+   const d=await infoOhneTmdb({title:m.name||title,year:m.year});
+   if(d){
+    if(!m.poster&&d.poster_url)m.poster=d.poster_url;
+    if(!m.runtime&&d.runtime)m.runtime=d.runtime;
+    if(!(m.genre_ids||m.genreIds||[]).length&&
+       d.genres&&d.genres.length)m.genres=d.genres;
+    if(!m.overview&&d.overview)m.overview=d.overview;
+    const regie=((d.credits&&d.credits.crew)||[])
+     .filter(c=>c.job==='Director').map(c=>c.name);
+    if(!(m.regie&&m.regie.length)&&regie.length)m.regie=regie;
+    const cast=(d.credits&&d.credits.cast)||[];
+    if(!(m.cast&&m.cast.length)&&cast.length)m.cast=cast;
+    if(!(m.laender&&m.laender.length)&&
+       d.production_countries&&d.production_countries.length)
+     m.laender=d.production_countries}
+  }catch(e){}
+  if(!genugFilmInfos(m))
+   return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]}}
+ return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[],genres:m.genres||[],overview:m.overview||'',video:m.video===true,runtime:m.runtime||null,keywords:m.keywords||[],regie:m.regie||[],cast:m.cast||[],laender:m.laender||[]};
 }
 
 // Alle Suchknoepfe im Dialog gleich: ohne Filmtitel nur die Meldung,
@@ -6383,6 +6532,7 @@ function sucheSichtbareFilme(){
  const anzeige=filmsucheAnzeige(sucheTyp);
  return filmsucheSortieren(sucheListeDaten.filter(f=>{
   if(!istSpielfilm(f))return false;
+  if(!genugFilmInfos(f))return false;
   if(mitSchluessel&&f.tmdbId&&!genreAngabeVon(f))return false;
   // Nur gespeicherte/entfernte Filme werden gefiltert, alle
   // anderen immer angezeigt (Lex, 23.12.2026).
@@ -7010,6 +7160,10 @@ function filmsucheDetailsUebernehmen(f,d){
  f.video=d.video===true;f.runtime=d.runtime||null;
  f.overview=d.overview||f.overview||'';
  f.laender=(d.production_countries||[]).map(c=>c.iso_3166_1);
+ f.regie=((d.credits&&d.credits.crew)||[])
+  .filter(c=>c.job==='Director').map(c=>c.name);
+ f.cast=((d.credits&&d.credits.cast)||[]).slice(0,5)
+  .map(c=>({name:c.name,character:c.character||''}));
  // Verfuegbarkeit gleich mitpruefen (kein Zusatz-Abruf): Ein
  // Film, der neu bei einem Dienst dazukam, aber auch bei einem
  // anderen im Abo ist, muss im Filter dieses Dienstes
@@ -7031,7 +7185,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // geprueft. Stream-Verfuegbarkeit steht NICHT hier, sie bleibt
 // im 24-Stunden-Cache (streamCache). Kein allgemeiner Detail-
 // Cache fuer die Detailseite.
-const SUCH_PRUEF_CACHE_VERSION=3;
+const SUCH_PRUEF_CACHE_VERSION=4;
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -7054,6 +7208,7 @@ function suchPruefCacheMerken(f){
   original_title:f.original_title||null,
   genreIds:f.genreIds||[],laender:f.laender||[],
   runtime:f.runtime||null,keywords:f.keywords||[],
+  overview:f.overview||'',regie:f.regie||[],cast:f.cast||[],
   poster:f.poster||null,zeit:Date.now(),zuletzt:Date.now()}}
 function suchPruefCacheHolen(f,laender){
  const e=suchPruefCache[f.tmdbId];
@@ -7064,6 +7219,7 @@ function suchPruefCacheHolen(f,laender){
   (platzhalter?!istPlatzhalterTitel(e.title)
    :filmTrefferPasst(f.title,f.year,e.title,e.original_title,e.year))&&
   (e.genreIds||[]).length&&
+  genugFilmInfos({...e,tmdbId:f.tmdbId})&&
   istSpielfilm({title:e.title,genreIds:e.genreIds||[],
    runtime:e.runtime||null,keywords:e.keywords||[]})&&
   filmsucheLandPasst({laender:e.laender||[]},laender,true);
@@ -7074,6 +7230,7 @@ function suchPruefCacheHolen(f,laender){
   poster:e.poster||f.poster||null,
   original_title:e.original_title||f.original_title||null,
   genreIds:e.genreIds||[],laender:e.laender||[],
+  overview:e.overview||'',regie:e.regie||[],cast:e.cast||[],
   _detailGeprueft:true,
   runtime:e.runtime||null,keywords:e.keywords||[]};
  // Verfuegbarkeit nur aus dem 24-Stunden-Cache uebernehmen,
@@ -7096,7 +7253,7 @@ async function filmsucheDirektPruefen(f,laender){
  if(gecacht)return gecacht;
  try{
   const a=tmdbAnfrage('/movie/'+f.tmdbId,key,{language:'de-DE',
-   append_to_response:'alternative_titles,watch/providers,keywords,external_ids'});
+   append_to_response:'alternative_titles,watch/providers,keywords,external_ids,credits'});
   const r=await fetchMitFrist(a.url,a.opts,8000);
   if(!r.ok)return null;
   const d=await r.json();
@@ -7114,7 +7271,8 @@ async function filmsucheDirektPruefen(f,laender){
     :(f.poster||null),
    original_title:d.original_title||f.original_title||null};
   filmsucheDetailsUebernehmen(geprueft,d);
-  if(!istSpielfilm(geprueft)||!genreAngabeVon(geprueft))return null;
+  if(!istSpielfilm(geprueft)||!genreAngabeVon(geprueft)||
+     !genugFilmInfos(geprueft))return null;
   // Detailpruefung abgeschlossen; ob der Film weder Laufzeit
   // noch Plakat hat, entscheidet filmsuchePruefen erst nach
   // dem Plakat-Rueckfall, damit ein Plakat aus anderer Quelle
@@ -7168,6 +7326,9 @@ async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
        poster:p.poster||f.poster||null,
        tmdbId:p.tmdbId||f.tmdbId||null,
        genreIds:(p.genreIds&&p.genreIds.length)?p.genreIds:(f.genreIds||[]),
+       genres:p.genres||f.genres||[],overview:p.overview||f.overview||'',
+       runtime:p.runtime||f.runtime||null,regie:p.regie||[],
+       cast:p.cast||[],laender:p.laender||f.laender||[],
        original_title:p.original_title||f.original_title||null};
       angereichert=await filmsucheAnreichern([geprueft],laender)}}
     if(angereichert&&angereichert.length&&(!aktiv||aktiv())){
@@ -7180,7 +7341,8 @@ async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
         ...(angereichert[0].anbieterIds||[])])];
        if(!da.poster&&angereichert[0].poster)da.poster=angereichert[0].poster;
        ziel=da}}
-     if(ziel&&wederLaufzeitNochPlakat(ziel)){
+     if(ziel&&(wederLaufzeitNochPlakat(ziel)||
+        (!genugFilmInfos(ziel)&&!ziel.poster))){
       // Weder Laufzeit noch Plakat (Lex, 24.12.2026): Erst der
       // abgeschlossene Plakat-Rueckfall entscheidet, bevor der
       // Film angezeigt wird - kein Flackern, kein Verschwinden
@@ -7190,9 +7352,14 @@ async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
        {title:ziel.title,year:ziel.year}).catch(()=>null);
       if(poster){ziel.poster=poster;
        if(ziel.tmdbId)suchPruefCacheMerken(ziel)}
-      else{const idx=ergebnisse.indexOf(ziel);
+      else if(wederLaufzeitNochPlakat(ziel)){
+       const idx=ergebnisse.indexOf(ziel);
        if(idx>=0)ergebnisse[idx]=undefined;
        gesehen.delete(k);ziel=null}}
+     if(ziel&&!genugFilmInfos(ziel)){
+      const idx=ergebnisse.indexOf(ziel);
+      if(idx>=0)ergebnisse[idx]=undefined;
+      gesehen.delete(k);ziel=null}
      if(onBestanden)onBestanden(ergebnisse.filter(Boolean));
      // Plakat erst jetzt und im Hintergrund, Arbeiter frei.
      if(ziel)suchePlakatNachladen(ziel)}
@@ -7228,7 +7395,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
          treffer.original_title,treffer.year)){
       const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
        {language:'de-DE',
-        append_to_response:'alternative_titles,watch/providers,keywords,external_ids'});
+        append_to_response:'alternative_titles,watch/providers,keywords,external_ids,credits'});
       const r=await fetchMitFrist(a.url,a.opts,8000);
       if(r.ok){const d=await r.json();
        if(tmdbDetailsPasst(f.title,f.year,d)){
@@ -7250,6 +7417,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
   // Weder Laufzeit noch Plakat entscheidet erst filmsuchePruefen
   // nach dem Plakat-Rueckfall, nicht schon die Anreicherung.
   if(!istSpielfilm({...f,_detailGeprueft:false}))return false;
+  if(!genugFilmInfos(f))return false;
   if(key&&f.tmdbId&&f._detailGeprueft&&!genreAngabeVon(f))return false;
   if(!filmsucheLandPasst(f,laender,!!key))return false;
   // Mit TMDB-Schluessel nur sicher ermittelte Filme anzeigen
