@@ -1149,7 +1149,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2173,9 +2173,10 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // Rollen "Self" - letztere nur in Verbindung mit
 // Musik-/Komoedie-allein oder Auftritts-Titel, damit ein Self-
 // Gastauftritt in einem Spielfilm nicht verloren geht.
-// Kurzfilme (Lex, 24.12.2026, "Cyn" 2021, 8 Minuten): bekannte
-// Laufzeit unter 40 Minuten ist ein Kurzfilm und faellt weg
-// (Spielfilm-Grenze ab 40 Minuten); Keyword/Typ "short film"
+// Kurzfilme (Lex, 24.12.2026, "Cyn" 2021, 8 Minuten; Grenze
+// 25.12.2026 auf 45 Minuten erhoeht, TV-Film bleibt erlaubt):
+// bekannte Laufzeit unter 45 Minuten ist ein Kurzfilm und
+// faellt weg (Spielfilm-Grenze ab 45 Minuten); Keyword/Typ "short film"
 // bzw. "Kurzfilm" faellt ebenfalls weg. Fehlende Laufzeit allein
 // schliesst keinen echten Spielfilm aus.
 // Ausnahme fuer bereits gespeicherte Eintraege (Lex, 24.12.2026,
@@ -2191,6 +2192,7 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // Plakatpruefung abgeschlossen ist (_detailGeprueft), damit ein
 // echter Film nicht nur wegen langsamen Nachladens verschwindet.
 // Fehlt nur eines von beiden, bleibt der Film.
+const MINDESTLAUFZEIT=45;
 const laufzeitVon=x=>x?([x.runtime,x.laufzeit,x.duration]
   .map(Number).find(v=>v>0&&v<1000)||
   (x.trackTimeMillis>0?Math.round(x.trackTimeMillis/60000):null)):null;
@@ -2304,11 +2306,12 @@ const istSpielfilm=x=>{
     10767,10768].includes(id)))return false;
  if(kuerzel.some(g=>g==='doc'||g==='rly'))return false;
  if(qids.includes('Q93204')||qids.includes('Q24862'))return false;
- // Bekannte Laufzeit unter 40 Minuten = Kurzfilm (Lex,
- // 24.12.2026). Nur sicher bekannte Werte zaehlen: fehlende,
+ // Bekannte Laufzeit unter 45 Minuten = Kurzfilm (Lex,
+ // 24.12.2026, Grenze 25.12.2026 erhoeht). Nur sicher
+ // bekannte Werte zaehlen: fehlende,
  // null oder unplausible Laufzeit schliesst nichts aus.
  const laufzeit=laufzeitVon(x);
- if(laufzeit&&laufzeit<40)return false;
+ if(laufzeit&&laufzeit<MINDESTLAUFZEIT)return false;
  if(x._detailGeprueft&&wederLaufzeitNochPlakat(x))return false;
  if(x._detailGeprueft&&!genugFilmInfos(x))return false;
  if(genreNamen.some(n=>/documentary|dokumentation|dokumentarfilm|reality|news|nachrichten|talk|soap|seifenoper|television series|fernsehserie|concert film|konzertfilm|stand[- ]?up|comedy special|sports show|sportübertragung|sportuebertragung/.test(n)))
@@ -2496,7 +2499,7 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
    if(!(vorhanden.laender&&vorhanden.laender.length)&&
       k.laender&&k.laender.length)vorhanden.laender=k.laender;
    if(k._detailGeprueft)vorhanden._detailGeprueft=true;
-   if(!ausnahme&&k.runtime&&k.runtime<40)vorhanden._nichtSpielfilm=true;
+   if(!ausnahme&&k.runtime&&k.runtime<MINDESTLAUFZEIT)vorhanden._nichtSpielfilm=true;
    if(!vorhanden.poster&&(k.poster||k.poster_url))
     vorhanden.poster=k.poster||k.poster_url;
    if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId}});
@@ -4152,8 +4155,8 @@ function personSeiteRendern(p,d){
 // Kurzfilme einer Person gebuendelt finden (Lex, 24.12.2026):
 // combined_credits kennt weder Laufzeit noch Keywords. Statt
 // jeden Film einzeln per Detailabruf zu pruefen (Performance),
-// drei Discover-Abfragen: bekannte Laufzeit unter 40 Minuten,
-// Keyword "short film" (263548) und bekannte Laufzeit ab 40
+// drei Discover-Abfragen: bekannte Laufzeit unter 45 Minuten,
+// Keyword "short film" (263548) und bekannte Laufzeit ab 45
 // Minuten, Folgeseiten parallel. Filme ohne Plakat und ohne
 // bekannte Laufzeit fallen weg (Lex, 24.12.2026). Scheitert Discover, bleibt die Liste wie
 // bisher (kein Blockieren der Personenseite).
@@ -4179,14 +4182,14 @@ async function tmdbPersonFilmIds(pid,key){
     if(x.id)ziel.add(+x.id)}))}
   return true};
  // Dritte gebuendelte Abfrage (Lex, 24.12.2026): Filme mit
- // bekannter Laufzeit ab 40 Minuten. Ein Film ohne Plakat, der
+ // bekannter Laufzeit ab 45 Minuten. Ein Film ohne Plakat, der
  // hier nicht steht, hat auch keine bekannte Laufzeit und
  // faellt weg. Scheitert die Abfrage, bleibt die Liste wie
  // bisher (kein Verschwinden durch Ladefehler).
  const erg=await Promise.all([
-  lauf({'with_runtime.lte':'39'},kurzIds),
+  lauf({'with_runtime.lte':String(MINDESTLAUFZEIT-1)},kurzIds),
   lauf({with_keywords:'263548'},kurzIds),
-  lauf({'with_runtime.gte':'40'},laufzeitIds)]);
+  lauf({'with_runtime.gte':String(MINDESTLAUFZEIT)},laufzeitIds)]);
  laufzeitOk=erg[2];
  return{kurzIds,laufzeitIds,laufzeitOk}}
 async function personSeiteOeffnen(p){
@@ -4240,7 +4243,7 @@ async function personSeiteOeffnen(p){
     vote_count:x.vote_count||0,genre_ids:x.genre_ids||[],
     character:x.character||'',overview:x.overview||'',
     // Die Person selbst ist Darsteller bzw. Regisseur dieses
-    // Films, bekannte Laufzeit ab 40 Minuten zaehlt als
+    // Films, bekannte Laufzeit ab 45 Minuten zaehlt als
     // Laufzeit-Angabe (Info-Regel, Lex 25.12.2026).
     cast:x.character?[{name:p.name,character:x.character}]:[],
     regie:x.job==='Director'?[p.name]:[],
