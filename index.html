@@ -1149,7 +1149,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:21</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 09:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2168,7 +2168,9 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // Konzert-, Sport-, Stand-up- und Theater-Aufzeichnungen), Genre-
 // Kennungen/-Namen/-Kuerzel, Form-Schluesselwoerter, vorsichtige
 // Titelmuster (Live at/in/from, In Concert, Stand-up, Comedy
-// Special) und Rollen "Self" - letztere nur in Verbindung mit
+// Special), Formwoerter im Inhalt (Fernsehkonzert, Konzert-
+// mitschnitt/-aufzeichnung, Konzert mit/von, Auftritt) und
+// Rollen "Self" - letztere nur in Verbindung mit
 // Musik-/Komoedie-allein oder Auftritts-Titel, damit ein Self-
 // Gastauftritt in einem Spielfilm nicht verloren geht.
 // Kurzfilme (Lex, 24.12.2026, "Cyn" 2021, 8 Minuten): bekannte
@@ -2342,10 +2344,22 @@ const istSpielfilm=x=>{
   genreIds.every(id=>id===35)&&
   genreNamen.every(n=>/^(comedy|komödie|komoedie)$/.test(n))&&
   kuerzel.every(g=>g==='cmy');
- const auftrittTitel=/\blive\s+(at|in|from|on|beim|im|aus)\b|\bin concert\b|\bconcert film\b|\blive concert\b|\blive[- ]konzert\b|\bkonzertfilm\b|\bstand[- ]?up\b|\bcomedy special\b/.test(text)||
+ // Konzertmitschnitte (Lex, 25.12.2026, "Udo Juergens - Aber
+ // bitte mit Sahne '77": Genre nur Musik, Inhalt beginnt
+ // "Fernsehkonzert mit ..."): Enge Regel - nur die vier
+ // Formwoerter Fernsehkonzert, Konzertmitschnitt, Live-Konzert
+ // und Konzertaufzeichnung schliessen aus, NICHT "Konzert"
+ // allein (Spielfilm mit Konzertszene/Musical bleibt, auch
+ // "Konzert mit/von" im Inhalt genuegt nicht). Erzaehlende
+ // Genres schuetzen wie bisher; nur ein Formwort am
+ // Inhaltsanfang gilt auch mit erzaehlendem Genre, weil es die
+ // Form des Eintrags selbst beschreibt, nicht eine Szene darin.
+ const auftrittTitel=/\blive\s+(at|in|from|on|beim|im|aus)\b|\bin concert\b|\bconcert film\b|\blive concert\b|\blive[- ]konzert\b|\bkonzertfilm\b|\bstand[- ]?up\b|\bcomedy special\b|\b(fernsehkonzert|konzertmitschnitt|konzertaufzeichnung)\b/.test(text)||
   ((musikAllein||!erzaehlend)&&
    /\b(world|stadium|arena) tour\b/.test(text));
  const auftrittInhalt=/auftritt[^.]{0,80}festival|concert performance|live performance|recorded live|stand[- ]?up (comedy )?special|comedy special|live coverage|broadcast of the (match|game|race)/.test(inhalt)||
+  /\b(fernsehkonzert|konzertmitschnitt|konzertaufzeichnung|live[- ]konzert)\b/.test(inhalt)||
+  (musikAllein&&/\b(auftritt|buehnenauftritt|bühnenauftritt)\b/.test(inhalt))||
   /\b(doku|dokumentation|dokumentarfilm|reportage)\b/.test(inhalt)||
   /\bis an? [^.]{0,60}\b(documentary|concert|short) film\b/.test(inhalt)||
   /\bist ein[^.]{0,60}(dokumentarfilm|konzertfilm|kurzfilm)\b/.test(inhalt);
@@ -2368,8 +2382,14 @@ const istSpielfilm=x=>{
   return false;
  if((kwIds.includes(9716)||kwNamen.includes('stand-up comedy'))&&
     (!erzaehlend||selbst||auftrittTitel))return false;
- if((kwIds.includes(198299)||kwNamen.includes('live music'))&&
+ if((kwIds.includes(198299)||kwNamen.includes('live music')||
+     kwNamen.some(n=>/^(concert|live performance|concert recording|tv concert)$/.test(n)))&&
     (musikAllein||selbst||auftrittTitel))return false;
+ // Formwort am Inhaltsanfang beschreibt den Eintrag selbst
+ // (Fernsehkonzert/Konzertmitschnitt), auch mit Drama-Genre.
+ if(/^\s*(fernsehkonzert|konzertmitschnitt|konzertaufzeichnung|live[- ]konzert|live concert|concert recording)\b/.test(inhalt)||
+    /\b(fernsehkonzert|konzertmitschnitt|konzertaufzeichnung|live[- ]konzert)\b/.test(text))
+  return false;
  // Keyword/Typ "short film" ist fuer sich ein Ausschluss,
  // auch ohne bekannte Laufzeit (Lex, 24.12.2026).
  if(kwIds.includes(263548)||kwNamen.includes('short film')||
@@ -3322,7 +3342,20 @@ let seitenStapel=[];
 const infoMonat=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
 const infoDatum=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})/);return m&&infoMonat[+m[2]-1]?infoMonat[+m[2]-1]+' '+m[1]:'–'};
 const infoLaufzeit=m=>m?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'–';
-const infoLand=c=>{if(typeof c==='string')return c;if(!c)return'–';try{return new Intl.DisplayNames(['de'],{type:'region'}).of(c.iso_3166_1||c)}catch(e){return c.name||c.iso_3166_1||'–'}};
+// Historische Laendercodes kennt Intl.DisplayNames nicht und
+// TMDB liefert sie teils roh (Lex, 25.12.2026, Land "XG"):
+// XG = DDR (Ostdeutschland), SU = Sowjetunion, YU =
+// Jugoslawien, CS/XC = Tschechoslowakei. Zentral hier, damit
+// die Detailseite nie einen blossen Code zeigt.
+const HISTORISCHE_LAENDER={XG:'DDR',SU:'Sowjetunion',
+ YU:'Jugoslawien',CS:'Tschechoslowakei',XC:'Tschechoslowakei'};
+const infoLand=c=>{if(!c)return'–';
+ const code=String((typeof c==='string'?c:c.iso_3166_1)||'')
+  .trim().toUpperCase();
+ if(HISTORISCHE_LAENDER[code])return HISTORISCHE_LAENDER[code];
+ if(typeof c==='string')return c;
+ try{return new Intl.DisplayNames(['de'],{type:'region'})
+  .of(c.iso_3166_1||c)}catch(e){return c.name||c.iso_3166_1||'–'}};
 // Suchbild-Detail (Lex, 23.12.2026): Alle Detailfunktionen sind
 // aktiv (Aendern, Loeschen bei Bestand, Regisseur/Darsteller mit
 // Verzweigung), weil Aendern zentral filmgeprueft und duplikat-
@@ -7232,7 +7265,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // geprueft. Stream-Verfuegbarkeit steht NICHT hier, sie bleibt
 // im 24-Stunden-Cache (streamCache). Kein allgemeiner Detail-
 // Cache fuer die Detailseite.
-const SUCH_PRUEF_CACHE_VERSION=4;
+const SUCH_PRUEF_CACHE_VERSION=5;
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -7268,7 +7301,8 @@ function suchPruefCacheHolen(f,laender){
   (e.genreIds||[]).length&&
   genugFilmInfos({...e,tmdbId:f.tmdbId})&&
   istSpielfilm({title:e.title,genreIds:e.genreIds||[],
-   runtime:e.runtime||null,keywords:e.keywords||[]})&&
+   runtime:e.runtime||null,keywords:e.keywords||[],
+   overview:e.overview||''})&&
   filmsucheLandPasst({laender:e.laender||[]},laender,true);
  if(!passt){delete suchPruefCache[f.tmdbId];return null}
  e.zuletzt=Date.now();
