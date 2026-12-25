@@ -47,7 +47,10 @@ h1.kopfTitelBild{height:40px;display:flex;align-items:center}
 h1.kopfTitelBild img{height:40px;width:auto;display:block;border-radius:6px}
 /* Klick aufs Kopfbild zeigt das grosse App-Logo (Lex, 23.12.2026) */
 h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:0;cursor:pointer;display:flex}
-.kopfInnen{max-width:980px;margin:auto;position:relative}
+/* Inhalt fuellt die Fensterbreite (Lex, 25.12.2026): keine
+   feste 980px-Grenze mehr im Haupt-/Suchbild, nur sinnvoller
+   Rand; Kachelzahl unten responsiv nach Fensterbreite. */
+.kopfInnen{position:relative}
 .tabsWrap{padding:0 12px}
 #q{flex:1 1 auto;min-width:0;padding:8px 10px}
 .kopfBtn{flex:0 0 auto;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -69,7 +72,7 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
 .leisteOptionen button{padding:10px 8px;text-align:center;white-space:nowrap}
 .leisteOptionen button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 @media (max-width:480px){:root{--kopf-titel:20px}header{gap:4px;padding:4px 8px}.kopfBtn{width:35px;height:38px}h1.kopfTitelBild,h1.kopfTitelBild img{height:38px}#q{padding:8px 7px}}
-main{max-width:980px;margin:auto;padding:8px 12px 90px}
+main{padding:8px 12px 90px}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
 /* Kategorie-Buttons im Hauptbild (Lex, 19.12.2026): leicht
    schattierter/schimmernder Farbverlauf wie beim TMDB-Knopf,
@@ -372,9 +375,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    schmal fuer den Text, er wuerde zweizeilig umbrechen. Nur in
    diesem Popup linke Spalte breiter, Abbrechen bleibt rechts. */
 @media(max-width:640px){#auswahlDlg .dialogFuss.aktionsLeiste{grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr) minmax(0,1fr)}#auswahlMehr{white-space:nowrap}}
-@media (orientation:landscape) and (min-width:641px){#auswahlDlg{width:min(94vw,760px)}}
-.auswahlKacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media (orientation:landscape){.auswahlKacheln{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (orientation:landscape) and (min-width:641px){#auswahlDlg{width:min(94vw,1180px)}}
+/* Kachelraster zentral responsiv (Lex, 25.12.2026): Handy-
+   Hochformat 3, Handy-Querformat 5, darueber so viele Kacheln
+   je Reihe, wie bei ca. 165-190px Plakatbreite in die
+   Fensterbreite passen; passt sich beim Resize live an.
+   Gilt fuer Hauptbild, Suchliste und Filmauswahl gleich. */
+.kacheln,.auswahlKacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (orientation:landscape){.kacheln,.auswahlKacheln{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:641px) and (min-height:501px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+@media (min-width:1000px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
 .auswahlKacheln .kachel{cursor:pointer;width:100%;min-width:0}
 /* min-height inkl. Innenabstand (border-box), ohne Abstand
    unten: Sonst ragt die abgeschnittene 3. Titelzeile in den
@@ -500,7 +510,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheBeschreibung{margin:8px 2px 2px}
 #filmsucheBody.gesperrt{pointer-events:none;opacity:.55}
 #sucheSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
-.sucheInnen{max-width:980px;margin:auto;padding:8px 12px 28px}
+.sucheInnen{padding:8px 12px 28px}
 .sucheKopf{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;background:var(--bg);padding:8px 0;border-bottom:2px solid var(--line)}
 .sucheKopf h2{margin:0;font-size:var(--kopf-titel);white-space:nowrap;flex:none}
 #filmsucheStatus{margin:12px 2px;font-size:15px}
@@ -751,10 +761,8 @@ summary{cursor:pointer;font-weight:600}
 [hidden]{display:none!important}
 
 /* Kacheldarstellung (Lex, 19.12.2026): Plakat-Kacheln wie Movie
-   Collection, Hochformat 3 nebeneinander, Querformat 5, Titel
-   kursiv in dunkler Leiste unten, gekuerzt. Klick oeffnet Info. */
-.kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media (orientation:landscape){.kacheln{grid-template-columns:repeat(5,1fr)}}
+   Collection, Titel kursiv in dunkler Leiste unten, gekuerzt.
+   Klick oeffnet Info. Raster zentral bei .auswahlKacheln. */
 .kachel{padding:0;border:0;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 2px 8px rgba(0,0,0,.45);text-align:center;display:flex;flex-direction:column}
 .kachelPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#333}
 .kachelLeer{width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#000;color:#94a3b8;padding:8px;box-sizing:border-box}
@@ -768,22 +776,20 @@ summary{cursor:pointer;font-weight:600}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kachelTitel.fehlend{color:#ff6b6b}
 /* +Film schwebend unten rechts im Hauptbild (Lex, 22.12.2026),
-   wie frueher als runder blauer Knopf, aber bei sehr breitem Bild
-   nicht am Fensterrand im Abseits: Die rechte Kante schliesst mit
-   der zentrierten Inhaltsflaeche (main, max. 980px, 12px Rand)
-   bzw. der letzten Kachel ab. Auf schmalen Geraeten bleibt der
-   bisherige Abstand von 18px zum Rand. */
-.fab{position:fixed;z-index:14;right:max(calc(18px + var(--safe-rechts,0px)),calc((100vw - 980px)/2 + max(12px,var(--safe-rechts,0px))));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 18px + var(--safe-unten,0px));border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:manipulation}
+   wie frueher als runder blauer Knopf. Seit der Inhalt die
+   Fensterbreite fuellt (25.12.2026), schliesst die rechte Kante
+   mit dem Inhaltsrand ab (PC 12px, Handy 18px). */
+.fab{position:fixed;z-index:14;right:calc(18px + var(--safe-rechts,0px));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 18px + var(--safe-unten,0px));border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:manipulation}
 /* Handy-Hochformat (Lex, 23.12.2026): "+ Film" weiter unten, mit
    gleichem Abstand zum unteren Rand wie zum rechten Rand (die
    Safe-Area unten wird hier nicht zusaetzlich draufgerechnet). */
 @media(orientation:portrait) and (max-width:640px){
  .fab{right:calc(18px + var(--safe-rechts,0px));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 18px + var(--safe-rechts,0px))}
 }
-/* PC (Lex, 23.12.2026): "+ Film" unten mit demselben Abstand wie
-   rechts zur zentrierten Inhaltsflaeche (12px), statt 18px. */
+/* PC (Lex, 23.12.2026): "+ Film" unten und rechts mit demselben
+   Abstand zum Inhaltsrand (12px), statt 18px. */
 @media(min-width:641px){
- .fab{bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 12px + var(--safe-unten,0px))}
+ .fab{right:calc(12px + var(--safe-rechts,0px));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 12px + var(--safe-unten,0px))}
 }
 /* Kategorie-Fokus-Deep-Link (Lex, 20.12.2026): Ziel-Film in der
    Hauptliste sichtbar hervorheben, zentral fuer Kacheln und Liste.
@@ -879,7 +885,10 @@ button.infoPerson:disabled,.infoRegieBtn:disabled{opacity:1;cursor:default;color
 .infoRegieBtn:disabled{text-decoration:none}
 .infoKat button.nichtInDb,.katWahl button.nichtInDb{filter:grayscale(1);opacity:.55}
 #personSeite{position:fixed;inset:0;z-index:28;background:#000;overflow-y:auto;overscroll-behavior:contain;color:#f5f5f5;font-family:inherit}
-.personInnen{max-width:980px;margin:auto;background:#000;min-height:100%}
+.personInnen{background:#000;min-height:100%}
+/* Personen-Oberteil/Biografie bleiben lesbar begrenzt, nur die
+   Filmografie nutzt die volle Fensterbreite (Lex, 25.12.2026). */
+.personOberteil,.personBio{max-width:980px;margin-left:auto;margin-right:auto}
 .personKopf{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;background:#000;padding:10px 14px;border-bottom:2px solid #3a3f47}
 .personKopf button{background:transparent;border:0;box-shadow:none;color:#fff;width:44px;height:44px;padding:6px;flex:none}
 .personKopf svg{width:32px;height:32px;fill:currentColor;display:block}
@@ -893,8 +902,8 @@ button.infoPerson:disabled,.infoRegieBtn:disabled{opacity:1;cursor:default;color
 .personImdb{width:92px;height:46px;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer}
 .personImdb .infoImdbLogo{width:92px;height:46px;font-size:22px}
 .personBio{background:#000;margin:6px 6px 0;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);line-height:1.45;white-space:pre-line}
-.personFilme{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:8px 4px 18px;background:#000;scrollbar-width:thin}
-button.personFilm{flex:0 0 31%;max-width:270px;min-width:120px;background:transparent;border:0;box-shadow:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.personFilme{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:8px 12px 18px;background:#000;scrollbar-width:thin}
+button.personFilm{flex:0 0 clamp(120px,31%,185px);max-width:185px;min-width:120px;background:transparent;border:0;box-shadow:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .personFilmBild{position:relative;aspect-ratio:2/3;background:#333;overflow:hidden}
 .personFilmBild img{width:100%;height:100%;object-fit:cover;display:block}
 .personFilmLeer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:54px;color:#aaa;background:#333}
@@ -1014,7 +1023,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 03:40</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 05:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
