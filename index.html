@@ -210,7 +210,11 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
    grossem Fenster, keine feste 340px-Grenze mehr) und schrumpft
    mit, damit die Einstellungen bei zugeklappter Beschreibung
    im Handy-Hochformat ohne Scrollen auf eine Seite passen. */
-.settingsBild{flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
+/* Bild schrumpft dynamisch mit der verfuegbaren Hoehe, bevor die
+   Seite scrollbar wird (Lex, 25.12.2026): erst wenn die
+   Mindesthoehe 120px erreicht ist, darf bei zugeklappter
+   Beschreibung gescrollt werden. Gilt PC und Handy. */
+.settingsBild{flex:1 1 auto;min-height:120px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
 .settingsBild img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
 /* Klick aufs App-Bild oeffnet das Copyright-Popup (Lex, 23.12.2026) */
 .settingsBild button{background:transparent;border:0;box-shadow:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;height:100%;max-height:100%}
@@ -227,7 +231,7 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
  #settingsBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(190px,.85fr);grid-template-rows:minmax(0,1fr) auto;column-gap:14px;align-items:stretch}
  #settingsBody>details{grid-column:1;grid-row:1;min-height:0}
  #ioMsg{grid-column:1;grid-row:2}
- #settingsBody .settingsBild,#settingsBody.beschreibungOffen .settingsBild{grid-column:2;grid-row:1/3;min-height:0;height:min(100%,calc(var(--sicht-hoehe,100dvh) - 150px));align-self:start;position:sticky;top:0;padding:6px 0 2px}
+ #settingsBody .settingsBild,#settingsBody.beschreibungOffen .settingsBild{grid-column:2;grid-row:1/3;min-height:min(120px,calc(var(--sicht-hoehe,100dvh) - 150px));height:min(100%,calc(var(--sicht-hoehe,100dvh) - 150px));align-self:start;position:sticky;top:0;padding:6px 0 2px}
  /* Kompakt, damit auch bei 740x360 Import-Block und Bild bei
     zugeklappter Beschreibung ohne Scrollen sichtbar sind. */
  .settingsInnen{padding-top:2px}
@@ -291,7 +295,10 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
    verfuegbaren Hoehe, damit die Seite nie scrollen muss. */
 .dialogKopfFilm{display:flex;align-items:flex-start;gap:12px}
 .dialogKopfFilm h2{margin:0;min-width:0}
-.dlgPlakatBereich{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 0 6px;overflow:hidden}
+/* Analog Einstellungen (Lex, 25.12.2026): Plakat schrumpft
+   dynamisch bis zur Mindesthoehe, erst darunter scrollt die
+   Dialogseite. */
+.dlgPlakatBereich{flex:1 1 auto;min-height:170px;display:flex;align-items:center;justify-content:center;padding:14px 0 6px;overflow:hidden}
 #dlgPoster{width:auto;height:auto;max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#333;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 /* Identifizierter Film ohne Plakat (Lex, 23.12.2026, Killer
    Waiting): Platzhalter an Plakatstelle, Klick oeffnet wie beim
@@ -1011,7 +1018,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  #settingsBody>details:nth-of-type(1){grid-area:import}
  #settingsBody>details:nth-of-type(2){grid-area:sonstiges}
  #ioMsg{grid-area:meldung}
- #settingsBody .settingsBild{grid-area:bild;align-self:stretch;min-height:0;height:100%;padding:6px 0 2px}
+ #settingsBody .settingsBild{grid-area:bild;align-self:start;position:sticky;top:0;min-height:120px;height:100%;max-height:calc(var(--sicht-hoehe,100dvh) - 150px);padding:6px 0 2px}
  #settingsBody.beschreibungOffen .settingsBild{min-height:min(760px,82vw,calc(var(--sicht-hoehe,100dvh) - 220px))}
  dialog{width:min(94vw,640px)}
  #auswahlDlg{width:min(94vw,1180px)}
@@ -1041,7 +1048,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  #dlgPoster{max-width:min(400px,72vw,100%);max-height:min(560px,100%)}
  #settingsBody{display:flex;flex-direction:column}
  #settingsBody>details{width:100%;box-sizing:border-box}
- #settingsBody .settingsBild{flex:1 1 auto;min-height:0;height:auto;padding:6px 0 2px}
+ #settingsBody .settingsBild{flex:1 1 auto;min-height:120px;height:auto;padding:6px 0 2px}
  #settingsBody.beschreibungOffen .settingsBild{min-height:min(760px,82vw,calc(var(--sicht-hoehe,100dvh) - 220px))}
 }
 </style>
@@ -1103,7 +1110,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 06:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 25.12.2026 – 06:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
