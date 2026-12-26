@@ -297,14 +297,17 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .dialogKopfFilm h2{margin:0;min-width:0}
 /* Analog Einstellungen (Lex, 25.12.2026): Plakat schrumpft
    dynamisch bis zur Mindesthoehe, erst darunter scrollt die
-   Dialogseite. */
+   Dialogseite. Die Hoehe kommt zentral aus dem freien Platz,
+   nicht aus der gelieferten Bildaufloesung: Das kleinere
+   Auswahl-Plakat (w185) ist dadurch sofort so gross wie das
+   Plakat nach erneuter Filmpruefung (w500) (Lex, 26.12.2026). */
 .dlgPlakatBereich{flex:1 1 auto;min-height:170px;display:flex;align-items:center;justify-content:center;padding:14px 0 6px;overflow:hidden}
-#dlgPoster{width:auto;height:auto;max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#333;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#dlgPoster{width:auto;height:min(420px,100%);max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#333;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 /* Identifizierter Film ohne Plakat (Lex, 23.12.2026, Killer
    Waiting): Platzhalter an Plakatstelle, Klick oeffnet wie beim
    Plakat die Detailseite, damit vor dem Speichern Informationen
    geprueft werden koennen. */
-#dlgPosterLeer{width:min(220px,60vw);max-height:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;border:1px solid var(--line);background:#222;color:#ddd;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:15px;text-align:center;padding:12px}
+#dlgPosterLeer{width:auto;height:min(420px,100%);max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;border:1px solid var(--line);background:#222;color:#ddd;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:15px;text-align:center;padding:12px}
 #dlgPosterLeer[hidden]{display:none}
 #dlgPosterLeer .filmplakatIcon{width:72px;height:72px;object-fit:contain}
 /* Nur so breit wie der Text (Lex, 21.12.2026): Der Knopf zog sich
@@ -1031,8 +1034,8 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  button.personFilm{flex-basis:clamp(150px,12vw,210px);max-width:210px}
  #dlg .dialogMitte{position:relative;padding-right:min(460px,36vw)}
  #dlg .dialogMitte>.dlgPlakatBereich{position:absolute;top:0;right:5px;bottom:0;width:min(440px,34vw);padding:10px 0}
- #dlgPoster{max-width:min(400px,100%);max-height:100%}
- #dlgPosterLeer{width:min(300px,80%)}
+ #dlgPoster{height:100%;max-width:min(400px,100%);max-height:100%}
+ #dlgPosterLeer{height:100%;max-width:min(400px,100%);max-height:100%}
  #settingsBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-rows:auto auto 1fr;grid-template-areas:"import bild" "sonstiges bild" "meldung bild";column-gap:clamp(16px,2.5vw,40px);align-items:start}
  #settingsBody>details:nth-of-type(1){grid-area:import}
  #settingsBody>details:nth-of-type(2){grid-area:sonstiges}
@@ -1064,7 +1067,8 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 @media (min-width:641px) and (min-height:800px){
  #dlg .dialogMitte{position:static;padding-right:5px}
  #dlg .dialogMitte>.dlgPlakatBereich{position:static;width:auto;padding:14px 0 6px}
- #dlgPoster{max-width:min(400px,72vw,100%);max-height:min(560px,100%)}
+ #dlgPoster{height:min(560px,100%);max-width:min(400px,72vw,100%);max-height:min(560px,100%)}
+ #dlgPosterLeer{height:min(560px,100%);max-width:min(400px,72vw,100%);max-height:min(560px,100%)}
  #settingsBody{display:flex;flex-direction:column}
  #settingsBody>details{width:100%;box-sizing:border-box}
  #settingsBody .settingsBild{flex:1 1 auto;min-height:120px;height:auto;padding:6px 0 2px}
@@ -1168,7 +1172,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 14:37</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 14:46</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
