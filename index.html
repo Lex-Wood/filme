@@ -546,13 +546,26 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    Verfuegbar gelb, Gesehen gruen), dunkler Kreis dahinter,
    damit er auf jedem Plakat lesbar bleibt. In jeder
    Plakatliste ausser dem Hauptbild (dort nach Kategorie
-   geordnet): Filmauswahl, Personen-Filmografie, Suchliste.
+   geordnet): Filmauswahl, Personen-Filmografie, Suchliste
+   und Plakat-Popup (Lex, 26.12.2026). Detailseite und
+   Film-Dialog zeigen die Kategorie schon ueber ihre drei
+   Kategorie-Buttons, dort kein Haken aufs Plakat.
    In der Suchliste steht der Haken ganz unten und das
    Entfernen-Kreuz darueber. */
 .kategorieHaken{position:absolute;left:5px;bottom:5px;z-index:2;width:28px;height:28px;border:2px solid;border-radius:50%;background:rgba(10,14,22,.78);box-shadow:0 2px 8px rgba(0,0,0,.55);font-size:16px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
 /* Personen-Filmografie: Titelbalken liegt unten im Plakat,
    Haken knapp darueber links unten, Titel bleibt lesbar. */
 .kategorieHaken.person{bottom:40px}
+/* Grosses Plakat-Popup (Lex, 26.12.2026): Huelle exakt um das
+   Plakat, damit der Kategorie-Haken links unten auf dem
+   Plakat steht wie in Auswahl/Person/Suchliste. Regel
+   (Lex, 26.12.2026): Haken nur, wo die Kategorie sonst nicht
+   im selben Bild/Dialog sichtbar ist - Hauptbild (Kopf
+   trennt nach Kategorien), Detailseite und Hinzufuegen-/
+   Aendern-/Uebernahme-Dialog (drei Kategorie-Buttons)
+   bekommen keinen Haken aufs Plakat. */
+.posterGrossWrap{position:relative;display:block;max-width:100%;margin:auto}
+#posterDlg .posterGrossWrap img{margin:auto}
 .kategorieHaken.wunsch{color:#f87171;border-color:#f87171}
 .kategorieHaken.verfuegbar{color:#facc15;border-color:#facc15}
 .kategorieHaken.gesehen{color:#4ade80;border-color:#4ade80}
@@ -1154,7 +1167,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 11:14</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 13:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3364,14 +3377,15 @@ async function plakatQuelle(f){
 // Grosse Plakat-Ansicht zentral (Lex, 20.12.2026): dasselbe Popup
 // fuer Filmplakat-Knopf in der Liste und Klick auf das Plakat
 // rechts oben im Dialog.
-function plakatGrossZeigen(url,titel,mitVersion){
+function plakatGrossZeigen(url,titel,mitVersion,film){
  $('posterTitle').textContent=titel||'Filmplakat';
  const versionBtn=$('posterVersionBtn');
  $('posterDlg').classList.toggle('logoAnsicht',!!mitVersion);
  versionBtn.hidden=!mitVersion;
  if(mitVersion)versionBtn.textContent=$('versionBtn').textContent;
  const gross=url?url.replace('/w342','/w780').replace('/w500','/w780'):null;
- $('posterBody').innerHTML=gross?'<img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>':'<p class="note">Kein Filmplakat vorhanden.</p>';
+ const hakenFilm=(!mitVersion&&film)?film:null;
+ $('posterBody').innerHTML=gross?'<span class="posterGrossWrap" data-haken-bereich data-haken-titel="'+esc(hakenFilm?hakenFilm.title||'':'')+'" data-haken-jahr="'+esc(hakenFilm?hakenFilm.year||'':'')+'" data-haken-original="'+esc(hakenFilm?hakenFilm.original||hakenFilm.original_title||'':'')+'"><img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>'+(hakenFilm?kategorieHakenHtml(hakenFilm):'')+'</span>':'<p class="note">Kein Filmplakat vorhanden.</p>';
  if(mitVersion){const bild=$('posterBody').querySelector('img');
   if(bild)doppelKlick(bild,qrPopupOeffnen,appTeilen)}
  zeigeDialog('posterDlg');
@@ -3385,7 +3399,7 @@ async function showPoster(f){
  $('posterBody').innerHTML='<p class="note">Filmplakat wird geladen …</p>';
  zeigeDialog('posterDlg');
  const poster=await plakatQuelle(f);
- if(lauf===posterLauf&&$('posterDlg').open)plakatGrossZeigen(poster,filmAnzeige(f));
+ if(lauf===posterLauf&&$('posterDlg').open)plakatGrossZeigen(poster,filmAnzeige(f),false,f);
 }
 
 
@@ -3473,6 +3487,7 @@ function infoAktionenAktualisieren(f){
  const oben=seitenStapel[seitenStapel.length-1];
  if(oben&&oben.typ==='film')oben.film={...f};
  const el=document.querySelector('.infoKat');if(el)el.innerHTML=infoKatButtons(f);
+ if(typeof kategorieHakenAktualisieren==='function')kategorieHakenAktualisieren();
  const t=document.querySelector('.infoTitelText')||document.querySelector('.infoTitel');if(t)t.textContent=f.title;
  infoAktionenVerdrahten(f)}
 let infoSpeichernLaeuft=false;
@@ -6547,10 +6562,18 @@ function kategorieHakenHtml(film,klasse){
 // die Personenseite.
 function kategorieHakenAktualisieren(){
  const personKacheln=document.querySelectorAll('[data-person-film]');
- const auswahlKacheln=document.querySelectorAll('[data-haken-titel]');
- if(!personKacheln.length&&!auswahlKacheln.length)return;
- if(document.getElementById('personSeite').hidden&&
-   !document.getElementById('auswahlDlg').open)return;
+ const auswahlKacheln=document.querySelectorAll('[data-haken-titel]:not([data-haken-bereich])');
+ // Einzel-Plakat (Lex, 26.12.2026): Das Plakat-Popup traegt
+ // data-haken-bereich mit Titel/Jahr/
+ // Originaltitel und bekommen den Haken frisch aus der
+ // Datenbank - so stimmt er sofort nach Kategorie zuweisen/
+ // wechseln/loeschen, ohne Neuaufbau. Hauptbild, Detailseite
+ // und Film-Dialog haben bewusst keinen solchen Bereich
+ // (Kategorie dort schon anderweitig sichtbar).
+ const bereiche=document.querySelectorAll('[data-haken-bereich]');
+ const sucheKacheln=document.querySelectorAll('.sucheKachel[data-suche-film]');
+ if(!personKacheln.length&&!auswahlKacheln.length&&
+    !bereiche.length&&!sucheKacheln.length)return;
  const setzen=(bild,film,klasse)=>{
   if(!bild)return;
   bild.querySelectorAll('.kategorieHaken').forEach(h=>h.remove());
@@ -6562,7 +6585,19 @@ function kategorieHakenAktualisieren(){
  auswahlKacheln.forEach(b=>setzen(b.querySelector('.kachelBild'),
   {title:b.dataset.hakenTitel,
    year:+b.dataset.hakenJahr||null,
-   original_title:b.dataset.hakenOriginal||null}))}
+   original_title:b.dataset.hakenOriginal||null}));
+ bereiche.forEach(b=>{
+  setzen(b,{title:b.dataset.hakenTitel,
+   year:+b.dataset.hakenJahr||null,
+   original_title:b.dataset.hakenOriginal||null})});
+ // Suchliste: Haken und Kreuz-Position (mitHaken) nachziehen,
+ // falls sie hinter Detail/Dialog offen bleibt.
+ sucheKacheln.forEach(b=>{
+  const f=(typeof sucheListeDaten!=='undefined')&&
+   sucheListeDaten[+b.dataset.sucheFilm];if(!f)return;
+  setzen(b.querySelector('.kachelBild'),f);
+  b.classList.toggle('mitHaken',
+   !!b.querySelector('.kachelBild .kategorieHaken'))})}
 let sucheTyp=null,sucheListeDaten=[],sucheLauf=0,filmsucheLaeuft=false;
 let sucheStatusZusatz='';
 // Cache der geprueften Listen je Suche (Lex, 22.12.2026): Vorher
