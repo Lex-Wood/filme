@@ -1154,7 +1154,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 10:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 11:10</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1309,6 +1309,9 @@ const saveLocal=()=>{db.films=filmeSaeubern(db.films);idsNormalisieren();
  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 let dbxTimer=null;
 const save=()=>{db.updatedAt=Date.now();saveLocal();
+ // Kategorie-Haken in Personen-/Auswahl-Listen sofort nachziehen
+ // (Lex, 26.12.2026), zentral bei jedem Speichern.
+ kategorieHakenAktualisieren();
  clearTimeout(dbxTimer);dbxTimer=setTimeout(()=>dbxUpload().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Speichern fehlgeschlagen.'))),800)};
 const $=id=>document.getElementById(id);
 // Einzel-Button-Regel zentral (Lex, 25.12.2026): In jeder
@@ -2711,6 +2714,9 @@ function auswahl(kandidaten,ueberschrift,nachladen){
   const kachelHinzufuegen=k=>{
    const btn=document.createElement('button');btn.type='button';btn.className='kachel';
    btn.title=String(k.title)+' ('+k.year+')';
+   btn.dataset.hakenTitel=k.title||'';
+   btn.dataset.hakenJahr=k.year||'';
+   btn.dataset.hakenOriginal=k.original||k.original_title||'';
    btn.innerHTML='<span class="kachelBild">'+(k.poster?'<img class="kachelPlakat" src="'+esc(k.poster)+'" alt="">'
       :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
      (k.year?'<span class="kachelJahr">'+esc(k.year)+'</span>':'')+
@@ -3588,6 +3594,7 @@ addEventListener('popstate',()=>{
   const ziel=seitenStapel[seitenStapel.length-1];
   if(!ziel){seitenSchliessen();return}
   if(ziel.typ==='person'){$('personSeite').hidden=false;$('infoSeite').hidden=false;
+   kategorieHakenAktualisieren();
    scrollStandAnwenden(ziel.scroll,['person','personFilme']);return}
   $('personSeite').hidden=true;
   infoSeiteOeffnen(ziel.film,true,ziel.scroll);return}
@@ -6527,6 +6534,35 @@ function kategorieHakenHtml(film,klasse){
  return kat?'<span class="kategorieHaken '+kat+(klasse?' '+klasse:'')+
   '" data-kategorie-haken="'+kat+'" title="'+KAT[kat]+
   '" aria-label="'+KAT[kat]+'" role="img">✓</span>':''}
+// Haken in bereits angezeigten Listen sofort nachziehen (Lex,
+// 26.12.2026): Die Personen-Filmografie wird beim Zurueck aus
+// der Detailseite nicht neu aufgebaut, ihre Haken stammten vom
+// ersten Anzeigen - Kategorie zuweisen/aendern/loeschen im
+// Detail war danach in der Schauspieler-/Regisseur-Liste nicht
+// zu sehen. Zentral hier: Personen-Kacheln und Auswahl-Kacheln
+// bekommen den Haken frisch aus der Datenbank, ohne Neuaufbau,
+// Scrollpositionen bleiben. Die Suchliste wird bei Rueckkehr
+// ohnehin neu angezeigt (seitenSchliessen), das Hauptbild per
+// render(). Aufruf zentral aus save() und bei Rueckkehr auf
+// die Personenseite.
+function kategorieHakenAktualisieren(){
+ const personKacheln=document.querySelectorAll('[data-person-film]');
+ const auswahlKacheln=document.querySelectorAll('[data-haken-titel]');
+ if(!personKacheln.length&&!auswahlKacheln.length)return;
+ if(document.getElementById('personSeite').hidden&&
+   !document.getElementById('auswahlDlg').open)return;
+ const setzen=(bild,film,klasse)=>{
+  if(!bild)return;
+  bild.querySelectorAll('.kategorieHaken').forEach(h=>h.remove());
+  const html=kategorieHakenHtml(film,klasse);
+  if(html)bild.insertAdjacentHTML('beforeend',html)};
+ personKacheln.forEach(b=>{
+  const x=personFilmeListe[+b.dataset.personFilm];if(!x)return;
+  setzen(b.querySelector('.personFilmBild'),x,'person')});
+ auswahlKacheln.forEach(b=>setzen(b.querySelector('.kachelBild'),
+  {title:b.dataset.hakenTitel,
+   year:+b.dataset.hakenJahr||null,
+   original_title:b.dataset.hakenOriginal||null}))}
 let sucheTyp=null,sucheListeDaten=[],sucheLauf=0,filmsucheLaeuft=false;
 let sucheStatusZusatz='';
 // Cache der geprueften Listen je Suche (Lex, 22.12.2026): Vorher
