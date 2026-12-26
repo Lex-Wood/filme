@@ -1168,7 +1168,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 14:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 14:37</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5413,6 +5413,7 @@ async function tmdbSuche(title,year,ausnahme=false){
    const markant=(a,b)=>{const A=[...woerter(a)].filter(w=>w.length>4);
     return A.some(w=>woerter(b).has(w))};
    const passtRoh=liste=>liste.some(x=>(x._altTitel&&(titelGleich(x._altTitel,title)||titelPasst(x._altTitel,title)))||
+    (x.altTitles||[]).some(t=>titelGleich(t,title)||titelPasst(t,title))||
     titelGleich(x.title,title)||titelGleich(x.original_title,title)||
     titelPasst(x.title,title)||titelPasst(x.original_title,title)||
     (year&&Math.abs((+String(x.release_date||'').slice(0,4)||0)-year)<=1&&
@@ -5448,6 +5449,29 @@ async function tmdbSuche(title,year,ausnahme=false){
       if(r2&&r2.length){const ids=new Set(roh.map(x=>x.id));
        roh=[...roh,...r2.filter(x=>!ids.has(x.id))]}
       if(passtRoh(roh))break}}}
+   if(!passtRoh(roh)){
+    // Deutscher Verleihtitel nur in Uebersetzung/Alternativ-
+    // titeln (Lex, 26.12.2026, 12 Dates bis Weihnachten):
+    // verkürzt nachsuchen und Kandidaten per Detaildaten auf
+    // alle Titelvarianten pruefen, zentral fuer Dialog/Import.
+    const teile=String(title).trim().split(/\s+/);
+    const kurz=[...new Set([teile.slice(0,-1).join(' '),
+     teile.length>2?teile.slice(0,-2).join(' '):null]
+     .filter(q=>q&&normTitle(q)!==normTitle(title)))];
+    for(const q of kurz){
+     if(passtRoh(roh))break;
+     const [deKurz,enKurz]=await Promise.all(
+      [suchen(q,'de-DE',!!year),suchen(q,'en-US',!!year)]);
+     [deKurz,enKurz].forEach(r2=>{if(r2&&r2.length){
+      const ids=new Set(roh.map(x=>x.id));
+      roh=[...roh,...r2.filter(x=>!ids.has(x.id))]}});
+     const pool=roh.filter(x=>{const y=+(String(x.release_date||'').slice(0,4))||null;
+      return y&&(!year||Math.abs(y-year)<=1)}).slice(0,12);
+     if(pool.length){
+      await tmdbKandidatenSpielfilmPruefen(pool,ausnahme);
+      pool.forEach(x=>{const alt=(x.altTitles||[])
+       .find(t=>titelGleich(t,title)||titelPasst(t,title));
+       if(alt&&!x._altTitel)x._altTitel=alt})}}}
    const j={results:roh};
    const maxY=new Date().getFullYear()+1;
    const treffer=(j.results||[]).map(x=>({x,
@@ -5467,7 +5491,8 @@ async function tmdbSuche(title,year,ausnahme=false){
      normTitle(x.original_title)===normTitle(title)||
      !!(x._altTitel&&normTitle(x._altTitel)===normTitle(title)),
     exact:titelGleich(x.title,title)||titelGleich(x.original_title,title)||
-     !!(x._altTitel&&(titelGleich(x._altTitel,title)||titelPasst(x._altTitel,title))),
+     !!(x._altTitel&&(titelGleich(x._altTitel,title)||titelPasst(x._altTitel,title)))||
+     (x.altTitles||[]).some(t=>titelGleich(t,title)||titelPasst(t,title)),
     passt:!istPlatzhalterTitel(title)&&(titelPasst(x.title,title)||titelPasst(x.original_title,title)||
      (!!year&&Math.abs((+(String(x.release_date||'').slice(0,4))||0)-year)<=1&&
       (teilmenge(x.title,title)||teilmenge(x.original_title,title)||
@@ -5840,7 +5865,8 @@ async function teilnameKandidaten(title,year){
   woerter.every(w=>n.split(' ').some(x=>x.startsWith(w)))};
  const maxY=new Date().getFullYear()+1;
  const gueltig=k=>k.title&&k.year>=1900&&k.year<=maxY&&
-  (passt(k.title)||(k.original&&passt(k.original)))&&
+  (passt(k.title)||(k.original&&passt(k.original))||
+   (k.altTitles||[]).some(t=>passt(t)))&&
   istSpielfilm(k)&&(!k.tmdbId||genreAngabeVon(k)||
    (genugFilmInfos(k)&&zusatzPruefungBestanden(k)))&&
   (!year||Math.abs(k.year-year)<=1);
@@ -5866,8 +5892,8 @@ async function teilnameKandidaten(title,year){
  let tmdbSeite=null,tmdbSeiteRoh=null,tmdbSeiteVerarbeiten=null,deNaechsteSeite=1,deGesamtSeiten=0;
  if(key){
   const gesehenIds=new Set();
-  tmdbSeiteRoh=async(lang,extra={})=>{
-   try{const a=tmdbAnfrage('/search/movie',key,{query:title,language:lang,
+  tmdbSeiteRoh=async(lang,extra={},q=title)=>{
+   try{const a=tmdbAnfrage('/search/movie',key,{query:q,language:lang,
      include_adult:'false',page:'1',...extra});
     const r=await fetchMitFrist(a.url,a.opts,8000);
     if(!r.ok)return null;
@@ -5875,7 +5901,7 @@ async function teilnameKandidaten(title,year){
   tmdbSeiteVerarbeiten=(lang,extra,j)=>{
    try{if(!j)return 0;
     const erg=j.results||[];
-    if(lang==='de-DE'&&!extra.primary_release_year){
+    if(lang==='de-DE'&&!extra.primary_release_year&&!extra.kurz){
      deGesamtSeiten=j.total_pages||deGesamtSeiten;
      deNaechsteSeite=Math.max(deNaechsteSeite,(+extra.page||1)+1)}
      erg.forEach(x=>{if(x.id&&gesehenIds.has(x.id))return;
@@ -5944,6 +5970,36 @@ async function teilnameKandidaten(title,year){
     letzte=tmdbSeiteVerarbeiten('de-DE',{page:String(seite+1)},paar[1]);
     seite+=2;
     if(letzte<20||!((woerter.length>=2&&reihe()>=8)||reihe()>=15))break}}
+  // Anfang eines deutschen Verleihtitels (Lex, 26.12.2026,
+  // "12 Dates bis"): TMDB fuehrt/sucht den Film unter dem
+  // englischen Titel, der deutsche steht nur in Uebersetzung/
+  // Alternativtiteln - die Anfangssuche findet ihn so nicht.
+  // Zentral: verkürzt nachsuchen (letztes Wort weg), viel-
+  // versprechende Kandidaten per Detaildaten auf deutschen/
+  // Alternativtitel pruefen, danach gilt gueltig() mit allen
+  // Titelvarianten. Gilt analog englisch/deutsch.
+  const anfangDa=()=>liste.some(k=>[k.title,k.original,
+   ...(k.altTitles||[])].some(t=>t&&
+   normTitle(t).startsWith(normTitle(title))));
+  if(woerter.length>=2&&!anfangDa()){
+   const teile=String(title).trim().split(/\s+/);
+   const kurz=[...new Set([teile.slice(0,-1).join(' '),
+    teile.length>2?teile.slice(0,-2).join(' '):null]
+    .filter(q=>q&&normTitle(q)!==normTitle(title)))];
+   for(const q of kurz){
+    const [deKurz,enKurz]=await Promise.all(
+     [tmdbSeiteRoh('de-DE',{},q),tmdbSeiteRoh('en-US',{},q)]);
+    tmdbSeiteVerarbeiten('de-DE',{kurz:true},deKurz);
+    tmdbSeiteVerarbeiten('en-US',{kurz:true},enKurz);
+    const trefferWorte=t=>woerter.filter(w=>
+     normTitle(t||'').split(' ').some(x=>x.startsWith(w))).length;
+    const pool=liste.filter(k=>k.tmdbId&&k.year&&
+     (!year||Math.abs(k.year-year)<=1)&&
+     Math.max(trefferWorte(k.title),trefferWorte(k.original||''))
+      >=Math.min(2,woerter.length-1))
+     .sort((a,b)=>(a.rang||0)-(b.rang||0)).slice(0,12);
+    if(pool.length)await tmdbKandidatenSpielfilmPruefen(pool);
+    if(anfangDa())break}}
  }
  // IMDb-Titel immer ergaenzend (Lex, 20.12.2026): TMDB liefert
  // Fortsetzungen teils nur unter dem Grundtitel ("Rambo" 1985),
