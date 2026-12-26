@@ -396,8 +396,32 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    ist die linke der drei gleich breiten Aktions-Spalten zu
    schmal fuer den Text, er wuerde zweizeilig umbrechen. Nur in
    diesem Popup linke Spalte breiter, Abbrechen bleibt rechts. */
-@media(max-width:640px){#auswahlDlg .dialogFuss.aktionsLeiste{grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr) minmax(0,1fr)}#auswahlMehr{white-space:nowrap}}
-@media (orientation:landscape) and (min-width:641px){#auswahlDlg{width:min(94vw,1180px)}}
+/* Filmauswahl als ganze Seite statt Popup (Lex, 26.12.2026):
+   Kopf und Fusszeile (Auswaehlen links, Weitere laden Mitte,
+   Abbrechen rechts, gleich breit) bleiben stehen, nur die
+   Kachelliste scrollt. Klick auf Film/Plakat oeffnet die
+   Detailseite ohne Aenderungsmoeglichkeit (wie der Exkurs vom
+   Plakat im Hinzufuegen-Dialog); ausgewaehlt wird ueber den
+   Auswahlknopf je Film (genau einer, keine Mehrfachauswahl),
+   bestaetigt wird unten mit "Auswaehlen". */
+#auswahlSeite{position:fixed;inset:0;z-index:31;background:var(--bg);overflow:hidden;overscroll-behavior:contain}
+.auswahlInnen{width:100%;height:100%;min-height:0;margin:auto;padding:0 12px;display:flex;flex-direction:column;box-sizing:border-box}
+#auswahlSeite .dialogKopf{flex:none;display:flex;align-items:center;gap:10px;margin:0;padding:6px 0}
+#auswahlSeite .dialogKopf h2{margin:0;font-size:var(--kopf-titel);min-width:0}
+#auswahlSeite .dialogKopf .note{margin:2px 0 0}
+#auswahlSeitenBody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding:3px 5px}
+#auswahlSeite .dialogFuss{flex:none;background:var(--bg);margin:0;padding:10px 0 4px}
+#auswahlSeite .dialogFuss button{white-space:nowrap}
+.auswahlKachel{position:relative}
+.auswahlFilmBtn{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;width:100%;display:flex;flex-direction:column;cursor:pointer;text-align:center;color:inherit;font:inherit}
+.auswahlKnopf{position:absolute;top:6px;left:6px;z-index:3;width:36px;height:36px;padding:0;border:2px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(10,14,22,.72);box-shadow:0 2px 8px rgba(0,0,0,.55);color:transparent;font-size:19px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.auswahlKachel.gewaehlt{outline:3px solid var(--accent);outline-offset:2px}
+.auswahlKachel.gewaehlt .auswahlKnopf{background:var(--verlauf-blau);border-color:#fff;color:#082f49}
+.auswahlKachel.gewaehlt .kachelTitel{background:#075985}
+@media(max-width:640px){#auswahlSeitenMehr{white-space:nowrap;font-size:.82em;padding-left:2px;padding-right:2px}}
+@media(orientation:landscape) and (max-height:500px){#auswahlSeite .dialogKopf{padding:2px 0}#auswahlSeite .dialogFuss{padding:6px 0 2px}}
+/* Detail-Exkurs aus der Filmauswahl liegt ueber der Auswahlseite. */
+#infoSeite.ueberAuswahl{z-index:32}
 /* Kachelraster zentral responsiv (Lex, 25.12.2026): Handy-
    Hochformat 3, Handy-Querformat 5, darueber so viele Kacheln
    je Reihe, wie bei ca. 165-190px Plakatbreite in die
@@ -408,6 +432,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 @media (min-width:641px) and (min-height:501px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
 @media (min-width:1000px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
 .auswahlKacheln .kachel{cursor:pointer;width:100%;min-width:0}
+/* Auswahlseite: Handy 3 Kacheln je Reihe, PC 6 (Lex, 26.12.2026),
+   Seite nutzt die volle Fensterbreite. */
+#auswahlSeite .auswahlKacheln{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(orientation:landscape) and (max-height:500px){#auswahlSeite .auswahlKacheln{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:641px) and (min-height:501px){#auswahlSeite .auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+@media(min-width:1000px){#auswahlSeite .auswahlKacheln{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* min-height inkl. Innenabstand (border-box), ohne Abstand
    unten: Sonst ragt die abgeschnittene 3. Titelzeile in den
    unteren Innenabstand und in die Jahreszeile (Lex, 21.12.2026). */
@@ -976,13 +1006,13 @@ html{min-height:100%}
 body{min-height:100vh;min-height:100svh;min-height:var(--sicht-hoehe);padding-bottom:var(--safe-unten)}
 #kopf{padding-top:calc(2px + var(--safe-oben));padding-left:var(--safe-links);padding-right:var(--safe-rechts)}
 main{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:calc(96px + var(--safe-unten))}
-#settings,#dlg,#importSeite,#infoSeite,#personSeite,#sucheSeite{top:var(--sicht-oben);right:0;bottom:auto;left:0;width:100%;height:100vh;height:100svh;height:var(--sicht-hoehe);max-height:100vh;max-height:100svh;max-height:var(--sicht-hoehe)}
-.settingsInnen,.dlgInnen,.importInnen{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:0}
-.settingsKopf,#dlg .dialogKopf,#importSeite .dialogKopf{padding-top:calc(6px + var(--safe-oben))}
-#settings .dialogFuss,#dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(4px + var(--safe-unten))}
+#settings,#dlg,#importSeite,#infoSeite,#personSeite,#sucheSeite,#auswahlSeite{top:var(--sicht-oben);right:0;bottom:auto;left:0;width:100%;height:100vh;height:100svh;height:var(--sicht-hoehe);max-height:100vh;max-height:100svh;max-height:var(--sicht-hoehe)}
+.settingsInnen,.dlgInnen,.importInnen,.auswahlInnen{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:0}
+.settingsKopf,#dlg .dialogKopf,#importSeite .dialogKopf,#auswahlSeite .dialogKopf{padding-top:calc(6px + var(--safe-oben))}
+#settings .dialogFuss,#dlg .dialogFuss,#importSeite .dialogFuss,#auswahlSeite .dialogFuss{padding-bottom:calc(4px + var(--safe-unten))}
 .sucheInnen{padding-top:0;padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:calc(28px + var(--safe-unten))}
 .sucheKopfWrap{padding-top:var(--safe-oben)}
-#settings,#sucheSeite,#infoSeite,#personSeite{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#settings,#sucheSeite,#infoSeite,#personSeite,#auswahlSeite{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .infoNav{padding-top:calc(14px + var(--safe-oben));padding-left:max(16px,var(--safe-links));padding-right:max(16px,var(--safe-rechts))}
 .infoInnen,.personInnen{padding-left:var(--safe-links);padding-right:var(--safe-rechts);padding-bottom:var(--safe-unten)}
 .personKopf{padding-top:calc(10px + var(--safe-oben));padding-left:max(14px,var(--safe-links));padding-right:max(14px,var(--safe-rechts))}
@@ -993,8 +1023,8 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 #posterDlg img{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(100svh - var(--safe-oben) - var(--safe-unten) - 148px);max-height:calc(var(--sicht-hoehe) - var(--safe-oben) - var(--safe-unten) - 148px)}
 #filterLeiste .leisteOptionen{max-height:50vh;max-height:50dvh}
 @media(orientation:landscape) and (max-height:500px){
- #dlg .dialogKopf,#importSeite .dialogKopf{padding-top:calc(2px + var(--safe-oben))}
- #dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(2px + var(--safe-unten))}
+ #dlg .dialogKopf,#importSeite .dialogKopf,#auswahlSeite .dialogKopf{padding-top:calc(2px + var(--safe-oben))}
+ #dlg .dialogFuss,#importSeite .dialogFuss,#auswahlSeite .dialogFuss{padding-bottom:calc(2px + var(--safe-unten))}
  .infoKopfBild{height:72vh;height:72dvh}
  .infoPlakatWrap{margin-top:-32vh;margin-top:-32dvh}
 }
@@ -1003,7 +1033,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
    fast am unteren Bildschirmrand, sondern mit deutlichem Abstand.
    Handy/Touch bleibt unveraendert kompakt. */
 @media(hover:hover) and (pointer:fine){
- #dlg .dialogFuss,#importSeite .dialogFuss{padding-bottom:calc(20px + var(--safe-unten))}
+ #dlg .dialogFuss,#importSeite .dialogFuss,#auswahlSeite .dialogFuss{padding-bottom:calc(20px + var(--safe-unten))}
 }
 
 /* PC-Seiten volle Fensterbreite, Popups kompakt (Lex,
@@ -1019,7 +1049,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
    Handy unveraendert. */
 @media (min-width:641px) and (min-height:501px){
  .settingsInnen,.dlgInnen,.importInnen,.infoInnen{max-width:none;width:100%;box-sizing:border-box}
- .settingsInnen,.dlgInnen,.importInnen{padding-left:max(clamp(12px,2vw,32px),var(--safe-links));padding-right:max(clamp(12px,2vw,32px),var(--safe-rechts))}
+ .settingsInnen,.dlgInnen,.importInnen,.auswahlInnen{padding-left:max(clamp(12px,2vw,32px),var(--safe-links));padding-right:max(clamp(12px,2vw,32px),var(--safe-rechts))}
  .infoOberteil{padding-left:clamp(12px,2vw,32px);padding-right:clamp(12px,2vw,32px);gap:clamp(14px,2vw,28px)}
  .infoTitel,.infoRubrik,.infoDoppel,.infoAendernZeile{margin-left:clamp(12px,2vw,32px);margin-right:clamp(12px,2vw,32px)}
  .infoKopfBild{height:clamp(340px,40vw,620px)}
@@ -1172,7 +1202,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 14:50</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 14:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1200,6 +1230,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <dialog id="teilenDlg" style="max-width:min(440px,94vw)"><p id="teilenText" style="white-space:pre-line;margin-top:0"></p><div class="bar" style="flex-direction:column;align-items:stretch"><button id="teilenApp" class="primary">Filme App</button><button id="teilenImdb">IMDb</button><button id="teilenJw">JustWatch</button><button id="teilenNein" class="abbrechen">Abbrechen</button></div></dialog>
 <section id="sucheSeite" hidden aria-label="Neue Filme"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf"><button id="sucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="filmsucheTitel">Neue Filme</h2><div class="sucheKopfKnoepfe"><button type="button" class="streamBtn" data-filmsuche-typ="stream" title="Neue Filme im Stream suchen" aria-label="Neue Filme im Stream suchen" aria-pressed="false">Stream</button><button type="button" class="kinoBtn" data-filmsuche-typ="kino" title="Neue Filme im Kino suchen" aria-label="Neue Filme im Kino suchen" aria-pressed="false">Kino</button><button type="button" id="filmsucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="filmsucheFilterGruppeBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span></button><button type="button" id="filmsucheJahrBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span><span class="filmsucheJahrText" id="filmsucheJahrText" hidden></span></button><button type="button" id="filmsucheDienstBtn" title="Streamingdienst" aria-label="Streamingdienst" aria-haspopup="true" aria-expanded="false" hidden>Stream</button><button type="button" id="filmsucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false" hidden>Land</button><button type="button" id="filmsucheGespeicherteBtn" title="Gespeicherte und entfernte Filme ausblenden" aria-label="Gespeicherte und entfernte Filme ausblenden" aria-haspopup="true" aria-expanded="false" aria-pressed="false" hidden></button></div></div><div id="filmsucheFilterZeile" hidden></div><div id="filmsucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="filmsucheOptionen"></div></div></div><p class="note" id="filmsucheBeschreibung"></p><div class="note" id="filmsucheStatus" aria-live="polite"></div><div id="filmsucheBody"></div></div></section>
 
+<section id="auswahlSeite" hidden aria-label="Film auswählen"><div class="auswahlInnen"><div class="dialogKopf"><button type="button" id="auswahlZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><div><h2 id="auswahlSeitenTitel">Film auswählen</h2><p class="note" id="auswahlSeitenNote">Film antippen: Details · Knopf: auswählen</p></div></div><div id="auswahlSeitenBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste"><button type="button" id="auswahlBestaetigen" class="primary" title="Film auswählen" aria-label="Film auswählen" disabled>Auswählen</button><button type="button" id="auswahlSeitenMehr">Weitere laden ...</button><button type="button" id="auswahlSeitenCancel" class="abbrechen">Abbrechen</button></div></div></section>
 <dialog id="auswahlDlg" class="lang" style="max-width:min(1180px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="auswahlMehr" class="primary" type="button" hidden>Weitere laden ...</button><button id="auswahlCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar aktionsLeiste"><button id="sucheCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="posterDlg" class="lang"><h3 id="posterTitle" class="dialogKopf" style="margin-top:0"></h3><div id="posterBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button type="button" id="posterVersionBtn" title="Version" aria-label="Version" hidden></button><button class="aktionsRechts schliessenBtn" onclick="document.getElementById('posterDlg').close()">Schließen</button></div></dialog>
@@ -2046,7 +2077,7 @@ async function jwKandidaten(slugs,title,altTitle,year){
 const scrollBehaelter=()=>({
  fenster:null,suche:$('sucheSeite'),info:$('infoSeite'),
  person:$('personSeite'),settings:$('settingsBody'),
- import:$('importBody'),
+ import:$('importBody'),auswahl:$('auswahlSeitenBody'),
  dialog:document.querySelector('#dlg .dialogMitte')});
 function scrollStandLesen(){
  const stand={fenster:{top:scrollY,left:scrollX}};
@@ -2120,7 +2151,7 @@ function dialogScrollSperre(){
   // Darunterliegendes Bild exakt wie vor dem Popup (Detail,
   // Person, Suchliste, Einstellungen, Dialog, Import).
   scrollWiederherstellen('popup',
-   ['suche','info','person','settings','import','dialog',
+   ['suche','info','person','settings','import','dialog','auswahl',
     'darsteller','personFilme','ergTabellen']);
  }
 }
@@ -2699,6 +2730,45 @@ async function kandidatenAnzeigePruefen(liste){
   zusatzPruefungBestanden(k)&&
   !(key&&k.tmdbId&&k._detailGeprueft&&!genreAngabeVon(k)&&
   !(genugFilmInfos(k)&&zusatzPruefungBestanden(k))))}
+// Detail-Exkurs aus der Filmauswahl (Lex, 26.12.2026): Klick auf
+// Film/Plakat in der Auswahlseite oeffnet die Detailseite ohne
+// Aenderungsmoeglichkeit (Kategorie/Aendern/Loeschen und
+// Regisseur/Darsteller deaktiviert, wie beim Plakat im
+// Hinzufuegen-Dialog). Zurueck (Pfeil, Android-Zurueck, Wischen,
+// Esc) fuehrt auf die Auswahlseite, Auswahl und Scroll bleiben.
+function auswahlDetailOeffnen(k){
+ if(auswahlRueckkehr||!k)return;
+ const body=$('auswahlSeitenBody');
+ const oben=seitenStapel[seitenStapel.length-1];
+ auswahlRueckkehr={scroll:body?body.scrollTop:0,
+  stapelVorher:seitenStapel.length,
+  infoVorher:(!$('infoSeite').hidden&&oben&&oben.typ==='film')
+   ?{film:oben.film,scroll:scrollStandLesen()}:null};
+ $('infoSeite').classList.add('ueberAuswahl');
+ const bestand=filmBestand(filmTitelVarianten(k),k.year);
+ infoSeiteOeffnen({id:bestand?bestand.id:
+   'tmp-auswahl-'+normTitle(k.title||'')+'-'+(k.year||''),
+  title:k.title,year:k.year,status:bestand?bestand.status:null,
+  tmdbId:k.tmdbId||null,
+  original_title:k.original||k.original_title||null,
+  altTitles:k.altTitles||[]})}
+function auswahlDetailZurueck(ohneVerlauf){
+ const r=auswahlRueckkehr;if(!r)return;auswahlRueckkehr=null;
+ infoLauf++;personLauf++;
+ seitenStapel.length=Math.min(seitenStapel.length,r.stapelVorher||0);
+ $('personSeite').hidden=true;
+ $('infoSeite').classList.remove('ueberAuswahl');
+ if(r.infoVorher){
+  infoSeiteOeffnen(r.infoVorher.film,true,r.infoVorher.scroll);
+ }else{
+  $('infoSeite').hidden=true;
+  infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null}
+ $('auswahlSeite').hidden=false;
+ const body=$('auswahlSeitenBody');
+ if(body)body.scrollTop=r.scroll||0;
+ if(typeof kategorieHakenAktualisieren==='function')
+  kategorieHakenAktualisieren();
+ if(!ohneVerlauf){auswahlVerlaufIgnorieren=true;history.back()}}
 function auswahl(kandidaten,ueberschrift,nachladen){
  const nr=++auswahlNr;
  const lauf=async()=>{
@@ -2713,19 +2783,54 @@ function auswahl(kandidaten,ueberschrift,nachladen){
   const lader=nachladen||(kandidaten&&kandidaten.weitereLaden
    ?{hatWeitere:!!kandidaten.hatWeitere,laden:kandidaten.weitereLaden}:null);
   // Qualifiziert sich nur genau ein Film und gibt es keine
-  // weiteren Treffer zum Nachladen, braucht es keinen Auswahl-
-  // Dialog (Lex, 26.12.2026): Der Film wird direkt in den
+  // weiteren Treffer zum Nachladen, braucht es keine Auswahl-
+  // Seite (Lex, 26.12.2026): Der Film wird direkt in den
   // Hinzufuegen-Dialog uebernommen (Plakat dort sichtbar),
   // gespeichert wird wie bisher erst mit Speichern. Zentral
   // hier, damit Dialog-, Mehrdeutigkeits- und Import-Auswahl
-  // gleich funktionieren; bei mehreren bleibt der Dialog.
+  // gleich funktionieren; bei mehreren bleibt die Seite.
   if(liste.length===1&&!(lader&&lader.hatWeitere))return liste[0];
   return new Promise(res=>{
   let beantwortet=false;const antw=v=>{if(!beantwortet){beantwortet=true;res(v)}};
-  $('auswahlDlg').classList.remove('kategorieWahl');
-  $('auswahlTitel').textContent=ueberschrift||'Mehrere Filme mit diesem Titel';
-  $('auswahlNote').textContent='Bitte den richtigen Film auswählen:';
-  const body=$('auswahlBody');body.innerHTML='';
+  // Filmauswahl als ganze Seite (Lex, 26.12.2026), kein Popup:
+  // Film/Plakat-Klick = Detail ohne Aenderung, Auswahlknopf je
+  // Film waehlt genau einen, "Auswaehlen" unten links bestaetigt
+  // und uebernimmt in den Dialog, ohne Auswahl deaktiviert.
+  // Weitere laden Mitte, Abbrechen rechts, gleich breit.
+  $('auswahlSeitenTitel').textContent=ueberschrift||'Film auswählen';
+  $('auswahlSeitenNote').textContent=
+   'Film antippen: Details · Knopf: auswählen';
+  const body=$('auswahlSeitenBody');body.innerHTML='';
+  const bestaetigenBtn=$('auswahlBestaetigen');
+  bestaetigenBtn.disabled=true;
+  let gewaehlt=null,verlaufAktiv=false;
+  const vorherScroll=scrollStandLesen();
+  const seiteSchliessen=(wert,ohneVerlauf)=>{
+   if(beantwortet)return;
+   $('auswahlSeite').hidden=true;auswahlAbbrechenFn=null;
+   document.body.style.overflow=
+    (dialogOffen()||!$('infoSeite').hidden||!$('personSeite').hidden||
+     !$('settings').hidden||!$('importSeite').hidden||
+     !$('sucheSeite').hidden)?'hidden':'';
+   antw(wert);
+   scrollStandAnwenden(vorherScroll,
+    ['fenster','dialog','import','settings','suche','info','person']);
+   if(verlaufAktiv&&!ohneVerlauf){verlaufAktiv=false;
+    auswahlVerlaufIgnorieren=true;history.back()}
+   else verlaufAktiv=false};
+  auswahlAbbrechenFn=ohneVerlauf=>seiteSchliessen(null,ohneVerlauf);
+  bestaetigenBtn.onclick=()=>{if(gewaehlt)seiteSchliessen(gewaehlt)};
+  const auswahlSetzen=(k,kachel)=>{
+   const abwaehlen=gewaehlt===k;
+   gewaehlt=abwaehlen?null:k;
+   raster.querySelectorAll('.auswahlKachel').forEach(el=>{
+    const aktiv=!!gewaehlt&&el===kachel;
+    el.classList.toggle('gewaehlt',aktiv);
+    const knopf=el.querySelector('.auswahlKnopf');
+    if(knopf){knopf.setAttribute('aria-pressed',aktiv?'true':'false');
+     knopf.title=aktiv?'Auswahl aufheben':'Diesen Film auswählen';
+     knopf.setAttribute('aria-label',knopf.title)}});
+   bestaetigenBtn.disabled=!gewaehlt};
   const raster=document.createElement('div');raster.className='auswahlKacheln';
   // Fehlende Auswahl-Plakate zentral nachladen (Lex, 20.12.2026,
   // Bad Day 2026): Kandidaten aus IMDb/Allgemein-Suche tragen oft
@@ -2754,6 +2859,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    // Plakatpruefung abgeschlossen und immer noch weder Laufzeit
    // noch Plakat: Kachel entfernen (Lex, 24.12.2026).
    if(beantwortet||laufzeitVon(k)||k.poster)return;
+   if(gewaehlt===k)auswahlSetzen(k,btn);
    gezeigt.delete(schluessel(k));btn.remove()};
   const auswahlPlakatArbeiter=async()=>{
    auswahlPlakatAktiv++;
@@ -2770,18 +2876,24 @@ function auswahl(kandidaten,ueberschrift,nachladen){
   const schluessel=k=>k.tmdbId?'t'+k.tmdbId:k.imdbId?'i'+k.imdbId:
    normTitle(k.title||'')+'|'+k.year;
   const kachelHinzufuegen=k=>{
-   const btn=document.createElement('button');btn.type='button';btn.className='kachel';
-   btn.title=String(k.title)+' ('+k.year+')';
+   const btn=document.createElement('div');
+   btn.className='kachel auswahlKachel';
    btn.dataset.hakenTitel=k.title||'';
    btn.dataset.hakenJahr=k.year||'';
    btn.dataset.hakenOriginal=k.original||k.original_title||'';
    btn.dataset.hakenAlt=(k.altTitles||[]).join('\u0001');
-   btn.innerHTML='<span class="kachelBild">'+(k.poster?'<img class="kachelPlakat" src="'+esc(k.poster)+'" alt="">'
+   btn.innerHTML='<button type="button" class="auswahlFilmBtn" title="'+
+     esc(String(k.title)+' ('+k.year+') – Details öffnen')+
+     '" aria-label="'+esc(String(k.title)+' ('+k.year+') – Details öffnen')+'">'+
+     '<span class="kachelBild">'+(k.poster?'<img class="kachelPlakat" src="'+esc(k.poster)+'" alt="">'
       :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
      (k.year?'<span class="kachelJahr">'+esc(k.year)+'</span>':'')+
      kategorieHakenHtml(k)+'</span>'+
-     '<span class="kachelTitel"><span class="kachelTitelText">'+esc(k.title)+'</span></span>';
-   btn.onclick=()=>{antw(k);$('auswahlDlg').close()};
+     '<span class="kachelTitel"><span class="kachelTitelText">'+esc(k.title)+'</span></span></button>'+
+     '<button type="button" class="auswahlKnopf" title="Diesen Film auswählen"'+
+     ' aria-label="Diesen Film auswählen" aria-pressed="false">✓</button>';
+   btn.querySelector('.auswahlFilmBtn').onclick=()=>auswahlDetailOeffnen(k);
+   btn.querySelector('.auswahlKnopf').onclick=()=>auswahlSetzen(k,btn);
    raster.append(btn);gezeigt.add(schluessel(k));
    gezeigtKandidaten.push([btn,k]);
    if(k.poster){const img=btn.querySelector('.kachelPlakat');
@@ -2791,7 +2903,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
   liste.forEach(kachelHinzufuegen);
   body.append(raster);
   auswahlPlakatStarten();
-  const mehrBtn=$('auswahlMehr');
+  const mehrBtn=$('auswahlSeitenMehr');
   let mehrLaeuft=false;
   // Am Ende bleibt der Knopf sichtbar und wird ausgegraut
   // (Lex, 23.12.2026), statt zu verschwinden.
@@ -2806,7 +2918,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    mehrLaeuft=false;
    // Waehrend des Ladens abgebrochen oder schon die naechste
    // Auswahl offen: nichts mehr in dieses Popup haengen.
-   if(beantwortet||nr!==auswahlNr||!$('auswahlDlg').open)return;
+   if(beantwortet||nr!==auswahlNr||$('auswahlSeite').hidden)return;
    let neue=kandidatenZusammenfassen(block||[])
     .filter(k=>{
      if(gezeigt.has(schluessel(k)))return false;
@@ -2829,14 +2941,17 @@ function auswahl(kandidaten,ueberschrift,nachladen){
       if(k.original)x.original=k.original;
       if(k.release_date)x.release_date=k.release_date;
       if(k.genre_ids)x.genre_ids=k.genre_ids;
-      btn.title=String(x.title)+' ('+x.year+')';
+      btn.dataset.hakenTitel=x.title||'';
+      const filmBtn=btn.querySelector('.auswahlFilmBtn');
+      if(filmBtn){filmBtn.title=String(x.title)+' ('+x.year+') – Details öffnen';
+       filmBtn.setAttribute('aria-label',filmBtn.title)}
       const text=btn.querySelector('.kachelTitelText');
       if(text)text.textContent=x.title;
       if(!x.poster&&k.poster)auswahlPlakatSetzen(btn,x,k.poster)}
      if(!x.imdbId&&k.imdbId)x.imdbId=k.imdbId;
      return false});
    neue=await kandidatenAnzeigePruefen(neue);
-   if(beantwortet||nr!==auswahlNr||!$('auswahlDlg').open)return;
+   if(beantwortet||nr!==auswahlNr||$('auswahlSeite').hidden)return;
    let erste=null;
    neue.forEach(k=>{const btn=kachelHinzufuegen(k);if(!erste)erste=btn});
    auswahlPlakatStarten();
@@ -2844,17 +2959,20 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    if(erste){
     // Positionierung auf den ersten neu hinzugefuegten Film des
     // 50er-Blocks (Lex, 23.12.2026): Er steht oben im sichtbaren
-    // Bereich des Popups, statt dass man erst ans Ende scrollen
+    // Bereich der Seite, statt dass man erst ans Ende scrollen
     // muss.
     requestAnimationFrame(()=>{
      if(!erste.isConnected)return;
      const br=body.getBoundingClientRect(),kr=erste.getBoundingClientRect();
      body.scrollTop+=kr.top-br.top-4;
-     erste.focus({preventScroll:true})})}};
-  $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
-  $('auswahlDlg').oncancel=()=>{if(nr===auswahlNr)antw(null)};
-  $('auswahlDlg').onclose=()=>{if(nr===auswahlNr&&!$('auswahlDlg').open)antw(null)};
-  zeigeDialog('auswahlDlg');
+          const ziel=erste.querySelector('.auswahlFilmBtn');
+     if(ziel)ziel.focus({preventScroll:true})})}};
+  $('auswahlSeitenCancel').onclick=()=>seiteSchliessen(null);
+  $('auswahlZurueck').onclick=()=>seiteSchliessen(null);
+  $('auswahlSeite').hidden=false;body.scrollTop=0;
+  document.body.style.overflow='hidden';
+  try{history.pushState({auswahlSeite:true},'');verlaufAktiv=true}
+  catch(e){verlaufAktiv=false}
   })};
  const erg=auswahlKette.then(lauf,lauf);
  auswahlKette=erg.catch(()=>{});
@@ -2864,7 +2982,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
 // Kategorie-Abfrage beim Import (Lex, 18.12.2026): Filme ohne
 // Kategorie-Angabe in der Datei landen nicht mehr automatisch in
 // "Gesehen", sondern die Kategorie wird abgefragt. Gleiches
-// Auswahl-Popup und gleiche Farben wie die Kategorie-Buttons,
+// Kategorie-Popup (bleibt Popup) und gleiche Farben wie die Kategorie-Buttons,
 // Abbrechen bricht den Import ab.
 function kategorieFragen(anzahl){
  const nr=++auswahlNr;
@@ -3464,6 +3582,12 @@ let infoDarstellerListe=[],infoRegieListe=[];
 // Zurueck (Pfeil, Android-Back, Randwischen) geht immer eine Seite
 // zurueck, erst am Anfang zur Hauptliste.
 let seitenStapel=[];
+// Detail-Exkurs aus der Filmauswahl-Seite (Lex, 26.12.2026): wie
+// der Exkurs vom Plakat im Hinzufuegen-Dialog ohne
+// Aenderungsmoeglichkeit (Kategorie/Aendern/Loeschen und
+// Regisseur/Darsteller deaktiviert), Zurueck fuehrt auf die
+// Auswahlseite mit erhaltenem Zustand/Scroll.
+let auswahlRueckkehr=null,auswahlVerlaufIgnorieren=false,auswahlAbbrechenFn=null;
 const infoMonat=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
 const infoDatum=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})/);return m&&infoMonat[+m[2]-1]?infoMonat[+m[2]-1]+' '+m[1]:'–'};
 const infoLaufzeit=m=>m?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'–';
@@ -3522,7 +3646,7 @@ function infoKatButtons(f){
  // Detail-Exkurs vom Dialog-Plakat: nur Anzeige (deaktiviert),
  // gespeichert wird erst im Dialog, sonst doppelt. Bestand
  // ausgefuellt, Dialog-Wahl/Vorschlag nur umrandet.
- if(dialogRueckkehr)return Object.keys(KAT).map(k=>
+ if(dialogRueckkehr||auswahlRueckkehr)return Object.keys(KAT).map(k=>
   `<button class="move ${k}${bestand&&k===bestand.status?' active':''}${!(bestand&&k===bestand.status)?' nichtInDb':''}${vorschlag===k&&!(bestand&&k===bestand.status)?' vorschlag':''}" disabled title="${KAT[k]}${vorschlag===k&&!(bestand&&k===bestand.status)?' (Vorschlag)':''}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('');
  return Object.keys(KAT).map(k=>{
   const gespeichert=!!bestand&&k===bestand.status;
@@ -3586,7 +3710,7 @@ function infoAktionenVerdrahten(f){
   // verschachtelt ueber eine Person bleibt die Detailseite offen.
   if(sucheWurzelDetail())infoSeiteSchliessen()});
  const e=document.querySelector('[data-info-edit]');
- if(e){e.disabled=!!dialogRueckkehr;e.onclick=()=>{if(dialogRueckkehr)return;
+ if(e){e.disabled=!!dialogRueckkehr||!!auswahlRueckkehr;e.onclick=()=>{if(dialogRueckkehr||auswahlRueckkehr)return;
   // Such-Wurzel ohne Bestand: Vorschlag als Kategorie-Vorwahl im
   // Dialog (wie Kategorie-Klick), Speichern zentral geprueft.
   const bestand=infoBestand(f);
@@ -3599,15 +3723,16 @@ function infoAktionenVerdrahten(f){
  // Import-Ergebnis, dort wird der Eintrag entfernt).
  const l=document.querySelector('[data-info-delete]');
  if(l){const bestand=infoBestand(f);
-  l.disabled=!!dialogRueckkehr||!bestand;
+  l.disabled=!!dialogRueckkehr||!!auswahlRueckkehr||!bestand;
   l.onclick=async()=>{
    const bestand=infoBestand(f);
-   if(dialogRueckkehr||!bestand)return;
+   if(dialogRueckkehr||auswahlRueckkehr||!bestand)return;
    if(!await frage('Film löschen?'))return;
    db.films=db.films.filter(x=>x.id!==bestand.id);
    if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||ergebnisInfoRueckkehr.editId===bestand.id||ergebnisInfoRueckkehr.gespeichertId===bestand.id))ergebnisInfoRueckkehr.geloescht=true;
    save();render();infoSeiteSchliessen()}}}
 function seitenSchliessen(){
+ if(auswahlRueckkehr){auswahlDetailZurueck(true);return}
  if(dialogRueckkehr){dialogDetailZurueck(true);return}
  infoLauf++;personLauf++;
  $('infoSeite').hidden=true;$('personSeite').hidden=true;
@@ -3625,12 +3750,15 @@ function seitenSchliessen(){
  scrollWiederherstellen('wurzel');
 }
 function infoSeiteSchliessen(ohneVerlauf){
+ if(auswahlRueckkehr){auswahlDetailZurueck(ohneVerlauf);return}
  if(dialogRueckkehr){dialogDetailZurueck(ohneVerlauf);return}
  if(ohneVerlauf){seitenSchliessen();return}
  if(seitenStapel.length){history.back();return}
  seitenSchliessen()}
 addEventListener('popstate',()=>{
  if(dialogDetailVerlaufIgnorieren){dialogDetailVerlaufIgnorieren=false;return}
+ if(auswahlVerlaufIgnorieren){auswahlVerlaufIgnorieren=false;return}
+ if(auswahlRueckkehr){auswahlDetailZurueck(true);return}
  if(dialogRueckkehr){dialogDetailZurueck(true);return}
  if(dialogVerlaufIgnorieren){dialogVerlaufIgnorieren=false;return}
  if(importVerlaufIgnorieren){importVerlaufIgnorieren=false;return}
@@ -3647,6 +3775,7 @@ addEventListener('popstate',()=>{
  if(popup){popup.close();
   try{history.pushState({popupZurueck:popup.id},'')}catch(e){}
   return}
+ if(!$('auswahlSeite').hidden&&auswahlAbbrechenFn){auswahlAbbrechenFn(true);return}
  if(dialogOffen()){dialogVerlaufAktiv=false;dialogAbbrechen(true);return}
  // Oberste sichtbare Seite zuerst schliessen: Info/Person ueber
  // Import-Ergebnis/Einstellungen, Ergebnis ueber Einstellungen.
@@ -3666,7 +3795,7 @@ addEventListener('popstate',()=>{
 let infoWisch=null;
 document.addEventListener('touchstart',e=>{
  infoWisch=null;
- if(($('infoSeite').hidden&&$('personSeite').hidden)||e.touches.length!==1||document.querySelector('dialog[open]')||dialogOffen())return;
+ if(($('infoSeite').hidden&&$('personSeite').hidden)||e.touches.length!==1||document.querySelector('dialog[open]')||(dialogOffen()&&!auswahlRueckkehr))return;
  const x=e.touches[0].clientX;
  if(x<28||x>innerWidth-28)infoWisch={x,y:e.touches[0].clientY,zeit:Date.now()};
 },{passive:true});
@@ -3978,7 +4107,7 @@ function infoSeiteRendern(f,d){
  // Kein Plakat, aber Backdrop: Filmbild im Plakatbereich.
  const plakatBild=poster||backdrop;
  infoRegieListe=((d.credits&&d.credits.crew)||[]).filter(x=>x.job==='Director');
- const regie=infoRegieListe.map((x,i)=>`<button class="infoRegieBtn" data-regie="${i}"${dialogRueckkehr?' disabled':''} title="${esc(x.name)}">${esc(x.name)}</button>`).join(', ');
+ const regie=infoRegieListe.map((x,i)=>`<button class="infoRegieBtn" data-regie="${i}"${(dialogRueckkehr||auswahlRueckkehr)?' disabled':''} title="${esc(x.name)}">${esc(x.name)}</button>`).join(', ');
  // Schauspieler ohne Bild nicht anzeigen (Lex, 23.12.2026): zentral
  // hier filtern, bevor auf 20 begrenzt wird, damit spaetere
  // Darsteller mit Bild nachruecken statt Platzhalter zu zeigen.
@@ -4011,7 +4140,7 @@ function infoSeiteRendern(f,d){
  <div class="infoRubrik"><h3>Inhalt:</h3><div class="infoWert">${esc(d.overview||'–')}</div></div>
  <div class="infoRubrik"><h3>Regisseur:</h3><div class="infoWert">${regie||'–'}</div></div>
  <div class="infoRubrik"><h3>Darsteller:</h3><div class="infoDarsteller">${darsteller.map((x,i)=>`
-   <button class="infoPerson" data-person="${i}"${dialogRueckkehr?' disabled':''} title="${esc(x.name)}" aria-label="${esc(x.name)}"><span class="infoPersonBild" style="display:block"><img src="${esc(x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path))}" alt="">
+   <button class="infoPerson" data-person="${i}"${(dialogRueckkehr||auswahlRueckkehr)?' disabled':''} title="${esc(x.name)}" aria-label="${esc(x.name)}"><span class="infoPersonBild" style="display:block"><img src="${esc(x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path))}" alt="">
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
@@ -4044,11 +4173,11 @@ function infoSeiteRendern(f,d){
    if(liste&&!liste.querySelector('.infoPerson'))
     liste.innerHTML='<div class="infoWert">–</div>'}});
  document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{
-  if(dialogRueckkehr)return;
+  if(dialogRueckkehr||auswahlRueckkehr)return;
   const x=infoDarstellerListe[+b.dataset.person];
   if(x)personSeiteOeffnen({id:x.id||null,name:x.name,profile_path:x.profile_path||null,profile_url:x.profile_url||null})});
  document.querySelectorAll('[data-regie]').forEach(b=>b.onclick=()=>{
-  if(dialogRueckkehr)return;
+  if(dialogRueckkehr||auswahlRueckkehr)return;
   const x=infoRegieListe[+b.dataset.regie];
   if(x)personSeiteOeffnen({id:x.id||null,name:x.name,profile_path:x.profile_path||null,profile_url:x.profile_url||null})});
  // Echte IMDb-Wertung nachladen (nie TMDB-Wertung als IMDb zeigen);
@@ -5107,7 +5236,10 @@ document.addEventListener('click',e=>{
 $('cancelBtn').onclick=()=>dialogAbbrechen();
 $('dlgZurueck').onclick=()=>dialogAbbrechen();
 addEventListener('keydown',e=>{
- if(e.key==='Escape'&&dialogOffen()&&!document.querySelector('dialog[open]'))dialogAbbrechen()});
+ if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+ if(auswahlRueckkehr){infoSeiteSchliessen();return}
+ if(!$('auswahlSeite').hidden&&auswahlAbbrechenFn){auswahlAbbrechenFn();return}
+ if(dialogOffen())dialogAbbrechen()});
 function nachDialogSchliessen(){
  if(infoFilmId&&!$('infoSeite').hidden){
   // Gespeicherter (ggf. komplett neuer) Film: Info-Seite vollstaendig
@@ -10194,7 +10326,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
   if(neuGeladen)return;
   const beschaeftigt=zeigerAktiv||Date.now()-letzteBedienung<1500||sucheLaeuft||
    document.querySelector('dialog[open]')||dialogOffen()||
-   !$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden||!$('importSeite').hidden||!$('sucheSeite').hidden;
+   !$('infoSeite').hidden||!$('personSeite').hidden||!$('settings').hidden||!$('importSeite').hidden||!$('sucheSeite').hidden||!$('auswahlSeite').hidden;
   if(beschaeftigt){setTimeout(updateNeuLaden,400);return}
   neuGeladen=true;
   try{sessionStorage.setItem('filme-update-neuladen',String(Date.now()))}catch(e){}
