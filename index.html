@@ -702,6 +702,17 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .hauptDienste .logoPrime{font-size:11px}.hauptDienste .logoPrime svg{width:26px;height:6px}
 .hauptDienste .logoNetflix{font-size:17px}.hauptDienste .logoDisney{font-size:11.5px}
 .hauptDienste .logoApple{font-size:12px}.hauptDienste .logoApple svg{width:13px;height:13px}}
+/* Streaming-Dienst-Logos am Dialog-Plakat (Lex, 26.12.2026):
+   Hinzufuegen/Aendern/Uebernehmen, rechts unten, Kategorie-
+   Haken links unten bleibt frei. Gleiche kleine Bilder,
+   Reihenfolge und Cache wie Suchliste/Detailseite. */
+.dialogDienste{position:absolute;right:5px;bottom:5px;z-index:2;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;align-items:flex-end;max-width:calc(100% - 44px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.dialogDienste .kopfDienstLogo{height:21px}
+.dialogDienste .kopfLogo-prime{width:38px}.dialogDienste .kopfLogo-netflix{width:24px}
+.dialogDienste .kopfLogo-disney{width:46px}.dialogDienste .kopfLogo-apple{width:34px}
+.dialogDienste .logoPrime{font-size:11px}.dialogDienste .logoPrime svg{width:26px;height:6px}
+.dialogDienste .logoNetflix{font-size:17px}.dialogDienste .logoDisney{font-size:11.5px}
+.dialogDienste .logoApple{font-size:12px}.dialogDienste .logoApple svg{width:13px;height:13px}
 /* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
    aussen in der Farbe der Kategorie, die Innenflaeche bleibt
    ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
@@ -1209,7 +1220,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 15:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 15:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4967,6 +4978,7 @@ function dialogIdentifiziertSetzen(film){
  $('dlgPoster').title='Detailseite öffnen';
  dialogPlakatPlatzhalterAktualisieren();
  dialogPlakatHakenAktualisieren();
+ dialogPlakatDiensteAktualisieren();
 }
 // Kategorie-Haken am Dialog-Plakat (Lex, 26.12.2026): auch in
 // Hinzufuegen/Aendern/Uebernehmen, rot/gelb/gruen wie ueberall,
@@ -4996,6 +5008,38 @@ function dialogPlakatHakenAktualisieren(){
   '<span class="kategorieHaken '+kat+'" data-kategorie-haken="'+kat+
   '" title="'+KAT[kat]+'" aria-label="'+KAT[kat]+'" role="img">✓</span>');
 }
+// Streaming-Dienst-Logos am Dialog-Plakat (Lex, 26.12.2026):
+// Prime/Netflix/Disney+/Apple TV AT nur kostenlos/Abo, zentral
+// ueber streamDiensteHolen/streamCacheAnzeige wie Suchliste und
+// Detailseite, rechts unten, Haken links unten frei. Nach
+// Auswahl/Filmpruefung aktualisiert, ohne TMDB-Schluessel nur
+// Cache. Lauf-Zaehler gegen veraltete Antworten.
+let dialogDiensteLauf=0;
+async function dialogPlakatDiensteAktualisieren(){
+ const wrap=$('dlgPlakatWrap');if(!wrap)return;
+ const lauf=++dialogDiensteLauf;
+ wrap.querySelectorAll('.dialogDienste').forEach(h=>h.remove());
+ const sichtbar=!$('dlgPoster').hidden||!$('dlgPosterLeer').hidden;
+ if(!sichtbar)return;
+ const film=dialogPlakatFilm||dialogIdentifiziert;
+ if(!film||!film.title||!film.year)return;
+ const titel=film.title,jahr=film.year;
+ const tmdbId=film.tmdbId||(dialogIdentifiziert&&
+  dialogIdentifiziert.title===titel?dialogIdentifiziert.tmdbId:null)||
+  (streamCacheEintrag(titel,jahr)||{}).tmdbId||null;
+ const zeigen=ids=>{
+  if(lauf!==dialogDiensteLauf||!dialogOffen())return;
+  const aktuell=dialogPlakatFilm||dialogIdentifiziert;
+  if(!aktuell||aktuell.title!==titel||+aktuell.year!==+jahr)return;
+  wrap.querySelectorAll('.dialogDienste').forEach(h=>h.remove());
+  const sauber=streamDiensteVereinigen(ids);
+  if(sauber.length)wrap.insertAdjacentHTML('beforeend',
+   '<span class="dialogDienste" data-dialog-dienste>'+
+   sauber.map(streamLogoHtml).join('')+'</span>')};
+ zeigen(streamCacheAnzeige(titel,jahr));
+ const dienste=await streamDiensteHolen(titel,jahr,tmdbId).catch(()=>null);
+ if(dienste)zeigen(dienste);
+}
 // Kein Plakat, aber Film identifiziert (bestandene Filmpruefung,
 // Auswahl oder Bestand): Platzhalter zeigen, damit die Detailseite
 // vor dem Speichern erreichbar bleibt (Lex, 23.12.2026). Ohne
@@ -5008,7 +5052,7 @@ function dialogPlakatPlatzhalterAktualisieren(){
  if(zeigen&&!leer.innerHTML)
   leer.innerHTML=FILMPLAKAT_ICON+'<span>Kein Filmplakat vorhanden.</span>';
  leer.hidden=!zeigen;
- dialogPlakatHakenAktualisieren();
+ dialogPlakatHakenAktualisieren();dialogPlakatDiensteAktualisieren();
 }
 // Plakat nur zeigen, wenn es nachweislich zu Titel und Jahr im
 // Dialog passt (Lex, 20.12.2026): kein altes Plakat vor der Suche,
@@ -5024,7 +5068,7 @@ function dialogPlakatZeigen(url,film,ersatzVersucht){
   dialogPlakatPlatzhalterAktualisieren();return}
  dialogPlakatFilm={title:film.title,year:film.year,
   original_title:film.original_title||null,
-  altTitles:film.altTitles||[]};
+  altTitles:film.altTitles||[],tmdbId:film.tmdbId||null};
  // Bildfehler nicht einfach leer stehen lassen (Lex, 20.12.2026,
  // iPhone): Laedt das TMDB-Bild dort nicht, Ersatzplakat ueber die
  // zentrale Rueckfall-Suche holen und den kaputten Cache-Eintrag
@@ -5038,7 +5082,7 @@ function dialogPlakatZeigen(url,film,ersatzVersucht){
   const ersatz=await plakatFinden({title:film.title,year:film.year}).catch(()=>null);
   if(ersatz&&ersatz!==url&&dialogOffen())dialogPlakatZeigen(ersatz,film,true)};
  img.src=url;img.hidden=false;$('dlgPosterLeer').hidden=true;
- dialogPlakatHakenAktualisieren();
+ dialogPlakatHakenAktualisieren();dialogPlakatDiensteAktualisieren();
 }
 // Verzögerte Tipp-Plakatsuche zentral abbrechen: Filmprüfung und
 // Speichern sind massgeblich und duerfen nicht nachtraeglich von
