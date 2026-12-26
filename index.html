@@ -1229,7 +1229,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 17:10</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 21:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2602,13 +2602,23 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
   // und Locked In 2023, Lex 21.12.2026): nicht zusammenfassen.
   // Ohne Quellen-Nummer (Apple/Wikidata/JustWatch) bleibt es bei
   // der +-1-Regel fuer denselben Film aus mehreren Quellen.
+  // Gleiche TMDB-/IMDb-Kennung ist derselbe Film, auch wenn
+  // eine Quelle den deutschen und die andere den Originaltitel
+  // meldet (Mission: Impossible - Dead Reckoning Teil Eins /
+  // Part One, beide TMDB 575264, Lex 26.12.2026). Ebenso
+  // zaehlen Original-/Alternativtitel als Titelvarianten.
+  const varianten=o=>[o.title,o.original,o.original_title,
+   ...(o.altTitles||[])].filter(Boolean).map(normTitle);
   const vorhanden=liste.find(x=>
-   !(k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)&&
+   (k.tmdbId&&x.tmdbId&&+k.tmdbId===+x.tmdbId)||
+   (k.imdbId&&x.imdbId&&k.imdbId===x.imdbId)||
+   (!(k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)&&
    !(k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId)&&
-   ((normTitle(x.title||'')===t&&Math.abs(+k.year-x.year)<=1)||
+   ((varianten(x).some(v=>varianten(k).includes(v))&&
+     Math.abs(+k.year-x.year)<=1)||
     // Tippfehler einer Quelle bei exakt gleichem Jahr (Killer
     // aus Florida / Forida, beide 1983): derselbe Film.
-    (+k.year===x.year&&titelFastGleich(x.title,k.title))));
+    (+k.year===x.year&&titelFastGleich(x.title,k.title)))));
   if(!vorhanden)liste.push({...k,year:+k.year,
    _nichtSpielfilm:!spielfilm,_wederNoch:weder,
    _infoMangel:infoMangel,_zusatzMangel:zusatzMangel});
@@ -2647,6 +2657,8 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
    if(!ausnahme&&k.runtime&&k.runtime<MINDESTLAUFZEIT)vorhanden._nichtSpielfilm=true;
    if(k.altTitles&&k.altTitles.length)vorhanden.altTitles=
     [...new Set([...(vorhanden.altTitles||[]),...k.altTitles])];
+   if(!vorhanden.original&&(k.original||k.original_title))
+    vorhanden.original=k.original||k.original_title;
    if(!vorhanden.poster&&(k.poster||k.poster_url))
     vorhanden.poster=k.poster||k.poster_url;
    if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId}});
@@ -2738,10 +2750,14 @@ async function kandidatenAnzeigePruefen(liste){
     }catch(e){}}};
   await Promise.all(Array.from(
    {length:Math.min(8,duenn.length)},arbeiter))}
- return erg.filter(k=>istSpielfilm(k)&&genugFilmInfos(k)&&
-  zusatzPruefungBestanden(k)&&
+ // Nach der Gegenpruefung kann ein IMDb-/Apple-Kandidat erst
+ // seine TMDB-Kennung bekommen haben (englischer Titel) und
+ // dann derselbe Film sein wie der deutsche TMDB-Kandidat:
+ // zentral erneut zusammenfassen, gleiche Kennung nur einmal.
+ return kandidatenZusammenfassen(erg.filter(k=>istSpielfilm(k)&&
+  genugFilmInfos(k)&&zusatzPruefungBestanden(k)&&
   !(key&&k.tmdbId&&k._detailGeprueft&&!genreAngabeVon(k)&&
-  !(genugFilmInfos(k)&&zusatzPruefungBestanden(k))))}
+  !(genugFilmInfos(k)&&zusatzPruefungBestanden(k)))))}
 // Detail-Exkurs aus der Filmauswahl (Lex, 26.12.2026): Klick auf
 // Film/Plakat in der Auswahlseite oeffnet die Detailseite ohne
 // Aenderungsmoeglichkeit (Kategorie/Aendern/Loeschen und
@@ -6264,12 +6280,21 @@ async function teilnameKandidaten(title,year){
    // die Artikel-Variante derselben Quelle verschmolzen werden.
    const vorhanden=liste.find(x=>gueltig(x)&&+x.year===+k.year&&
      (titelIdentisch(k.title,x.title)||titelFastGleich(k.title,x.title)||
+      // IMDb meldet oft den Originaltitel, TMDB den deutschen
+      // (Teil Eins / Part One): Original-/Alternativtitel des
+      // TMDB-Kandidaten zaehlen als derselbe Film.
+      [x.original,x.original_title,...(x.altTitles||[])]
+       .some(t=>t&&titelIdentisch(k.title,t))||
       (!artikelNurUnterschied(k.title,x.title)&&
        (titelErweiterung(x.title,k.title)||titelErweiterung(k.title,x.title)))))
     ||(!liste.some(x=>gueltig(x)&&+x.year===+k.year&&titelIdentisch(k.title,x.title))
       ?liste.find(x=>gueltig(x)&&+x.year===+k.year&&titelGleich(k.title,x.title)):null);
    if(!vorhanden){liste.push(k);return}
-   if(normTitle(k.title).length>normTitle(vorhanden.title).length){
+   // Laengerer IMDb-Titel gewinnt nur ohne TMDB-Kandidaten:
+   // Der deutsche TMDB-Titel darf nicht vom englischen
+   // Originaltitel verdraengt werden.
+   if(!vorhanden.tmdbId&&
+      normTitle(k.title).length>normTitle(vorhanden.title).length){
     vorhanden.title=k.title;vorhanden.year=k.year}
    if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId;
    if(!vorhanden.poster&&k.poster)vorhanden.poster=k.poster});
@@ -6314,7 +6339,9 @@ async function teilnameKandidaten(title,year){
   if(kandidatSchluessel(x)===kandidatSchluessel(k))return true;
   if((k.tmdbId&&x.tmdbId&&+k.tmdbId!==+x.tmdbId)||
      (k.imdbId&&x.imdbId&&k.imdbId!==x.imdbId))return false;
-  if(normTitle(x.title||'')===normTitle(k.title||'')&&
+  const varianten=o=>[o.title,o.original,o.original_title,
+   ...(o.altTitles||[])].filter(Boolean).map(normTitle);
+  if(varianten(x).some(v=>varianten(k).includes(v))&&
      Math.abs(x.year-k.year)<=1)return true;
   // Tippfehler-Variante (Killer aus Forida von IMDb, Killer aus
   // Florida von TMDB, beide 1983) darf nicht noch einmal kommen.
