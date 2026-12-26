@@ -706,17 +706,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .hauptDienste .logoPrime{font-size:11px}.hauptDienste .logoPrime svg{width:26px;height:6px}
 .hauptDienste .logoNetflix{font-size:17px}.hauptDienste .logoDisney{font-size:11.5px}
 .hauptDienste .logoApple{font-size:12px}.hauptDienste .logoApple svg{width:13px;height:13px}}
-/* Streaming-Dienst-Logos am Dialog-Plakat (Lex, 26.12.2026):
-   Hinzufuegen/Aendern/Uebernehmen, rechts unten, Kategorie-
-   Haken links unten bleibt frei. Gleiche kleine Bilder,
-   Reihenfolge und Cache wie Suchliste/Detailseite. */
-.dialogDienste{position:absolute;right:5px;bottom:5px;z-index:2;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;align-items:flex-end;max-width:calc(100% - 44px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
-.dialogDienste .kopfDienstLogo{height:21px}
-.dialogDienste .kopfLogo-prime{width:38px}.dialogDienste .kopfLogo-netflix{width:24px}
-.dialogDienste .kopfLogo-disney{width:46px}.dialogDienste .kopfLogo-apple{width:34px}
-.dialogDienste .logoPrime{font-size:11px}.dialogDienste .logoPrime svg{width:26px;height:6px}
-.dialogDienste .logoNetflix{font-size:17px}.dialogDienste .logoDisney{font-size:11.5px}
-.dialogDienste .logoApple{font-size:12px}.dialogDienste .logoApple svg{width:13px;height:13px}
+/* Streaming-Dienst-Logos am Dialog- und Popup-Plakat
+   (Lex, 26.12.2026): Hinzufuegen/Uebernehmen und grosses
+   Film-Plakat-Popup, rechts unten, Kategorie-Haken links
+   unten bleibt frei. Gleiche kleine Bilder, Reihenfolge
+   und Cache wie Suchliste/Detailseite. */
+.dialogDienste,.posterDienste{position:absolute;right:5px;bottom:5px;z-index:2;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;align-items:flex-end;max-width:calc(100% - 44px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.dialogDienste .kopfDienstLogo,.posterDienste .kopfDienstLogo{height:21px}
+.dialogDienste .kopfLogo-prime,.posterDienste .kopfLogo-prime{width:38px}.dialogDienste .kopfLogo-netflix,.posterDienste .kopfLogo-netflix{width:24px}
+.dialogDienste .kopfLogo-disney,.posterDienste .kopfLogo-disney{width:46px}.dialogDienste .kopfLogo-apple,.posterDienste .kopfLogo-apple{width:34px}
+.dialogDienste .logoPrime,.posterDienste .logoPrime{font-size:11px}.dialogDienste .logoPrime svg,.posterDienste .logoPrime svg{width:26px;height:6px}
+.dialogDienste .logoNetflix,.posterDienste .logoNetflix{font-size:17px}.dialogDienste .logoDisney,.posterDienste .logoDisney{font-size:11.5px}
+.dialogDienste .logoApple,.posterDienste .logoApple{font-size:12px}.dialogDienste .logoApple svg,.posterDienste .logoApple svg{width:13px;height:13px}
 /* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
    aussen in der Farbe der Kategorie, die Innenflaeche bleibt
    ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
@@ -1223,7 +1224,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 15:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 16:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3559,6 +3560,38 @@ function plakatGrossZeigen(url,titel,mitVersion,film){
  if(mitVersion){const bild=$('posterBody').querySelector('img');
   if(bild)doppelKlick(bild,qrPopupOeffnen,appTeilen)}
  zeigeDialog('posterDlg');
+ if(hakenFilm&&gross)posterDiensteAktualisieren(hakenFilm,
+  $('posterBody').querySelector('.posterGrossWrap'));
+}
+// Streaming-Dienst-Logos im Film-Plakat-Popup (Lex,
+// 26.12.2026): Prime/Netflix/Disney+/Apple TV AT nur
+// kostenlos/Abo, zentral ueber streamDiensteHolen und
+// Cache wie Suchliste/Detail/Dialog, rechts unten,
+// Kategorie-Haken links unten bleibt frei. Ohne
+// TMDB-Schluessel nur Cache/Neu-Zugang. Lauf-Zaehler und
+// Huellen-Pruefung gegen veraltete Antworten.
+let posterDiensteLauf=0;
+async function posterDiensteAktualisieren(film,wrap){
+ if(!film||!film.title||!film.year||!wrap)return;
+ const lauf=++posterDiensteLauf;
+ const titel=film.title,jahr=film.year;
+ const original=film.original||film.original_title||null;
+ const tmdbId=film.tmdbId||(streamCacheEintrag(titel,jahr)||{}).tmdbId||
+  (original?(streamCacheEintrag(original,jahr)||{}).tmdbId:null)||null;
+ const zeigen=ids=>{
+  if(lauf!==posterDiensteLauf||!$('posterDlg').open||
+   !wrap.isConnected)return;
+  wrap.querySelectorAll('.posterDienste').forEach(h=>h.remove());
+  const sauber=streamDiensteVereinigen(ids);
+  if(sauber.length)wrap.insertAdjacentHTML('beforeend',
+   '<span class="posterDienste" data-poster-dienste>'+
+   sauber.map(streamLogoHtml).join('')+'</span>')};
+ zeigen(streamDiensteVereinigen(film.anbieterIds,
+  streamCacheAnzeige(titel,jahr),
+  original&&original!==titel?streamCacheAnzeige(original,jahr):[]));
+ const dienste=await streamDiensteHolen(titel,jahr,tmdbId).catch(()=>null);
+ if(dienste)zeigen(streamDiensteVereinigen(film.anbieterIds,dienste,
+  original&&original!==titel?streamCacheAnzeige(original,jahr):[]));
 }
 let posterLauf=0;
 async function showPoster(f){
