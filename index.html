@@ -302,12 +302,20 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
    Auswahl-Plakat (w185) ist dadurch sofort so gross wie das
    Plakat nach erneuter Filmpruefung (w500) (Lex, 26.12.2026). */
 .dlgPlakatBereich{flex:1 1 auto;min-height:170px;display:flex;align-items:center;justify-content:center;padding:14px 0 6px;overflow:hidden}
-#dlgPoster{width:auto;height:min(420px,100%);max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#333;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+/* Huelle exakt um das Dialog-Plakat (Lex, 26.12.2026): Der
+   Kategorie-Haken steht links unten auf dem Plakat wie in
+   Auswahl/Person/Suchliste/Plakat-Popup, auch im Hinzufuegen-/
+   Aendern-/Uebernahme-Dialog. Die Huelle traegt die bisherige
+   Plakatgroesse, Bild und Platzhalter fuellen sie ganz. */
+.dlgPlakatWrap{position:relative;display:block;width:auto;height:min(420px,100%);max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3}
+.dlgPlakatWrap[hidden]{display:none}
+#dlgPoster[hidden]{display:none}
+#dlgPoster{width:100%;height:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#333;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);display:block}
 /* Identifizierter Film ohne Plakat (Lex, 23.12.2026, Killer
    Waiting): Platzhalter an Plakatstelle, Klick oeffnet wie beim
    Plakat die Detailseite, damit vor dem Speichern Informationen
    geprueft werden koennen. */
-#dlgPosterLeer{width:auto;height:min(420px,100%);max-width:min(280px,72vw,100%);max-height:min(420px,100%);aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;border:1px solid var(--line);background:#222;color:#ddd;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:15px;text-align:center;padding:12px}
+#dlgPosterLeer{width:100%;height:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;border:1px solid var(--line);background:#222;color:#ddd;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:15px;text-align:center;padding:12px}
 #dlgPosterLeer[hidden]{display:none}
 #dlgPosterLeer .filmplakatIcon{width:72px;height:72px;object-fit:contain}
 /* Nur so breit wie der Text (Lex, 21.12.2026): Der Knopf zog sich
@@ -580,9 +588,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    damit er auf jedem Plakat lesbar bleibt. In jeder
    Plakatliste ausser dem Hauptbild (dort nach Kategorie
    geordnet): Filmauswahl, Personen-Filmografie, Suchliste
-   und Plakat-Popup (Lex, 26.12.2026). Detailseite und
-   Film-Dialog zeigen die Kategorie schon ueber ihre drei
-   Kategorie-Buttons, dort kein Haken aufs Plakat.
+   Plakat-Popup und Film-Dialog Hinzufuegen/Aendern/
+   Uebernehmen (Lex, 26.12.2026). Nur Hauptbild (Kopf trennt
+   nach Kategorien) und Detailseite (drei Kategorie-Buttons)
+   bekommen keinen Haken aufs Plakat.
    In der Suchliste steht der Haken ganz unten und das
    Entfernen-Kreuz darueber. */
 .kategorieHaken{position:absolute;left:5px;bottom:5px;z-index:2;width:28px;height:28px;border:2px solid;border-radius:50%;background:rgba(10,14,22,.78);box-shadow:0 2px 8px rgba(0,0,0,.55);font-size:16px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -592,11 +601,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Grosses Plakat-Popup (Lex, 26.12.2026): Huelle exakt um das
    Plakat, damit der Kategorie-Haken links unten auf dem
    Plakat steht wie in Auswahl/Person/Suchliste. Regel
-   (Lex, 26.12.2026): Haken nur, wo die Kategorie sonst nicht
-   im selben Bild/Dialog sichtbar ist - Hauptbild (Kopf
-   trennt nach Kategorien), Detailseite und Hinzufuegen-/
-   Aendern-/Uebernahme-Dialog (drei Kategorie-Buttons)
-   bekommen keinen Haken aufs Plakat. */
+   (Lex, 26.12.2026, spaeter am selben Tag erweitert): Der
+   Haken steht auch am Dialog-Plakat (Hinzufuegen/Aendern/
+   Uebernehmen). Ohne Haken bleiben nur Hauptbild (Kopf
+   trennt nach Kategorien) und Detailseite (drei
+   Kategorie-Buttons). */
 .posterGrossWrap{position:relative;display:block;max-width:100%;margin:auto}
 #posterDlg .posterGrossWrap img{margin:auto}
 .kategorieHaken.wunsch{color:#f87171;border-color:#f87171}
@@ -1064,8 +1073,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  button.personFilm{flex-basis:clamp(150px,12vw,210px);max-width:210px}
  #dlg .dialogMitte{position:relative;padding-right:min(460px,36vw)}
  #dlg .dialogMitte>.dlgPlakatBereich{position:absolute;top:0;right:5px;bottom:0;width:min(440px,34vw);padding:10px 0}
- #dlgPoster{height:100%;max-width:min(400px,100%);max-height:100%}
- #dlgPosterLeer{height:100%;max-width:min(400px,100%);max-height:100%}
+ .dlgPlakatWrap{height:100%;max-width:min(400px,100%);max-height:100%}
  #settingsBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-rows:auto auto 1fr;grid-template-areas:"import bild" "sonstiges bild" "meldung bild";column-gap:clamp(16px,2.5vw,40px);align-items:start}
  #settingsBody>details:nth-of-type(1){grid-area:import}
  #settingsBody>details:nth-of-type(2){grid-area:sonstiges}
@@ -1097,8 +1105,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
 @media (min-width:641px) and (min-height:800px){
  #dlg .dialogMitte{position:static;padding-right:5px}
  #dlg .dialogMitte>.dlgPlakatBereich{position:static;width:auto;padding:14px 0 6px}
- #dlgPoster{height:min(560px,100%);max-width:min(400px,72vw,100%);max-height:min(560px,100%)}
- #dlgPosterLeer{height:min(560px,100%);max-width:min(400px,72vw,100%);max-height:min(560px,100%)}
+ .dlgPlakatWrap{height:min(560px,100%);max-width:min(400px,72vw,100%);max-height:min(560px,100%)}
  #settingsBody{display:flex;flex-direction:column}
  #settingsBody>details{width:100%;box-sizing:border-box}
  #settingsBody .settingsBild{flex:1 1 auto;min-height:120px;height:auto;padding:6px 0 2px}
@@ -1178,7 +1185,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <div><label>Jahr</label><input id="fYearIn" name="filme-jahr-kein-autofill" type="number" inputmode="numeric" min="1900" max="2100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other"></div>
 <label>Kategorie</label>
 <div id="fStatusKat" class="katWahl" role="group" aria-label="Kategorie"></div>
-<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden><button type="button" id="dlgPosterLeer" title="Detailseite öffnen" aria-label="Kein Filmplakat vorhanden. Detailseite öffnen" hidden></button></div></div>
+<div class="err" id="formErr"></div><div class="dlgPlakatBereich"><span class="dlgPlakatWrap" id="dlgPlakatWrap" hidden><img id="dlgPoster" alt="Filmplakat" title="Detailseite öffnen" hidden><button type="button" id="dlgPosterLeer" title="Detailseite öffnen" aria-label="Kein Filmplakat vorhanden. Detailseite öffnen" hidden></button></span></div></div>
 <div class="bar dialogFuss aktionsLeiste"><button class="primary" type="submit">Speichern</button>
 <button type="button" id="delBtn" class="loeschenBtn">Löschen</button>
 <button type="button" id="cancelBtn" class="abbrechen">Abbrechen</button></div>
@@ -1202,7 +1209,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 14:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 15:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4953,11 +4960,41 @@ let dialogPlakatLauf=0,dialogPlakatTimer=null;
 // verzweigung), Zurueck oeffnet den Dialog mit demselben Stand
 // wieder und Speichern laeuft danach wie ohne Exkurs.
 let dialogIdentifiziert=null,dialogRueckkehr=null;
+let dialogPlakatFilm=null;
 function dialogIdentifiziertSetzen(film){
  dialogIdentifiziert=film&&film.title&&film.year?
   {title:film.title,year:+film.year,tmdbId:film.tmdbId||null}:null;
  $('dlgPoster').title='Detailseite öffnen';
  dialogPlakatPlatzhalterAktualisieren();
+ dialogPlakatHakenAktualisieren();
+}
+// Kategorie-Haken am Dialog-Plakat (Lex, 26.12.2026): auch in
+// Hinzufuegen/Aendern/Uebernehmen, rot/gelb/gruen wie ueberall,
+// links unten, gleiche Groesse (zentrale .kategorieHaken).
+// Massgeblich ist die gespeicherte Kategorie; ungespeicherte
+// Filme bekommen keinen Haken, ein blosser Vorschlag auch
+// nicht. Waehlt Lex im Dialog eine andere Kategorie fuer einen
+// bereits gespeicherten Film, folgt der Haken der Auswahl
+// sofort (gespeichert wird erst mit Speichern). Plakat-Klick
+// (Detailseite) bleibt unveraendert, der Haken faengt keine
+// Klicks ab (pointer-events:none zentral).
+function dialogPlakatHakenAktualisieren(){
+ const wrap=$('dlgPlakatWrap');if(!wrap)return;
+ wrap.querySelectorAll('.kategorieHaken').forEach(h=>h.remove());
+ const sichtbar=!$('dlgPoster').hidden||!$('dlgPosterLeer').hidden;
+ wrap.hidden=!sichtbar;
+ if(!sichtbar)return;
+ const film=dialogPlakatFilm||dialogIdentifiziert;
+ if(!film||!film.title)return;
+ const bestand=(typeof filmBestand==='function')
+  ?filmBestand(filmTitelVarianten(film),film.year):null;
+ if(!bestand)return;
+ const kat=(typeof dialogKategorie!=='undefined'&&dialogKategorie)
+  ?dialogKategorie:bestand.status;
+ if(!KAT[kat])return;
+ wrap.insertAdjacentHTML('beforeend',
+  '<span class="kategorieHaken '+kat+'" data-kategorie-haken="'+kat+
+  '" title="'+KAT[kat]+'" aria-label="'+KAT[kat]+'" role="img">✓</span>');
 }
 // Kein Plakat, aber Film identifiziert (bestandene Filmpruefung,
 // Auswahl oder Bestand): Platzhalter zeigen, damit die Detailseite
@@ -4971,6 +5008,7 @@ function dialogPlakatPlatzhalterAktualisieren(){
  if(zeigen&&!leer.innerHTML)
   leer.innerHTML=FILMPLAKAT_ICON+'<span>Kein Filmplakat vorhanden.</span>';
  leer.hidden=!zeigen;
+ dialogPlakatHakenAktualisieren();
 }
 // Plakat nur zeigen, wenn es nachweislich zu Titel und Jahr im
 // Dialog passt (Lex, 20.12.2026): kein altes Plakat vor der Suche,
@@ -4981,8 +5019,12 @@ function dialogPlakatZeigen(url,film,ersatzVersucht){
  const t=$('fTitle').value.trim(),y=parseInt($('fYearIn').value)||null;
  if(!url||!film||!film.title||!film.year||!t||
     !filmTrefferPasst(t,y,film.title,film.original_title,film.year)){
+  dialogPlakatFilm=null;
   img.hidden=true;img.removeAttribute('src');
   dialogPlakatPlatzhalterAktualisieren();return}
+ dialogPlakatFilm={title:film.title,year:film.year,
+  original_title:film.original_title||null,
+  altTitles:film.altTitles||[]};
  // Bildfehler nicht einfach leer stehen lassen (Lex, 20.12.2026,
  // iPhone): Laedt das TMDB-Bild dort nicht, Ersatzplakat ueber die
  // zentrale Rueckfall-Suche holen und den kaputten Cache-Eintrag
@@ -4996,6 +5038,7 @@ function dialogPlakatZeigen(url,film,ersatzVersucht){
   const ersatz=await plakatFinden({title:film.title,year:film.year}).catch(()=>null);
   if(ersatz&&ersatz!==url&&dialogOffen())dialogPlakatZeigen(ersatz,film,true)};
  img.src=url;img.hidden=false;$('dlgPosterLeer').hidden=true;
+ dialogPlakatHakenAktualisieren();
 }
 // Verzögerte Tipp-Plakatsuche zentral abbrechen: Filmprüfung und
 // Speichern sind massgeblich und duerfen nicht nachtraeglich von
@@ -5199,6 +5242,7 @@ function dialogKategorieSetzen(wert,vorschlag){
  $('fStatusKat').innerHTML=Object.keys(KAT).map(k=>
   `<button type="button" class="move ${k}${k===dialogKategorie?' active':''}${!dialogKategorie?' nichtInDb':''}${k===dialogKategorieVorschlag?' vorschlag':''}" data-dialog-kat="${k}" title="${KAT[k]}${k===dialogKategorieVorschlag?' (Vorschlag)':''}" aria-label="${KAT[k]}${k===dialogKategorieVorschlag?' (Vorschlag)':''}" aria-pressed="${k===dialogKategorie}">${KAT[k]}</button>`).join('');
  document.querySelectorAll('[data-dialog-kat]').forEach(b=>b.onclick=()=>dialogKategorieSetzen(b.dataset.dialogKat));
+ dialogPlakatHakenAktualisieren();
 }
 function dialogSperre(an){
  dialogLaeuft=an;
@@ -6819,11 +6863,15 @@ function kategorieHakenAktualisieren(){
  // data-haken-bereich mit Titel/Jahr/
  // Originaltitel und bekommen den Haken frisch aus der
  // Datenbank - so stimmt er sofort nach Kategorie zuweisen/
- // wechseln/loeschen, ohne Neuaufbau. Hauptbild, Detailseite
- // und Film-Dialog haben bewusst keinen solchen Bereich
- // (Kategorie dort schon anderweitig sichtbar).
+ // wechseln/loeschen, ohne Neuaufbau. Hauptbild und
+ // Detailseite haben bewusst keinen Haken; der Film-Dialog
+ // zieht seinen Haken ueber dialogPlakatHakenAktualisieren.
  const bereiche=document.querySelectorAll('[data-haken-bereich]');
  const sucheKacheln=document.querySelectorAll('.sucheKachel[data-suche-film]');
+ // Dialog-Plakat (Lex, 26.12.2026) ebenfalls frisch ziehen,
+ // z. B. nach Speichern/Loeschen im Hintergrund.
+ if(typeof dialogPlakatHakenAktualisieren==='function')
+  dialogPlakatHakenAktualisieren();
  if(!personKacheln.length&&!auswahlKacheln.length&&
     !bereiche.length&&!sucheKacheln.length)return;
  const setzen=(bild,film,klasse)=>{
