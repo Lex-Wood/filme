@@ -585,11 +585,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheStatus{margin:12px 2px;font-size:15px}
 .sucheKachel{position:relative;cursor:pointer;text-align:left}
 .entfernenBtn.nichtEntfernt{background:linear-gradient(180deg,#fff,#e5e7eb);color:#dc2626;border-color:#dc2626}
-.entfernenBtn{position:absolute;left:5px;bottom:5px;z-index:2;width:28px;height:28px;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:var(--verlauf-rot);box-shadow:var(--knopf-glanz),0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
-/* Mit Kategorie-Haken steht das Kreuz darueber, der Haken ganz
-   unten links (Lex, 24.12.2026); ohne Haken bleibt das Kreuz
-   links unten wie bisher. */
-.sucheKachel.mitHaken .entfernenBtn{bottom:37px}
+.entfernenBtn{position:absolute;left:5px;bottom:37px;z-index:2;width:28px;height:28px;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:var(--verlauf-rot);box-shadow:var(--knopf-glanz),0 2px 8px rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+/* Entfernen-Kreuz immer auf gleicher Hoehe ueber dem
+   reservierten Platz des Kategorie-Hakens links unten, auch
+   wenn kein Haken da ist (Lex, 26.12.2026). */
 /* Kategorie-Haken auf Filmplakaten (Lex, 22./24.12.2026): Ist
    der Film schon eingetragen, steht links unten ein kleiner
    Haken in der Farbe seiner Kategorie (Wunschliste rot,
@@ -1229,7 +1228,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 21:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 21:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -6969,14 +6968,12 @@ function kategorieHakenAktualisieren(){
   setzen(b,{title:b.dataset.hakenTitel,
    year:+b.dataset.hakenJahr||null,
    original_title:b.dataset.hakenOriginal||null})});
- // Suchliste: Haken und Kreuz-Position (mitHaken) nachziehen,
- // falls sie hinter Detail/Dialog offen bleibt.
+ // Suchliste: Haken nachziehen, falls sie hinter
+ // Detail/Dialog offen bleibt; Kreuz bleibt fest oben.
  sucheKacheln.forEach(b=>{
   const f=(typeof sucheListeDaten!=='undefined')&&
    sucheListeDaten[+b.dataset.sucheFilm];if(!f)return;
-  setzen(b.querySelector('.kachelBild'),f);
-  b.classList.toggle('mitHaken',
-   !!b.querySelector('.kachelBild .kategorieHaken'))})}
+  setzen(b.querySelector('.kachelBild'),f)})}
 let sucheTyp=null,sucheListeDaten=[],sucheLauf=0,filmsucheLaeuft=false;
 let sucheStatusZusatz='';
 // Cache der geprueften Listen je Suche (Lex, 22.12.2026): Vorher
@@ -7243,14 +7240,14 @@ function sucheListeRendern(){
   const i=sucheListeDaten.indexOf(f);
   // Kategorie-Haken ganz unten links, Entfernen-Kreuz darueber
   // (Lex, 24.12.2026), zentral wie in allen Plakatlisten.
-  const haken=kategorieHakenHtml(f);const kat=!!haken;
+  const haken=kategorieHakenHtml(f);
   const weg=istEntfernt(f,sucheTyp);
   // Nur Stream: Dienst-Logo mittig unten im Plakat, erster
   // gefundener Dienst in Prioritaets-Reihenfolge, der im
   // Dienst-Filter gewaehlt ist (Lex, 23.12.2026).
   const dienstLogo='<span data-plakat-dienste="'+i+'">'+
    suchePlakatLogoHtml(f,streamCacheAnzeige(f.title,f.year))+'</span>';
-  return `<div class="kachel sucheKachel${kat?' mitHaken':''}" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
+  return `<div class="kachel sucheKachel" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
     <span class="kachelBild">${bildUrlVon(f)?`<img class="kachelPlakat" src="${esc(bildUrlVon(f))}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
     <span class="kachelTitel"><span class="kachelTitelText">${esc(f.title)}</span></span></div>`}).join('')+'</div>';
  body.querySelectorAll('[data-suche-entfernen]').forEach(b=>b.onclick=e=>{
