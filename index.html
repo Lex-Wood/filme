@@ -265,14 +265,9 @@ td.aktion{text-align:right}
 .move.wunsch{background:var(--verlauf-rot)}.move.verfuegbar{background:var(--verlauf-gelb);color:#422006}.move.gesehen{background:var(--verlauf-gruen)}
 
 .icon svg{width:19px;height:19px;vertical-align:middle;fill:currentColor}
-/* Aendern-Knopf zentral (Lex, 20.12.2026): in der Liste klein,
-   blauer Hintergrund mit gelbem Stift-Symbol (.aendernBtn +
-   AENDERN_ICON). Import-Ergebnis und Info-Seite (Lex, 21.12.2026):
-   dort Text "Ändern" statt Stift, gleicher blauer Verlauf, damit
-   die Aktion ohne Symboldeutung klar ist. */
-.aendernBtn{background:var(--verlauf-blau);border-color:var(--accent);padding:5px 7px;line-height:0}
-.aendernTextBtn{background:var(--verlauf-blau);border-color:var(--accent);color:#082f49;font-weight:700;padding:7px 10px;line-height:1.2;white-space:nowrap;text-shadow:0 1px 1px rgba(255,255,255,.45)}
-.aendernIcon{width:21px;height:21px;display:block;margin:auto;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+/* Pruefen-Knopf im Import-Ergebnis (Lex, 26.12.2026): nur fuer
+   noch nicht uebernommene Filme, blauer Verlauf. */
+.pruefenTextBtn{background:var(--verlauf-blau);border-color:var(--accent);color:#082f49;font-weight:700;padding:7px 10px;line-height:1.2;white-space:nowrap;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 /* Filmplakat-Bild zentral (Lex, 19.12.2026): Filmklappe, blauer
    Hintergrund des Originalbilds freigestellt. Alle Filmplakat-
    Knoepfe und leere Kacheln nutzen FILMPLAKAT_ICON. */
@@ -815,9 +810,9 @@ dialog.lang .dialogMitte:focus{outline:none}
 .ergAbschnitt>summary{touch-action:manipulation}
 /* Ergebnis-Tabelle im Handy-Hochformat auf Bildschirmbreite passen
    (Lex, 18.12.2026): Filmtitel flexibel schmaler mit Umbruch, Jahr
-   vollstaendig sichtbar, Aendern ohne seitliches
+   vollstaendig sichtbar, Pruefen ohne seitliches
    Scrollen, Ueberschriften vollstaendig. Aktions-Spalte breiter
-   fuer den Text-Knopf "Ändern" (Lex, 21.12.2026), auch bei 360 px. */
+   fuer den Text-Knopf "Prüfen" (Lex, 21.12.2026), auch bei 360 px. */
 @media (max-width:640px) and (orientation:portrait){
  .ergebnis{min-width:0}
  .ergebnis th,.ergebnis td{padding:7px 3px}
@@ -825,7 +820,7 @@ dialog.lang .dialogMitte:focus{outline:none}
  .ergebnis th:nth-child(2),.ergebnis td:nth-child(2){width:14%}
  .ergebnis th:nth-child(3),.ergebnis td:nth-child(3){width:28%;white-space:nowrap;text-align:right}
  .ergebnis .icon{width:28px;height:28px}
- .ergebnis td:last-child button.aendernTextBtn{padding:7px 8px;font-size:14px}
+ .ergebnis td:last-child button.pruefenTextBtn{padding:7px 8px;font-size:14px}
 }
 form label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
 form input,form select{width:100%}
@@ -942,12 +937,11 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoKat button,.katWahl button{min-width:0;width:100%;height:44px;padding:0 4px;font-size:14px;font-weight:800;letter-spacing:.01em;opacity:.45;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .infoKat button.verfuegbar,.katWahl button.verfuegbar{text-shadow:0 1px 1px rgba(255,255,255,.45)}
 .infoKat button.active,.katWahl button.active{opacity:1;outline:2px solid #fff;outline-offset:-2px}
-/* Info-Seite ganz unten (Lex, 21.12.2026): links Text-Knopf
-   "Ändern" (blau), ganz rechts "Löschen" schwarz mit roter
-   Schrift wie im Aendern-Dialog (.loeschenBtn), beide nur so
-   breit wie ihr Text. */
-.infoAendernZeile{margin:10px 6px 0;padding-bottom:28px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.infoAendernZeile button{min-height:40px;padding:8px 16px;white-space:nowrap}
+/* Info-Seite ganz unten (Lex, 26.12.2026): nur "Löschen"
+   schwarz mit roter Schrift, ganz rechts, nur so breit wie
+   sein Text. Kein Aendern-Knopf mehr. */
+.infoLoeschenZeile{margin:10px 6px 0;padding-bottom:28px;display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.infoLoeschenZeile button{min-height:40px;padding:8px 16px;white-space:nowrap}
 .infoTitel{background:#000;margin:4px 6px 0;padding:9px 14px;font-size:clamp(19px,3.4vw,27px);font-weight:800;font-style:italic}
 .infoOriginalTitel{font-size:.62em;font-weight:400;color:#8a8f98;margin-top:2px}
 .infoRubrik{margin:6px 6px 0}
@@ -1071,7 +1065,7 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  .settingsInnen,.dlgInnen,.importInnen,.infoInnen{max-width:none;width:100%;box-sizing:border-box}
  .settingsInnen,.dlgInnen,.importInnen,.auswahlInnen{padding-left:max(clamp(12px,2vw,32px),var(--safe-links));padding-right:max(clamp(12px,2vw,32px),var(--safe-rechts))}
  .infoOberteil{padding-left:clamp(12px,2vw,32px);padding-right:clamp(12px,2vw,32px);gap:clamp(14px,2vw,28px)}
- .infoTitel,.infoRubrik,.infoDoppel,.infoAendernZeile{margin-left:clamp(12px,2vw,32px);margin-right:clamp(12px,2vw,32px)}
+ .infoTitel,.infoRubrik,.infoDoppel,.infoLoeschenZeile{margin-left:clamp(12px,2vw,32px);margin-right:clamp(12px,2vw,32px)}
  .infoKopfBild{height:clamp(340px,40vw,620px)}
  .infoPlakatWrap{flex-basis:clamp(260px,21vw,380px);max-width:380px;margin-top:clamp(-210px,-11vw,-150px)}
  .infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoYoutube{flex:0 1 clamp(170px,16vw,270px);max-width:270px}
@@ -1220,7 +1214,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 15:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 15:49</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1523,10 +1517,6 @@ const FILMPLAKAT_ICON='<img class="filmplakatIcon" alt="" aria-hidden="true" src
 // Trailer-Zeichen zentral (Lex, 19.12.2026): weisses Play-Dreieck
 // auf rotem Knopf, in der Filmzeile zwischen Filmplakat und Teilen.
 const TRAILER_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
-// Aendern-Bild zentral (Lex, 19.12.2026) fuer die Liste.
-// Import-Ergebnis und Info-Seite: Text "Ändern" statt Stift
-// (Lex, 21.12.2026).
-const AENDERN_ICON='<svg class="aendernIcon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fde047" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 // Titelvergleich zentral ohne Gross-/Kleinschreibung, Satzzeichen und
 // Umlaut-Schreibweise (normTitle), damit z. B. "Kevin - Allein zu Haus"
@@ -1715,17 +1705,6 @@ function duplikatPruefung(title,year,ignoreId){
   &&!titelListe.some(t=>year&&x.year&&artikelSprachVariante(x.title,t)));
  return{sicher,moeglich};
 }
-// Komplett anderer Film beim Bearbeiten zentral erkennen (Lex,
-// 20./21.12.2026): Derselbe Film nur bei exakt gleichem Titel mit
-// hoechstens 1 Jahr Korrektur oder bei Artikel-/Untertitel-Variante
-// mit exakt gleichem Jahr (Der Killer 2023 = The Killer 2023).
-// Artikel-Sprachvariante plus Jahreswechsel ist ein anderer Film
-// (Der Killer 2023 statt The Killer 2024) und braucht die
-// Ersetzen/Beide-behalten-Rueckfrage statt stillem Ueberschreiben.
-const andererFilmBeimBearbeiten=(bestand,title,year)=>!!bestand&&!(
- (normTitle(bestand.title)===normTitle(title)&&Math.abs((+bestand.year||year)-year)<=1)||
- (titelIdentisch(bestand.title,title)&&+bestand.year===year)||
- (!artikelNurUnterschied(bestand.title,title)&&titelPasst(bestand.title,title)&&+bestand.year===year));
 // Verdacht/Sicher in Status/Info eintragen (zentral fuer Import und
 // Online-Ergaenzung). gefunden = online gefundenes Jahr, falls
 // vorhanden. Zusammenfuehren nur bei genau einem Kandidaten,
@@ -3727,12 +3706,6 @@ function infoAktionenVerdrahten(f){
   // gespeicherten Films zurueck in die Liste (wie beim Speichern);
   // verschachtelt ueber eine Person bleibt die Detailseite offen.
   if(sucheWurzelDetail())infoSeiteSchliessen()});
- const e=document.querySelector('[data-info-edit]');
- if(e){e.disabled=!!dialogRueckkehr||!!auswahlRueckkehr;e.onclick=()=>{if(dialogRueckkehr||auswahlRueckkehr)return;
-  // Such-Wurzel ohne Bestand: Vorschlag als Kategorie-Vorwahl im
-  // Dialog (wie Kategorie-Klick), Speichern zentral geprueft.
-  const bestand=infoBestand(f);
-  openDlg(bestand||{...f,status:infoVorschlag(f,null)||tab})}}
  // Loeschen ganz rechts auf der Info-Seite (Lex, 21.12.2026):
  // gleiche Rueckfrage wie im Bearbeiten-Dialog. Im Dialog-Exkurs
  // deaktiviert (Speichern/Loeschen bleibt im Dialog), ebenso bei
@@ -4162,7 +4135,7 @@ function infoSeiteRendern(f,d){
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
- <div class="infoAendernZeile"><button class="aendernTextBtn" data-info-edit title="Film ändern" aria-label="Film ändern">Ändern</button><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
+ <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
  $('infoTrailer').onclick=async e=>{
@@ -4222,7 +4195,7 @@ function infoNichtGefundenRendern(f){
  <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span>${f.year?`<div class="infoOriginalTitel">(${esc(f.year)})</div>`:''}</div>
  <div class="infoLaden">Detailinformationen nicht gefunden.</div>
  <div class="infoKat">${infoKatButtons(f)}</div>
- <div class="infoAendernZeile"><button class="aendernTextBtn" data-info-edit title="Film ändern" aria-label="Film ändern">Ändern</button><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
+ <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
  infoAktionenVerdrahten(f)}
@@ -4260,7 +4233,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div></div>
   <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span></div><div class="infoLaden">Detailinformationen werden geladen …</div>
   <div class="infoKat">${infoKatButtons(f)}</div>
-  <div class="infoAendernZeile"><button class="aendernTextBtn" data-info-edit title="Film ändern" aria-label="Film ändern">Ändern</button><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
+  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(f);
  infoAktionenVerdrahten(f);
@@ -4910,12 +4883,10 @@ function render(){
     <button class="icon trailerBtn" data-trailer="${esc(f.id)}" title="Trailer" aria-label="Trailer">${TRAILER_ICON}</button>
     <button class="icon" data-poster="${esc(f.id)}" title="Filmplakat" aria-label="Filmplakat">${FILMPLAKAT_ICON}</button>
     <button class="icon" data-share="${esc(f.id)}" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button>
-    <button class="icon aendernBtn" data-edit="${esc(f.id)}" title="Bearbeiten" aria-label="Bearbeiten">${AENDERN_ICON}</button>
    </td></tr>`).join('')+'</table>'
   :'<div class="empty">'+(gefiltert?'Keine Treffer.':'Keine Filme hier.')+'</div>');
  document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const[id,st]=b.dataset.move.split('|');
   filmVerschieben(id,st)});
- document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openDlg(db.films.find(f=>f.id===b.dataset.edit)));
  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>shareFilm(db.films.find(f=>f.id===b.dataset.share)));
  document.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>showPoster(db.films.find(f=>f.id===b.dataset.poster)));
  document.querySelectorAll('[data-trailer]').forEach(b=>b.onclick=()=>showTrailer(db.films.find(f=>f.id===b.dataset.trailer)));
@@ -5121,15 +5092,14 @@ function dialogSeiteSchliessen(ohneVerlauf){
 function dialogAbbrechen(ohneVerlauf){
  dialogLauf++;dialogSperre(false);dialogSeiteSchliessen(ohneVerlauf)}
 function dialogWiederOeffnen(r){
- const bestand=r.editId?db.films.find(x=>x.id===r.editId):null;
  dialogScrollNichtSichern=true;
- openDlg(bestand||null);
+ openDlg(null);
  // Laufende Plakat-Suche aus openDlg abbrechen, der gespeicherte
  // Stand ist massgeblich (sonst ueberschreibt sie ihn nachtraeglich).
  dialogPlakatSucheAbbrechen();
- editId=r.editId;$('fTitle').value=r.title;$('fYearIn').value=r.year||'';
+ editId=(r.editId&&!db.films.some(x=>x.id===r.editId))?r.editId:null;$('fTitle').value=r.title;$('fYearIn').value=r.year||'';
  dialogKategorieSetzen(r.kategorie,r.vorschlag);$('dlgTitle').textContent=r.dlgTitle;
- aktionsPlatz($('delBtn'),!!bestand);
+ aktionsPlatz($('delBtn'),false);
  $('lookupMsg').textContent=r.lookupMsg||'';$('formErr').textContent=r.formErr||'';
  moeglichBestaetigt=r.moeglichBestaetigt||null;
  auswahlBestaetigt=r.auswahlBestaetigt||null;
@@ -5294,17 +5264,17 @@ function dialogSperre(an){
   el.disabled=(an&&el.id!=='cancelBtn'&&el.id!=='dlgZurueck')||el.classList.contains('aktionsPlatz')})}
 function openDlg(f){dialogLauf++;dialogSperre(false);
  moeglichBestaetigt=null;auswahlBestaetigt=null;infoNachDialogId=null;
- editId=f?f.id:null;const inDb=!!f&&db.films.some(x=>x.id===f.id);
- $('dlgTitle').textContent=inDb?'Film bearbeiten':'Film hinzufügen';
- aktionsPlatz($('delBtn'),inDb);$('lookupMsg').textContent='';$('formErr').textContent='';
+ const inDb=!!f&&db.films.some(x=>x.id===f.id);
+ editId=f&&!inDb?f.id:null;
+ $('dlgTitle').textContent='Film hinzufügen';
+ aktionsPlatz($('delBtn'),false);$('lookupMsg').textContent='';$('formErr').textContent='';
  $('fTitle').value=f?.title||'';$('fYearIn').value=f?.year||'';
  // Kategorie (Lex, 24.12.2026): Vorhandener Film mit seiner
  // echten Kategorie ausgefuellt; neuer Film nur mit Vorschlag
  // (Ausgangsliste bzw. Herkunft), erst ausdrueckliche Wahl
  // macht Speichern moeglich. Datenuebernahme setzt danach die
  // Link-Kategorie ebenfalls nur als Vorschlag.
- if(inDb)dialogKategorieSetzen(f.status);
- else dialogKategorieSetzen(null,f?.status||tab);
+ dialogKategorieSetzen(null,f?.status||tab);
  $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
  dialogIdentifiziertSetzen(f&&f.title&&f.year?f:null);
  dialogSeiteOeffnen();dialogPlakatAktualisieren();
@@ -5375,7 +5345,6 @@ function nachDialogSchliessen(){
  const kopf=r.importKopf?importKopfText(r.importKopf):r.kopf;
  ergebnisSeite(neu,r.modus==='konsistenz'?konsistenzKopfText(neu,r.status):kopf,r.status,r.titel,r.scroll,bearbeitet?bearbeitet.id:null,r.importKopf,r.duplikatInfo,r.modus);
 }
-$('delBtn').onclick=async()=>{if(await frage('Film löschen?')){db.films=db.films.filter(f=>f.id!==editId);if(ergebnisRueckkehr&&ergebnisRueckkehr.editId===editId)ergebnisRueckkehr.geloescht=true;if(ergebnisInfoRueckkehr&&ergebnisInfoRueckkehr.editId===editId)ergebnisInfoRueckkehr.geloescht=true;save();dialogSeiteSchliessen();render()}};
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();if(dialogLaeuft)return;
  const lauf=++dialogLauf;
@@ -5421,21 +5390,9 @@ $('form').addEventListener('submit',async e=>{
  // nicht bei jedem Speichern erneut.
  const pruef=duplikatPruefung([title,p.original_title,...(p.altTitles||[])],year,editId);
  if(pruef.sicher){dialogSperre(false);$('formErr').textContent=`Fehler: „${title}“ (${year}) existiert bereits in der Kategorie ${KAT[pruef.sicher.status]}. Jeder Film darf nur 1× in der Datenbank sein.`;return}
- const bestand=editId?db.films.find(x=>x.id===editId):null;
- const unveraendert=bestand&&titelIdentisch(bestand.title,title)&&+bestand.year===year;
- if(pruef.moeglich.length&&!unveraendert&&moeglichBestaetigt!==title+'|'+year){
+ if(pruef.moeglich.length&&moeglichBestaetigt!==title+'|'+year){
   const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
   if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem speichern?')){dialogSperre(false);return}
- }
- // Komplett anderer Film beim Bearbeiten (Lex, 20.12.2026): nicht
- // einfach ohne Kommentar ueberschreiben. Erkennen: Titel nicht
- // gleich/passend oder Jahr weit abweichend (Schreibweise- und
- // kleine Jahrkorrekturen desselben Films fragen nicht).
- let beideBehalten=false;
- if(andererFilmBeimBearbeiten(bestand,title,year)){
-  const antwort=await frage('Neuer Film erkannt: \u201e'+title+'\u201c ('+year+') statt des urspr\u00fcnglichen Films \u201e'+bestand.title+'\u201c'+(bestand.year?' ('+bestand.year+')':'')+'.\n\nWas soll mit dem urspr\u00fcnglichen Film passieren?',true,'Ersetzen','Beide behalten');
-  if(!antwort){dialogSperre(false);return}
-  beideBehalten=antwort==='extra';
  }
  if(lauf!==dialogLauf||!dialogOffen())return;
  const pruef2=duplikatPruefung([title,p.original_title,...(p.altTitles||[])],year,editId);
@@ -5447,8 +5404,8 @@ $('form').addEventListener('submit',async e=>{
  // vergeben; gültige IDs (Bestand, Import-Ergebnis) bleiben gleich.
  const editIdGueltig=typeof editId==='string'&&/^[A-Za-z0-9_-]+$/.test(editId);
  const neueId='f'+Date.now()+Math.random().toString(36).slice(2,9);
- const f={id:beideBehalten?neueId:(editIdGueltig?editId:neueId),title,year,status:dialogKategorie};
- if(!beideBehalten&&editId&&db.films.some(x=>x.id===editId))db.films=db.films.map(x=>x.id===editId?f:x);else db.films.push(f);
+ const f={id:editIdGueltig?editId:neueId,title,year,status:dialogKategorie};
+ db.films.push(f);
  if(infoFilmId&&!$('infoSeite').hidden)infoNachDialogId=f.id;
  // Kategorie im Dialog geaendert: Hauptliste bleibt auf der
  // urspruenglichen Kategorie (Lex, 20.12.2026), kein Sprung
@@ -9638,34 +9595,34 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // auch ein gleichnamiger Film eines anderen Jahres sein.
   const inDb=db.films.some(x=>x.id===f.id);
   const hinweis=!info?'':info.verdacht?
-   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+'einfach schließen. Ist es ein anderer Film, Filmtitel über Ändern ändern.'+(inDb?'':' Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
+   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+'einfach schließen. Ist es ein anderer Film, '+(inDb?'gespeicherten Eintrag löschen und neu anlegen.':'Filmtitel über Prüfen korrigieren. Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
    :'';
   const hinweis2=info&&!info.verdacht?(konsistenz
    ?'<div class="note">Gleicher Film auch vorhanden in „'+(vor?KAT[vor.status]:'')+'“'+(vor&&vor.year?' ('+vor.year+')':'')+'. Bitte einen der Einträge löschen.</div>'
    :'<div class="note">Gefunden: <strong>'+esc(info.year)+'</strong>. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht übernommen.':'Bereits vorhanden – deshalb nicht übernommen.')+'</div>'):'';
   const st=status.get(f.id);
   const hinweis3=info?'':konsistenz?(st==='rot'
-    ?'<div class="note">Bei TMDB nicht gefunden. Titel oder Jahr prüfen und über Ändern bearbeiten, beim Speichern wird erneut geprüft.</div>'
-    :st==='auffaellig'?'<div class="note">'+esc(f._hinweis||'Auffällig: kein Spielfilm nach unseren Regeln.')+' Eintrag bleibt gespeichert, bis du ihn änderst oder löschst.</div>'
-    :st==='unklar'?'<div class="note">Nicht eindeutig zuordenbar'+(f._hinweis?' ('+esc(f._hinweis)+')':'')+'. Bitte über Ändern prüfen.</div>'
+    ?'<div class="note">Bei TMDB nicht gefunden. Gespeicherten Eintrag löschen und mit richtigem Titel/Jahr neu anlegen.</div>'
+    :st==='auffaellig'?'<div class="note">'+esc(f._hinweis||'Auffällig: kein Spielfilm nach unseren Regeln.')+' Eintrag bleibt gespeichert, bis du ihn löschst und ggf. neu anlegst.</div>'
+    :st==='unklar'?'<div class="note">Nicht eindeutig zuordenbar'+(f._hinweis?' ('+esc(f._hinweis)+')':'')+'. Gespeicherten Eintrag löschen und neu anlegen.</div>'
     :st==='abbruch'?'<div class="note">Nicht geprüft – Prüfung abgebrochen.</div>'
     :st==='gelb'?(f._pruefJahr&&!f.year
       ?'<div class="note">Jahr fehlt. Gefunden: <strong>'+esc(f._pruefJahr)+'</strong>.</div>'
       :f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'gespeicherten',f.year,'. Bitte prüfen und ggf. korrigieren.')+'</div>'
-      :'<div class="note">Jahr nicht eindeutig gefunden. Bitte über Ändern prüfen.</div>')
+      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'gespeicherten',f.year,'. Bitte prüfen und ggf. löschen und mit gefundenem Jahr neu anlegen.')+'</div>'
+      :'<div class="note">Jahr nicht eindeutig gefunden. Gespeicherten Eintrag löschen und mit Jahr neu anlegen.</div>')
     :'')
-   :st==='rot'?'<div class="note">Filmprüfung: Film nicht gefunden – nicht übernommen. Titel oder Jahr prüfen und über Ändern bearbeiten, beim Speichern wird erneut geprüft.</div>'
-   :st==='abbruch'?'<div class="note">Nicht geprüft – Import abgebrochen, nicht hinzugefügt. Ändern prüft den Film einzeln.</div>'
+   :st==='rot'?'<div class="note">Filmprüfung: Film nicht gefunden – nicht übernommen. Titel oder Jahr über Prüfen korrigieren, beim Speichern wird erneut geprüft.</div>'
+   :st==='abbruch'?'<div class="note">Nicht geprüft – Import abgebrochen, nicht hinzugefügt. Prüfen prüft den Film einzeln.</div>'
    :st==='gelb'?(f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-     ?'<div class="note">'+abweichungHtml(f._pruefJahr,'angegebenen',f.year,' – nicht übernommen. Bitte prüfen und ggf. über Ändern korrigieren, beim Speichern wird erneut geprüft.')+'</div>'
-     :'<div class="note">Filmprüfung: Jahr nicht eindeutig gefunden – nicht übernommen. Bitte Jahr eintragen und über Ändern bearbeiten, beim Speichern wird erneut geprüft.</div>')
+     ?'<div class="note">'+abweichungHtml(f._pruefJahr,'angegebenen',f.year,' – nicht übernommen. Bitte prüfen und ggf. über Prüfen korrigieren, beim Speichern wird erneut geprüft.')+'</div>'
+     :'<div class="note">Filmprüfung: Jahr nicht eindeutig gefunden – nicht übernommen. Bitte Jahr über Prüfen eintragen, beim Speichern wird erneut geprüft.</div>')
    :'';
   // Gelb mit gefundenem, abweichendem Jahr (Lex, 19.12.2026):
   // "Jahr aendern" uebernimmt das gefundene Jahr direkt, ohne
   // Umweg ueber den Bearbeiten-Dialog; Duplikatpruefung zentral
   // wie ueberall, Ergebnis wird danach aktualisiert.
-  const jahrBtn=st==='gelb'&&f._pruefJahr&&(konsistenz?!f.year||+f._pruefJahr!==+f.year:f.year&&+f._pruefJahr!==+f.year)
+  const jahrBtn=!konsistenz&&st==='gelb'&&f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
    ?'<button data-imp-jahr="'+esc(f.id)+'" title="Mit gefundenem Jahr speichern">Jahr ändern</button> ':'';
   // Ausstehende Eintraege (nicht in der Datenbank) direkt aus dem
   // Ergebnis entfernen koennen (Lex, 19.12.2026), zentral fuer alle
@@ -9673,10 +9630,11 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const loeschBtn=(konsistenz?st&&st!=='gruen':!inDb&&st&&st!=='gruen')
    ?'<button class="loeschenBtn" data-imp-loeschen="'+esc(f.id)+'" title="'+(konsistenz?'Film löschen':'Nicht speichern')+'">Löschen</button>':'';
   const aktionen=(jahrBtn||loeschBtn)?'<div class="impAktionen">'+jahrBtn+loeschBtn+'</div>':'';
-  // Im Import-Ergebnis Text "Ändern" statt Stift-Symbol (Lex,
-  // 21.12.2026), wie auf der Info-Seite; nur die Liste behaelt
-  // den kleinen Stift-Knopf.
-  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td data-imp-info="'+f.id+'" title="Detailinformationen">'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td data-imp-info="'+f.id+'" title="Detailinformationen">'+(f.year||'–')+'</td><td><button class="aendernTextBtn" data-imp-edit="'+f.id+'" title="Bearbeiten" aria-label="Bearbeiten">Ändern</button></td></tr>'
+  // Import-Ergebnis (Lex, 26.12.2026): "Prüfen" nur fuer noch
+  // nicht uebernommene Filme (Hinzufuegen-Dialog), gespeicherte
+  // Filme werden nicht mehr geaendert.
+  const pruefBtn=(!konsistenz&&!inDb)?'<button class="pruefenTextBtn" data-imp-pruefen="'+f.id+'" title="Film prüfen" aria-label="Film prüfen">Prüfen</button>':'';
+ return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td data-imp-info="'+f.id+'" title="Detailinformationen">'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td data-imp-info="'+f.id+'" title="Detailinformationen">'+(f.year||'–')+'</td><td>'+pruefBtn+'</td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
@@ -9738,7 +9696,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const infoMap=duplikatInfo||new Map();infoMap.delete(f.id);
   kopfAktualisieren(infoMap,null);
  });
- document.querySelectorAll('[data-imp-edit]').forEach(b=>b.onclick=()=>{const f=db.films.find(x=>String(x.id)===b.dataset.impEdit)||neu.find(x=>String(x.id)===b.dataset.impEdit);
+ document.querySelectorAll('[data-imp-pruefen]').forEach(b=>b.onclick=()=>{const f=neu.find(x=>String(x.id)===b.dataset.impPruefen);if(!f||db.films.some(x=>x.id===f.id))return;
   // Nach dem Bearbeiten (Speichern, Abbrechen oder Loeschen) zum
   // Ergebnis zurueck, damit die naechsten Filme gleich abgearbeitet
   // werden koennen; Scroll-Position und Ausgangswerte merken.
