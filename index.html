@@ -1154,7 +1154,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 08:19</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 26.12.2026 – 10:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4157,10 +4157,11 @@ async function personOhneTmdb(name){
     if(r4.ok){const j4=await r4.json();bio=Object.values(j4.query?.pages||{})[0]?.extract||''}}catch(err){}}
   let filme=[];
   try{
-   const q='SELECT ?film ?filmLabel ?date ?image (MIN(?duration) AS ?runtime) (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|") AS ?genres) (GROUP_CONCAT(DISTINCT ?typeLabel; separator="|") AS ?types) WHERE { ?film (wdt:P161|wdt:P57) wd:'+id+'; wdt:P577 ?date; wdt:P31/wdt:P279* wd:Q11424. FILTER NOT EXISTS { ?film wdt:P136 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31/wdt:P279* wd:Q24862. } OPTIONAL { ?film wdt:P18 ?image. } OPTIONAL { ?film wdt:P2047 ?duration. } OPTIONAL { ?film wdt:P136 ?genre. } OPTIONAL { ?film wdt:P31 ?type. } SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } } GROUP BY ?film ?filmLabel ?date ?image ORDER BY DESC(?date) LIMIT 200';
+   const q='SELECT ?film ?filmLabel (SAMPLE(?titleEn) AS ?originalTitle) ?date ?image (MIN(?duration) AS ?runtime) (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|") AS ?genres) (GROUP_CONCAT(DISTINCT ?typeLabel; separator="|") AS ?types) WHERE { ?film (wdt:P161|wdt:P57) wd:'+id+'; wdt:P577 ?date; wdt:P31/wdt:P279* wd:Q11424. FILTER NOT EXISTS { ?film wdt:P136 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31/wdt:P279* wd:Q24862. } OPTIONAL { ?film wdt:P18 ?image. } OPTIONAL { ?film wdt:P2047 ?duration. } OPTIONAL { ?film wdt:P136 ?genre. } OPTIONAL { ?film wdt:P31 ?type. } OPTIONAL { ?film rdfs:label ?titleEn. FILTER(LANG(?titleEn)="en") } SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } } GROUP BY ?film ?filmLabel ?date ?image ORDER BY DESC(?date) LIMIT 200';
    const r5=await fetchMitFrist('https://query.wikidata.org/sparql?query='+encodeURIComponent(q)+'&format=json',{},12000);
    if(r5.ok){const j5=await r5.json();
     filme=(j5.results?.bindings||[]).map(b=>({title:b.filmLabel?.value||'',
+     original_title:b.originalTitle?.value||null,
      date:String(b.date?.value||'').slice(0,10)||null,
      year:+(String(b.date?.value||'').slice(0,4))||null,
      genreNamen:String(b.genres?.value||'').split('|').filter(Boolean),
@@ -4206,9 +4207,11 @@ function personSeiteRendern(p,d){
   suchLink('https://www.imdb.com/find/?q=',d.name||p.name),'_blank','noopener');
  document.querySelectorAll('[data-person-film]').forEach(b=>b.onclick=()=>{
   const x=personFilmeListe[+b.dataset.personFilm];if(!x)return;
-  const vorhanden=duplikatPruefung(x.title,x.year,null).sicher;
+  const vorhanden=filmBestand(x.title,x.year)||
+   filmBestand(x.original||x.original_title,x.year);
   infoSeiteOeffnen(vorhanden||{id:'tmp-'+(x.tmdbId||normTitle(x.title)+'-'+(x.year||'')),
-   title:x.title,year:x.year||null,status:null,tmdbId:x.tmdbId||null})});
+   title:x.title,original_title:x.original_title||x.original||null,
+   year:x.year||null,status:null,tmdbId:x.tmdbId||null})});
 }
 // Kurzfilme einer Person gebuendelt finden (Lex, 24.12.2026):
 // combined_credits kennt weder Laufzeit noch Keywords. Statt
@@ -4303,7 +4306,16 @@ async function personSeiteOeffnen(p){
     (!lang60Ok||((x.poster_path||x.backdrop_path)&&
       !(x.genre_ids||[]).includes(10770))||lang60Ids.has(+x.id))&&
     x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
-   .map(x=>({tmdbId:x.id,title:x.title,release_date:x.release_date||null,
+   .map(x=>({tmdbId:x.id,title:x.title,
+    // Originaltitel mitnehmen (Lex, 26.12.2026): Der zentrale
+    // Kategorie-Haken gleicht Titel+Jahr und ersatzweise
+    // Originaltitel+Jahr mit der Datenbank ab. Wurde der
+    // Originaltitel hier verworfen, fehlten in der Personen-
+    // Filmografie die roten/gelben Haken bei Filmen, die unter
+    // ihrem Originaltitel gespeichert sind; nur exakt gleich
+    // benannte (meist Gesehen) zeigten den Haken.
+    original_title:x.original_title||null,
+    release_date:x.release_date||null,
     year:+(String(x.release_date||'').slice(0,4))||null,
     poster_path:x.poster_path||null,backdrop_path:x.backdrop_path||null,popularity:x.popularity||0,
     vote_count:x.vote_count||0,genre_ids:x.genre_ids||[],
