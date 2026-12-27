@@ -37,7 +37,9 @@ Verhalten:
   übergebene Jahr wird intern verworfen und die Seite
   „Film suchen“ öffnet nur mit dem Titel vorausgefüllt
   (kein Jahr-Filter); der Benutzer wählt dort selbst.
-  Es gibt keine leere Detailseite.
+  Es gibt keine leere Detailseite. Beispiel:
+  `?titel=es+war+einmal&jahr=2017` sucht nur nach
+  „es war einmal“, ohne das Jahr 2017 als Filter.
 
 ## Kategorie öffnen
 
