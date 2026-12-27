@@ -980,7 +980,21 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
    Netflix, Disney+, Apple TV). Hochformat: absolut im freien
    Raum zwischen Logo-Zeile und Kategorie-Knoepfen, ohne das
    Layout zu verschieben. */
-.infoStreamDienste{position:absolute;right:6px;top:16px;z-index:3;display:flex;gap:4px;justify-content:flex-end;align-items:center;min-height:21px}
+.infoStreamDienste{--dienst-h:21px;position:absolute;right:6px;top:14px;z-index:3;display:flex;gap:4px;justify-content:flex-end;align-items:center;min-height:21px}
+.infoStreamDienste .kopfDienstLogo{height:var(--dienst-h)}
+.infoStreamDienste .kopfLogo-prime{width:calc(var(--dienst-h)*1.81)}
+.infoStreamDienste .kopfLogo-netflix{width:calc(var(--dienst-h)*1.14)}
+.infoStreamDienste .kopfLogo-disney{width:calc(var(--dienst-h)*2.19)}
+.infoStreamDienste .kopfLogo-apple{width:calc(var(--dienst-h)*1.62)}
+.infoStreamDienste .logoPrime{font-size:calc(var(--dienst-h)*.52)}
+.infoStreamDienste .logoPrime svg{width:calc(var(--dienst-h)*1.24);height:calc(var(--dienst-h)*.29)}
+.infoStreamDienste .logoNetflix{font-size:calc(var(--dienst-h)*.81)}
+.infoStreamDienste .logoDisney{font-size:calc(var(--dienst-h)*.55)}
+.infoStreamDienste .logoApple{font-size:calc(var(--dienst-h)*.57)}
+.infoStreamDienste .logoApple svg{width:calc(var(--dienst-h)*.62);height:calc(var(--dienst-h)*.62)}
+/* Viele Anbieter am Handy: Logos in voller Groesse ueber den
+   Buttons statt winzig neben den Bewertungen. */
+@media(max-width:640px){.infoStreamDienste.oben{top:-66px}}
 .infoImdb{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
 .infoJw{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;color:#f5c518}
 .infoTmdb{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
@@ -1340,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 05:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 05:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4262,13 +4276,39 @@ async function streamDiensteHolen(titel,jahr,tmdbId){
   if(!geprueft)return anzeige.length?anzeige:null;
   return streamCacheMerken(titel,jahr,geprueft,null,tmdbId);
  }catch(e){return anzeige.length?anzeige:null}}
+// Anbieter-Logos Detail (Lex, 27.12.2026): Groesse passend zu
+// Buttons/Bewertungstext daneben - Zielhoehe gut die Haelfte
+// der Buttonhoehe, bei 3-4 Anbietern so weit verkleinert,
+// dass sie in den freien Raum neben den Bewertungen passen
+// und keine Bewertung ueberdecken.
+function infoStreamGroesse(){
+ const el=$('infoStreamDienste');if(!el||!el.children.length)return;
+ const logos=document.querySelector('.infoLogos');if(!logos)return;
+ const btn=logos.querySelector('.infoImdb,.infoTmdb,.infoJw,.infoCustom,.infoYoutube');
+ const ziel=Math.max(18,(btn?btn.getBoundingClientRect().height:40)*.65);
+ const verhaeltnis={prime:1.81,netflix:1.14,disney:2.19,apple:1.62};
+ const ids=[...el.children].map(x=>(x.className.match(/kopfLogo-(\w+)/)||[])[1]);
+ const breite=h=>ids.reduce((a,id)=>a+h*(verhaeltnis[id]||1.5),0)+
+  Math.max(0,ids.length-1)*4;
+ const bewertet=[...logos.querySelectorAll('.infoImdb,.infoTmdb,.infoJw')];
+ const belegt=bewertet.reduce((a,b)=>a+b.getBoundingClientRect().width,0)+
+  bewertet.length*6;
+ const frei=Math.max(60,logos.getBoundingClientRect().width-belegt);
+ let h=ziel;
+ const oben=breite(h)>frei&&innerWidth<=640;
+ el.classList.toggle('oben',oben);
+ if(breite(h)>frei&&!oben)h=Math.max(14,frei/
+  (ids.reduce((a,id)=>a+(verhaeltnis[id]||1.5),0)+Math.max(0,ids.length-1)*4/ziel));
+ el.style.setProperty('--dienst-h',h.toFixed(1)+'px')}
+addEventListener('resize',()=>infoStreamGroesse());
 async function streamLogosAnzeigen(f,d){
  const titel=(d&&d.title)||f.title;
  const jahr=f.year||String((d&&d.release_date)||'').slice(0,4);
  const zeigen=ids=>{
   const el=$('infoStreamDienste');
   if(!el||infoFilmId!==f.id)return;
-  el.innerHTML=ids.map(streamLogoHtml).join('')};
+  el.innerHTML=ids.map(streamLogoHtml).join('');
+  infoStreamGroesse()};
  // Dieselbe Menge unabhaengig vom Einstieg: Neu-Zugang aus der
  // Suchliste, Cache (geprueft 24 h/leer 1 h, Neu 7 Tage) unter
  // Detail- und Bestandstitel, frische Pruefung aus dem
