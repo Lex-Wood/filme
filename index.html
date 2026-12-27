@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 05:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 06:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -6845,7 +6845,8 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // Suchbild gewaehlte Typ ist im Hauptbild-Dropdown vorausgewaehlt.
 // Stream = Streamingstarts der letzten 7 Tage (Quelle: JustWatch, nur
 // Abonnement/kostenlos), Kino = Kinostarts des aktuellen Monats
-// (MovieJones). Keine IMDb-Einschraenkung, nur Spielfilme
+// (MovieJones, Moviebreak, UNCUT, AlleKinos; Lex, 27.12.2026).
+// Keine IMDb-Einschraenkung, nur Spielfilme
 // (keine Dokumentationen/Reality). Alle gefundenen Filme laufen
 // vor der Anzeige durch die zentrale Filmpruefung; nur bestandene
 // werden gezeigt. Gespeicherte Filme werden mitgeprueft und nur
@@ -7230,7 +7231,10 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // alte Liste koennte sie noch enthalten.
  // |12: Filme ohne Laufzeit und ohne Plakat ausgeschlossen
  // (Lex, 24.12.2026) - alte Liste koennte sie noch enthalten.
- return (typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1):datumIso(d))+'|12'};
+ // |13 nur Kino: drei zusaetzliche Quellen (Moviebreak, UNCUT,
+ // AlleKinos, Lex, 27.12.2026) - Monatsliste einmal neu laden.
+ return typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1)+'|13'
+  :datumIso(d)+'|12'};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
  return datumIso(d)+'|12'};
@@ -7956,6 +7960,108 @@ function moviejonesParsen(html,heute){
    filme.push({title:titel,year:+datum.slice(0,4),poster,datum,
     genre:genreM?genreM[1]:'',mjId:id})}});
  return filme}
+
+// Weitere Kino-Quellen (Lex, 27.12.2026): Moviebreak, UNCUT und
+// AlleKinos neben MovieJones, alle Kinostarts des aktuellen
+// Monats. Jede Quelle wird einzeln gelesen; faellt eine aus,
+// bleibt die Liste der anderen und die fehlende Quelle steht
+// ehrlich als "Nicht geladen" im Status. Duplikate (gleicher
+// normalisierter Titel) kommen nur einmal in die zentrale
+// Filmpruefung, fehlende Angaben werden aus den anderen
+// Quellen ergaenzt.
+const MONAT_NAME_AT=['Jänner','Februar','März','April','Mai','Juni',
+ 'Juli','August','September','Oktober','November','Dezember'];
+const monatNummer=name=>{
+ let m=MONAT_NAME.indexOf(name);if(m>=0)return m;
+ m=MONAT_NAME_AT.indexOf(name);return m};
+const kinoDatum=(tag,monatName,jahr)=>{
+ const m=monatNummer(monatName);if(m<0)return null;
+ return datumIso(new Date(+jahr,m,+tag))};
+const kinoImMonat=(datum,heute)=>!!datum&&
+ +datum.slice(0,4)===heute.getFullYear()&&
+ +datum.slice(5,7)===heute.getMonth()+1;
+function moviebreakParsen(html,heute){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const filme=[];let datum=null;
+ doc.querySelectorAll('.filmstarts .release,.filmstarts .movie-card')
+  .forEach(el=>{
+   if(el.classList.contains('release')){
+    const dm=(el.textContent||'').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    datum=dm?datumIso(new Date(+dm[3],+dm[2]-1,+dm[1])):null;return}
+   if(!kinoImMonat(datum,heute))return;
+   const titel=(el.querySelector('h4.title')?.textContent||
+    el.querySelector('a[title]')?.getAttribute('title')||'')
+    .replace(/\s+/g,' ').trim();
+   if(!titel)return;
+   const text=(el.textContent||'').replace(/\s+/g,' ');
+   const genreM=text.match(new RegExp(titel.replace(
+    /[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s+([^·]+?)\\s+Laufzeit:'));
+   const laufM=text.match(/Laufzeit:\s*(\d+)\s*min/);
+   const img=el.querySelector('img.poster,img');
+   filme.push({title:titel,year:+datum.slice(0,4),
+    poster:img?(img.getAttribute('src')||null):null,datum,
+    genre:genreM?genreM[1].trim():'',
+    runtime:laufM?+laufM[1]:null})});
+ return filme}
+function uncutParsen(html,heute){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const filme=[];let datum=null;
+ doc.querySelectorAll('ul.iconliste > li').forEach(li=>{
+  const h3=li.querySelector('h3');
+  if(h3){const dm=(h3.textContent||'').match(
+    /(\d{1,2})\.\s*(\w+)\s+(\d{4})/);
+   datum=dm?kinoDatum(dm[1],dm[2],dm[3]):null;return}
+  if(!kinoImMonat(datum,heute))return;
+  const a=li.querySelector('.iconliste-text a')||
+   [...li.querySelectorAll('a[href*="film.php"]')]
+    .find(x=>x.textContent.trim());
+  const titel=(a?.textContent||'').replace(/\s+/g,' ').trim();
+  if(!titel)return;
+  const img=li.querySelector('img');
+  let poster=img?(img.getAttribute('src')||null):null;
+  if(poster&&poster.startsWith('../'))
+   poster='https://www.uncut.at/'+poster.slice(3);
+  else if(poster&&poster.startsWith('/'))
+   poster='https://www.uncut.at'+poster;
+  filme.push({title:titel,year:+datum.slice(0,4),poster,datum,
+   genre:''})});
+ return filme}
+function allekinosParsen(html,heute){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const filme=[];let datum=null;
+ // Nur datierte Abschnitte des aktuellen Monats; "Gerade
+ // angelaufen" ohne Datum koennte noch der Vormonat sein und
+ // wird von den Monatsquellen vollstaendig abgedeckt.
+ doc.querySelectorAll('h2').forEach(h2=>{
+  const dm=(h2.textContent||'').match(/(\d{1,2})\.\s*(\w+)/);
+  datum=null;
+  if(dm){const m=monatNummer(dm[2]);
+   if(m===heute.getMonth())
+    datum=datumIso(new Date(heute.getFullYear(),m,+dm[1]))}
+  if(!datum)return;
+  let el=h2.nextElementSibling;
+  while(el&&el.tagName!=='H2'){
+   el.querySelectorAll('li').forEach(li=>{
+    const a=li.querySelector('a');
+    const titel=(a?.textContent||'').replace(/\s+/g,' ').trim();
+    if(!titel)return;
+    const text=(li.textContent||'').replace(/\s+/g,' ').trim();
+    const rest=text.slice(text.indexOf(titel)+titel.length).trim();
+    const teile=rest.split('·').map(t=>t.trim());
+    const jahrM=rest.match(/\b(19|20)\d{2}\b/);
+    const laufM=rest.match(/(\d+)\s*min/);
+    const landM=rest.match(/([A-Z]{2,3}(?:\/[A-Z]{2,3})*)\s*(?:u\. a\.\s*)?\(/);
+    const img=li.querySelector('img');
+    let poster=img?(img.getAttribute('src')||null):null;
+    if(poster&&poster.startsWith('/'))
+     poster='https://allekinos.at'+poster;
+    filme.push({title:titel,
+     year:jahrM?+jahrM[0]:+datum.slice(0,4),poster,datum,
+     genre:teile[0]&&!/^[A-Z]{2,3}(\/|$)/.test(teile[0])?teile[0]:'',
+     runtime:laufM?+laufM[1]:null,
+     laender:landM?landM[1].split('/').map(c=>c==='USA'?'US':c):[]})});
+   el=el.nextElementSibling}});
+ return filme}
 // Alle gefundenen Filme zentral pruefen (Lex, 22.12.2026): Nur
 // Filme, die dieselbe zentrale filmPruefung wie Dialog/Import
 // bestehen, kommen in die Anzeige - ohne Auswahl-Popup, damit
@@ -8317,12 +8423,49 @@ async function streamFilmeSuchen(nurAnbieter,hintergrund,tageAnzahl=7){
 async function kinoFilmeSuchen(){
  const heute=new Date();
  if(sucheTyp==='kino')sucheStatusSetzen('Kino wird geladen …');
- const html=await seiteHolen(moviejonesUrl(heute),/Kinostart am/);
- const rohKino=moviejonesParsen(html,heute);
+ // Vier Quellen parallel (Lex, 27.12.2026); jede mit Marker,
+ // damit eine Sperr-/Fehlerseite nie als leere Liste gilt.
+ const quellen=[
+  {name:'MovieJones',url:moviejonesUrl(heute),
+   marker:/Kinostart am/,parsen:moviejonesParsen},
+  {name:'Moviebreak',
+   url:'https://www.moviebreak.de/film/filmstarts?month='+
+    (heute.getMonth()+1)+'&year='+heute.getFullYear(),
+   marker:/cinema-releases|filmstarts/,parsen:moviebreakParsen},
+  {name:'UNCUT',
+   url:'https://www.uncut.at/movies/monat.php?year='+
+    heute.getFullYear()+'&month='+(heute.getMonth()+1),
+   marker:/iconliste/,parsen:uncutParsen},
+  {name:'AlleKinos',url:'https://allekinos.at/neustarts/',
+   marker:/Österreich-Starts|Neu im Kino/,parsen:allekinosParsen}];
+ const ergebnisse=await Promise.all(quellen.map(async q=>{
+  try{const html=await seiteHolen(q.url,q.marker);
+   const filme=q.parsen(html,heute);
+   if(!filme.length)throw new Error('erkannt');
+   return{name:q.name,filme}}
+  catch(e){return{name:q.name,filme:null}}}));
+ const fehler=ergebnisse.filter(e=>!e.filme).map(e=>e.name);
+ if(fehler.length===quellen.length)throw new Error('kino');
+ // Duplikate nur einmal: gleicher normalisierter Titel im
+ // selben Monat; fehlende Angaben aus anderen Quellen fuellen,
+ // fruehestes Startdatum behalten.
+ const jeFilm=new Map();
+ for(const erg of ergebnisse)for(const f of erg.filme||[]){
+  const k=normTitle(f.title);
+  if(!k)continue;
+  const da=jeFilm.get(k);
+  if(!da){jeFilm.set(k,{...f});continue}
+  if(!da.poster&&f.poster)da.poster=f.poster;
+  if(!da.genre&&f.genre)da.genre=f.genre;
+  if(!da.runtime&&f.runtime)da.runtime=f.runtime;
+  if(!(da.laender&&da.laender.length)&&f.laender&&f.laender.length)
+   da.laender=f.laender;
+  if(f.datum&&(!da.datum||f.datum<da.datum))da.datum=f.datum}
+ const rohKino=[...jeFilm.values()];
  if(!rohKino.length)throw new Error('erkannt');
  const liste=filmsucheSortieren(rohKino
   .filter(f=>istSpielfilm(f)),'kino');
- return{liste,fehler:[]}}
+ return{liste,fehler}}
 function filmsucheListeSperren(gesperrt){
  filmsucheLaeuft=gesperrt;
  const body=$('filmsucheBody');
@@ -8605,7 +8748,7 @@ function filmsucheNote(typ){const d=new Date();
  return typ==='stream'
   ?'Streamingstarts der letzten 7 Tage (Quelle: JustWatch)'
   :'Kinostarts '+MONAT_NAME[d.getMonth()]+' '+d.getFullYear()+
-   ' (Quelle: MovieJones).'}
+   ' (Quellen: MovieJones, Moviebreak, UNCUT, AlleKinos).'}
 let filmsucheOffeneLeiste=null;
 const FILMSUCHE_LEISTE_KNOPF={sort:'filmsucheSortBtn',jahr:'filmsucheJahrBtn',dienst:'filmsucheDienstBtn',land:'filmsucheLandBtn',
  anzeige:'filmsucheGespeicherteBtn'};
@@ -9011,7 +9154,7 @@ function filmSucheEinstellungenSpeichern(){
  try{localStorage.setItem(FILMSUCHE_EINSTELLUNGEN_KEY,
   JSON.stringify(filmSucheEinstellungen));return true}
  catch(e){return false}}
-const BENUTZER_GESPERRTE_DOMAINS=[];
+const BENUTZER_GESPERRTE_DOMAINS=['filmpalast.','kinox.','movie4k.','bs.to','s.to','serienstream.','streamkiste.','kinoger.','cine.to','film-stream.','streamcloud.'];
 function benutzerWebseite(){
  let roh=String(filmSucheEinstellungen.webseite||'').trim();
  if(!roh)return{fehler:'Bitte in den Einstellungen eine Webseite für Benutzerdefiniert eintragen.'};
