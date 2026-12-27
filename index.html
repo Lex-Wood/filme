@@ -258,6 +258,7 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .filmSucheOption input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 .filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:92px;height:40px;box-sizing:border-box}
 .filmSucheOption .tmdbLogo{display:flex;align-items:center;justify-content:center;padding:4px 8px;font-size:18px}
+.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo{font-size:18px}
 .filmSucheOption .infoImdbLogo{font-size:19px;padding:4px}
 .filmSucheOption .infoJwLogo{padding:3px 4px;border-radius:10px;justify-content:center;gap:1px}
 .filmSucheOption .infoJwLogo svg{width:26px;height:19px}
@@ -954,7 +955,7 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoNav button{background:transparent;border:0;box-shadow:none;color:#fff;width:48px;height:48px;padding:6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
 .infoNav svg{width:34px;height:34px;fill:currentColor;display:block}
 .infoOberteil{position:relative;display:flex;gap:10px;padding:0 10px 4px;background:#000}
-/* YouTube/Filmsuche-Knoepfe (Lex, 27.12.2026): YouTube steht vor
+/* YouTube/Filmsuche-Knoepfe (Lex, 27.12.2026): YouTube steht nach
    den Filmsuche-Knoepfen und wird auch bei wenigen oder keinen
    aktiven Filmsuchen hoechstens so breit wie ein Kategorie-Knopf
    darunter (ein Drittel der Zeile abzueglich der Abstaende, am PC
@@ -1224,6 +1225,33 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
  #dbxDlg label,#tmdbDlg label{margin:4px 0!important}
  #tmdbDlg .dialogAbschnitt{margin:6px 0 3px}
 }
+
+/* Zentrale Button-Bild/Text-Regel (Lex, 27.12.2026, fuer das
+   ganze Programm und zukuenftige Knoepfe): Ein Bild in einem
+   Knopf wird immer vollstaendig dargestellt (contain, nie
+   abgeschnitten/ueberlaufend) und verkleinert sich mit dem
+   Knopf. Text/Logos in Knoepfen passen ihre Schriftgroesse
+   dynamisch an die Knopfbreite an (Container-Einheiten), damit
+   sie weder ueberlaufen noch unnoetig klein stehen; kurzer
+   Benutzer-Kurztext (z. B. FP) wird entsprechend groesser.
+   Gilt zentral fuer Filmsuche-Knoepfe in Detail, Hinzufuegen/
+   Uebernehmen, Teilen, Person und Einstellungen; neue Knoepfe
+   mit Bild/Text nutzen dieselben Klassen/Regeln. */
+.infoLogos>*,.dialogLogoBtn,.teilenLogoBtn,.personImdb,.personTmdb,.personCustom,.filmSucheOption{container-type:inline-size;min-width:0}
+.tmdbLogo,.infoImdbLogo,.infoJwLogo,.benutzerLogo{max-width:100%;max-height:100%;overflow:hidden;white-space:nowrap}
+.infoLogos .tmdbLogo,.dialogLogoBtn .tmdbLogo,.teilenLogoBtn .tmdbLogo,.personTmdb .tmdbLogo,.filmSucheOption .tmdbLogo{font-size:clamp(9px,24cqw,24px);letter-spacing:0;padding:2px}
+.infoLogos .infoImdbLogo,.dialogLogoBtn .infoImdbLogo,.teilenLogoBtn .infoImdbLogo,.personImdb .infoImdbLogo,.filmSucheOption .infoImdbLogo{font-size:clamp(9px,26cqw,24px);padding:2px}
+.infoLogos .infoJwLogo svg,.dialogLogoBtn .infoJwLogo svg,.teilenLogoBtn .infoJwLogo svg,.filmSucheOption .infoJwLogo svg{width:min(34px,58cqw);height:auto;max-height:68%;flex:none}
+.infoLogos .infoJwLogo span,.dialogLogoBtn .infoJwLogo span,.teilenLogoBtn .infoJwLogo span,.filmSucheOption .infoJwLogo span{font-size:clamp(6px,17cqw,11px);white-space:nowrap}
+.infoYoutube svg{width:clamp(22px,46cqw,34px);height:auto;max-height:82%}
+.benutzerLogo{font-size:clamp(9px,20cqw,22px)}
+.benutzerLogo[data-laenge="1"],.benutzerLogo[data-laenge="2"]{font-size:clamp(14px,44cqw,28px)}
+.benutzerLogo[data-laenge="3"],.benutzerLogo[data-laenge="4"]{font-size:clamp(11px,32cqw,25px)}
+.benutzerLogo[data-laenge="5"],.benutzerLogo[data-laenge="6"],.benutzerLogo[data-laenge="7"],.benutzerLogo[data-laenge="8"]{font-size:clamp(9px,23cqw,22px)}
+.benutzerLogo img,.filmSucheBildVorschau img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.teilenLogoBtn .teilenAppLogo{width:min(132px,100%);height:48px;max-width:100%;max-height:48px;object-fit:contain}
+.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo{font-size:18px}
+.filmSucheBenutzerText{font-size:clamp(11px,8cqw,16px);white-space:nowrap;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1309,7 +1337,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 04:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 04:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4285,7 +4313,7 @@ function infoSeiteRendern(f,d){
   <div class="infoPlakatWrap">${plakatBild?`<img class="infoPlakat" src="${esc(plakatBild)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat vorhanden.</div>'}
 </div>
   <div class="infoAktionen">
-   <div class="infoLogos"><a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a>${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>':''}${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}</div>
+   <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>':''}${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
    <div class="infoStreamDienste" id="infoStreamDienste"></div>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
@@ -8932,7 +8960,8 @@ function benutzerKurztext(){
 function benutzerLogoHtml(){
  if(filmSucheEinstellungen.darstellung==='bild'&&filmSucheEinstellungen.bild)
   return '<span class="benutzerLogo"><img src="'+esc(filmSucheEinstellungen.bild)+'" alt=""></span>';
- return '<span class="benutzerLogo">'+esc(benutzerKurztext())+'</span>'}
+ const text=benutzerKurztext();
+ return '<span class="benutzerLogo" data-laenge="'+Math.min(9,[...text].length)+'">'+esc(text)+'</span>'}
 async function benutzerLinkHolen(titel,jahr){
  const w=benutzerWebseite();if(w.fehler)return{found:false,fehler:w.fehler};
  const suche=(String(titel||'')+' '+(jahr||'')).trim();
