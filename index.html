@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:20</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9215,6 +9215,11 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
   if(formular){
    const daten=new URLSearchParams(formular.versteckt||{});
    daten.set(formular.feld,begriff||titel);
+   // Such-Button mituebergeben: Manche Server fuehren die Suche
+   // nur aus, wenn der geklickte Button im Formular steht, sonst
+   // zeigen sie nur die Suchmaske mit ausgefuelltem Begriff.
+   if(formular.knopf&&formular.knopf.name)
+    daten.set(formular.knopf.name,formular.knopf.wert||'');
    r=await proxyFetch('https://proxy.cors.dev/'+formular.aktion,
     {frist:7000,method:'POST',
      headers:{'Content-Type':'application/x-www-form-urlencoded'},
@@ -9235,9 +9240,18 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
   // HTML: exakten Filmlink suchen, sonst Suchseite anzeigen.
   try{
    const doc=new DOMParser().parseFromString(text,'text/html');
-   const liste=[...doc.querySelectorAll('a[href]')].map(a=>({
-    url:a.getAttribute('href'),title:(a.textContent||'').trim(),
-    subtitle:(a.closest('li,article,div')?.textContent||'').slice(0,200)}))
+   const liste=[...doc.querySelectorAll('a[href]')].map(a=>{
+    const bild=a.querySelector('img');
+    const namen=[(a.textContent||'').trim(),a.getAttribute('title'),
+     a.getAttribute('aria-label'),bild&&bild.getAttribute('alt'),
+     bild&&bild.getAttribute('title')].filter(Boolean);
+    let slug='';try{slug=decodeURIComponent(
+     new URL(a.getAttribute('href'),basis).pathname).replace(/[-_/]+/g,' ')}
+    catch(e){}
+    return{url:a.getAttribute('href'),title:namen[0]||'',
+     body:[...namen,slug].join(' '),
+     subtitle:(a.closest('li,tr,article')?.textContent||
+      a.parentElement?.textContent||'').slice(0,300)}})
     .filter(x=>x.url&&!/search|suche|login|anmelden/i.test(x.url));
    const treffer=benutzerTrefferWahl(liste,titel,jahr);
    if(treffer)return{url:new URL(treffer.url,basis).href};
@@ -9274,13 +9288,32 @@ function benutzerFormularFinden(html,basis){
     let punkte=0;
     if(typ==='search')punkte+=5;
     if(/^(q|query|search|searchstr|suche|suchbegriff|keywords|ssearch|s|term|title|titel)$/i.test(name))punkte+=5;
-    if(/search|suche|suchen|finden/.test(hinweis))punkte+=4;
+    else if(/search|suche|such/.test(name.toLowerCase()))punkte+=5;
+    if(/search|suche|suchen|finden/.test(
+     [input.getAttribute('placeholder'),input.getAttribute('aria-label'),
+      input.getAttribute('title')].join(' ').toLowerCase()))punkte+=4;
+    if(/search|suche/.test((form.getAttribute('action')||'').toLowerCase()))
+     punkte+=4;
+    if(/search|suche|suchen|finden/.test(hinweis))punkte+=2;
     if(punkte<=bestPunkte)continue;
+    // Wie ein echter Klick: Standardwerte aller Felder und der
+    // Such-Button gehoeren dazu. Ohne Button-Parameter zeigen
+    // manche Seiten nur die Maske mit Begriff, aber keine Liste.
     const versteckt={};
-    form.querySelectorAll('input[type="hidden"]').forEach(h=>{
-     if(h.name)versteckt[h.name]=h.value||''});
+    form.querySelectorAll('input,select,textarea').forEach(h=>{
+     if(!h.name||h===input||h.disabled)return;
+     const t=(h.getAttribute('type')||'').toLowerCase();
+     if(['submit','image','button','reset','file','password'].includes(t))return;
+     if(['checkbox','radio'].includes(t)&&!h.checked)return;
+     versteckt[h.name]=h.value||''});
+    let knopf=null;
+    for(const b of form.querySelectorAll(
+     'input[type="submit"],input[type="image"],button')){
+     const t=(b.getAttribute('type')||'submit').toLowerCase();
+     if(!['submit','image'].includes(t)||!b.name)continue;
+     knopf={name:b.name,wert:b.value||''};break}
     best={aktion:new URL(form.getAttribute('action')||basis,basis).href,
-     feld:name,versteckt,methode};bestPunkte=punkte}}
+     feld:name,versteckt,knopf,methode};bestPunkte=punkte}}
   return bestPunkte>=5?best:null;
  }catch(e){return null}}
 async function benutzerLinkHolen(titel,jahr,nurAdresse){
@@ -9315,7 +9348,10 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   if(formular.methode==='post')dazu({formular});
   else{const u=new URL(formular.aktion);
    for(const[k,v]of Object.entries(formular.versteckt))u.searchParams.set(k,v);
-   u.searchParams.set(formular.feld,suche);dazu(u.href)}};
+   u.searchParams.set(formular.feld,suche);
+   if(formular.knopf&&formular.knopf.name)
+    u.searchParams.set(formular.knopf.name,formular.knopf.wert||'');
+   dazu(u.href)}};
  const formularVonSeite=async(adresse)=>{
   try{const r=await proxyFetch('https://proxy.cors.dev/'+adresse,{frist:7000});
    if(r&&r.ok)formularDazu(benutzerFormularFinden(await r.text(),adresse));
@@ -9349,7 +9385,11 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
    !benutzerHostGesperrt(new URL(e.url).hostname.toLowerCase()
     .replace(/^www\./,'')));
   if(exakt)return{url:exakt.url};
-  const seite=ergebnisse.find(e=>e&&(e.seite||e.formular));
+  // Echtes Suchformular vor geratener Suchseite: Eine geratene
+  // Adresse kann den Begriff nur ins Feld fuellen, ohne die
+  // Suche auszufuehren (Liste erst nach Button-Klick).
+  const seite=ergebnisse.find(e=>e&&e.formular)||
+   ergebnisse.find(e=>e&&e.seite);
   return seite||null};
  let ergebnis=await pruefen(suche);
  if(ergebnis&&ergebnis.url)return{found:true,url:ergebnis.url};
@@ -9386,6 +9426,7 @@ async function benutzerSucheOeffnen(titel,jahr){
    i.type='hidden';i.name=name;i.value=wert;form.appendChild(i)};
   for(const[name,wert]of Object.entries(f.versteckt||{}))feld(name,wert);
   feld(f.feld,f.titel||titel);
+  if(f.knopf&&f.knopf.name)feld(f.knopf.name,f.knopf.wert||'');
   document.body.appendChild(form);form.submit();form.remove();
   return}
  if(ziel)ziel.location=info.url;
