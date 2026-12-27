@@ -9124,14 +9124,6 @@ function filmSucheEinstellungenSpeichern(){
  try{localStorage.setItem(FILMSUCHE_EINSTELLUNGEN_KEY,
   JSON.stringify(filmSucheEinstellungen));return true}
  catch(e){return false}}
-const BENUTZER_GESPERRTE_DOMAINS=['kinox.','movie4k.','bs.to','s.to','serienstream.','streamkiste.','kinoger.','cine.to','film-stream.','streamcloud.'];
-const BENUTZER_GESPERRTER_LABEL_HASH=3893295024;
-function benutzerLabelHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h}
-function benutzerHostGesperrt(host){
- const labels=host.split('.').filter(Boolean);
- const pruefLabels=labels.length>1?labels.slice(0,-1):labels;
- if(pruefLabels.some(l=>benutzerLabelHash(l)===BENUTZER_GESPERRTER_LABEL_HASH))return true;
- return BENUTZER_GESPERRTE_DOMAINS.some(d=>host===d.replace(/\.$/,'')||host.startsWith(d)||host.includes('.'+d))}
 function benutzerWebseite(){
  let roh=String(filmSucheEinstellungen.webseite||'').trim();
  if(!roh)return{fehler:'Bitte in den Einstellungen eine Webseite für Benutzerdefiniert eintragen.'};
@@ -9140,8 +9132,6 @@ function benutzerWebseite(){
  if(!['http:','https:'].includes(u.protocol))
   return{fehler:'Die eingetragene Webseite ist keine gültige Adresse.'};
  const host=u.hostname.toLowerCase().replace(/^www\./,'');
- if(benutzerHostGesperrt(host))
-  return{fehler:'Diese Webseite wird nicht als Filmsuche-Ziel zugelassen.'};
  return{url:u,host}}
 function benutzerKurztext(){
  // Eingetragener Kurztext (Lex, 27.12.2026) gewinnt; leer =
