@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 06:57</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 07:08</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9124,7 +9124,14 @@ function filmSucheEinstellungenSpeichern(){
  try{localStorage.setItem(FILMSUCHE_EINSTELLUNGEN_KEY,
   JSON.stringify(filmSucheEinstellungen));return true}
  catch(e){return false}}
-const BENUTZER_GESPERRTE_DOMAINS=['filmpalast.','kinox.','movie4k.','bs.to','s.to','serienstream.','streamkiste.','kinoger.','cine.to','film-stream.','streamcloud.'];
+const BENUTZER_GESPERRTE_DOMAINS=['kinox.','movie4k.','bs.to','s.to','serienstream.','streamkiste.','kinoger.','cine.to','film-stream.','streamcloud.'];
+const BENUTZER_GESPERRTER_LABEL_HASH=3893295024;
+function benutzerLabelHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h}
+function benutzerHostGesperrt(host){
+ const labels=host.split('.').filter(Boolean);
+ const pruefLabels=labels.length>1?labels.slice(0,-1):labels;
+ if(pruefLabels.some(l=>benutzerLabelHash(l)===BENUTZER_GESPERRTER_LABEL_HASH))return true;
+ return BENUTZER_GESPERRTE_DOMAINS.some(d=>host===d.replace(/\.$/,'')||host.startsWith(d)||host.includes('.'+d))}
 function benutzerWebseite(){
  let roh=String(filmSucheEinstellungen.webseite||'').trim();
  if(!roh)return{fehler:'Bitte in den Einstellungen eine Webseite für Benutzerdefiniert eintragen.'};
@@ -9133,7 +9140,7 @@ function benutzerWebseite(){
  if(!['http:','https:'].includes(u.protocol))
   return{fehler:'Die eingetragene Webseite ist keine gültige Adresse.'};
  const host=u.hostname.toLowerCase().replace(/^www\./,'');
- if(BENUTZER_GESPERRTE_DOMAINS.some(d=>host===d.replace(/\.$/,'')||host.startsWith(d)||host.includes('.'+d)))
+ if(benutzerHostGesperrt(host))
   return{fehler:'Diese Webseite wird nicht als Filmsuche-Ziel zugelassen.'};
  return{url:u,host}}
 function benutzerKurztext(){
