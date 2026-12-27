@@ -1467,7 +1467,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 19:46</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 19:47</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2556,7 +2556,8 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // Musik-/Komoedie-allein oder Auftritts-Titel, damit ein Self-
 // Gastauftritt in einem Spielfilm nicht verloren geht.
 // Kurzfilme (Lex, 24.12.2026, "Cyn" 2021, 8 Minuten; Grenze
-// 25.12.2026 auf 45 Minuten erhoeht, TV-Film bleibt erlaubt):
+// 25.12.2026 auf 45 Minuten erhoeht; Genre TV-Film seit
+// 27.12.2026 generell ausgeschlossen, auch mit weiterem Genre):
 // bekannte Laufzeit unter 45 Minuten ist ein Kurzfilm und
 // faellt weg (Spielfilm-Grenze ab 45 Minuten); Keyword/Typ "short film"
 // bzw. "Kurzfilm" faellt ebenfalls weg. Fehlende Laufzeit allein
@@ -2694,20 +2695,31 @@ const filmBelegVorhanden=x=>{
 const genugFilmInfos=x=>filmBelegVorhanden(x)&&
  filmInfoAnzahl(x)>=3&&
  tmdbOderLaufzeitOderGenre(x)&&laufzeitOderGenre(x);
-// Zusatzpruefung (Lex, 25.12.2026, "Odezwij sie!" 1976: kein
-// Plakat, Genre Drama/TV-Film, 42 Minuten): Fehlt das Plakat
-// ODER ist das Genre TV-Film, muss zusaetzlich ein
-// TMDB-Eintrag vorhanden sein UND die Laufzeit bekannt und
-// mindestens 60 Minuten betragen, sonst faellt der Film weg.
-// TV-Film allein ist kein Ausschluss (mit Plakat, TMDB-Eintrag
-// und 70 Minuten bleibt er), fehlendes Plakat allein auch
-// nicht (mit TMDB-Eintrag und 70 Minuten bleibt er). In
-// istSpielfilm erst nach abgeschlossener Detailpruefung, damit
-// Anreicherung/Plakat-Rueckfall noch retten kann; Endpruefungen
-// (Auswahl, Filmpruefung, Detail, Suchliste) wenden die Regel
-// nach der Anreicherung direkt an.
+// Genre TV-Film generell ausgeschlossen (Lex, 27.12.2026):
+// Ein Fernsehfilm ist kein Spielfilm fuer diese App - auch
+// nicht mit weiterem Genre (Drama/TV-Film), Plakat, TMDB-
+// Eintrag und langer Laufzeit. Zentral ueber tvFilmGenre in
+// istSpielfilm und zusatzPruefungBestanden, damit Suche,
+// Film suchen, Person, Stream/Kino/Benutzerdefiniert,
+// Filmpruefung/Import und Detail (nicht gespeichert) ihn
+// nirgends zeigen/speichern. Signale: TMDB-Genre 10770,
+// Genre-Name TV-Film/TV Movie/Fernsehfilm/Television Film,
+// IMDb-Typ tvMovie, Wikidata-Typ Q506240 (television film).
+// Bereits gespeicherte Alt-Eintraege bleiben die Ausnahme
+// (ausnahme), ihre Detailseite laedt weiterhin.
+// Zusatzpruefung (Lex, 25.12.2026): Fehlt das Plakat, muss
+// zusaetzlich ein TMDB-Eintrag vorhanden sein UND die
+// Laufzeit bekannt und mindestens 60 Minuten betragen, sonst
+// faellt der Film weg. In istSpielfilm erst nach
+// abgeschlossener Detailpruefung, damit Anreicherung/
+// Plakat-Rueckfall noch retten kann; Endpruefungen wenden
+// die Regel nach der Anreicherung direkt an.
 const tvFilmGenre=x=>{
  if(!x)return false;
+ if(String(x.qid||'')==='tvMovie')return true;
+ const typen=[...(Array.isArray(x.typen)?x.typen:[]),
+  ...(Array.isArray(x.genreQids)?x.genreQids:[])];
+ if(typen.includes('Q506240'))return true;
  const ids=[...(Array.isArray(x.genre_ids)?x.genre_ids:[]),
   ...(Array.isArray(x.genreIds)?x.genreIds:[]),
   ...(Array.isArray(x.genres)?x.genres.map(g=>g&&g.id):[])]
@@ -2716,16 +2728,17 @@ const tvFilmGenre=x=>{
  const namen=[...(Array.isArray(x.genres)?x.genres.map(
    g=>String((g&&g.name)||g||'')):[]),
   String(x.primaryGenreName||''),String(x.genre||''),
-  ...(Array.isArray(x.genreNamen)?x.genreNamen:[])]
+  ...(Array.isArray(x.genreNamen)?x.genreNamen:[]),
+  ...(Array.isArray(x.typenNamen)?x.typenNamen:[])]
   .map(n=>n.trim().toLowerCase());
- return namen.some(n=>/^(tv movie|tv-film|fernsehfilm)$/.test(n))};
+ return namen.some(n=>/^(tv movie|tv film|tv-film|fernsehfilm|television film)$/.test(n))};
 const zusatzPruefungBestanden=x=>{
- if(!x)return false;
- if(plakatVon(x)&&!tvFilmGenre(x))return true;
+ if(!x||tvFilmGenre(x))return false;
+ if(plakatVon(x))return true;
  const laufzeit=laufzeitVon(x);
  return !!(x.tmdbId||x.tmdb_id)&&!!laufzeit&&laufzeit>=60};
 const istSpielfilm=x=>{
- if(!x)return false;
+ if(!x||tvFilmGenre(x))return false;
  if(x.media_type&&x.media_type!=='movie')return false;
  if(x.video===true)return false;
  if((+x.number_of_episodes>1)||(+x.number_of_seasons>0)||
@@ -2733,7 +2746,7 @@ const istSpielfilm=x=>{
   return false;
  if(/^(documentary|news|reality|talk show|video|short|short film|kurzfilm)$/i.test(
     String(x.type||'').trim()))return false;
- if(/^(short|tvSeries|tvEpisode|video|videoGame)$/.test(
+ if(/^(short|tvMovie|tvSeries|tvEpisode|video|videoGame)$/.test(
     String(x.qid||'')))return false;
  if(x.kind&&x.kind!=='feature-movie')return false;
  const genreIds=[...(Array.isArray(x.genre_ids)?x.genre_ids:[]),
@@ -2751,7 +2764,7 @@ const istSpielfilm=x=>{
  const qids=[...(Array.isArray(x.typen)?x.typen:[]),
   ...(Array.isArray(x.genreQids)?x.genreQids:[])];
  // Dokumentation/Reality/News/Talk/Soap und reine TV-Genres.
- if(genreIds.some(id=>[99,10759,10762,10763,10764,10765,10766,
+ if(genreIds.some(id=>[99,10759,10762,10763,10764,10765,10766,10770,
     10767,10768].includes(id)))return false;
  if(kuerzel.some(g=>g==='doc'||g==='rly'))return false;
  if(qids.includes('Q93204')||qids.includes('Q24862'))return false;
@@ -3379,7 +3392,7 @@ async function lookupImdbLaden(f,signal,ausnahme=false){
   const r=await proxyFetch('https://proxy.cors.dev/'+inner,{signal:ctrl.signal});
   const j=await r.json();
   const norm=normTitle;
-  const imdbTypen=ausnahme?['movie','tvMovie','short','video']:['movie','tvMovie'];
+  const imdbTypen=ausnahme?['movie','tvMovie','short','video']:['movie'];
   const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt')&&
    imdbTypen.includes(x.h.qid)&&(ausnahme||istSpielfilm({title:x.h.l,qid:x.h.qid})));
   // Exakter Titel schlaegt das Jahr; bei gleichem Titel gewinnt das dem
@@ -4280,14 +4293,15 @@ async function wikidataDetails(f,altTitel,ausnahme=false){
    const exact=names.some(n=>titel.some(t=>titelGleich(n,t)));
    if(!exact&&!names.some(n=>titel.some(t=>titelPasst(n,t))))continue;
    const typen=(c.P31||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
+   if(!ausnahme&&typen.includes('Q506240'))continue;
    if(typen.length&&!typen.some(t=>filmTypen.includes(t))&&!(ausnahme&&exact))continue;
    const datum=c.P577?.[0]?.mainsnak?.datavalue?.value?.time||'';
    const yr=+(datum.slice(1,5))||null;
    if(f.year&&yr&&Math.abs(yr-f.year)>1)continue;
-   kandidaten.push({e,c,exact,yr,datum})}
+   kandidaten.push({e,c,exact,yr,datum,typen})}
   if(!kandidaten.length)return null;
   kandidaten.sort((a,b)=>(b.exact-a.exact)||Math.abs((a.yr||f.year||0)-(f.year||a.yr||0))-Math.abs((b.yr||f.year||0)-(f.year||b.yr||0)));
-  const {e,c,yr,datum}=kandidaten[0];
+  const {e,c,yr,datum,typen}=kandidaten[0];
   const werte=prop=>(c[prop]||[]).map(x=>x.mainsnak?.datavalue?.value).filter(Boolean);
   const idWerte=prop=>werte(prop).map(v=>v.id).filter(Boolean);
   const alleIds=[...new Set([...idWerte('P136'),...idWerte('P57'),...idWerte('P161').slice(0,20),...idWerte('P495')])];
@@ -4317,7 +4331,7 @@ async function wikidataDetails(f,altTitel,ausnahme=false){
    runtime:runtime>0&&runtime<1000?runtime:null,
    genres:namen('P136').map(name=>({name})),overview,
    regie:namen('P57'),cast:namen('P161').slice(0,20).map(name=>({name,character:'',profile_path:null})),
-   laender:namen('P495'),imdb_id:/^tt\d+$/.test(imdbId||'')?imdbId:null,poster_url:poster};
+   laender:namen('P495'),typen:typen||[],imdb_id:/^tt\d+$/.test(imdbId||'')?imdbId:null,poster_url:poster};
  }catch(err){return null}
 }
 async function appleDetails(f,altTitel){
@@ -4844,7 +4858,7 @@ async function personOhneTmdb(name){
     if(r4.ok){const j4=await r4.json();bio=Object.values(j4.query?.pages||{})[0]?.extract||''}}catch(err){}}
   let filme=[];
   try{
-   const q='SELECT ?film ?filmLabel (SAMPLE(?titleEn) AS ?originalTitle) ?date ?image (MIN(?duration) AS ?runtime) (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|") AS ?genres) (GROUP_CONCAT(DISTINCT ?typeLabel; separator="|") AS ?types) WHERE { ?film (wdt:P161|wdt:P57) wd:'+id+'; wdt:P577 ?date; wdt:P31/wdt:P279* wd:Q11424. FILTER NOT EXISTS { ?film wdt:P136 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31/wdt:P279* wd:Q24862. } OPTIONAL { ?film wdt:P18 ?image. } OPTIONAL { ?film wdt:P2047 ?duration. } OPTIONAL { ?film wdt:P136 ?genre. } OPTIONAL { ?film wdt:P31 ?type. } OPTIONAL { ?film rdfs:label ?titleEn. FILTER(LANG(?titleEn)="en") } SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } } GROUP BY ?film ?filmLabel ?date ?image ORDER BY DESC(?date) LIMIT 200';
+   const q='SELECT ?film ?filmLabel (SAMPLE(?titleEn) AS ?originalTitle) ?date ?image (MIN(?duration) AS ?runtime) (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|") AS ?genres) (GROUP_CONCAT(DISTINCT ?typeLabel; separator="|") AS ?types) WHERE { ?film (wdt:P161|wdt:P57) wd:'+id+'; wdt:P577 ?date; wdt:P31/wdt:P279* wd:Q11424. FILTER NOT EXISTS { ?film wdt:P136 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31 wd:Q93204. } FILTER NOT EXISTS { ?film wdt:P31/wdt:P279* wd:Q24862. } FILTER NOT EXISTS { ?film wdt:P31 wd:Q506240. } OPTIONAL { ?film wdt:P18 ?image. } OPTIONAL { ?film wdt:P2047 ?duration. } OPTIONAL { ?film wdt:P136 ?genre. } OPTIONAL { ?film wdt:P31 ?type. } OPTIONAL { ?film rdfs:label ?titleEn. FILTER(LANG(?titleEn)="en") } SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } } GROUP BY ?film ?filmLabel ?date ?image ORDER BY DESC(?date) LIMIT 200';
    const r5=await fetchMitFrist('https://query.wikidata.org/sparql?query='+encodeURIComponent(q)+'&format=json',{},12000);
    if(r5.ok){const j5=await r5.json();
     filme=(j5.results?.bindings||[]).map(b=>({title:b.filmLabel?.value||'',
@@ -4940,8 +4954,8 @@ async function tmdbPersonFilmIds(pid,key){
   lauf({'with_runtime.lte':String(MINDESTLAUFZEIT-1)},kurzIds),
   lauf({with_keywords:'263548'},kurzIds),
   lauf({'with_runtime.gte':String(MINDESTLAUFZEIT)},laufzeitIds),
-  // Zusatzpruefung Person (Lex, 25.12.2026): Ohne Plakat oder
-  // TV-Film braucht es Laufzeit ab 60 Minuten; TMDB-Eintrag ist
+  // Zusatzpruefung Person (Lex, 25.12.2026): Ohne Plakat
+  // braucht es Laufzeit ab 60 Minuten; TMDB-Eintrag ist
   // hier immer vorhanden. Scheitert die Abfrage, bleibt die
   // Liste wie bisher statt durch Ladefehler zu verschwinden.
   lauf({'with_runtime.gte':'60'},lang60Ids)]);
@@ -4992,8 +5006,8 @@ async function personSeiteOeffnen(p){
    .filter(x=>istSpielfilm(x)&&(genreAngabeVon(x)||
      genugFilmInfos({...x,tmdbId:x.id}))&&!kurzIds.has(+x.id)&&
     (x.poster_path||x.backdrop_path||!laufzeitOk||laufzeitIds.has(+x.id))&&
-    (!lang60Ok||((x.poster_path||x.backdrop_path)&&
-      !(x.genre_ids||[]).includes(10770))||lang60Ids.has(+x.id))&&
+    (!lang60Ok||(x.poster_path||x.backdrop_path)||
+      lang60Ids.has(+x.id))&&
     x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
    .map(x=>({tmdbId:x.id,title:x.title,
     // Originaltitel mitnehmen (Lex, 26.12.2026): Der zentrale
@@ -6751,7 +6765,7 @@ async function teilnameKandidaten(title,year){
  // Teile, die nur IMDb kennt, werden ergaenzt. Verschmelzen nur
  // bei exakt gleichem Jahr (siehe unten, Locked In 2022/2023).
  try{const j=await imdbRoh;if(!j)throw new Error('imdb');
-  const imdb=(j.d||[]).filter(h=>['movie','tvMovie'].includes(h.qid))
+  const imdb=(j.d||[]).filter(h=>h.qid==='movie')
    .map((h,i)=>({title:h.l,year:h.y||null,imdbId:h.id||null,poster:h.i?h.i.imageUrl:null,rang:i}))
    .filter(k=>gueltig(k)&&!dokumentationen.some(d=>
     Math.abs(d.year-k.year)<=1&&titelGleich(d.title,k.title)));
@@ -7548,16 +7562,18 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |14 nur Kino: AlleKinos wieder entfernt (Lex, 27.12.2026),
  // weil die Seite den Abruf blockiert - Monatsliste neu laden,
  // damit keine unvollstaendige Liste mit AlleKinos-Fehler bleibt.
- if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+'|14';
+ // |15: Genre TV-Film ausgeschlossen (Lex, 27.12.2026) - alte
+ // Listen koennten Fernsehfilme noch enthalten, frisch laden.
+ if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+'|15';
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
   // Webseite darf nie die Liste der alten Seite zeigen.
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
-  return datumIso(d)+'|benutzer1|'+ziel}
- return datumIso(d)+'|12'};
+  return datumIso(d)+'|benutzer2|'+ziel}
+ return datumIso(d)+'|15'};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|12'};
+ return datumIso(d)+'|15'};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -8398,7 +8414,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // geprueft. Stream-Verfuegbarkeit steht NICHT hier, sie bleibt
 // im 24-Stunden-Cache (streamCache). Kein allgemeiner Detail-
 // Cache fuer die Detailseite.
-const SUCH_PRUEF_CACHE_VERSION=9;
+const SUCH_PRUEF_CACHE_VERSION=10;
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
