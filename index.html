@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 09:55</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 10:04</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9127,16 +9127,25 @@ function filmSucheEinstellungenSpeichern(){
 const BENUTZER_GESPERRTE_DOMAINS=['kinox.','movie4k.','bs.to','s.to','serienstream.','streamkiste.','kinoger.','cine.to','film-stream.','streamcloud.'];
 const BENUTZER_GESPERRTER_LABEL_HASH=3893295024;
 function benutzerLabelHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h}
+function benutzerHostNormalisieren(host){
+ return String(host||'').trim().toLowerCase()
+  .replace(/\.+$/,'').replace(/^www\./,'')}
 function benutzerHostGesperrt(host){
  // Nur exakte Domain-Grenzen (Lex, 27.12.2026): Der fruehere
  // Praefix-Abgleich (startsWith/includes) sperrte offizielle
  // Seiten faelschlich mit, z. B. cine.today ueber „cine.to“,
  // s.tomorrow ueber „s.to“ oder film-streaming.de ueber
- // „film-stream.“. Eintraege mit Punkt am Ende meinen den
- // exakten Domain-Namen vor der Endung (jede Endung), Eintraege
- // ohne Punkt die exakte Domain samt Unterdomains.
+ // „film-stream.“. Geprueft wird nur der Host, nie Pfad, Suche
+ // oder sonstiger Adresstext. Eintraege mit Punkt am Ende
+ // meinen den exakten registrierten Domain-Namen (auch bei
+ // zweiteiligen Endungen wie co.uk), Eintraege ohne Punkt die
+ // exakte Domain samt Unterdomains.
+ host=benutzerHostNormalisieren(host);
  const labels=host.split('.').filter(Boolean);
- const domainName=labels.length>1?labels[labels.length-2]:'';
+ const zweiteilig=labels.length>2&&
+  /^(co|com|org|net|ac|gov)\.[a-z]{2}$/.test(labels.slice(-2).join('.'));
+ const domainName=labels.length>(zweiteilig?2:1)?
+  labels[labels.length-(zweiteilig?3:2)]:'';
  if(domainName&&benutzerLabelHash(domainName)===
   BENUTZER_GESPERRTER_LABEL_HASH)return true;
  return BENUTZER_GESPERRTE_DOMAINS.some(d=>d.endsWith('.')?
@@ -9148,7 +9157,7 @@ function benutzerWebseite(){
  let u;try{u=new URL(roh)}catch(e){return{fehler:'Die eingetragene Webseite ist keine gültige Adresse.'}}
  if(!['http:','https:'].includes(u.protocol))
   return{fehler:'Die eingetragene Webseite ist keine gültige Adresse.'};
- const host=u.hostname.toLowerCase().replace(/^www\./,'');
+ const host=benutzerHostNormalisieren(u.hostname);
  if(benutzerHostGesperrt(host))
   return{fehler:'Diese Webseite wird nicht als Filmsuche-Ziel zugelassen.'};
  return{url:u,host}}
@@ -9390,13 +9399,13 @@ function benutzerFormularFinden(html,basis){
 // wieder durch die Umleitungs-Domain ersetzen: Der erste
 // Aufruf fand den Film, der zweite POST ging an die Domain
 // ohne www, wurde umgeleitet und verlor den Suchbegriff.
-// v5 (Lex, 27.12.2026): Alle alten Zwischenspeicher der
+// v6 (Lex, 27.12.2026): Alle alten Zwischenspeicher der
 // benutzerdefinierten Suche loeschen, damit keine frueher
 // falsch gesperrten/erkannten Eintraege weiterwirken.
 try{for(const alt of['filme-benutzer-formular',
  'filme-benutzer-formular-v2','filme-benutzer-formular-v3',
- 'filme-benutzer-formular-v4'])localStorage.removeItem(alt)}catch(e){}
-const BENUTZER_FORMULAR_KEY='filme-benutzer-formular-v5';
+ 'filme-benutzer-formular-v4','filme-benutzer-formular-v5'])localStorage.removeItem(alt)}catch(e){}
+const BENUTZER_FORMULAR_KEY='filme-benutzer-formular-v6';
 function benutzerTokenFeld(name,wert){
  return /csrf|token|session|nonce|authenticity/i.test(name)||
   (/^[0-9a-f]{24,}$/i.test(name)&&/^[0-9a-f]{24,}$/i.test(String(wert||'')))}
@@ -9410,8 +9419,7 @@ function benutzerFormularCacheLesen(host){
   BENUTZER_FORMULAR_KEY)||'{}');const f=alle&&alle[host];
   if(f&&f.aktion&&f.feld&&['get','post'].includes(f.methode)&&
    Date.now()-(f.zeit||0)<24*60*60*1000&&
-   !benutzerHostGesperrt(new URL(f.aktion).hostname.toLowerCase()
-    .replace(/^www\./,'')))
+   !benutzerHostGesperrt(new URL(f.aktion).hostname))
    return{...f,versteckt:benutzerVerstecktOhneToken(f.versteckt)}}
  catch(e){}
  return null}
@@ -9450,7 +9458,7 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
  let formularGefunden=false;
  const formularDazu=(formular)=>{
   if(!formular||benutzerHostGesperrt(
-    new URL(formular.aktion).hostname.toLowerCase().replace(/^www\./,'')))
+    new URL(formular.aktion).hostname))
    return;
   // Bewiesene kanonische Domain behalten (siehe v4 oben): Nur
   // www-Unterschied, gleiche Webseite, dann gewinnt der
@@ -9532,8 +9540,7 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   const ergebnisse=await Promise.all(liste.map(kandidat=>
    benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff)));
   const exakt=ergebnisse.find(e=>e&&e.url&&
-   !benutzerHostGesperrt(new URL(e.url).hostname.toLowerCase()
-    .replace(/^www\./,'')));
+   !benutzerHostGesperrt(new URL(e.url).hostname));
   if(exakt)return{url:exakt.url};
   // Echtes Suchformular vor geratener Suchseite: Eine geratene
   // Adresse kann den Begriff nur ins Feld fuellen, ohne die
@@ -11344,7 +11351,13 @@ async function datenUebernahme(){
 
 $('q').value='';suchPlatzhalter();
 if(!datenDefekt)saveLocal();render();tmdbSchluesselWiederherstellen().then(()=>dbxInit()).then(datenUebernahme).catch(datenUebernahme);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+if('serviceWorker' in navigator){let swRegistrierung=null;
+ const swUpdatePruefen=()=>{if(swRegistrierung)swRegistrierung.update().catch(()=>{})};
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+  .then(r=>{swRegistrierung=r;swUpdatePruefen()}).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)swUpdatePruefen()});
+ window.addEventListener('focus',swUpdatePruefen);
  // Auto-Update nie mitten in einer Beruehrung/einer offenen Seite
  // neu laden (Lex, 21.12.2026): Der Tipp galt sonst der alten Seite
  // und der Klick landete nach dem Neuladen auf der Kachel darunter.
