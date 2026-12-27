@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:20</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3547,7 +3547,7 @@ async function shareFilm(f){
   await teilenAppMitPlakat(f,text,url);
   return}
  const anzeige=sucheAnzeige(f);
- const info=wahl==='custom'?await benutzerLinkHolen(f.title,f.year):wahl==='tmdb'?await tmdbLinkHolen(f):wahl==='imdb'?await imdbLinkHolen(f):await justwatchLinkHolen(f);
+ const info=wahl==='custom'?await benutzerLinkHolen(f.title,f.year,true):wahl==='tmdb'?await tmdbLinkHolen(f):wahl==='imdb'?await imdbLinkHolen(f):await justwatchLinkHolen(f);
  if(!anzeige.fertig())return;
  if(!info||!info.found){
   await meldung(wahl==='imdb'&&info&&info.grund==='keineNummer'
@@ -9162,13 +9162,16 @@ function benutzerLogoHtml(){
 // Filmtitel (Titel+Jahr fand z. B. bei einer Autovervollstaendigung
 // nichts); das Jahr dient nur zur Auswahl unter den Treffern.
 // Ablauf: Platzhalter-Adresse direkt; sonst Suchformular der
-// eingetragenen Seite erkennen (Formular-Aktion + Suchfeld),
+// eingetragenen Seite erkennen (Formular-Aktion + Suchfeld,
+// GET als Adresse, POST als echtes Formular mit dem Titel),
 // Trefferliste auswerten (JSON oder HTML) und exakten Film
 // oeffnen. Fallback-Kette (Lex, 27.12.2026): keine exakte
-// Detailseite -> Suchseite der Webseite -> Hauptseite der
-// eingetragenen Webseite -> nur als letzter Ausweg die Meldung
-// „Der Film wurde auf der eingetragenen Webseite nicht
-// gefunden.“ JSON wird nie als Seite geoeffnet.
+// Detailseite -> Suchseite der Webseite mit dem Titel (eine
+// geratene Adresse, deren Parameter die Seite ignoriert und
+// die einen leeren Suchbegriff zeigt, zaehlt nicht) ->
+// Hauptseite der eingetragenen Webseite -> nur als letzter
+// Ausweg die Meldung „Der Film wurde auf der eingetragenen
+// Webseite nicht gefunden.“ JSON wird nie als Seite geoeffnet.
 function benutzerTitelVarianten(titel){
  const t=String(titel||'').trim();const v=[t];
  const kurz=t.split(/\s+[–—-]\s+|:\s+/)[0].trim();
@@ -9201,11 +9204,26 @@ function benutzerJsonTreffer(daten){
   for(const k of['results','items','data','hits','movies','films','treffer'])
    if(x[k])lauf(x[k],tiefe+1)};
  lauf(daten,0);return out}
-async function benutzerSuchSeitePruefen(suchUrl,titel,jahr,basis){
+async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
  // Liefert {url} exakter Treffer, {seite} anzeigbare Suchseite
- // oder null (z. B. leere JSON-Antwort, nie oeffnen).
+ // mit Titel, {formular} POST-Suchformular mit Titel oder null
+ // (z. B. leere JSON-Antwort, nie oeffnen).
+ const suchUrl=typeof kandidat==='string'?kandidat:kandidat.url;
+ const formular=typeof kandidat==='object'?kandidat.formular:null;
  try{
-  const r=await proxyFetch('https://proxy.cors.dev/'+suchUrl,{frist:7000});
+  let r;
+  if(formular){
+   const daten=new URLSearchParams(formular.versteckt||{});
+   daten.set(formular.feld,begriff||titel);
+   r=await proxyFetch('https://proxy.cors.dev/'+formular.aktion,
+    {frist:7000,method:'POST',
+     headers:{'Content-Type':'application/x-www-form-urlencoded'},
+     body:daten.toString()});
+   // Proxy kann das POST-Formular nicht auswerten: Das Formular
+   // selbst ist die Suchseite, der Titel wird beim Oeffnen als
+   // echtes Formular abgeschickt (nie nur die Aktionsadresse).
+   if(!r||!r.ok)return{formular:{...formular,titel:begriff||titel}};
+  }else r=await proxyFetch('https://proxy.cors.dev/'+suchUrl,{frist:7000});
   if(!r||!r.ok)return null;
   const text=await r.text();
   const typ=(r.headers.get('content-type')||'').toLowerCase();
@@ -9213,7 +9231,7 @@ async function benutzerSuchSeitePruefen(suchUrl,titel,jahr,basis){
    let daten;try{daten=JSON.parse(text)}catch(e){return null}
    const treffer=benutzerTrefferWahl(benutzerJsonTreffer(daten),titel,jahr);
    if(treffer)return{url:new URL(treffer.url,basis).href};
-   return null}
+   return formular?{formular:{...formular,titel:begriff||titel}}:null}
   // HTML: exakten Filmlink suchen, sonst Suchseite anzeigen.
   try{
    const doc=new DOMParser().parseFromString(text,'text/html');
@@ -9223,17 +9241,21 @@ async function benutzerSuchSeitePruefen(suchUrl,titel,jahr,basis){
     .filter(x=>x.url&&!/search|suche|login|anmelden/i.test(x.url));
    const treffer=benutzerTrefferWahl(liste,titel,jahr);
    if(treffer)return{url:new URL(treffer.url,basis).href};
+   // Suchbegriff muss auf der Seite ankommen: im Text oder als
+   // Wert des Suchfelds. Eine Seite mit leerem Suchbegriff
+   // (Parameter ignoriert) ist keine gueltige Suchseite.
+   const zielBegriff=normTitle(begriff||titel);
+   const feldWerte=[...doc.querySelectorAll('input')].map(i=>
+    normTitle(i.getAttribute('value')||''));
+   var begriffAngekommen=!!zielBegriff&&
+    (normTitle(doc.body?doc.body.textContent:'').includes(zielBegriff)||
+     feldWerte.some(v=>v===zielBegriff||v.includes(zielBegriff)));
   }catch(e){}
-  // Anzeigbare Suchseite: HTML, dessen Adresse, Seitentitel
-  // oder Inhalt auf eine Suche hindeutet (auch ohne Treffer,
-  // z. B. POST-Suchformular, dessen Aktionsseite geoeffnet wird).
-  const seitenText=normTitle(text.replace(/<[^>]+>/g,' '));
-  const seitenTitel=(text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'';
-  let pfad='';try{pfad=new URL(suchUrl).pathname+' '+new URL(suchUrl).search}catch(e){}
-  if(/search|suche/i.test(pfad)||/suche|search/i.test(seitenTitel)||
-   seitenText.includes(normTitle(titel)))return{seite:suchUrl};
+  if(formular)return{formular:{...formular,titel:begriff||titel}};
+  if(begriffAngekommen)return{seite:suchUrl};
   return null;
- }catch(e){return null}}
+ }catch(e){
+  return formular?{formular:{...formular,titel:begriff||titel}}:null}}
 function benutzerFormularFinden(html,basis){
  try{
   const doc=new DOMParser().parseFromString(html,'text/html');
@@ -9261,7 +9283,7 @@ function benutzerFormularFinden(html,basis){
      feld:name,versteckt,methode};bestPunkte=punkte}}
   return bestPunkte>=5?best:null;
  }catch(e){return null}}
-async function benutzerLinkHolen(titel,jahr){
+async function benutzerLinkHolen(titel,jahr,nurAdresse){
  const w=benutzerWebseite();if(w.fehler)return{found:false,fehler:w.fehler};
  const suche=String(titel||'').trim();
  let roh=String(filmSucheEinstellungen.webseite||'').trim();
@@ -9273,24 +9295,36 @@ async function benutzerLinkHolen(titel,jahr){
   return{found:true,url}}
  const basis=w.url.href;
  const kandidaten=[];const gesehen=new Set();
- const dazu=(url)=>{if(url&&!gesehen.has(url)){gesehen.add(url);kandidaten.push(url)}};
+ const dazu=(kandidat)=>{const schluessel=typeof kandidat==='string'?kandidat:
+   'post:'+kandidat.formular.aktion+'|'+kandidat.formular.feld;
+  if(kandidat&&!gesehen.has(schluessel)){gesehen.add(schluessel);
+   kandidaten.push(kandidat)}};
  // 1) Eingetragene Adresse enthaelt schon einen Suchparameter.
  const params=['q','query','search','suche','suchbegriff','keywords','sSearch','s','term'];
  const vorhanden=params.find(k=>w.url.searchParams.has(k));
  if(vorhanden){const u=new URL(basis);u.searchParams.set(vorhanden,suche);dazu(u.href)}
- // 2) Suchformular der eingetragenen Seite erkennen. GET:
- // Suchadresse mit Titel. POST: Aktionsseite ist die Suchseite
- // (per Adresse kein Suchbegriff uebergebbar), als Fallback.
- try{
-  const r=await proxyFetch('https://proxy.cors.dev/'+basis,{frist:7000});
-  if(r&&r.ok){
-   const formular=benutzerFormularFinden(await r.text(),basis);
-   if(formular){
-    if(formular.methode==='post')dazu(formular.aktion);
-    else{const u=new URL(formular.aktion);
-     for(const[k,v]of Object.entries(formular.versteckt))u.searchParams.set(k,v);
-     u.searchParams.set(formular.feld,suche);dazu(u.href)}}}
- }catch(e){}
+ // 2) Suchformular erkennen: zuerst eingetragene Seite, sonst
+ // uebliche Suchseiten derselben Webseite. GET: Suchadresse
+ // mit Titel. POST: echtes Formular mit Titel abschicken.
+ let formularGefunden=false;
+ const formularDazu=(formular)=>{
+  if(!formular||benutzerHostGesperrt(
+    new URL(formular.aktion).hostname.toLowerCase().replace(/^www\./,'')))
+   return;
+  formularGefunden=true;
+  if(formular.methode==='post')dazu({formular});
+  else{const u=new URL(formular.aktion);
+   for(const[k,v]of Object.entries(formular.versteckt))u.searchParams.set(k,v);
+   u.searchParams.set(formular.feld,suche);dazu(u.href)}};
+ const formularVonSeite=async(adresse)=>{
+  try{const r=await proxyFetch('https://proxy.cors.dev/'+adresse,{frist:7000});
+   if(r&&r.ok)formularDazu(benutzerFormularFinden(await r.text(),adresse));
+  }catch(e){}};
+ await formularVonSeite(basis);
+ if(!formularGefunden){
+  const origin=new URL(basis).origin;
+  await Promise.all(['/suche/','/search/','/suche','/search'].map(pfad=>
+   formularVonSeite(new URL(pfad,origin).href)))}
  // 3) Uebliche Suchadressen immer mitpruefen (z. B. JSON-
  // Autovervollstaendigung ohne auswertbares Formular).
  const u=new URL(basis);
@@ -9303,25 +9337,35 @@ async function benutzerLinkHolen(titel,jahr){
  // Alle Kandidaten parallel pruefen: exakter Treffer gewinnt
  // in Kandidatenreihenfolge, sonst erste anzeigbare Suchseite.
  const pruefen=async(begriff)=>{
-  const urls=kandidaten.map(kandidat=>begriff===suche?kandidat:
-   kandidat.replace(encodeURIComponent(suche).replace(/%20/g,'+'),
-    encodeURIComponent(begriff).replace(/%20/g,'+'))
-    .replace(encodeURIComponent(suche),encodeURIComponent(begriff)));
-  const ergebnisse=await Promise.all(urls.map(url=>
-   benutzerSuchSeitePruefen(url,titel,jahr,basis)));
-  const exakt=ergebnisse.find(e=>e&&e.url);
+  const liste=kandidaten.map(kandidat=>{
+   if(typeof kandidat!=='string')return kandidat;
+   if(begriff===suche)return kandidat;
+   return kandidat.replace(encodeURIComponent(suche).replace(/%20/g,'+'),
+     encodeURIComponent(begriff).replace(/%20/g,'+'))
+    .replace(encodeURIComponent(suche),encodeURIComponent(begriff))});
+  const ergebnisse=await Promise.all(liste.map(kandidat=>
+   benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff)));
+  const exakt=ergebnisse.find(e=>e&&e.url&&
+   !benutzerHostGesperrt(new URL(e.url).hostname.toLowerCase()
+    .replace(/^www\./,'')));
   if(exakt)return{url:exakt.url};
-  const seite=ergebnisse.find(e=>e&&e.seite);
-  return seite?{seite:seite.seite}:null};
+  const seite=ergebnisse.find(e=>e&&(e.seite||e.formular));
+  return seite||null};
  let ergebnis=await pruefen(suche);
  if(ergebnis&&ergebnis.url)return{found:true,url:ergebnis.url};
  const varianten=benutzerTitelVarianten(titel).slice(1);
  for(const variante of varianten){
   const vErgebnis=await pruefen(variante);
   if(vErgebnis&&vErgebnis.url)return{found:true,url:vErgebnis.url};
-  if(vErgebnis&&vErgebnis.seite&&!(ergebnis&&ergebnis.seite))
+  if(vErgebnis&&(vErgebnis.seite||vErgebnis.formular)&&
+   !(ergebnis&&(ergebnis.seite||ergebnis.formular)))
    ergebnis=vErgebnis}
  if(ergebnis&&ergebnis.seite)return{found:true,url:ergebnis.seite};
+ if(ergebnis&&ergebnis.formular){
+  // Teilen braucht eine Adresse: Ein POST-Formular laesst sich
+  // nicht als Link teilen, dann Hauptseite statt leerer Suche.
+  if(nurAdresse)return{found:true,url:new URL('/',w.url.origin).href};
+  return{found:true,formular:ergebnis.formular}}
  // Keine Suchseite ermittelbar: Hauptseite der Webseite.
  const hauptseite=new URL('/',w.url.origin).href;
  if(hauptseite)return{found:true,url:hauptseite};
@@ -9330,6 +9374,20 @@ async function benutzerSucheOeffnen(titel,jahr){
  const ziel=window.open('about:blank','_blank');
  const info=await benutzerLinkHolen(titel,jahr);
  if(!info.found){if(ziel)ziel.close();await meldung(info.fehler||'Benutzerdefinierte Suche nicht möglich.');return}
+ if(info.formular){
+  // POST-Suche: echtes Formular mit dem Filmtitel in den neuen
+  // Tab abschicken, nicht nur die Aktionsadresse oeffnen.
+  const f=info.formular;
+  const form=document.createElement('form');
+  form.method='post';form.action=f.aktion;
+  if(ziel){ziel.name='filmeBenutzerSuche';form.target='filmeBenutzerSuche'}
+  else form.target='_blank';
+  const feld=(name,wert)=>{const i=document.createElement('input');
+   i.type='hidden';i.name=name;i.value=wert;form.appendChild(i)};
+  for(const[name,wert]of Object.entries(f.versteckt||{}))feld(name,wert);
+  feld(f.feld,f.titel||titel);
+  document.body.appendChild(form);form.submit();form.remove();
+  return}
  if(ziel)ziel.location=info.url;
  else if(!window.open(info.url,'_blank','noopener'))
   await meldung('Der Film wurde auf der eingetragenen Webseite nicht gefunden.')}
