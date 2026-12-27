@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 09:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 09:46</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9238,20 +9238,9 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
  // (z. B. leere JSON-Antwort, nie oeffnen).
  const suchUrl=typeof kandidat==='string'?kandidat:kandidat.url;
  const formular=typeof kandidat==='object'?kandidat.formular:null;
- try{
-  let r;
-  if(formular){
-   const daten=new URLSearchParams(
-    benutzerFormularDaten(formular,begriff||titel));
-   r=await proxyFetch('https://proxy.cors.dev/'+formular.aktion,
-    {frist:7000,method:'POST',
-     headers:{'Content-Type':'application/x-www-form-urlencoded'},
-     body:daten.toString()});
-   // Proxy kann das POST-Formular nicht auswerten: Das Formular
-   // selbst ist die Suchseite, der Titel wird beim Oeffnen als
-   // echtes Formular abgeschickt (nie nur die Aktionsadresse).
-   if(!r||!r.ok)return{formular:{...formular,titel:begriff||titel}};
-  }else r=await proxyFetch('https://proxy.cors.dev/'+suchUrl,{frist:7000});
+ // Antwort auswerten: {url} exakter Treffer, {seite} Suchseite
+ // mit angekommenem Begriff oder null.
+ const auswerten=async(r)=>{
   if(!r||!r.ok)return null;
   const text=await r.text();
   const typ=(r.headers.get('content-type')||'').toLowerCase();
@@ -9259,7 +9248,7 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
    let daten;try{daten=JSON.parse(text)}catch(e){return null}
    const treffer=benutzerTrefferWahl(benutzerJsonTreffer(daten),titel,jahr);
    if(treffer)return{url:new URL(treffer.url,basis).href};
-   return formular?{formular:{...formular,titel:begriff||titel}}:null}
+   return null}
   // HTML: exakten Filmlink suchen, sonst Suchseite anzeigen.
   try{
    const doc=new DOMParser().parseFromString(text,'text/html');
@@ -9288,9 +9277,32 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
     (normTitle(doc.body?doc.body.textContent:'').includes(zielBegriff)||
      feldWerte.some(v=>v===zielBegriff||v.includes(zielBegriff)));
   }catch(e){}
-  if(formular)return{formular:{...formular,titel:begriff||titel}};
-  if(begriffAngekommen)return{seite:suchUrl};
-  return null;
+  if(!formular&&begriffAngekommen)return{seite:suchUrl};
+  return null};
+ try{
+  if(formular){
+   const daten=new URLSearchParams(
+    benutzerFormularDaten(formular,begriff||titel)).toString();
+   const kopf={'Content-Type':'application/x-www-form-urlencoded'};
+   // POST-Pruefung ueber zwei Wege: Der erste Proxy kann das
+   // Formular nicht auswerten (UNCUT, Lex 27.12.2026: Treffer-
+   // liste blieb aus, das Browser-Formular suchte beim zweiten
+   // Aufruf leer, weil das versteckte Token an die fremde
+   // Proxy-Session gebunden ist und nicht zum Browser-Cookie
+   // passt). Findet ein Weg die exakte Detailseite, wird sie
+   // direkt geoeffnet und kein Formular abgeschickt.
+   for(const weg of['https://proxy.cors.dev/'+formular.aktion,
+    'https://corsproxy.site/?'+formular.aktion]){
+    try{const r=await fetchMitFrist(weg,
+      {method:'POST',headers:kopf,body:daten},7000);
+     const ergebnis=await auswerten(r);
+     if(ergebnis&&ergebnis.url)return ergebnis}catch(e){}}
+   // Kein Weg fand die Detailseite: Das Formular selbst ist die
+   // Suchseite, Titel wird beim Oeffnen als echtes Formular
+   // abgeschickt (nie nur die Aktionsadresse).
+   return{formular:{...formular,titel:begriff||titel}}}
+  return await auswerten(await proxyFetch(
+   'https://proxy.cors.dev/'+suchUrl,{frist:7000}));
  }catch(e){
   return formular?{formular:{...formular,titel:begriff||titel}}:null}}
 function benutzerFormularFinden(html,basis){
