@@ -579,18 +579,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    Standard ab, ist das Filter-Icon blau (Lex, 24.12.2026,
    kein Punkt mehr); der Knopf bleibt dafuer neutral-dunkel,
    damit das blaue Icon sichtbar ist, sonst weiss. */
-#filmsucheFilterGruppeBtn,#titelSucheFilterGruppeBtn{flex:none;width:38px;padding:0}
-#filmsucheFilterGruppeBtn.aktiv,#titelSucheFilterGruppeBtn.aktiv{background:var(--verlauf-neutral);color:var(--accent);border-color:var(--accent);text-shadow:none}
+#filmsucheFilterGruppeBtn{flex:none;width:38px;padding:0}
+#filmsucheFilterGruppeBtn.aktiv{background:var(--verlauf-neutral);color:var(--accent);border-color:var(--accent);text-shadow:none}
 /* Blau heisst nur "Filter gesetzt": geoeffnete Zeile allein
    faerbt das Icon nicht blau, nur der Rahmen zeigt sie. */
-#filmsucheFilterGruppeBtn[aria-expanded="true"],#titelSucheFilterGruppeBtn[aria-expanded="true"]{color:var(--text)}
-#filmsucheFilterGruppeBtn.aktiv[aria-expanded="true"],#titelSucheFilterGruppeBtn.aktiv[aria-expanded="true"]{color:var(--accent)}
-#filmsucheFilterZeile,#titelSucheFilterZeile{display:flex;gap:6px;padding:6px 0 2px}
-#filmsucheFilterZeile[hidden],#titelSucheFilterZeile[hidden]{display:none}
-#filmsucheFilterZeile button,#titelSucheFilterZeile button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;text-align:center;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
-#filmsucheFilterZeile button.aktiv,#titelSucheFilterZeile button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
-#filmsucheFilterZeile button[aria-expanded="true"],#titelSucheFilterZeile button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
-#filmsucheFilterZeile button.aktiv[aria-expanded="true"],#titelSucheFilterZeile button.aktiv[aria-expanded="true"]{color:#082f49}
+#filmsucheFilterGruppeBtn[aria-expanded="true"]{color:var(--text)}
+#filmsucheFilterGruppeBtn.aktiv[aria-expanded="true"]{color:var(--accent)}
+#filmsucheFilterZeile{display:flex;gap:6px;padding:6px 0 2px}
+#filmsucheFilterZeile[hidden]{display:none}
+#filmsucheFilterZeile button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;text-align:center;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+#filmsucheFilterZeile button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
+#filmsucheFilterZeile button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+#filmsucheFilterZeile button.aktiv[aria-expanded="true"]{color:#082f49}
 /* Stream/Kino immer farbig (Lex, 23.12.2026): Stream Orange,
    Kino Violett - im Hauptbild-Dropdown, im Suchkopf und als
    Farbverlauf in der Such-Ueberschrift gleich.
@@ -992,6 +992,8 @@ summary{cursor:pointer;font-weight:600}
    Innenabstand, damit kein Inhalt dauerhaft verdeckt wird. */
 .fabLinks{right:auto;left:calc(18px + var(--safe-links,0px));width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center}
 .fabLinks svg{width:28px;height:28px;fill:currentColor;display:block}
+/* Nur "+" (Lex, 27.12.2026): gleich gross/rund wie Lupen-Knopf. */
+#addBtn{width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1}
 @media(orientation:portrait) and (max-width:640px){
  .fabLinks{left:calc(18px + var(--safe-links,0px))}
 }
@@ -1003,8 +1005,8 @@ summary{cursor:pointer;font-weight:600}
    Auswahlknopf je Film und ohne "Auswaehlen"; Plakat-Klick
    oeffnet die normale Detailseite mit allen Aenderungen.
    Kopf wie Hauptbild (Suchfeld) plus Sortierung und Filter
-   Jahr/Land wie in der Kinoliste (Handy-Hochformat Jahr/Land
-   unter dem Filter-Symbol, Sortierung bleibt im Kopf). */
+   Jahr/Land wie in der Kinoliste, einzeln im Kopf (Lex,
+   27.12.2026: nicht gestapelt/gruppiert). */
 #titelSucheSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
 .titelSucheKopf .feldMitX{flex:1 1 auto;min-width:0}
 #titelSucheFeld{width:100%;padding:8px 40px 8px 10px}
@@ -1380,7 +1382,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <div id="list"></div>
 </main>
 <button class="fab fabLinks primary" id="titelSucheBtn" title="Film suchen" aria-label="Film suchen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button>
-<button class="fab primary" id="addBtn" title="Film hinzufügen" aria-label="Film hinzufügen">＋ Film</button>
+<button class="fab primary" id="addBtn" title="Film hinzufügen" aria-label="Film hinzufügen">＋</button>
 <section id="infoSeite" hidden aria-label="Detailinformationen"><div class="infoInnen" id="infoInnen"></div></section>
 <section id="personSeite" hidden aria-label="Person"><div class="personInnen" id="personInnen"></div></section>
 <section id="importSeite" hidden aria-label="Import-Ergebnis"><div class="importInnen"><div class="dialogKopf"><button type="button" id="importZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="importDlgTitle">Import-Ergebnis</h2></div><div id="importBody" class="dialogMitte"></div><div class="dialogFuss"><div class="bar aktionsLeiste"><button id="importClose" class="primary aktionsRechts">Schließen</button></div></div></div></section>
@@ -1444,7 +1446,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 13:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 14:40</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1472,7 +1474,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <dialog id="teilenDlg" style="max-width:min(440px,94vw)"><p id="teilenText" style="white-space:pre-line;margin-top:0"></p><div class="bar" style="flex-direction:column;align-items:stretch"><button id="teilenApp" class="teilenLogoBtn" title="Filme App teilen" aria-label="Filme App teilen"><img class="teilenAppLogo" src="filme-kopf.svg" alt="" aria-hidden="true"></button><button id="teilenImdb" class="teilenLogoBtn" title="IMDb teilen" aria-label="IMDb teilen"><span class="infoImdbLogo">IMDb</span></button><button id="teilenTmdb" class="teilenLogoBtn" title="TMDB teilen" aria-label="TMDB teilen"><span class="tmdbLogo">TMDB</span></button><button id="teilenJw" class="teilenLogoBtn" title="JustWatch teilen" aria-label="JustWatch teilen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button id="teilenCustom" class="teilenLogoBtn" title="Benutzerdefiniert teilen" aria-label="Benutzerdefiniert teilen"></button><button id="teilenNein" class="abbrechen">Abbrechen</button></div></dialog>
 <section id="sucheSeite" hidden aria-label="Neue Filme"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf"><button id="sucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="filmsucheTitel">Neue Filme</h2><div class="sucheKopfKnoepfe"><button type="button" class="streamBtn" data-filmsuche-typ="stream" title="Neue Filme im Stream suchen" aria-label="Neue Filme im Stream suchen" aria-pressed="false">Stream</button><button type="button" class="kinoBtn" data-filmsuche-typ="kino" title="Neue Filme im Kino suchen" aria-label="Neue Filme im Kino suchen" aria-pressed="false">Kino</button><button type="button" class="benutzerBtn" data-filmsuche-typ="benutzer" title="Neue Filme benutzerdefiniert suchen" aria-label="Neue Filme benutzerdefiniert suchen" aria-pressed="false" hidden>Benutzerdefiniert</button><button type="button" id="filmsucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="filmsucheFilterGruppeBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span></button><button type="button" id="filmsucheJahrBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span><span class="filmsucheJahrText" id="filmsucheJahrText" hidden></span></button><button type="button" id="filmsucheDienstBtn" title="Streamingdienst" aria-label="Streamingdienst" aria-haspopup="true" aria-expanded="false" hidden>Stream</button><button type="button" id="filmsucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false" hidden>Land</button><button type="button" id="filmsucheGespeicherteBtn" title="Gespeicherte und entfernte Filme ausblenden" aria-label="Gespeicherte und entfernte Filme ausblenden" aria-haspopup="true" aria-expanded="false" aria-pressed="false" hidden></button></div></div><div id="filmsucheFilterZeile" hidden></div><div id="filmsucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="filmsucheOptionen"></div></div></div><p class="note" id="filmsucheBeschreibung"></p><div class="note" id="filmsucheStatus" aria-live="polite"></div><div id="filmsucheBody"></div></div></section>
 
-<section id="titelSucheSeite" hidden aria-label="Film suchen"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf titelSucheKopf"><button type="button" id="titelSucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Film suchen</h2><input type="search" id="titelSucheFeld" name="film-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><div class="sucheKopfKnoepfe titelSucheKnoepfe"><button type="button" id="titelSucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="titelSucheFilterGruppeBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span></button><button type="button" id="titelSucheJahrBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false"><span class="filterIcon"></span><span class="titelSucheJahrText" id="titelSucheJahrText" hidden></span></button><button type="button" id="titelSucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false">Land</button></div></div><div id="titelSucheFilterZeile" hidden></div><div id="titelSucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="titelSucheOptionen"></div></div></div><div class="note" id="titelSucheStatus" aria-live="polite"></div><div id="titelSucheBody"></div><div class="bar aktionsLeiste titelSucheFuss" id="titelSucheFuss" hidden><button type="button" id="titelSucheMehr">Weitere laden ...</button></div></div></section>
+<section id="titelSucheSeite" hidden aria-label="Film suchen"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf titelSucheKopf"><button type="button" id="titelSucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Film suchen</h2><input type="search" id="titelSucheFeld" name="film-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><div class="sucheKopfKnoepfe titelSucheKnoepfe"><button type="button" id="titelSucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="titelSucheJahrBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false"><span class="filterIcon"></span><span class="titelSucheJahrText" id="titelSucheJahrText" hidden></span></button><button type="button" id="titelSucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false">Land</button></div></div><div id="titelSucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="titelSucheOptionen"></div></div></div><div class="note" id="titelSucheStatus" aria-live="polite"></div><div id="titelSucheBody"></div><div class="bar aktionsLeiste titelSucheFuss" id="titelSucheFuss" hidden><button type="button" id="titelSucheMehr">Weitere laden ...</button></div></div></section>
 <section id="auswahlSeite" hidden aria-label="Film auswählen"><div class="auswahlInnen"><div class="dialogKopf"><button type="button" id="auswahlZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><div><h2 id="auswahlSeitenTitel">Film auswählen</h2><p class="note" id="auswahlSeitenNote">Film antippen: Details · Knopf: auswählen</p></div></div><div id="auswahlSeitenBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste"><button type="button" id="auswahlBestaetigen" class="primary" title="Film auswählen" aria-label="Film auswählen" disabled>Auswählen</button><button type="button" id="auswahlSeitenMehr">Weitere laden ...</button><button type="button" id="auswahlSeitenCancel" class="abbrechen">Abbrechen</button></div></div></section>
 <dialog id="auswahlDlg" class="lang" style="max-width:min(1180px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="auswahlMehr" class="primary" type="button" hidden>Weitere laden ...</button><button id="auswahlCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar aktionsLeiste"><button id="sucheCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
@@ -4974,8 +4976,8 @@ try{const u=+sessionStorage.getItem('filme-update-neuladen')||0;
 addEventListener('pointerdown',e=>{
  letzteBedienung=Date.now();zeigerAktiv=true;
  const t=e.target;
- const knopf=t.closest?t.closest('#addBtn,#sucheLeiste button,.kopfLeiste button,#kopf button'):null;
- const overlay=knopf||(t.closest?t.closest('#sucheLeiste,.kopfLeiste,#kopf'):null);
+ const knopf=t.closest?t.closest('.fab,#sucheLeiste button,.kopfLeiste button,#kopf button'):null;
+ const overlay=knopf||(t.closest?t.closest('.fab,#sucheLeiste,.kopfLeiste,#kopf'):null);
  overlayTippen=overlay?{knopf,x:e.clientX,y:e.clientY,zeit:Date.now(),pointerId:e.pointerId}:null;
 },true);
 const zeigerEnde=e=>{letzteBedienung=Date.now();zeigerAktiv=false;
@@ -4993,13 +4995,18 @@ addEventListener('click',e=>{
  // Geisterklick unmittelbar nach dem Auto-Update-Neuladen: Die
  // Beruehrung galt noch der alten Seite, nicht dieser Kachel.
  if(jetzt<updateKlickSperreBis){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
- const fab=$('addBtn'),r=fab?fab.getBoundingClientRect():null;
- const aufFab=!!fab&&!fab.disabled&&r&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2;
+ const fabs=[$('addBtn'),$('titelSucheBtn')].filter(Boolean);
+ const fabTreffer=fabs.find(f=>{if(f.disabled)return false;
+  const r=f.getBoundingClientRect();
+  return e.clientX>=r.left-2&&e.clientX<=r.right+2&&
+   e.clientY>=r.top-2&&e.clientY<=r.bottom+2})||null;
  const tipp=overlayTippen;
- if(aufFab||(tipp&&jetzt-tipp.zeit<800&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)<60)){
+ if(fabTreffer||(tipp&&jetzt-tipp.zeit<800&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)<60)){
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();overlayTippen=null;
-  const knopf=aufFab?fab:(tipp&&tipp.knopf);
-  if(knopf===fab){if(!fab.disabled)openDlg(null)}
+  // Klick wurde an Kachel darunter geliefert: gemeinten Knopf
+  // trotzdem ausloesen (Lex, 27.12.2026, Suchen-Knopf).
+  const knopf=fabTreffer||(tipp&&tipp.knopf);
+  if(knopf===$('addBtn')){if(!knopf.disabled)openDlg(null)}
   else if(knopf&&knopf.isConnected&&!knopf.disabled)knopf.click();
  }
 },true);
@@ -9488,7 +9495,7 @@ let titelSucheDaten=[],titelSucheLauf=0,titelSucheTimer=null,
  titelSucheMehrLaden=null,titelSucheHatWeitere=false,
  titelSucheLaeuft=false,titelSucheGesucht='',
  titelSucheVerlaufAktiv=false,titelSucheVerlaufIgnorieren=false,
- titelSucheOffeneLeiste=null,titelSucheFilterZeileOffen=false,
+ titelSucheOffeneLeiste=null,
  titelSucheDienstBeobachter=null;
 const TITELSUCHE_LEISTE_KNOPF={sort:'titelSucheSortBtn',
  jahr:'titelSucheJahrBtn',land:'titelSucheLandBtn'};
@@ -9641,10 +9648,6 @@ function titelSucheLeisteSchliessen(){
 function titelSucheLeisteZeigen(name){
  if(titelSucheOffeneLeiste===name){
   titelSucheLeisteSchliessen();return}
- if(filmsucheHandyHochformat()){
-  titelSucheFilterZeileOffen=
-   ['jahr','land'].includes(name);
-  titelSucheFilterGruppeAktualisieren()}
  titelSucheOffeneLeiste=name;
  titelSucheOptionenAufbauen();
  $('titelSucheLeiste').hidden=false;
@@ -9684,25 +9687,13 @@ function titelSucheOptionenAufbauen(){
    else titelSucheOptionenAufbauen();
    titelSucheRendern()})}}
 function titelSucheFilterGruppeAktualisieren(){
- const gruppe=$('titelSucheFilterGruppeBtn'),
-  zeile=$('titelSucheFilterZeile');
- if(!gruppe||!zeile)return;
- const hoch=filmsucheHandyHochformat();
- if(!hoch)titelSucheFilterZeileOffen=false;
- gruppe.hidden=!hoch;
+ // Filter einzeln im Kopf (Lex, 27.12.2026): Jahr und Land
+ // immer direkt neben Sortierung, nie gestapelt/gruppiert.
  const kopfKnoepfe=document.querySelector('.titelSucheKnoepfe');
+ if(!kopfKnoepfe)return;
  for(const name of['jahr','land']){
-  const b=$(TITELSUCHE_LEISTE_KNOPF[name]);if(!b)continue;
-  if(hoch)zeile.appendChild(b);
-  else kopfKnoepfe.appendChild(b)}
- zeile.hidden=!(hoch&&titelSucheFilterZeileOffen);
- gruppe.setAttribute('aria-expanded',
-  hoch&&titelSucheFilterZeileOffen?'true':'false');
- const abweichend=filmsucheJahre('titel').length||
-  filmsucheAbJahr('titel')||filmsucheLaender('titel').length;
- gruppe.classList.toggle('aktiv',!!abweichend);
- gruppe.title=abweichend?'Filter (aktiv)':'Filter';
- gruppe.setAttribute('aria-label',gruppe.title)}
+  const b=$(TITELSUCHE_LEISTE_KNOPF[name]);
+  if(b&&b.parentElement!==kopfKnoepfe)kopfKnoepfe.appendChild(b)}}
 function titelSucheKriterienAktualisieren(){
  const wahl=filmsucheSortWahl('titel');
  const sortKnopf=$('titelSucheSortBtn');
@@ -9733,12 +9724,11 @@ function titelSucheKriterienAktualisieren(){
   :'Produktionsland';
  land.setAttribute('aria-label',land.title);
  titelSucheFilterGruppeAktualisieren();
- filmsucheLandTextAnpassen(land,$('titelSucheFilterZeile'),
+ filmsucheLandTextAnpassen(land,document.querySelector('.titelSucheKnoepfe'),
   document.querySelector('.titelSucheKopf'))}
 function titelSucheOeffnen(){
  if($('titelSucheSeite').hidden)scrollSichern('titelSuche');
  leisteSchliessen();titelSucheLeisteSchliessen();
- titelSucheFilterZeileOffen=false;
  $('titelSucheSeite').hidden=false;
  document.body.style.overflow='hidden';
  if(!titelSucheVerlaufAktiv){
@@ -9752,7 +9742,6 @@ function titelSucheOeffnen(){
 function titelSucheSchliessen(ohneVerlauf){
  if($('titelSucheSeite').hidden)return;
  titelSucheLeisteSchliessen();
- titelSucheFilterZeileOffen=false;
  clearTimeout(titelSucheTimer);
  $('titelSucheSeite').hidden=true;
  if($('infoSeite').hidden&&$('personSeite').hidden&&
@@ -9769,15 +9758,6 @@ $('titelSucheZurueck').onclick=()=>titelSucheSchliessen();
 $('titelSucheMehr').onclick=titelSucheWeitereLaden;
 for(const[name,id]of Object.entries(TITELSUCHE_LEISTE_KNOPF))
  $(id).onclick=()=>titelSucheLeisteZeigen(name);
-$('titelSucheFilterGruppeBtn').onclick=()=>{
- titelSucheFilterZeileOffen=!titelSucheFilterZeileOffen;
- if(titelSucheFilterZeileOffen)titelSucheLeisteSchliessen();
- else if(['jahr','land'].includes(titelSucheOffeneLeiste))
-  titelSucheLeisteSchliessen();
- titelSucheFilterGruppeAktualisieren();
- filmsucheLandTextAnpassen($('titelSucheLandBtn'),
-  $('titelSucheFilterZeile'),
-  document.querySelector('.titelSucheKopf'))};
 $('titelSucheFeld').addEventListener('input',e=>{
  clearTimeout(titelSucheTimer);
  const wert=e.target.value;
@@ -9793,23 +9773,14 @@ document.addEventListener('click',e=>{
  if($('titelSucheSeite').hidden||!e.target.isConnected)return;
  if(titelSucheOffeneLeiste&&
     !e.target.closest('#titelSucheLeiste,#titelSucheSortBtn,'+
-     '#titelSucheJahrBtn,#titelSucheLandBtn,'+
-     '#titelSucheFilterGruppeBtn,#titelSucheFilterZeile'))
-  titelSucheLeisteSchliessen();
- else if(titelSucheFilterZeileOffen&&!titelSucheOffeneLeiste&&
-    !e.target.closest('#titelSucheFilterGruppeBtn,'+
-     '#titelSucheFilterZeile,.titelSucheKopf,#titelSucheLeiste'))
-  {titelSucheFilterZeileOffen=false;
-   titelSucheFilterGruppeAktualisieren()}});
+     '#titelSucheJahrBtn,#titelSucheLandBtn'))
+  titelSucheLeisteSchliessen()});
 document.addEventListener('keydown',e=>{
  if($('titelSucheSeite').hidden)return;
  if(e.key==='Escape'&&titelSucheOffeneLeiste){
   e.preventDefault();e.stopPropagation();
   titelSucheLeisteSchliessen()}
- else if(e.key==='Escape'&&titelSucheFilterZeileOffen){
-  e.preventDefault();e.stopPropagation();
-  titelSucheFilterZeileOffen=false;
-  titelSucheFilterGruppeAktualisieren()}},true);
+},true);
 addEventListener('resize',()=>{
  if(!$('titelSucheSeite').hidden)
   titelSucheKriterienAktualisieren()});
