@@ -63,7 +63,7 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
 #filmsucheBtn,#settingsBtn{color:var(--icon-gelb)}
 #filmsucheBtn[aria-expanded="true"]{color:var(--icon-gelb);border-color:var(--icon-gelb)}
 #filterBtn.aktiv{color:var(--accent);border-color:var(--accent);font-weight:700;width:auto;padding:0 8px}
-#filterJahr,.filmsucheJahrText{font-size:14px}
+#filterJahr,.filmsucheJahrText,.titelSucheJahrText{font-size:14px}
 .filterIcon{display:inline-flex;flex:none}.filterIcon svg{width:20px;height:20px;fill:currentColor}
 .kopfWarn{color:#f87171;font-weight:700;font-size:14px;padding:2px 16px 6px}
 .kopfLeiste{position:absolute;left:12px;right:12px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
@@ -579,18 +579,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    Standard ab, ist das Filter-Icon blau (Lex, 24.12.2026,
    kein Punkt mehr); der Knopf bleibt dafuer neutral-dunkel,
    damit das blaue Icon sichtbar ist, sonst weiss. */
-#filmsucheFilterGruppeBtn{flex:none;width:38px;padding:0}
-#filmsucheFilterGruppeBtn.aktiv{background:var(--verlauf-neutral);color:var(--accent);border-color:var(--accent);text-shadow:none}
+#filmsucheFilterGruppeBtn,#titelSucheFilterGruppeBtn{flex:none;width:38px;padding:0}
+#filmsucheFilterGruppeBtn.aktiv,#titelSucheFilterGruppeBtn.aktiv{background:var(--verlauf-neutral);color:var(--accent);border-color:var(--accent);text-shadow:none}
 /* Blau heisst nur "Filter gesetzt": geoeffnete Zeile allein
    faerbt das Icon nicht blau, nur der Rahmen zeigt sie. */
-#filmsucheFilterGruppeBtn[aria-expanded="true"]{color:var(--text)}
-#filmsucheFilterGruppeBtn.aktiv[aria-expanded="true"]{color:var(--accent)}
-#filmsucheFilterZeile{display:flex;gap:6px;padding:6px 0 2px}
-#filmsucheFilterZeile[hidden]{display:none}
-#filmsucheFilterZeile button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;text-align:center;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
-#filmsucheFilterZeile button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
-#filmsucheFilterZeile button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
-#filmsucheFilterZeile button.aktiv[aria-expanded="true"]{color:#082f49}
+#filmsucheFilterGruppeBtn[aria-expanded="true"],#titelSucheFilterGruppeBtn[aria-expanded="true"]{color:var(--text)}
+#filmsucheFilterGruppeBtn.aktiv[aria-expanded="true"],#titelSucheFilterGruppeBtn.aktiv[aria-expanded="true"]{color:var(--accent)}
+#filmsucheFilterZeile,#titelSucheFilterZeile{display:flex;gap:6px;padding:6px 0 2px}
+#filmsucheFilterZeile[hidden],#titelSucheFilterZeile[hidden]{display:none}
+#filmsucheFilterZeile button,#titelSucheFilterZeile button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;text-align:center;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+#filmsucheFilterZeile button.aktiv,#titelSucheFilterZeile button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
+#filmsucheFilterZeile button[aria-expanded="true"],#titelSucheFilterZeile button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+#filmsucheFilterZeile button.aktiv[aria-expanded="true"],#titelSucheFilterZeile button.aktiv[aria-expanded="true"]{color:#082f49}
 /* Stream/Kino immer farbig (Lex, 23.12.2026): Stream Orange,
    Kino Violett - im Hauptbild-Dropdown, im Suchkopf und als
    Farbverlauf in der Such-Ueberschrift gleich.
@@ -614,9 +614,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheTitel .benutzerLogo{display:inline-flex;width:auto;height:auto;background:transparent;border:0;box-shadow:none;padding:0;font-size:1em;vertical-align:baseline}
 #filmsucheLeisteHaupt .leisteOptionen{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 #filmsucheGespeicherteBtn{width:40px;padding:0}
-#filmsucheSortBtn{width:40px;padding:0;flex:none}
-#filmsucheSortBtn svg{width:20px;height:20px;fill:currentColor}
-#filmsucheJahrBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#filmsucheSortBtn,#titelSucheSortBtn{width:40px;padding:0;flex:none}
+#filmsucheSortBtn svg,#titelSucheSortBtn svg{width:20px;height:20px;fill:currentColor}
+#filmsucheJahrBtn,#titelSucheJahrBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 /* "ab Jahr"-Eingabe im Jahr-Filter (Hauptbild und Suchliste,
    Lex 24.12.2026): nach "Alle", vor den Einzeljahren. */
 .abJahrFeld{display:flex;align-items:center;gap:6px;grid-column:span 2}
@@ -628,9 +628,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .sucheKopfWrap{position:sticky;top:0;z-index:6;background:var(--bg)}
 .sucheLeiste{left:0;right:0;top:calc(100% + 2px)}
 .sucheLeiste .leisteOptionen{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:50vh;max-height:50dvh;overflow:auto}
-#filmsucheOptionen.sortOptionen{grid-template-columns:repeat(4,1fr)}
-@media(max-width:640px){#filmsucheOptionen.sortOptionen{grid-template-columns:1fr 1fr}}
-#filmsucheOptionen.landOptionen{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+#filmsucheOptionen.sortOptionen,#titelSucheOptionen.sortOptionen{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){#filmsucheOptionen.sortOptionen,#titelSucheOptionen.sortOptionen{grid-template-columns:1fr 1fr}}
+#filmsucheOptionen.landOptionen,#titelSucheOptionen.landOptionen{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 #filmsucheOptionen.anzeigeOptionen{grid-template-columns:repeat(3,1fr)}
 #filmsucheOptionen.anzeigeOptionen button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 10px;white-space:normal;text-align:center;line-height:1.2}
 #filmsucheOptionen.anzeigeOptionen svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -984,6 +984,44 @@ summary{cursor:pointer;font-weight:600}
 @media(min-width:641px){
  .fab{right:calc(12px + var(--safe-rechts,0px));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 12px + var(--safe-unten,0px))}
 }
+/* "Film suchen" schwebend unten links im Hauptbild (Lex,
+   27.12.2026): Aussehen analog "+ Film" unten rechts (runder
+   blauer Knopf, gleicher Abstand zum Rand), nur Lupen-Symbol
+   statt Text. Gleiche Hoehe wie "+ Film", damit beide auf
+   einer Linie stehen; die Hauptliste hat unten genug
+   Innenabstand, damit kein Inhalt dauerhaft verdeckt wird. */
+.fabLinks{right:auto;left:calc(18px + var(--safe-links,0px));width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center}
+.fabLinks svg{width:28px;height:28px;fill:currentColor;display:block}
+@media(orientation:portrait) and (max-width:640px){
+ .fabLinks{left:calc(18px + var(--safe-links,0px))}
+}
+@media(min-width:641px){
+ .fabLinks{left:calc(12px + var(--safe-links,0px))}
+}
+/* Seite "Film suchen" (Lex, 27.12.2026): wie die Filmauswahl-
+   Seite (Kacheln, Titel zweizeilig, Jahr im Plakat), aber ohne
+   Auswahlknopf je Film und ohne "Auswaehlen"; Plakat-Klick
+   oeffnet die normale Detailseite mit allen Aenderungen.
+   Kopf wie Hauptbild (Suchfeld) plus Sortierung und Filter
+   Jahr/Land wie in der Kinoliste (Handy-Hochformat Jahr/Land
+   unter dem Filter-Symbol, Sortierung bleibt im Kopf). */
+#titelSucheSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.titelSucheKopf .feldMitX{flex:1 1 auto;min-width:0}
+#titelSucheFeld{width:100%;padding:8px 40px 8px 10px}
+.titelSucheKnoepfe{flex:none;margin-left:0}
+#titelSucheStatus{margin:12px 2px;font-size:15px}
+.titelSucheFuss{margin:14px 0 4px}
+.titelSucheFuss button{white-space:nowrap}
+@media(max-width:640px){#titelSucheMehr{white-space:nowrap;font-size:.82em;padding-left:2px;padding-right:2px}}
+/* Handy-Hochformat: Suchfeld in eigener Zeile ueber die ganze
+   Breite im Kopf (sonst bei 360px nur wenige Zeichen sichtbar),
+   Titel/Sortierung/Filter darueber in einer Zeile. */
+@media(orientation:portrait) and (max-width:640px){
+ .titelSucheKopf{flex-wrap:wrap;row-gap:8px}
+ .titelSucheKopf h2{font-size:var(--kopf-titel)}
+ .titelSucheKopf .feldMitX{order:5;flex:1 1 100%}
+ .titelSucheKnoepfe{margin-left:auto}
+}
 /* Kategorie-Fokus-Deep-Link (Lex, 20.12.2026): Ziel-Film in der
    Hauptliste sichtbar hervorheben, zentral fuer Kacheln und Liste.
    Rahmen bleibt stehen, Puls laeuft nur am Anfang. */
@@ -1153,13 +1191,13 @@ html{min-height:100%}
 body{min-height:100vh;min-height:100svh;min-height:var(--sicht-hoehe);padding-bottom:var(--safe-unten)}
 #kopf{padding-top:calc(2px + var(--safe-oben));padding-left:var(--safe-links);padding-right:var(--safe-rechts)}
 main{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:calc(96px + var(--safe-unten))}
-#settings,#dlg,#importSeite,#infoSeite,#personSeite,#sucheSeite,#auswahlSeite{top:var(--sicht-oben);right:0;bottom:auto;left:0;width:100%;height:100vh;height:100svh;height:var(--sicht-hoehe);max-height:100vh;max-height:100svh;max-height:var(--sicht-hoehe)}
+#settings,#dlg,#importSeite,#infoSeite,#personSeite,#sucheSeite,#auswahlSeite,#titelSucheSeite{top:var(--sicht-oben);right:0;bottom:auto;left:0;width:100%;height:100vh;height:100svh;height:var(--sicht-hoehe);max-height:100vh;max-height:100svh;max-height:var(--sicht-hoehe)}
 .settingsInnen,.dlgInnen,.importInnen,.auswahlInnen{padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:0}
 .settingsKopf,#dlg .dialogKopf,#importSeite .dialogKopf,#auswahlSeite .dialogKopf{padding-top:calc(6px + var(--safe-oben))}
 #settings .dialogFuss,#dlg .dialogFuss,#importSeite .dialogFuss,#auswahlSeite .dialogFuss{padding-bottom:calc(4px + var(--safe-unten))}
 .sucheInnen{padding-top:0;padding-left:max(12px,var(--safe-links));padding-right:max(12px,var(--safe-rechts));padding-bottom:calc(28px + var(--safe-unten))}
 .sucheKopfWrap{padding-top:var(--safe-oben)}
-#settings,#sucheSeite,#infoSeite,#personSeite,#auswahlSeite{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#settings,#sucheSeite,#infoSeite,#personSeite,#auswahlSeite,#titelSucheSeite{-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .infoNav{padding-top:calc(14px + var(--safe-oben));padding-left:max(16px,var(--safe-links));padding-right:max(16px,var(--safe-rechts))}
 .infoInnen,.personInnen{padding-left:var(--safe-links);padding-right:var(--safe-rechts);padding-bottom:var(--safe-unten)}
 .personKopf{padding-top:calc(10px + var(--safe-oben));padding-left:max(14px,var(--safe-links));padding-right:max(14px,var(--safe-rechts))}
@@ -1341,6 +1379,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <main>
 <div id="list"></div>
 </main>
+<button class="fab fabLinks primary" id="titelSucheBtn" title="Film suchen" aria-label="Film suchen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button>
 <button class="fab primary" id="addBtn" title="Film hinzufügen" aria-label="Film hinzufügen">＋ Film</button>
 <section id="infoSeite" hidden aria-label="Detailinformationen"><div class="infoInnen" id="infoInnen"></div></section>
 <section id="personSeite" hidden aria-label="Person"><div class="personInnen" id="personInnen"></div></section>
@@ -1405,7 +1444,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 13:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 13:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1433,6 +1472,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <dialog id="teilenDlg" style="max-width:min(440px,94vw)"><p id="teilenText" style="white-space:pre-line;margin-top:0"></p><div class="bar" style="flex-direction:column;align-items:stretch"><button id="teilenApp" class="teilenLogoBtn" title="Filme App teilen" aria-label="Filme App teilen"><img class="teilenAppLogo" src="filme-kopf.svg" alt="" aria-hidden="true"></button><button id="teilenImdb" class="teilenLogoBtn" title="IMDb teilen" aria-label="IMDb teilen"><span class="infoImdbLogo">IMDb</span></button><button id="teilenTmdb" class="teilenLogoBtn" title="TMDB teilen" aria-label="TMDB teilen"><span class="tmdbLogo">TMDB</span></button><button id="teilenJw" class="teilenLogoBtn" title="JustWatch teilen" aria-label="JustWatch teilen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button><button id="teilenCustom" class="teilenLogoBtn" title="Benutzerdefiniert teilen" aria-label="Benutzerdefiniert teilen"></button><button id="teilenNein" class="abbrechen">Abbrechen</button></div></dialog>
 <section id="sucheSeite" hidden aria-label="Neue Filme"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf"><button id="sucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="filmsucheTitel">Neue Filme</h2><div class="sucheKopfKnoepfe"><button type="button" class="streamBtn" data-filmsuche-typ="stream" title="Neue Filme im Stream suchen" aria-label="Neue Filme im Stream suchen" aria-pressed="false">Stream</button><button type="button" class="kinoBtn" data-filmsuche-typ="kino" title="Neue Filme im Kino suchen" aria-label="Neue Filme im Kino suchen" aria-pressed="false">Kino</button><button type="button" class="benutzerBtn" data-filmsuche-typ="benutzer" title="Neue Filme benutzerdefiniert suchen" aria-label="Neue Filme benutzerdefiniert suchen" aria-pressed="false" hidden>Benutzerdefiniert</button><button type="button" id="filmsucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="filmsucheFilterGruppeBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span></button><button type="button" id="filmsucheJahrBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span><span class="filmsucheJahrText" id="filmsucheJahrText" hidden></span></button><button type="button" id="filmsucheDienstBtn" title="Streamingdienst" aria-label="Streamingdienst" aria-haspopup="true" aria-expanded="false" hidden>Stream</button><button type="button" id="filmsucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false" hidden>Land</button><button type="button" id="filmsucheGespeicherteBtn" title="Gespeicherte und entfernte Filme ausblenden" aria-label="Gespeicherte und entfernte Filme ausblenden" aria-haspopup="true" aria-expanded="false" aria-pressed="false" hidden></button></div></div><div id="filmsucheFilterZeile" hidden></div><div id="filmsucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="filmsucheOptionen"></div></div></div><p class="note" id="filmsucheBeschreibung"></p><div class="note" id="filmsucheStatus" aria-live="polite"></div><div id="filmsucheBody"></div></div></section>
 
+<section id="titelSucheSeite" hidden aria-label="Film suchen"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf titelSucheKopf"><button type="button" id="titelSucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Film suchen</h2><input type="search" id="titelSucheFeld" name="film-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><div class="sucheKopfKnoepfe titelSucheKnoepfe"><button type="button" id="titelSucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="titelSucheFilterGruppeBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span></button><button type="button" id="titelSucheJahrBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false"><span class="filterIcon"></span><span class="titelSucheJahrText" id="titelSucheJahrText" hidden></span></button><button type="button" id="titelSucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false">Land</button></div></div><div id="titelSucheFilterZeile" hidden></div><div id="titelSucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="titelSucheOptionen"></div></div></div><div class="note" id="titelSucheStatus" aria-live="polite"></div><div id="titelSucheBody"></div><div class="bar aktionsLeiste titelSucheFuss" id="titelSucheFuss" hidden><button type="button" id="titelSucheMehr">Weitere laden ...</button></div></div></section>
 <section id="auswahlSeite" hidden aria-label="Film auswählen"><div class="auswahlInnen"><div class="dialogKopf"><button type="button" id="auswahlZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><div><h2 id="auswahlSeitenTitel">Film auswählen</h2><p class="note" id="auswahlSeitenNote">Film antippen: Details · Knopf: auswählen</p></div></div><div id="auswahlSeitenBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste"><button type="button" id="auswahlBestaetigen" class="primary" title="Film auswählen" aria-label="Film auswählen" disabled>Auswählen</button><button type="button" id="auswahlSeitenMehr">Weitere laden ...</button><button type="button" id="auswahlSeitenCancel" class="abbrechen">Abbrechen</button></div></div></section>
 <dialog id="auswahlDlg" class="lang" style="max-width:min(1180px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="auswahlMehr" class="primary" type="button" hidden>Weitere laden ...</button><button id="auswahlCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar aktionsLeiste"><button id="sucheCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
@@ -2270,6 +2310,7 @@ const scrollBehaelter=()=>({
  fenster:null,suche:$('sucheSeite'),info:$('infoSeite'),
  person:$('personSeite'),settings:$('settingsBody'),
  import:$('importBody'),auswahl:$('auswahlSeitenBody'),
+ titelSuche:$('titelSucheSeite'),
  dialog:document.querySelector('#dlg .dialogMitte')});
 function scrollStandLesen(){
  const stand={fenster:{top:scrollY,left:scrollX}};
@@ -2343,7 +2384,7 @@ function dialogScrollSperre(){
   // Darunterliegendes Bild exakt wie vor dem Popup (Detail,
   // Person, Suchliste, Einstellungen, Dialog, Import).
   scrollWiederherstellen('popup',
-   ['suche','info','person','settings','import','dialog','auswahl',
+   ['suche','info','person','settings','import','dialog','auswahl','titelSuche',
     'darsteller','personFilme','ergTabellen']);
  }
 }
@@ -3019,10 +3060,10 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    document.body.style.overflow=
     (dialogOffen()||!$('infoSeite').hidden||!$('personSeite').hidden||
      !$('settings').hidden||!$('importSeite').hidden||
-     !$('sucheSeite').hidden)?'hidden':'';
+     !$('sucheSeite').hidden||!$('titelSucheSeite').hidden)?'hidden':'';
    antw(wert);
    scrollStandAnwenden(vorherScroll,
-    ['fenster','dialog','import','settings','suche','info','person']);
+    ['fenster','dialog','import','settings','suche','info','person','titelSuche']);
    if(verlaufAktiv&&!ohneVerlauf){verlaufAktiv=false;
     auswahlVerlaufIgnorieren=true;history.back()}
    else verlaufAktiv=false};
@@ -4000,6 +4041,12 @@ function seitenSchliessen(){
   render();sucheListeRendern();
   if(!filmsucheLaeuft)sucheAnzahlStatusSetzen();
   scrollWiederherstellen('wurzel');return}
+ // Rueckkehr aus Detail/Person auf die Film-suchen-Seite
+ // (Lex, 27.12.2026): Liste mit frischen Kategorie-Haken neu
+ // zeigen, Scrollstand von vor dem Detail wiederherstellen.
+ if(!$('titelSucheSeite').hidden){document.body.style.overflow='hidden';
+   render();titelSucheRendern();
+   scrollWiederherstellen('wurzel',['titelSuche']);return}
  document.body.style.overflow='';render();
  if(ergebnisInfoRueckkehr){const r=ergebnisInfoRueckkehr;ergebnisInfoRueckkehr=null;
   const highlight=ergebnisInfoAktualisieren(r);
@@ -4021,6 +4068,7 @@ addEventListener('popstate',()=>{
  if(dialogVerlaufIgnorieren){dialogVerlaufIgnorieren=false;return}
  if(importVerlaufIgnorieren){importVerlaufIgnorieren=false;return}
  if(sucheVerlaufIgnorieren){sucheVerlaufIgnorieren=false;return}
+ if(titelSucheVerlaufIgnorieren){titelSucheVerlaufIgnorieren=false;return}
  // Browser-/Android-Zurueck bei offenem Popup (Lex, 23.12.2026,
  // Auswahl-Dialog): Nur das oberste Popup schliessen (wie
  // Abbrechen), die Seite darunter bleibt offen - vorher wurde
@@ -4048,6 +4096,7 @@ addEventListener('popstate',()=>{
   infoSeiteOeffnen(ziel.film,true,ziel.scroll);return}
  if(!$('importSeite').hidden){importVerlaufAktiv=false;ergebnisSeiteSchliessen(true);return}
  if(!$('sucheSeite').hidden){sucheVerlaufAktiv=false;sucheSchliessen(true);return}
+ if(!$('titelSucheSeite').hidden){titelSucheVerlaufAktiv=false;titelSucheSchliessen(true);return}
  if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;settingsSchliessen(true);return}});
 // Zurueck auch per Wischen von beiden Seitenraendern (Lex).
 let infoWisch=null;
@@ -5407,7 +5456,7 @@ function dialogSeiteOeffnen(){
 function dialogSeiteSchliessen(ohneVerlauf){
  if($('dlg').hidden)return;
  $('dlg').hidden=true;
- if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&$('importSeite').hidden)
+ if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&$('importSeite').hidden&&$('titelSucheSeite').hidden)
   document.body.style.overflow='';
  nachDialogSchliessen();
  scrollWiederherstellen('dialog');
@@ -6963,7 +7012,7 @@ const filmsucheEinstellung=(()=>{
   // Zuletzt im Suchbild gewaehlter Typ, im Hauptbild vorausgewaehlt.
   letzterTyp:null,
   // Laender je Suche als Liste, leer = Alle = sechs Laender.
-  streamLaender:[],kinoLaender:[],benutzerLaender:[],
+  streamLaender:[],kinoLaender:[],benutzerLaender:[],titelLaender:[],
   // Checkbox je Suche, Bedeutung umgekehrt (Lex, 22.12.2026):
   // an = bereits gespeicherte Filme anzeigen. Standard aus,
   // damit gespeicherte Filme wie bisher ausgeblendet bleiben.
@@ -6972,7 +7021,10 @@ const filmsucheEinstellung=(()=>{
   // Standards wie bisher Stream Jahr absteigend, Kino A-Z.
   streamSort:{sort:'year',asc:false},kinoSort:{sort:'title',asc:true},
   benutzerSort:{sort:'year',asc:false},
-  streamJahre:[],kinoJahre:[],benutzerJahre:[],streamAbJahr:null,kinoAbJahr:null,benutzerAbJahr:null};
+  // Film suchen (Lex, 27.12.2026): Sortierung/Jahr/Land wie
+  // Kinoliste gemerkt, Standard Jahr absteigend wie Filmauswahl.
+  titelSort:{sort:'year',asc:false},
+  streamJahre:[],kinoJahre:[],benutzerJahre:[],titelJahre:[],streamAbJahr:null,kinoAbJahr:null,benutzerAbJahr:null,titelAbJahr:null};
  try{const roh=JSON.parse(localStorage.getItem('filme-filmsuche')||'null');
   if(roh&&typeof roh==='object'){
    if(Array.isArray(roh.anbieter)){standard.anbieter=
@@ -6987,6 +7039,7 @@ const filmsucheEinstellung=(()=>{
    standard.streamLaender=laender(roh.streamLaender,roh.streamLand);
    standard.kinoLaender=laender(roh.kinoLaender,roh.kinoLand);
    standard.benutzerLaender=laender(roh.benutzerLaender,null);
+   standard.titelLaender=laender(roh.titelLaender,null);
    if(['stream','kino','benutzer'].includes(roh.letzterTyp))
     standard.letzterTyp=roh.letzterTyp;
    // Anzeige-Auswahl je Suche (Lex, 23.12.2026): leer =
@@ -7007,18 +7060,22 @@ const filmsucheEinstellung=(()=>{
    standard.streamSort=sortWahl(roh.streamSort,standard.streamSort);
    standard.kinoSort=sortWahl(roh.kinoSort,standard.kinoSort);
    standard.benutzerSort=sortWahl(roh.benutzerSort,standard.benutzerSort);
+   standard.titelSort=sortWahl(roh.titelSort,standard.titelSort);
    const jahreWahl=v=>Array.isArray(v)
     ?[...new Set(v.map(String).filter(j=>/^\d{4}$/.test(j)))]
       .sort((a,b)=>b-a):[];
    standard.streamJahre=jahreWahl(roh.streamJahre);
    standard.kinoJahre=jahreWahl(roh.kinoJahre);
    standard.benutzerJahre=jahreWahl(roh.benutzerJahre);
+   standard.titelJahre=jahreWahl(roh.titelJahre);
    standard.streamAbJahr=jahrAbGueltig(roh.streamAbJahr);
    standard.kinoAbJahr=jahrAbGueltig(roh.kinoAbJahr);
    standard.benutzerAbJahr=jahrAbGueltig(roh.benutzerAbJahr);
+   standard.titelAbJahr=jahrAbGueltig(roh.titelAbJahr);
    if(standard.streamAbJahr)standard.streamJahre=[];
    if(standard.kinoAbJahr)standard.kinoJahre=[];
-   if(standard.benutzerAbJahr)standard.benutzerJahre=[];}
+   if(standard.benutzerAbJahr)standard.benutzerJahre=[];
+   if(standard.titelAbJahr)standard.titelJahre=[];}
  }catch(e){}
  return standard})();
 const filmsucheEinstellungSpeichern=()=>{try{
@@ -7468,15 +7525,15 @@ function sucheAnzahlStatusSetzen(zusatz){
 // und in der Detailseite (Prime verkuerzt auf "prime");
 // mehrere stehen klein nebeneinander rechtsbuendig ueber
 // dem Jahr.
-function suchePlakatDienste(f,geprueft){
+function suchePlakatDienste(f,geprueft,typ=sucheTyp){
  const ids=new Set([...(geprueft||[]),...sucheFilmDienste(f)]);
- if(sucheTyp==='stream'){
+ if(typ==='stream'){
   // Wie bisher nur gewaehlte Dienste anzeigen.
   [...ids].forEach(id=>{
    if(!filmsucheEinstellung.anbieter.includes(id))ids.delete(id)})}
  return FILMSUCHE_ANBIETER.filter(a=>ids.has(a.id)).map(a=>a.id)}
-function suchePlakatLogoHtml(f,geprueft){
- const ids=suchePlakatDienste(f,geprueft);
+function suchePlakatLogoHtml(f,geprueft,typ){
+ const ids=suchePlakatDienste(f,geprueft,typ);
  if(!ids.length)return'';
  if(ids.length===1){
   const a=FILMSUCHE_ANBIETER.find(x=>x.id===ids[0]);
@@ -7484,7 +7541,7 @@ function suchePlakatLogoHtml(f,geprueft){
  return '<span class="plakatDienste">'+ids.map(streamLogoHtml).join('')+'</span>'}
 let sucheDienstBeobachter=null;
 const sucheDienstWarteschlange=[];let sucheDienstAktiv=0;
-function sucheDienstPruefen(kachel,f){
+function sucheDienstPruefen(kachel,f,typ){
  sucheDienstWarteschlange.push([kachel,f]);
  const weiter=()=>{
   while(sucheDienstAktiv<4&&sucheDienstWarteschlange.length){
@@ -7500,7 +7557,7 @@ function sucheDienstPruefen(kachel,f){
        film.anbieterIds,dienste);
      if(dienste&&k.isConnected){
       const ziel=k.querySelector('[data-plakat-dienste]');
-      if(ziel)ziel.innerHTML=suchePlakatLogoHtml(film,dienste)}})
+      if(ziel)ziel.innerHTML=suchePlakatLogoHtml(film,dienste,typ)}})
     .catch(()=>{})
     .finally(()=>{sucheDienstAktiv--;weiter()})}};
  weiter()}
@@ -8255,7 +8312,7 @@ async function filmsucheDirektPruefen(f,laender){
 // aktualisieren. Ein Versuch je Film und Sitzung.
 const suchePlakatVersucht=new WeakSet();
 const suchePlakatWarteschlange=[];let suchePlakatAktiv=0;
-function suchePlakatNachladen(f){
+function suchePlakatNachladen(f,beiPoster){
  if(!f||f.poster||suchePlakatVersucht.has(f))return;
  suchePlakatVersucht.add(f);suchePlakatWarteschlange.push(f);
  const weiter=()=>{
@@ -8267,8 +8324,9 @@ function suchePlakatNachladen(f){
     film.poster=poster;
     if(Object.values(sucheCache).some(e=>e&&e.liste.includes(film)))
      sucheCacheLokalSpeichern();
-    if(sucheListeDaten.includes(film)&&!$('sucheSeite').hidden)
-     sucheListeRendern();
+     if(sucheListeDaten.includes(film)&&!$('sucheSeite').hidden)
+      sucheListeRendern();
+     if(beiPoster)beiPoster(film);
    }).catch(()=>{}).finally(()=>{suchePlakatAktiv--;weiter()})}};
  weiter()}
 async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
@@ -8977,7 +9035,7 @@ function sucheSchliessen(ohneVerlauf){
  sucheLauf++;
  $('sucheSeite').hidden=true;sucheRueckkehr=null;
  if($('infoSeite').hidden&&$('personSeite').hidden&&
-    $('settings').hidden&&$('importSeite').hidden)
+    $('settings').hidden&&$('importSeite').hidden&&$('titelSucheSeite').hidden)
   document.body.style.overflow='';
  if(sucheVerlaufAktiv&&!ohneVerlauf){sucheVerlaufAktiv=false;
   sucheVerlaufIgnorieren=true;history.back()}
@@ -9078,6 +9136,39 @@ function filmsucheLeisteZeigen(name,erzwingen){
 // beim Antippen alle vier (auch aus "kein Dienst" heraus);
 // ein Anbieter-Klick aus dem Alle-Stand waehlt nur diesen
 // Anbieter, wie ein Jahr-Klick bei "Alle Jahre".
+// Sortier-Optionen zentral (Kinoliste und Film suchen gleich):
+// A-Z, Z-A, Jahr auf-/absteigend, aktive Wahl blau.
+function sortFilterAufbauen(ziel,wahl,beiAenderung){
+ const optionen=[['title',true,'A-Z'],['title',false,'Z-A'],
+  ['year',true,'Jahr ↑'],['year',false,'Jahr ↓']];
+ ziel.innerHTML=optionen.map(([sort,asc,text])=>{
+  const an=wahl.sort===sort&&wahl.asc===asc;
+  return '<button type="button" data-sort-wahl="'+sort+
+   '" data-sort-asc="'+(asc?'1':'0')+'" class="'+(an?'aktiv':'')+
+   '" aria-pressed="'+an+'">'+text+'</button>'}).join('');
+ ziel.querySelectorAll('[data-sort-wahl]').forEach(b=>b.onclick=()=>
+  beiAenderung({sort:b.dataset.sortWahl,
+   asc:b.dataset.sortAsc==='1'}))}
+// Land-Optionen zentral (Kinoliste und Film suchen gleich):
+// "Alle" zuerst, dann die sechs Laender, Mehrfachauswahl.
+// Alle Laender einzeln angeklickt oder alle abgewaehlt:
+// automatisch wieder "Alle" (Lex, 23.12.2026), wie beim
+// Antippen von "Alle" selbst; beiAenderung(neu,alle).
+function landFilterAufbauen(ziel,auswahl,beiAenderung){
+ ziel.innerHTML='<button type="button" data-land-wahl="" class="'+
+  (auswahl.length?'':'aktiv')+'" aria-pressed="'+(!auswahl.length)+'">Alle</button>'+
+  FILMSUCHE_LAENDER.map(l=>'<button type="button" data-land-wahl="'+
+   l.code+'" class="'+(auswahl.includes(l.code)?'aktiv':'')+
+   '" aria-pressed="'+auswahl.includes(l.code)+'">'+l.name+'</button>').join('');
+ ziel.querySelectorAll('[data-land-wahl]').forEach(b=>b.onclick=()=>{
+  const code=b.dataset.landWahl;
+  let neu=!code?[]
+   :auswahl.includes(code)?auswahl.filter(c=>c!==code)
+   :FILMSUCHE_LAENDER.map(l=>l.code)
+     .filter(c=>c===code||auswahl.includes(c));
+  const alle=!neu.length||neu.length===FILMSUCHE_LAENDER.length;
+  if(alle)neu=[];
+  beiAenderung(neu,alle)})}
 function filmsucheOptionenAufbauen(){
  const ziel=$('filmsucheOptionen');if(!ziel||!filmsucheOffeneLeiste)return;
  ziel.className='leisteOptionen '+
@@ -9088,20 +9179,11 @@ function filmsucheOptionenAufbauen(){
    :'dienstOptionen'+
    (filmsucheEinstellung.anbieter.length===FILMSUCHE_ANBIETER.length
     ?' dienstAlleAktiv':''));
- if(filmsucheOffeneLeiste==='sort'){
-  const wahl=filmsucheSortWahl(sucheTyp);
-  const optionen=[['title',true,'A-Z'],['title',false,'Z-A'],
-   ['year',true,'Jahr ↑'],['year',false,'Jahr ↓']];
-  ziel.innerHTML=optionen.map(([sort,asc,text])=>{
-   const an=wahl.sort===sort&&wahl.asc===asc;
-   return '<button type="button" data-filmsuche-sort="'+sort+
-    '" data-filmsuche-asc="'+(asc?'1':'0')+'" class="'+(an?'aktiv':'')+
-    '" aria-pressed="'+an+'">'+text+'</button>'}).join('');
-  ziel.querySelectorAll('[data-filmsuche-sort]').forEach(b=>b.onclick=()=>{
-   filmsucheEinstellung[sucheTyp+'Sort']=
-    {sort:b.dataset.filmsucheSort,asc:b.dataset.filmsucheAsc==='1'};
-   filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
-   filmsucheLeisteSchliessen();filmsucheLokalFiltern()});
+  if(filmsucheOffeneLeiste==='sort'){
+   sortFilterAufbauen(ziel,filmsucheSortWahl(sucheTyp),wahl=>{
+    filmsucheEinstellung[sucheTyp+'Sort']=wahl;
+    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
+    filmsucheLeisteSchliessen();filmsucheLokalFiltern()});
  }else if(filmsucheOffeneLeiste==='jahr'){
   const jahreListe=[...new Set(sucheListeDaten.map(f=>f.year)
    .filter(Boolean))].sort((a,b)=>b-a);
@@ -9138,31 +9220,13 @@ function filmsucheOptionenAufbauen(){
    if(!filmsucheEinstellung[name].length)filmsucheLeisteSchliessen();
    else filmsucheOptionenAufbauen();
    filmsucheLokalFiltern()});
- }else if(filmsucheOffeneLeiste==='land'){
-  const auswahl=filmsucheLaender(sucheTyp);
-  ziel.innerHTML='<button type="button" data-filmsuche-land="" class="'+
-   (auswahl.length?'':'aktiv')+'" aria-pressed="'+(!auswahl.length)+'">Alle</button>'+
-   FILMSUCHE_LAENDER.map(l=>'<button type="button" data-filmsuche-land="'+
-    l.code+'" class="'+(auswahl.includes(l.code)?'aktiv':'')+
-    '" aria-pressed="'+auswahl.includes(l.code)+'">'+l.name+'</button>').join('');
-  ziel.querySelectorAll('[data-filmsuche-land]').forEach(b=>b.onclick=()=>{
-   const code=b.dataset.filmsucheLand;
-   const name=sucheTyp+'Laender';
-   filmsucheEinstellung[name]=!code?[]
-    :filmsucheEinstellung[name].includes(code)
-     ?filmsucheEinstellung[name].filter(c=>c!==code)
-     :FILMSUCHE_LAENDER.map(l=>l.code)
-       .filter(c=>c===code||filmsucheEinstellung[name].includes(c));
-   // Alle Laender einzeln angeklickt oder alle abgewaehlt:
-   // automatisch wieder "Alle" und Leiste zu (Lex, 23.12.2026),
-   // wie beim Antippen von "Alle" selbst.
-   const alle=!filmsucheEinstellung[name].length||
-    filmsucheEinstellung[name].length===FILMSUCHE_LAENDER.length;
-   if(alle)filmsucheEinstellung[name]=[];
-   filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
-   if(alle)filmsucheLeisteSchliessen();
-   else filmsucheOptionenAufbauen();
-   filmsucheLokalFiltern()});
+  }else if(filmsucheOffeneLeiste==='land'){
+   landFilterAufbauen(ziel,filmsucheLaender(sucheTyp),(neu,alle)=>{
+    filmsucheEinstellung[sucheTyp+'Laender']=neu;
+    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
+    if(alle)filmsucheLeisteSchliessen();
+    else filmsucheOptionenAufbauen();
+    filmsucheLokalFiltern()});
  }else{
   const alleDienste=filmsucheEinstellung.anbieter.length===
    FILMSUCHE_ANBIETER.length;
@@ -9310,19 +9374,20 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
 // Land-Name nur ausgeschrieben, wenn er wirklich passt (Lex,
 // 24.12.2026): am echten Knopf gemessen (Filterzeile Handy
 // oder Kopf PC), sonst Abkuerzung, Text nie abgeschnitten.
-function filmsucheLandTextAnpassen(){
- const land=$('filmsucheLandBtn');
+function filmsucheLandTextAnpassen(land,zeile,kopf){
+ land=land||$('filmsucheLandBtn');
  if(!land||!land.dataset.landName)return;
  land.textContent=land.dataset.landName;
  if(land.hidden||!land.offsetParent)return;
- const zeile=$('filmsucheFilterZeile');
+ zeile=zeile||$('filmsucheFilterZeile');
  const inZeile=zeile&&zeile.contains(land);
- const kopf=document.querySelector('.sucheKopf');
+ kopf=kopf||document.querySelector('.sucheKopf');
  const passt=land.scrollWidth<=land.clientWidth+1&&
   (inZeile?zeile.scrollWidth<=zeile.clientWidth+1
    :!kopf||kopf.scrollWidth<=kopf.clientWidth+1);
  if(!passt){land.textContent=land.dataset.landKurz;
-  if(!inZeile)filmsucheUeberschriftAktualisieren()}}
+   if(!inZeile&&land.id==='filmsucheLandBtn')
+    filmsucheUeberschriftAktualisieren()}}
 function filmsucheKriterienAktualisieren(){
  document.querySelectorAll('[data-filmsuche-typ]').forEach(b=>{
   const aktiv=b.dataset.filmsucheTyp===sucheTyp;
@@ -9398,6 +9463,358 @@ function filmsucheKriterienAktualisieren(){
  filmsucheUeberschriftAktualisieren();
  filmsucheLandTextAnpassen()}
 filmsucheKriterienAufbauen();filmsucheStartAuswahlAktualisieren();
+
+// Seite "Film suchen" (Lex, 27.12.2026): Knopf unten links im
+// Hauptbild oeffnet eine eigene Seite wie die Filmauswahl,
+// aber ohne "Auswaehlen" und ohne Auswahlknopf je Film.
+// Suchfeld im Kopf wie im Hauptbild, dazu Sortierung und
+// Filter Jahr/Land wie in der Kinoliste (zentrale Bausteine:
+// sortFilterAufbauen, jahrFilterAufbauen, landFilterAufbauen,
+// filmsucheSortieren/-Jahre/-Laender mit Typ "titel").
+// Gesucht wird ueber die zentrale Teilname-Suche der
+// Filmauswahl (teilnameKandidaten: echte Spielfilme, deutsche
+// Titel, gleiche TMDB-/IMDb-Kennung nur einmal, zentrale
+// Filmpruefung/Qualifikation ueber kandidatenAnzeigePruefen).
+// Plakat-Klick oeffnet die normale Detailseite mit allen
+// Aenderungsmoeglichkeiten (Kategorie zuweisen/aendern,
+// Loeschen falls gespeichert, Regie-/Darsteller-Verzweigung,
+// Filmsuche-Knoepfe, Teilen, YouTube, Bewertungen,
+// Anbieter-Logos) - kein Detail-Exkurs wie in der Auswahl.
+// Land "Alle" bedeutet hier alle Laender (allgemeine Suche,
+// anders als Neue Filme mit genau sechs Laendern); eine
+// Land-Auswahl zeigt nur Filme mit bekanntem passendem
+// Produktionsland.
+let titelSucheDaten=[],titelSucheLauf=0,titelSucheTimer=null,
+ titelSucheMehrLaden=null,titelSucheHatWeitere=false,
+ titelSucheLaeuft=false,titelSucheGesucht='',
+ titelSucheVerlaufAktiv=false,titelSucheVerlaufIgnorieren=false,
+ titelSucheOffeneLeiste=null,titelSucheFilterZeileOffen=false,
+ titelSucheDienstBeobachter=null;
+const TITELSUCHE_LEISTE_KNOPF={sort:'titelSucheSortBtn',
+ jahr:'titelSucheJahrBtn',land:'titelSucheLandBtn'};
+function titelSucheSichtbare(){
+ const laender=filmsucheLaender('titel');
+ return filmsucheSortieren(titelSucheDaten.filter(f=>
+  jahrFilterPasst(f.year,filmsucheJahre('titel'),
+   filmsucheAbJahr('titel'))&&
+  (!laender.length||(Array.isArray(f.laender)&&
+   f.laender.some(c=>laender.includes(c))))),'titel')}
+function titelSucheStatusSetzen(text){
+ $('titelSucheStatus').textContent=text}
+function titelSucheRendern(){
+ const body=$('titelSucheBody');if(!body)return;
+ const seite=$('titelSucheSeite'),y=seite.scrollTop;
+ const liste=titelSucheSichtbare();
+ const fuss=$('titelSucheFuss'),mehr=$('titelSucheMehr');
+ fuss.hidden=!(titelSucheGesucht&&titelSucheHatWeitere);
+ mehr.disabled=titelSucheLaeuft;
+ aktionsLeistePruefen(fuss);
+ if(!titelSucheGesucht){
+  body.innerHTML='';
+  titelSucheStatusSetzen(
+   $('titelSucheFeld').value.trim().length===1
+    ?'Bitte mindestens 2 Zeichen eingeben.'
+    :'Filmtitel eingeben, um zu suchen.');
+  seite.scrollTop=y;return}
+ if(titelSucheLaeuft&&!titelSucheDaten.length){
+  body.innerHTML='';seite.scrollTop=y;return}
+ titelSucheStatusSetzen(liste.length+
+  (liste.length===1?' Film':' Filme'));
+ if(!liste.length){
+  body.innerHTML='<div class="empty">'+
+   (titelSucheDaten.length
+    ?'Keine Filme für diese Auswahl.'
+    :'Keine Filme gefunden.')+'</div>';
+  seite.scrollTop=y;return}
+ liste.forEach(f=>{if(!f.poster)suchePlakatNachladen(f,()=>{
+  if(!$('titelSucheSeite').hidden&&titelSucheDaten.includes(f))
+   titelSucheRendern()})});
+ body.innerHTML='<div class="auswahlKacheln">'+liste.map(f=>{
+  const i=titelSucheDaten.indexOf(f);
+  const dienstLogo='<span data-plakat-dienste="'+i+'">'+
+   suchePlakatLogoHtml(f,streamCacheAnzeige(f.title,f.year),
+    'titel')+'</span>';
+  return '<div class="kachel auswahlKachel" data-titel-film="'+i+'"'+
+   ' data-haken-titel="'+esc(f.title||'')+'"'+
+   ' data-haken-jahr="'+esc(f.year||'')+'"'+
+   ' data-haken-original="'+esc(f.original||f.original_title||'')+'"'+
+   ' data-haken-alt="'+esc((f.altTitles||[]).join('\u0001'))+'">'+
+   '<button type="button" class="auswahlFilmBtn" title="'+
+   esc(String(f.title)+(f.year?' ('+f.year+')':'')+
+    ' – Details öffnen')+'" aria-label="'+
+   esc(String(f.title)+(f.year?' ('+f.year+')':'')+
+    ' – Details öffnen')+'">'+
+   '<span class="kachelBild">'+(f.poster
+    ?'<img class="kachelPlakat" src="'+esc(f.poster)+'" alt="" loading="lazy">'
+    :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
+   (f.year?'<span class="kachelJahr">'+esc(f.year)+'</span>':'')+
+   dienstLogo+kategorieHakenHtml(f)+'</span>'+
+   '<span class="kachelTitel"><span class="kachelTitelText">'+
+   esc(f.title)+'</span></span></button></div>'}).join('')+'</div>';
+ if(titelSucheDienstBeobachter)titelSucheDienstBeobachter.disconnect();
+ titelSucheDienstBeobachter=new IntersectionObserver(eintraege=>{
+  eintraege.forEach(e=>{
+   if(!e.isIntersecting)return;
+   titelSucheDienstBeobachter.unobserve(e.target);
+   const f=titelSucheDaten[+e.target.dataset.titelFilm];
+   if(f)sucheDienstPruefen(e.target,f,'titel')})},
+  {root:seite,rootMargin:'200px'});
+ body.querySelectorAll('[data-titel-film]').forEach(k=>{
+  titelSucheDienstBeobachter.observe(k);
+  k.querySelector('.auswahlFilmBtn').onclick=()=>
+   titelSucheDetailOeffnen(titelSucheDaten[+k.dataset.titelFilm])});
+ body.querySelectorAll('.kachelPlakat').forEach(img=>{
+  img.onerror=()=>{const leer=document.createElement('span');
+   leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;
+   if(img.isConnected)img.replaceWith(leer)}});
+ if(seite.scrollTop!==y)seite.scrollTop=y;
+}
+function titelSucheDetailOeffnen(f){
+ if(!f)return;
+ titelSucheLeisteSchliessen();
+ const bestand=filmBestand(filmTitelVarianten(f),f.year);
+ infoSeiteOeffnen(bestand?{...bestand,tmdbId:f.tmdbId||null,
+   original_title:f.original||f.original_title||null,
+   altTitles:f.altTitles||[],anbieterIds:sucheFilmDienste(f)}
+  :{id:'tmp-titelsuche-'+normTitle(f.title||'')+'-'+(f.year||''),
+   title:f.title,year:f.year||null,status:null,
+   tmdbId:f.tmdbId||null,
+   original_title:f.original||f.original_title||null,
+   altTitles:f.altTitles||[],anbieterIds:sucheFilmDienste(f)})}
+async function titelSucheStarten(roh){
+ const q=String(roh||'').trim();
+ const lauf=++titelSucheLauf;
+ if(q.length<2){
+  titelSucheDaten=[];titelSucheGesucht='';
+  titelSucheMehrLaden=null;titelSucheHatWeitere=false;
+  titelSucheLaeuft=false;titelSucheRendern();return}
+ titelSucheGesucht=q;titelSucheLaeuft=true;
+ titelSucheDaten=[];titelSucheHatWeitere=false;
+ titelSucheStatusSetzen('Filme werden gesucht …');
+ titelSucheRendern();
+ try{
+  const block=await teilnameKandidaten(q,null);
+  if(lauf!==titelSucheLauf)return;
+  const liste=await kandidatenAnzeigePruefen(
+   kandidatenZusammenfassen(block));
+  if(lauf!==titelSucheLauf)return;
+  titelSucheDaten=liste;
+  titelSucheMehrLaden=block.weitereLaden||null;
+  titelSucheHatWeitere=!!block.hatWeitere;
+ }catch(e){
+  if(lauf!==titelSucheLauf)return;
+  titelSucheDaten=[];titelSucheHatWeitere=false;
+  titelSucheLaeuft=false;
+  titelSucheRendern();
+  titelSucheStatusSetzen(
+   'Suche fehlgeschlagen. Bitte Internetverbindung prüfen '+
+   'und es noch einmal versuchen.');
+  return}
+ titelSucheLaeuft=false;
+ titelSucheRendern();
+ $('titelSucheSeite').scrollTop=0;
+}
+async function titelSucheWeitereLaden(){
+ if(titelSucheLaeuft||!titelSucheMehrLaden)return;
+ const lauf=titelSucheLauf;
+ titelSucheLaeuft=true;titelSucheRendern();
+ try{
+  const block=await titelSucheMehrLaden();
+  if(lauf!==titelSucheLauf)return;
+  const neue=await kandidatenAnzeigePruefen(
+   kandidatenZusammenfassen(block||[]));
+  if(lauf!==titelSucheLauf)return;
+  titelSucheDaten=kandidatenZusammenfassen(
+   [...titelSucheDaten,...neue]);
+  titelSucheMehrLaden=(block&&block.weitereLaden)||
+   titelSucheMehrLaden;
+  titelSucheHatWeitere=!!(block&&block.hatWeitere);
+ }catch(e){/* vorhandene Liste bleibt stehen */}
+ titelSucheLaeuft=false;
+ titelSucheRendern();
+}
+function titelSucheLeisteSchliessen(){
+ titelSucheOffeneLeiste=null;
+ const leiste=$('titelSucheLeiste');if(leiste)leiste.hidden=true;
+ for(const id of Object.values(TITELSUCHE_LEISTE_KNOPF)){
+  const b=$(id);if(b)b.setAttribute('aria-expanded','false')}}
+function titelSucheLeisteZeigen(name){
+ if(titelSucheOffeneLeiste===name){
+  titelSucheLeisteSchliessen();return}
+ if(filmsucheHandyHochformat()){
+  titelSucheFilterZeileOffen=
+   ['jahr','land'].includes(name);
+  titelSucheFilterGruppeAktualisieren()}
+ titelSucheOffeneLeiste=name;
+ titelSucheOptionenAufbauen();
+ $('titelSucheLeiste').hidden=false;
+ for(const[n,id]of Object.entries(TITELSUCHE_LEISTE_KNOPF))
+  $(id).setAttribute('aria-expanded',n===name?'true':'false')}
+function titelSucheOptionenAufbauen(){
+ const ziel=$('titelSucheOptionen');
+ if(!ziel||!titelSucheOffeneLeiste)return;
+ ziel.className='leisteOptionen '+
+  (titelSucheOffeneLeiste==='land'?'landOptionen'
+   :titelSucheOffeneLeiste==='sort'?'sortOptionen'
+   :'jahrOptionen');
+ if(titelSucheOffeneLeiste==='sort'){
+  sortFilterAufbauen(ziel,filmsucheSortWahl('titel'),wahl=>{
+   filmsucheEinstellung.titelSort=wahl;
+   filmsucheEinstellungSpeichern();
+   titelSucheKriterienAktualisieren();
+   titelSucheLeisteSchliessen();titelSucheRendern()});
+ }else if(titelSucheOffeneLeiste==='jahr'){
+  const jahreListe=[...new Set(titelSucheDaten.map(f=>f.year)
+   .filter(Boolean))].sort((a,b)=>b-a);
+  jahrFilterAufbauen(ziel,jahreListe,filmsucheJahre('titel'),
+   filmsucheAbJahr('titel'),'Alle',(jahre,abJahr,schliessen)=>{
+    filmsucheEinstellung.titelJahre=jahre;
+    filmsucheEinstellung.titelAbJahr=abJahr;
+    filmsucheEinstellungSpeichern();
+    titelSucheKriterienAktualisieren();
+    if(schliessen)titelSucheLeisteSchliessen();
+    else titelSucheOptionenAufbauen();
+    titelSucheRendern()});
+ }else{
+  landFilterAufbauen(ziel,filmsucheLaender('titel'),(neu,alle)=>{
+   filmsucheEinstellung.titelLaender=neu;
+   filmsucheEinstellungSpeichern();
+   titelSucheKriterienAktualisieren();
+   if(alle)titelSucheLeisteSchliessen();
+   else titelSucheOptionenAufbauen();
+   titelSucheRendern()})}}
+function titelSucheFilterGruppeAktualisieren(){
+ const gruppe=$('titelSucheFilterGruppeBtn'),
+  zeile=$('titelSucheFilterZeile');
+ if(!gruppe||!zeile)return;
+ const hoch=filmsucheHandyHochformat();
+ if(!hoch)titelSucheFilterZeileOffen=false;
+ gruppe.hidden=!hoch;
+ const kopfKnoepfe=document.querySelector('.titelSucheKnoepfe');
+ for(const name of['jahr','land']){
+  const b=$(TITELSUCHE_LEISTE_KNOPF[name]);if(!b)continue;
+  if(hoch)zeile.appendChild(b);
+  else kopfKnoepfe.appendChild(b)}
+ zeile.hidden=!(hoch&&titelSucheFilterZeileOffen);
+ gruppe.setAttribute('aria-expanded',
+  hoch&&titelSucheFilterZeileOffen?'true':'false');
+ const abweichend=filmsucheJahre('titel').length||
+  filmsucheAbJahr('titel')||filmsucheLaender('titel').length;
+ gruppe.classList.toggle('aktiv',!!abweichend);
+ gruppe.title=abweichend?'Filter (aktiv)':'Filter';
+ gruppe.setAttribute('aria-label',gruppe.title)}
+function titelSucheKriterienAktualisieren(){
+ const wahl=filmsucheSortWahl('titel');
+ const sortKnopf=$('titelSucheSortBtn');
+ const text=wahl.sort==='year'?(wahl.asc?'Jahr ↑':'Jahr ↓')
+  :(wahl.asc?'A-Z':'Z-A');
+ sortKnopf.title='Sortierung: '+text;
+ sortKnopf.setAttribute('aria-label',sortKnopf.title);
+ const jahre=filmsucheJahre('titel'),
+  abJahr=filmsucheAbJahr('titel'),
+  jahrAktiv=!!jahre.length||!!abJahr;
+ const jahrKnopf=$('titelSucheJahrBtn');
+ jahrKnopf.classList.toggle('aktiv',jahrAktiv);
+ const jahrText=$('titelSucheJahrText');
+ jahrText.hidden=!jahrAktiv;
+ jahrText.textContent=jahrAktiv?jahrFilterText(jahre,abJahr):'';
+ jahrKnopf.title=jahrAktiv
+  ?'Jahr: '+jahrFilterText(jahre,abJahr):'Jahr-Filter';
+ jahrKnopf.setAttribute('aria-label',jahrKnopf.title);
+ const laender=filmsucheLaender('titel');
+ const land=$('titelSucheLandBtn');
+ land.classList.toggle('aktiv',!!laender.length);
+ const einzel=laender.length===1
+  ?FILMSUCHE_LAENDER.find(l=>l.code===laender[0]):null;
+ land.textContent=einzel?einzel.name:'Land';
+ land.dataset.landName=einzel?einzel.name:'';
+ land.dataset.landKurz=einzel?(einzel.kurz||einzel.code):'';
+ land.title=einzel?'Produktionsland: '+einzel.name
+  :'Produktionsland';
+ land.setAttribute('aria-label',land.title);
+ titelSucheFilterGruppeAktualisieren();
+ filmsucheLandTextAnpassen(land,$('titelSucheFilterZeile'),
+  document.querySelector('.titelSucheKopf'))}
+function titelSucheOeffnen(){
+ if($('titelSucheSeite').hidden)scrollSichern('titelSuche');
+ leisteSchliessen();titelSucheLeisteSchliessen();
+ titelSucheFilterZeileOffen=false;
+ $('titelSucheSeite').hidden=false;
+ document.body.style.overflow='hidden';
+ if(!titelSucheVerlaufAktiv){
+  try{history.pushState({titelSucheSeite:true},'');
+   titelSucheVerlaufAktiv=true}
+  catch(e){titelSucheVerlaufAktiv=false}}
+ titelSucheKriterienAktualisieren();
+ titelSucheRendern();
+ const feld=$('titelSucheFeld');
+ feld.focus();feld.select()}
+function titelSucheSchliessen(ohneVerlauf){
+ if($('titelSucheSeite').hidden)return;
+ titelSucheLeisteSchliessen();
+ titelSucheFilterZeileOffen=false;
+ clearTimeout(titelSucheTimer);
+ $('titelSucheSeite').hidden=true;
+ if($('infoSeite').hidden&&$('personSeite').hidden&&
+    $('settings').hidden&&$('importSeite').hidden&&
+    $('sucheSeite').hidden)
+  document.body.style.overflow='';
+ if(titelSucheVerlaufAktiv&&!ohneVerlauf){
+  titelSucheVerlaufAktiv=false;
+  titelSucheVerlaufIgnorieren=true;history.back()}
+ else titelSucheVerlaufAktiv=false;
+ scrollWiederherstellen('titelSuche',['fenster'])}
+$('titelSucheBtn').onclick=titelSucheOeffnen;
+$('titelSucheZurueck').onclick=()=>titelSucheSchliessen();
+$('titelSucheMehr').onclick=titelSucheWeitereLaden;
+for(const[name,id]of Object.entries(TITELSUCHE_LEISTE_KNOPF))
+ $(id).onclick=()=>titelSucheLeisteZeigen(name);
+$('titelSucheFilterGruppeBtn').onclick=()=>{
+ titelSucheFilterZeileOffen=!titelSucheFilterZeileOffen;
+ if(titelSucheFilterZeileOffen)titelSucheLeisteSchliessen();
+ else if(['jahr','land'].includes(titelSucheOffeneLeiste))
+  titelSucheLeisteSchliessen();
+ titelSucheFilterGruppeAktualisieren();
+ filmsucheLandTextAnpassen($('titelSucheLandBtn'),
+  $('titelSucheFilterZeile'),
+  document.querySelector('.titelSucheKopf'))};
+$('titelSucheFeld').addEventListener('input',e=>{
+ clearTimeout(titelSucheTimer);
+ const wert=e.target.value;
+ if(wert.trim().length<2){titelSucheStarten(wert);return}
+ titelSucheTimer=setTimeout(()=>titelSucheStarten(wert),600)});
+$('titelSucheFeld').addEventListener('keydown',e=>{
+ if(e.key==='Enter'){e.preventDefault();
+  clearTimeout(titelSucheTimer);
+  titelSucheStarten(e.target.value)}});
+$('titelSucheFeld').addEventListener('feldGeloescht',()=>{
+ clearTimeout(titelSucheTimer);titelSucheStarten('')});
+document.addEventListener('click',e=>{
+ if($('titelSucheSeite').hidden||!e.target.isConnected)return;
+ if(titelSucheOffeneLeiste&&
+    !e.target.closest('#titelSucheLeiste,#titelSucheSortBtn,'+
+     '#titelSucheJahrBtn,#titelSucheLandBtn,'+
+     '#titelSucheFilterGruppeBtn,#titelSucheFilterZeile'))
+  titelSucheLeisteSchliessen();
+ else if(titelSucheFilterZeileOffen&&!titelSucheOffeneLeiste&&
+    !e.target.closest('#titelSucheFilterGruppeBtn,'+
+     '#titelSucheFilterZeile,.titelSucheKopf,#titelSucheLeiste'))
+  {titelSucheFilterZeileOffen=false;
+   titelSucheFilterGruppeAktualisieren()}});
+document.addEventListener('keydown',e=>{
+ if($('titelSucheSeite').hidden)return;
+ if(e.key==='Escape'&&titelSucheOffeneLeiste){
+  e.preventDefault();e.stopPropagation();
+  titelSucheLeisteSchliessen()}
+ else if(e.key==='Escape'&&titelSucheFilterZeileOffen){
+  e.preventDefault();e.stopPropagation();
+  titelSucheFilterZeileOffen=false;
+  titelSucheFilterGruppeAktualisieren()}},true);
+addEventListener('resize',()=>{
+ if(!$('titelSucheSeite').hidden)
+  titelSucheKriterienAktualisieren()});
+titelSucheKriterienAktualisieren();
+
 
 // Filmsuche-Einstellungen (Lex, 27.12.2026): Auswahl, Webseite,
 // Darstellung und Bild dauerhaft merken. Schritt 2 steuert damit
@@ -10928,7 +11345,7 @@ function ergebnisSeiteVerbergen(){$('importSeite').hidden=true}
 function ergebnisSeiteSchliessen(ohneVerlauf){
  if($('importSeite').hidden)return;
  $('importSeite').hidden=true;importScrollGesichert=false;
- if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&!dialogOffen())
+ if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&!dialogOffen()&&$('titelSucheSeite').hidden)
   document.body.style.overflow='';
  if(importVerlaufAktiv&&!ohneVerlauf){
   importVerlaufAktiv=false;importVerlaufIgnorieren=true;history.back()}
@@ -11257,6 +11674,7 @@ $('importZurueck').onclick=()=>ergebnisSeiteSchliessen();
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('importSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]'))ergebnisSeiteSchliessen();
  if(e.key==='Escape'&&!$('sucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]'))sucheSchliessen();
+ if(e.key==='Escape'&&!$('titelSucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]'))titelSucheSchliessen();
  // Esc verlaesst auch die Einstellungen, aber nur als
  // oberste Seite und ueber dieselbe zentrale Pruefung wie
  // Zurueck-Pfeil und Browser-/Android-Zurueck.
