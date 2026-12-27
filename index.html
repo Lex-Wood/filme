@@ -1447,7 +1447,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 15:38</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 16:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -12139,15 +12139,11 @@ async function datenUebernahme(){
  if(!title){kategorieFokus(ziel,title,year);return}
  const pruef=year?duplikatPruefung(title,year,null):{sicher:null,moeglich:[]};
  const d=pruef.sicher;
- if(d){
-  if(d.status===ziel){tab=ziel;localStorage.setItem('filme-tab',tab);render();
-   await meldung(`„${title}“ (${year}) steht bereits in „${KAT[ziel]}“.`);return}
-  if(await frage(`„${title}“ (${year}) steht in „${KAT[d.status]}“. Nach „${KAT[ziel]}“ verschieben?`)){
-   d.status=ziel;
-   tab=ziel;localStorage.setItem('filme-tab',tab);save();render();
-  }
-  return;
- }
+ // Eindeutig vorhandener Film: direkt Detailseite statt Meldung/
+ // Verschiebe-Rueckfrage (Lex, 27.12.2026). Gespeicherte Kategorie
+ // bleibt ausgefuellt, Vorschlag ist dann wirkungslos; Verschieben
+ // geht ueber die Kategorie-Knoepfe im Detail.
+ if(d){infoSeiteOeffnen({...d,vorschlag:ziel});return}
  // Moegliches Duplikat (Jahr fehlt oder weicht um 1 ab): erst fragen,
  // Abbrechen uebernimmt nichts. Die Bestaetigung gilt dann auch fuer
  // das Speichern im Dialog, damit nicht doppelt gefragt wird.
@@ -12155,8 +12151,28 @@ async function datenUebernahme(){
   const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
   if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem übernehmen?'))return;
  }
- // Neuer Film: Dialog vorausgefuellt oeffnen, Lex bestaetigt mit „Speichern“
- // und kann vorher noch korrigieren.
+ // Neuer Film, eindeutig identifizierbar: direkt Detailseite mit
+ // Kategorie-Vorschlag (Lex, 27.12.2026), Speichern per Kategorie-
+ // Klick zentral geprueft. Nur mehrdeutig/nicht gefunden/abweichend
+ // oeffnet den vorausgefuellten Uebernahme-Dialog zum Korrigieren.
+ if(!pruef.moeglich.length){
+  const anzeige=sucheAnzeige({title,year});
+  let p=null;
+  try{p=await filmPruefung(title,year,false)}catch(e){}
+  if(!anzeige.fertig())return;
+  if(p&&p.ok){
+   const dup=duplikatPruefung([p.name||title,p.original_title,
+    ...(p.altTitles||[])],p.year,null);
+   if(dup.sicher){infoSeiteOeffnen({...dup.sicher,vorschlag:ziel});return}
+   if(!dup.moeglich.length){
+    infoSeiteOeffnen({id:'tmp-'+normTitle(p.name||title)+'-'+p.year,
+     title:p.name||title,year:p.year,tmdbId:p.tmdbId||null,
+     original_title:p.original_title||null,altTitles:p.altTitles||[],
+     vorschlag:ziel});
+    return;
+   }
+  }
+ }
  openDlg(null);
  if(pruef.moeglich.length)moeglichBestaetigt=title+'|'+year;
  $('fTitle').value=title;$('fYearIn').value=year||'';
