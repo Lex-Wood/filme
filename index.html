@@ -1112,6 +1112,7 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
    Layout zu verschieben. */
 .infoStreamDienste{--dienst-h:21px;position:absolute;right:6px;top:14px;z-index:3;display:flex;gap:4px;justify-content:flex-end;align-items:center;min-height:21px}
 .infoStreamDienste .kopfDienstLogo{height:var(--dienst-h)}
+.infoStreamDienste a.kopfDienstLogo{text-decoration:none;cursor:pointer}
 .infoStreamDienste .kopfLogo-prime{width:calc(var(--dienst-h)*1.81)}
 .infoStreamDienste .kopfLogo-netflix{width:calc(var(--dienst-h)*1.14)}
 .infoStreamDienste .kopfLogo-disney{width:calc(var(--dienst-h)*2.19)}
@@ -1509,7 +1510,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 20:31</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 20:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4567,13 +4568,32 @@ function streamCacheMerken(titel,jahr,geprueft,neu,tmdbId){
  streamCache[schluessel]=e;streamCacheSpeichern();
  return e.dienste}
 // Kleine Dienst-Bilder wie im Suchkopf, Prime verkuerzt.
-const streamLogoHtml=id=>{
+// Testweise Anbieter-Aufrufe im Detail (Lex, 27.12.2026):
+// Suche beim Anbieter mit Titel und Jahr, weil direkte
+// Filmseiten regional/loginabhaengig sind und nicht fuer jeden
+// Film zuverlaessig ermittelbar. Nur Detail-Logos sind Links,
+// alle anderen Logos bleiben reine Anzeige.
+const streamAnbieterUrl=(id,titel,jahr)=>{
+ const q=encodeURIComponent((titel+' '+(jahr||'')).trim());
+ return {prime:'https://www.amazon.de/s?k='+q+'&i=instant-video',
+  netflix:'https://www.netflix.com/search?q='+q,
+  disney:'https://www.disneyplus.com/de-at/search?q='+q,
+  apple:'https://tv.apple.com/at/search?term='+q}[id]||''};
+const streamLogoHtml=(id,film)=>{
  const a=FILMSUCHE_ANBIETER.find(x=>x.id===id);
- return a?'<span class="kopfDienstLogo kopfLogo-'+a.id+
+ if(!a)return'';
+ const logo=a.logo.replace('prime video','prime');
+ if(film&&film.title)return '<a class="kopfDienstLogo kopfLogo-'+a.id+
+  '" data-stream-dienst="'+a.id+'" href="'+
+  streamAnbieterUrl(a.id,film.title,film.year)+
+  '" target="_blank" rel="noopener" title="'+a.name+
+  ': Film suchen (Test)" aria-label="'+a.name+
+  ': Film suchen (Test)">'+logo+'</a>';
+ return '<span class="kopfDienstLogo kopfLogo-'+a.id+
   '" data-stream-dienst="'+a.id+'" title="'+a.name+
   ': kostenlos oder im Abonnement verfügbar" aria-label="'+
   a.name+': kostenlos oder im Abonnement verfügbar" role="img">'+
-  a.logo.replace('prime video','prime')+'</span>':''};
+  logo+'</span>'};
 // Verfuegbarkeit zentral holen (Detailseite und Suchliste):
 // frischer Cache (24 Stunden) ohne Abruf, sonst Hintergrund-
 // Abruf und Cache fortschreiben. null = nicht pruefbar.
@@ -4637,7 +4657,7 @@ async function streamLogosAnzeigen(f,d){
  const zeigen=ids=>{
   const el=$('infoStreamDienste');
   if(!el||infoFilmId!==f.id)return;
-  el.innerHTML=ids.map(streamLogoHtml).join('');
+  el.innerHTML=ids.map(id=>streamLogoHtml(id,{title:titel,year:jahr})).join('');
   infoStreamGroesse()};
  // Dieselbe Menge unabhaengig vom Einstieg: Neu-Zugang aus der
  // Suchliste, Cache (geprueft 24 h/leer 1 h, Neu 7 Tage) unter
