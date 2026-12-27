@@ -267,6 +267,9 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .filmSucheBenutzer{margin-top:12px}
 .filmSucheBenutzer label{display:block;font-weight:600;margin:0 0 5px}
 .filmSucheBenutzer .feldMitX{width:100%}
+#filmSucheWebseiteStatus{margin:5px 2px 0;min-height:1.2em}
+#filmSucheWebseiteStatus.fehler{color:#ff6b6b;font-weight:600}
+#filmSucheWebseiteStatus.ok{color:#7bd88a}
 .filmSucheDarstellung{border:0;padding:0;margin:12px 0 0}
 .filmSucheDarstellung legend{font-weight:600;padding:0;margin-bottom:6px}
 .filmSucheDarstellung label{display:inline-flex;align-items:center;gap:7px;margin:0 18px 0 0;font-weight:400;cursor:pointer}
@@ -1330,6 +1333,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <div class="filmSucheBenutzer" id="filmSucheBenutzer" hidden>
 <label for="filmSucheWebseite">Webseite</label>
 <input type="url" id="filmSucheWebseite" inputmode="url" placeholder="https://www.beispiel.de" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
+<p class="note" id="filmSucheWebseiteStatus" aria-live="polite"></p>
 <fieldset class="filmSucheDarstellung"><legend>Darstellung</legend>
 <label><input type="radio" name="filmSucheDarstellung" id="filmSucheDarstellungKurztext" value="kurztext" checked> Kurztext</label>
 <label><input type="radio" name="filmSucheDarstellung" id="filmSucheDarstellungBild" value="bild"> Bild</label>
@@ -1354,7 +1358,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 10:12</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 10:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9150,6 +9154,68 @@ function benutzerWebseite(){
  if(benutzerHostGesperrt(host))
   return{fehler:'Diese Webseite wird nicht als Filmsuche-Ziel zugelassen.'};
  return{url:u,host}}
+let benutzerWebseitePruefungLauf=0,benutzerWebseitePruefungStand=null;
+async function benutzerWebseiteExistiert(w){
+ // Existenz direkt aus dem Browser pruefen (no-cors: eine
+ // Antwort, auch undurchsichtig, beweist die erreichbare
+ // Seite; DNS-/Netzfehler lehnen ab). Scheitert direkt,
+ // Proxy-Wege als zweite Chance, damit legitime Seiten
+ // nicht falsch als nicht vorhanden gelten. 404/410 =
+ // Adresse gibt es nicht, jede andere Antwort = existiert.
+ const ziel=/\{titel\}|\{jahr\}|\{suche\}|\{name\}/i.test(w.url.href)
+  ?w.url.origin+'/':w.url.href;
+ try{await fetchMitFrist(ziel,{mode:'no-cors',cache:'no-store'},7000);
+  return true}catch(e){}
+ try{const r=await proxyFetch('https://proxy.cors.dev/'+ziel,{frist:7000});
+  if(r&&r.status!==404&&r.status!==410)return true}catch(e){}
+ try{const r=await fetchMitFrist(
+  'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(ziel),
+  null,7000);
+  if(r&&r.status!==404&&r.status!==410)return true}catch(e){}
+ return false}
+async function benutzerWebseitePruefen(mitMeldung=true,erzwingen=false){
+ // Sofortpruefung in den Einstellungen (Lex, 27.12.2026):
+ // Benutzerdefiniert ausgewaehlt -> Webseite muss eingetragen
+ // sein, gueltig, nicht gesperrt und existieren. Leer/
+ // ungueltig/gesperrt/nicht erreichbar = Meldung plus Hinweis
+ // unter dem Feld. Legitime Seiten bleiben frei, nur die
+ // exakte Sperrliste in benutzerWebseite() blockiert.
+ const lauf=++benutzerWebseitePruefungLauf;
+ const status=$('filmSucheWebseiteStatus');
+ const setzen=(text,klasse)=>{if(status){
+  status.textContent=text;status.className='note'+(klasse?' '+klasse:'')}};
+ if(!filmSucheEinstellungen.benutzerdefiniert){setzen('');return true}
+ // Gleicher Wert nicht doppelt pruefen/melden: Das change-
+ // Ereignis kann zusaetzlich beim Verlassen des Feldes kommen.
+ const schluessel=String(filmSucheEinstellungen.webseite||'').trim();
+ if(!erzwingen&&benutzerWebseitePruefungStand&&
+  benutzerWebseitePruefungStand.schluessel===schluessel){
+  setzen(benutzerWebseitePruefungStand.text,
+   benutzerWebseitePruefungStand.klasse);
+  return benutzerWebseitePruefungStand.ok}
+ const w=benutzerWebseite();
+ if(w.fehler){setzen(w.fehler,'fehler');
+  benutzerWebseitePruefungStand={schluessel,text:w.fehler,klasse:'fehler',ok:false};
+  if(mitMeldung){await meldung(w.fehler);
+   if(lauf===benutzerWebseitePruefungLauf)
+    $('filmSucheWebseite').focus()}
+  return false}
+ setzen('Webseite wird geprüft …');
+ const existiert=await benutzerWebseiteExistiert(w);
+ if(lauf!==benutzerWebseitePruefungLauf||
+  !filmSucheEinstellungen.benutzerdefiniert)return existiert;
+ if(!existiert){
+  const text='Die eingetragene Webseite wurde nicht gefunden oder ist nicht erreichbar.';
+  setzen(text,'fehler');
+  benutzerWebseitePruefungStand={schluessel,text,klasse:'fehler',ok:false};
+  if(mitMeldung){await meldung(text);
+   if(lauf===benutzerWebseitePruefungLauf)
+    $('filmSucheWebseite').focus()}
+  return false}
+ setzen('Webseite erreichbar.','ok');
+ benutzerWebseitePruefungStand={schluessel,
+  text:'Webseite erreichbar.',klasse:'ok',ok:true};
+ return true}
 function benutzerKurztext(){
  // Eingetragener Kurztext (Lex, 27.12.2026) gewinnt; leer =
  // sinnvoller Standard aus dem Domainnamen.
@@ -9634,11 +9700,25 @@ function filmSucheEinstellungenUebernehmen(){
  filmSucheEinstellungenSpeichern();
  filmSucheEinstellungenAnzeigen()}
 ['filmSucheTmdb','filmSucheImdb','filmSucheJustWatch',
- 'filmSucheBenutzerdefiniert','filmSucheDarstellungKurztext',
+ 'filmSucheDarstellungKurztext',
  'filmSucheDarstellungBild'].forEach(id=>
  $(id).addEventListener('change',filmSucheEinstellungenUebernehmen));
-$('filmSucheWebseite').addEventListener('input',
- filmSucheEinstellungenUebernehmen);
+$('filmSucheBenutzerdefiniert').addEventListener('change',()=>{
+ filmSucheEinstellungenUebernehmen();
+ if(filmSucheEinstellungen.benutzerdefiniert)
+  benutzerWebseitePruefen(true,true);
+ else{benutzerWebseitePruefungLauf++;
+  const status=$('filmSucheWebseiteStatus');
+  if(status){status.textContent='';status.className='note'}}});
+$('filmSucheWebseite').addEventListener('input',()=>{
+ filmSucheEinstellungenUebernehmen();
+ benutzerWebseitePruefungLauf++;
+ const status=$('filmSucheWebseiteStatus');
+ if(status){status.textContent='';status.className='note'}});
+$('filmSucheWebseite').addEventListener('change',()=>{
+ filmSucheEinstellungenUebernehmen();
+ if(filmSucheEinstellungen.benutzerdefiniert)
+  benutzerWebseitePruefen()});
 $('filmSucheKurztext').addEventListener('input',
  filmSucheEinstellungenUebernehmen);
 $('filmSucheBildBtn').onclick=()=>$('filmSucheBildDatei').click();
