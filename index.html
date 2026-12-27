@@ -1397,7 +1397,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 12:42</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 12:55</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9448,18 +9448,24 @@ async function benutzerWebseiteExistiert(w){
  // Antwort, auch undurchsichtig, beweist die erreichbare
  // Seite; DNS-/Netzfehler lehnen ab). Scheitert direkt,
  // Proxy-Wege als zweite Chance, damit legitime Seiten
- // nicht falsch als nicht vorhanden gelten. 404/410 =
- // Adresse gibt es nicht, jede andere Antwort = existiert.
+ // nicht falsch als nicht vorhanden gelten. Dabei zaehlt
+ // nur eine echte Erfolgsantwort (r.ok): Eine Proxy-
+ // Fehlerseite (403/5xx, z. B. „target_not_allowed“ oder
+ // „error code: 521“ bei nicht existierender Domain) ist
+ // KEIN Beweis, dass die Seite existiert (Lex, 27.12.2026:
+ // falsche, nicht existierende Webseite wurde als
+ // „Webseite erreichbar.“ gemeldet, weil jede Antwort
+ // ausser 404/410 als Existenz galt).
  const ziel=/\{titel\}|\{jahr\}|\{suche\}|\{name\}/i.test(w.url.href)
   ?w.url.origin+'/':w.url.href;
  try{await fetchMitFrist(ziel,{mode:'no-cors',cache:'no-store'},7000);
   return true}catch(e){}
  try{const r=await proxyFetch('https://proxy.cors.dev/'+ziel,{frist:7000});
-  if(r&&r.status!==404&&r.status!==410)return true}catch(e){}
+  if(r&&r.ok)return true}catch(e){}
  try{const r=await fetchMitFrist(
   'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(ziel),
   null,7000);
-  if(r&&r.status!==404&&r.status!==410)return true}catch(e){}
+  if(r&&r.ok)return true}catch(e){}
  return false}
 async function benutzerWebseitePruefen(mitMeldung=true,erzwingen=false){
  // Pruefung in den Einstellungen (Lex, 27.12.2026):
