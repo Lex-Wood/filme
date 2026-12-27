@@ -647,7 +647,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
  .sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo{font-size:11px}
  .sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo[data-laenge="13"],.sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo[data-laenge="14"],.sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo[data-laenge="15"],.sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo[data-laenge="16"],.sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo[data-laenge="17"],.sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo[data-laenge="18"]{font-size:9px}
 }
-@media(max-width:430px){.sucheKopf:has(.benutzerBtn:not([hidden])) h2{font-size:13px}}
+@media(max-width:430px){.sucheKopf:has(.benutzerBtn:not([hidden])) h2{font-size:11.5px}.sucheKopf:has(.benutzerBtn:not([hidden])) .streamBtn,.sucheKopf:has(.benutzerBtn:not([hidden])) .kinoBtn{font-size:11px;padding:0 3px}.sucheKopf:has(.benutzerBtn:not([hidden])) .benutzerBtn .benutzerLogo{font-size:10.5px;white-space:nowrap}}
 #filmsucheBeschreibung{margin:8px 2px 2px}
 #filmsucheBody.gesperrt{pointer-events:none;opacity:.55}
 #sucheSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
@@ -1383,7 +1383,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 11:11</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 11:18</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9245,9 +9245,9 @@ const FILMSUCHE_TITEL={stream:['Neu im Stream','Neu Stream','Stream','Neu'],
  kino:['Neu im Kino','Neu Kino','Kino','Neu']};
 function filmsucheTitelVarianten(){
  if(sucheTyp!=='benutzer')return FILMSUCHE_TITEL[sucheTyp]||['Neue Filme'];
- const name=benutzerKurztext(),logo=benutzerLogoHtml();
- // Darstellung wie eingestellt: Kurztext oder Bild in der
- // Ueberschrift (Lex, 27.12.2026), Abkuerzung wie Stream/Kino.
+ const name=benutzerKurztext(),logo=benutzerLogoHtml(true);
+ // Ueberschrift immer Kurztext statt Bild (Lex, 27.12.2026),
+ // Abkuerzung wie Stream/Kino.
  return['Neu im '+logo,'Neu '+logo,logo,'Neu'].map((html,i)=>({
   html,text:['Neu im '+name,'Neu '+name,name,'Neu'][i]}))}
 function filmsucheUeberschriftAktualisieren(){
@@ -9498,8 +9498,8 @@ function benutzerKurztext(){
  const w=benutzerWebseite();if(w.fehler)return'Benutzerdefiniert';
  const teil=w.host.split('.')[0]||'Benutzerdefiniert';
  return teil.charAt(0).toUpperCase()+teil.slice(1)}
-function benutzerLogoHtml(){
- if(filmSucheEinstellungen.darstellung==='bild'&&filmSucheEinstellungen.bild)
+function benutzerLogoHtml(nurKurztext){
+ if(!nurKurztext&&filmSucheEinstellungen.darstellung==='bild'&&filmSucheEinstellungen.bild)
   return '<span class="benutzerLogo"><img src="'+esc(filmSucheEinstellungen.bild)+'" alt=""></span>';
  const text=benutzerKurztext();
  return '<span class="benutzerLogo" data-laenge="'+Math.min(30,[...text].length)+'">'+esc(text)+'</span>'}
@@ -9937,7 +9937,8 @@ function filmSucheButtonsAktualisieren(){
    el.setAttribute('aria-label',el.title)}});
  // Neue Filme benutzerdefiniert (Lex, 27.12.2026): dritte
  // Option im Hauptbild-Dropdown und im Suchkopf nur bei
- // aktivierter Einstellung, Darstellung Kurztext/Bild.
+ // aktivierter Einstellung, Option immer Kurztext statt Bild
+ // (Lex, 27.12.2026); andere Stellen behalten die Darstellung.
  if(!filmSucheEinstellungen.benutzerdefiniert&&
     filmsucheEinstellung.letzterTyp==='benutzer'){
   filmsucheEinstellung.letzterTyp=null;
@@ -9946,7 +9947,7 @@ function filmSucheButtonsAktualisieren(){
   '[data-filmsuche-start="benutzer"],[data-filmsuche-typ="benutzer"]')
   .forEach(b=>{
    b.hidden=!filmSucheEinstellungen.benutzerdefiniert;
-   b.innerHTML=benutzerLogoHtml();
+   b.innerHTML=benutzerLogoHtml(true);
    b.title='Neue Filme im '+benutzerKurztext()+' suchen';
    b.setAttribute('aria-label',b.title)});
  filmsucheStartAuswahlAktualisieren();
