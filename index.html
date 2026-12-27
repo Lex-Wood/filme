@@ -1447,7 +1447,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 16:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 16:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1787,7 +1787,14 @@ const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
 // Lex 21.12.2026). Die Sprache des Artikels ist gleichgueltig:
 // Der Killer ist der deutsche Titel von The Killer (2023), also
 // derselbe Film. Dafuer zentral titelIdentisch verwenden.
-const titelGleich=(a,b)=>!!a&&!!b&&ohneArtikel(a).replace(/ /g,'')===ohneArtikel(b).replace(/ /g,'');
+// Artikelwoerter zaehlen beim Online-Vergleich nirgends, auch
+// nicht im Titelinneren (Lex, 27.12.2026: „The West and
+// Ruthless“ ist „The West and the Ruthless“). Die Identitaet
+// gespeicherter Filme (titelIdentisch) bleibt unveraendert.
+const ohneArtikelWoerter=t=>normTitle(t).split(' ')
+ .filter(w=>!['die','der','das','the'].includes(w)).join(' ');
+const titelGleich=(a,b)=>!!a&&!!b&&
+ ohneArtikelWoerter(a).replace(/ /g,'')===ohneArtikelWoerter(b).replace(/ /g,'');
 const titelIdentitaet=t=>normTitle(t).replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,'');
 const titelIdentisch=(a,b)=>!!a&&!!b&&titelIdentitaet(a)===titelIdentitaet(b);
 const artikelNurUnterschied=(a,b)=>titelGleich(a,b)&&!titelIdentisch(a,b);
@@ -1913,7 +1920,7 @@ const tmdbDetailsPasst=(suchTitel,suchJahr,d)=>{
   ||!!tmdbAltTitel(d,suchTitel)};
 // Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
 // egal bei welcher Funktion (Import, Filmpruefung, Hinzufuegen,
-// Bearbeiten, Datenuebernahme):
+// Bearbeiten, externer Aufruf):
 // Sicher = identischer Titel (Artikel vorhanden oder nicht zaehlt,
 // Runner ist nicht The Runner; Der Killer ist The Killer) +
 // gleiches Jahr.
@@ -2400,7 +2407,7 @@ document.querySelectorAll('dialog').forEach(d=>{
 
 // Eigener Rueckfrage-Dialog im App-Design statt Browser-confirm/alert.
 // Alle Rueckfragen laufen zentral ueber eine Warteschlange: Endet eine
-// asynchrone Aktion (z. B. Filmpruefung, Teilen, Datenuebernahme), waehrend
+// asynchrone Aktion (z. B. Filmpruefung, Teilen, externer Aufruf), waehrend
 // schon eine Rueckfrage offen ist, wartet die naechste, statt den offenen
 // Dialog zu ueberschreiben (das Oeffnen wuerde sonst fehlschlagen und die
 // erste Rueckfrage nie beantwortet werden).
@@ -2449,7 +2456,7 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
  return erg;
 }
 // Zentraler Dialog-Oeffner: Ein bereits offener Dialog (z. B. Bearbeiten,
-// wenn die Datenuebernahme nach dem Dropbox-Abgleich eintrifft, oder
+// wenn der externe Aufruf nach dem Dropbox-Abgleich eintrifft, oder
 // Plakat bei doppeltem Tippen) wird nicht erneut geoeffnet, was sonst mit
 // einem Fehler abbrechen wuerde; sein Inhalt ist schon gesetzt.
 const zeigeDialog=id=>{const d=$(id);if(d.open)return;
@@ -3637,8 +3644,9 @@ async function shareFilm(f){
  if(!wahl)return;
  const text=filmAnzeige(f);
  if(wahl==='app'){
-  const url=APP_URL+'?info=1&titel='+encodeURIComponent(f.title).replace(/%20/g,'+')+
-   (f.year?'&jahr='+encodeURIComponent(f.year):'');
+  const url=APP_URL+'?titel='+encodeURIComponent(f.title).replace(/%20/g,'+')+
+   (f.year?'&jahr='+encodeURIComponent(f.year):'')+
+   (KAT[f.status]?'&kategorie='+f.status:'');
   await teilenAppMitPlakat(f,text,url);
   return}
  const anzeige=sucheAnzeige(f);
@@ -5309,7 +5317,7 @@ let auswahlBestaetigt=null;
 // Nach Speichern aus der Info-Seite diese vollstaendig neu laden
 // (Lex, 20.12.2026): sonst Mischung aus altem und neuem Film.
 let infoNachDialogId=null;
-// Dialog-Plakat zentral fuer Hinzufuegen, Aendern und Datenuebernahme
+// Dialog-Plakat zentral fuer Hinzufuegen, Aendern und externer Aufruf
 // (Lex, 21.12.2026): mittig im freien Bereich, sobald verfuegbar; wechselt mit
 // Titel/Jahr und mit dem von der Filmpruefung gefundenen Film.
 // Quelle ist dieselbe zentrale TMDB-Suche wie in der Filmpruefung,
@@ -5627,7 +5635,7 @@ function dialogAbweichungAnzeigen(p,zielId,rest){dialogIdentifiziertSetzen(null)
 // andere gedimmt, wie auf der Info-Seite.
 let dialogKategorie=null,dialogKategorieVorschlag=null;
 // Kategorie-Vorschlag (Lex, 24.12.2026): Vorbelegung aus Hauptliste,
-// Datenuebernahme oder Suchdetail ist nur ein Vorschlag - farbig
+// externer Aufruf oder Suchdetail ist nur ein Vorschlag - farbig
 // umrandet, innen ausgegraut wie im Suchdetail, NICHT ausgefuellt.
 // Ausgefuellt ist nur eine ausdruecklich gewaehlte bzw. beim
 // Bearbeiten die echte gespeicherte Kategorie. Ohne ausdrueckliche
@@ -5654,7 +5662,7 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
  // Kategorie (Lex, 24.12.2026): Vorhandener Film mit seiner
  // echten Kategorie ausgefuellt; neuer Film nur mit Vorschlag
  // (Ausgangsliste bzw. Herkunft), erst ausdrueckliche Wahl
- // macht Speichern moeglich. Datenuebernahme setzt danach die
+ // macht Speichern moeglich. Der externe Aufruf setzt danach die
  // Link-Kategorie ebenfalls nur als Vorschlag.
  dialogKategorieSetzen(null,f?.status||tab);
  $('jahrUebernehmen').hidden=true;dialogPlakatZeigen(null);
@@ -5737,7 +5745,7 @@ $('form').addEventListener('submit',async e=>{
   $('formErr').textContent='Bitte ein gültiges Jahr eingeben.';return}
  dialogSperre(true);dialogPlakatSucheAbbrechen();
  // Zentrale Filmpruefung vor jedem Speichern (Lex, 19.12.2026):
- // Hinzufuegen, Bearbeiten und Datenuebernahme gleich. Kein Film
+ // Hinzufuegen, Bearbeiten und externer Aufruf gleich. Kein Film
  // wird ungeprueft gespeichert; das Jahr wird gefunden, auch wenn
  // es nicht eingegeben wurde. +-1 Jahr bei eindeutigem Titel wird
  // automatisch uebernommen und unten sichtbar ins Jahr-Feld
@@ -5792,7 +5800,7 @@ $('form').addEventListener('submit',async e=>{
  // Kategorie im Dialog geaendert: Hauptliste bleibt auf der
  // urspruenglichen Kategorie (Lex, 20.12.2026), kein Sprung
  // in die Zielkategorie. Gilt fuer Hinzufuegen, Bearbeiten
- // und Datenuebernahme (zentraler Dialog).
+ // und externer Aufruf (zentraler Dialog).
  dialogSperre(false);save();dialogSeiteSchliessen();render();
 });
 
@@ -6414,7 +6422,7 @@ async function sucheFilmDaten(title,year,nurTmdb=false,ausnahme=false){
 }
 
 // Zentrale Filmpruefung vor jedem Speichern (Lex, 19.12.2026), fuer
-// Import, Hinzufuegen, Bearbeiten, Datenuebernahme und Info-
+// Import, Hinzufuegen, Bearbeiten, externer Aufruf und Info-
 // Kategorie gleich: Existenz pruefen und Jahr finden, auch wenn
 // kein Jahr uebermittelt wurde. Weicht das gefundene Jahr bei
 // eindeutigem Titel um genau 1 Jahr ab, wird es automatisch
@@ -11895,7 +11903,7 @@ const tmdbLokalSetzen=key=>{
 };
 // Beim Start: lokaler Schluessel ins Backup uebernehmen, sonst
 // Backup wiederherstellen, bevor Dropbox-Abgleich und
-// Datenuebernahme laufen.
+// externer Aufruf laufen.
 async function tmdbSchluesselWiederherstellen(){
  try{
   if(tmdbSchluessel){tmdbAbgleichOffen=false;tmdbBackup(tmdbSchluessel)}
@@ -12066,25 +12074,21 @@ async function dbxInit(){
  if(dbxStore().refreshToken){await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});await tmdbDropboxAbgleich()}
 }
 
-// Generische Datenuebernahme: Ein externer Link kann einen Film an die App
-// uebergeben, z. B. https://lex-wood.github.io/filme/?uebernahme=1&titel=...&jahr=...
-// (optional kategorie=wunsch|verfuegbar|gesehen). Unbekannte
-// Zusatz-Parameter alter Links werden ignoriert,
-// damit solche Links nicht brechen. Der Film wird vorausgefuellt angezeigt
-// bzw. nach Rueckfrage in die Zielkategorie verschoben; gespeichert wird
-// erst durch den Benutzer und nur nach bestandener zentraler Filmpruefung. Erst nach dem Dropbox-Abgleich auswerten,
-// damit ein aelterer lokaler Stand nichts ueberschreibt.
-// Kategorie-Fokus-Deep-Link (Lex, 20.12.2026), z. B.
-// https://lex-wood.github.io/filme/?kategorie=gesehen&titel=...&jahr=...
-// (kategorie=wunsch|verfuegbar|gesehen): Hauptliste in dieser
-// Kategorie oeffnen, zum Film scrollen und ihn hervorheben - zentral
-// fuer Kachel- und Listendarstellung. Hervorgehoben wird nur ein
-// sicherer Treffer in genau dieser Kategorie (identischer Titel
-// inklusive Artikel, bei angegebenem Jahr gleiches Jahr; ohne Jahr nur bei
-// genau einem gleichnamigen Film in der Kategorie). Steht der Film
-// nicht in dieser Kategorie oder gar nicht in der Datenbank, oeffnet
-// nur die Kategorie, ohne falsche Hervorhebung. ?info=1 und
-// ?uebernahme=1 bleiben unveraendert und haben Vorrang.
+// Vereinfachte Schnittstelle (Lex, 27.12.2026): Ein externer Link
+// kennt nur noch titel, jahr und kategorie, z. B.
+// https://lex-wood.github.io/filme/?titel=...&jahr=...&kategorie=wunsch
+// (jahr und kategorie optional; kategorie=wunsch|verfuegbar|gesehen
+// ist nur ein Vorschlag, falls der Film noch nicht gespeichert ist).
+// Eindeutig identifizierbarer Film (Bestand oder bestandene
+// zentrale Filmpruefung): direkt Detailseite. Sonst - mehrdeutig,
+// nicht gefunden oder abweichend - oeffnet „Film suchen“ mit Titel
+// (und Jahr-Filter) vorausgefuellt; nie eine leere Detailseite und
+// kein Uebernahme-Dialog mehr. Gespeichert wird erst durch den
+// Benutzer per Kategorie-Klick und nur nach bestandener
+// Filmpruefung. Unbekannte Zusatzparameter werden ignoriert.
+// Nur kategorie ohne titel oeffnet die Hauptliste in dieser
+// Kategorie. Erst nach dem Dropbox-Abgleich auswerten, damit ein
+// aelterer lokaler Stand nichts ueberschreibt.
 function filmInHauptlisteFokussieren(film){
  if(!film)return false;
  const kachel=[...document.querySelectorAll('[data-kachel]')]
@@ -12113,92 +12117,60 @@ function kategorieFokus(ziel,title,year){
  render();
  if(!filmInHauptlisteFokussieren(film))scrollTo(0,0);
 }
-async function datenUebernahme(){
+async function externerFilmOeffnen(){
  const p=new URLSearchParams(location.search);
  const title=(p.get('titel')||'').trim();
  const jahrRoh=+p.get('jahr');
  const year=Number.isInteger(jahrRoh)&&jahrRoh>=1900&&jahrRoh<=new Date().getFullYear()+1?jahrRoh:null;
- // Info-Deep-Link (Lex, 20.12.2026): z. B. Startseite Prime-Tabelle,
- // Filmtitel antippen oeffnet die Filme App mit der Detailseite
- // dieses Films; die IMDb-Wertung ist nur Anzeige. Vorhandener Eintrag wird geoeffnet,
- // sonst temporaerer Film mit ausgegrauten Kategorien (Speichern
- // per Kategorie-Klick wie ueber die Personen-Seite).
- if(p.get('info')==='1'){
-  history.replaceState(null,'',location.pathname);
-  if(!title){if(p.has('kategorie'))kategorieFokus(p.get('kategorie'),title,year);return}
-  const pruef=duplikatPruefung(title,year,null);
-  const d=pruef.sicher||(pruef.moeglich.length===1?pruef.moeglich[0]:null);
-  infoSeiteOeffnen(d?{...d,vorschlag:['wunsch','verfuegbar','gesehen'].includes(p.get('kategorie'))?p.get('kategorie'):null}:{id:'tmp-'+normTitle(title)+'-'+(year||''),title,year,status:['wunsch','verfuegbar','gesehen'].includes(p.get('kategorie'))?p.get('kategorie'):null});
+ const vorschlag=KAT[p.get('kategorie')]?p.get('kategorie'):null;
+ if(!title){
+  if(vorschlag)kategorieFokus(vorschlag,title,year);
   return;
  }
- if(p.get('uebernahme')!=='1'&&p.get('prime')!=='1'){
-  if(p.has('kategorie'))kategorieFokus(p.get('kategorie'),title,year);
-  return;
- } // prime=1: alter Link, bleibt gueltig
- const ziel=['wunsch','verfuegbar','gesehen'].includes(p.get('kategorie'))?p.get('kategorie'):'verfuegbar';
- // Extern steuerbar (Lex, 27.12.2026): nicht eindeutig ->
- // &nichtEindeutig=anlegen (Standard, Uebernahme-Dialog) oder
- // &nichtEindeutig=suchen (Film suchen, Titel vorausgefuellt).
- // Eindeutig geht immer direkt ins Detail.
- const nichtEindeutig=p.get('nichtEindeutig')==='suchen'?'suchen':'anlegen';
  history.replaceState(null,'',location.pathname); // Neuladen loest nichts erneut aus
- if(!title){kategorieFokus(ziel,title,year);return}
- const nichtEindeutigOeffnen=()=>{
-  if(nichtEindeutig==='suchen'){
-   titelSucheOeffnen(ziel);
-   $('titelSucheFeld').value=title;
-   if(year){filmsucheEinstellung.titelJahre=[year];
-    filmsucheEinstellung.titelAbJahr=null;
-    filmsucheEinstellungSpeichern();titelSucheKriterienAktualisieren()}
-   titelSucheStarten(title);return}
-  openDlg(null);
-  if(pruef.moeglich.length)moeglichBestaetigt=title+'|'+year;
-  $('fTitle').value=title;$('fYearIn').value=year||'';
-  dialogKategorieSetzen(null,ziel);
-  $('dlgTitle').textContent='Film übernehmen';dialogPlakatAktualisieren()};
- const pruef=year?duplikatPruefung(title,year,null):{sicher:null,moeglich:[]};
- const d=pruef.sicher;
- // Eindeutig vorhandener Film: direkt Detailseite statt Meldung/
- // Verschiebe-Rueckfrage (Lex, 27.12.2026). Gespeicherte Kategorie
- // bleibt ausgefuellt, Vorschlag ist dann wirkungslos; Verschieben
- // geht ueber die Kategorie-Knoepfe im Detail.
- if(d){infoSeiteOeffnen({...d,vorschlag:ziel});return}
- // Moegliches Duplikat (Jahr fehlt oder weicht um 1 ab): erst fragen,
- // Abbrechen uebernimmt nichts. Die Bestaetigung gilt dann auch fuer
- // das Speichern im Dialog, damit nicht doppelt gefragt wird.
- if(pruef.moeglich.length&&nichtEindeutig==='suchen'){
-  nichtEindeutigOeffnen();return}
- if(pruef.moeglich.length){
-  const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
-  if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+title+'“ ('+year+') trotzdem übernehmen?'))return;
- }
+ const suchenOeffnen=()=>{
+  titelSucheOeffnen(vorschlag);
+  $('titelSucheFeld').value=title;
+  if(year){filmsucheEinstellung.titelJahre=[year];
+   filmsucheEinstellung.titelAbJahr=null;
+   filmsucheEinstellungSpeichern();titelSucheKriterienAktualisieren()}
+  titelSucheStarten(title)};
+ const pruef=duplikatPruefung(title,year,null);
+ // Eindeutig vorhandener Film: direkt Detailseite. Gespeicherte
+ // Kategorie bleibt ausgefuellt, Vorschlag ist dann wirkungslos;
+ // Verschieben geht ueber die Kategorie-Knoepfe im Detail.
+ if(pruef.sicher){infoSeiteOeffnen({...pruef.sicher,vorschlag});return}
  // Neuer Film, eindeutig identifizierbar: direkt Detailseite mit
- // Kategorie-Vorschlag (Lex, 27.12.2026), Speichern per Kategorie-
- // Klick zentral geprueft. Nur mehrdeutig/nicht gefunden/abweichend
- // oeffnet den vorausgefuellten Uebernahme-Dialog zum Korrigieren.
- if(!pruef.moeglich.length){
-  const anzeige=sucheAnzeige({title,year});
-  let p=null;
-  try{p=await filmPruefung(title,year,false)}catch(e){}
-  if(!anzeige.fertig())return;
-  if(p&&p.ok){
-   const dup=duplikatPruefung([p.name||title,p.original_title,
-    ...(p.altTitles||[])],p.year,null);
-   if(dup.sicher){infoSeiteOeffnen({...dup.sicher,vorschlag:ziel});return}
-   if(!dup.moeglich.length){
-    infoSeiteOeffnen({id:'tmp-'+normTitle(p.name||title)+'-'+p.year,
-     title:p.name||title,year:p.year,tmdbId:p.tmdbId||null,
-     original_title:p.original_title||null,altTitles:p.altTitles||[],
-     vorschlag:ziel});
-    return;
-   }
+ // Kategorie-Vorschlag, Speichern per Kategorie-Klick zentral
+ // geprueft. Auch ohne Jahr, wenn die Filmpruefung genau einen
+ // Film findet (z. B. „The West and Ruthless“ ohne Jahr).
+ const anzeige=sucheAnzeige({title,year});
+ let erg=null;
+ try{erg=await filmPruefung(title,year,false)}catch(e){}
+ if(!anzeige.fertig())return;
+ if(erg&&erg.ok){
+  const dup=duplikatPruefung([erg.name||title,erg.original_title,
+   ...(erg.altTitles||[])],erg.year,null);
+  if(dup.sicher){infoSeiteOeffnen({...dup.sicher,vorschlag});return}
+  if(!dup.moeglich.length){
+   infoSeiteOeffnen({id:'tmp-'+normTitle(erg.name||title)+'-'+erg.year,
+    title:erg.name||title,year:erg.year,tmdbId:erg.tmdbId||null,
+    original_title:erg.original_title||null,altTitles:erg.altTitles||[],
+    vorschlag});
+   return;
   }
+ }else if(!year&&pruef.moeglich.length===1){
+  // Genau ein gleichnamiger Bestandseintrag, online nicht
+  // bestaetigt: dessen Detailseite (Bestand laedt immer).
+  infoSeiteOeffnen({...pruef.moeglich[0],vorschlag});return;
  }
- nichtEindeutigOeffnen();
+ // Mehrdeutig/nicht gefunden/abweichend: „Film suchen“
+ // vorausgefuellt, dort waehlt der Benutzer selbst.
+ suchenOeffnen();
 }
 
 $('q').value='';suchPlatzhalter();
-if(!datenDefekt)saveLocal();render();tmdbSchluesselWiederherstellen().then(()=>dbxInit()).then(datenUebernahme).catch(datenUebernahme);
+if(!datenDefekt)saveLocal();render();tmdbSchluesselWiederherstellen().then(()=>dbxInit()).then(externerFilmOeffnen).catch(externerFilmOeffnen);
 if('serviceWorker' in navigator){let swRegistrierung=null;
  const swUpdatePruefen=()=>{if(swRegistrierung)swRegistrierung.update().catch(()=>{})};
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
