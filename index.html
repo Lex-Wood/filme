@@ -335,7 +335,6 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .infoLogos>*{min-width:0}
 .infoLogos .benutzerLogo{font-size:13px;word-break:break-word}
 @media(max-width:640px){.infoLogos{gap:4px}.infoLogos .tmdbLogo{font-size:11px;letter-spacing:0;padding:2px}.infoLogos .infoImdbLogo{font-size:14px;padding:2px}.infoLogos .benutzerLogo{font-size:10px;padding:2px}}
-.personCustom{width:92px;height:46px;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer}
 .infoCustom{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
 /* Filmplakat im Hinzufuegen-/Aendern-/Uebernahme-Dialog mittig im
    freien Bereich unter der Kategorie (Lex, 21.12.2026): erscheint
@@ -1235,10 +1234,11 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
    sie weder ueberlaufen noch unnoetig klein stehen; kurzer
    Benutzer-Kurztext (z. B. FP) wird entsprechend groesser.
    Gilt zentral fuer Filmsuche-Knoepfe in Detail, Hinzufuegen/
-   Uebernehmen, Teilen, Person und Einstellungen; neue Knoepfe
+   Uebernehmen, Teilen und Einstellungen; neue Knoepfe
    mit Bild/Text nutzen dieselben Klassen/Regeln. */
-.infoLogos>*,.dialogLogoBtn,.teilenLogoBtn,.personImdb,.personTmdb,.personCustom,.filmSucheOption{container-type:inline-size;min-width:0}
-.tmdbLogo,.infoImdbLogo,.infoJwLogo,.benutzerLogo{max-width:100%;max-height:100%;overflow:hidden;white-space:nowrap}
+.infoLogos>*,.dialogLogoBtn,.teilenLogoBtn,.personImdb,.personTmdb,.filmSucheOption{container-type:inline-size;min-width:0}
+.tmdbLogo,.infoImdbLogo,.infoJwLogo{max-width:100%;max-height:100%;overflow:hidden;white-space:nowrap}
+.benutzerLogo{max-width:100%;max-height:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:.95}
 .infoLogos .tmdbLogo,.dialogLogoBtn .tmdbLogo,.teilenLogoBtn .tmdbLogo,.personTmdb .tmdbLogo,.filmSucheOption .tmdbLogo{font-size:clamp(9px,24cqw,24px);letter-spacing:0;padding:2px}
 .infoLogos .infoImdbLogo,.dialogLogoBtn .infoImdbLogo,.teilenLogoBtn .infoImdbLogo,.personImdb .infoImdbLogo,.filmSucheOption .infoImdbLogo{font-size:clamp(9px,26cqw,24px);padding:2px}
 .infoLogos .infoJwLogo svg,.dialogLogoBtn .infoJwLogo svg,.teilenLogoBtn .infoJwLogo svg,.filmSucheOption .infoJwLogo svg{width:min(34px,58cqw);height:auto;max-height:68%;flex:none}
@@ -1248,10 +1248,13 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 .benutzerLogo[data-laenge="1"],.benutzerLogo[data-laenge="2"]{font-size:clamp(14px,44cqw,28px)}
 .benutzerLogo[data-laenge="3"],.benutzerLogo[data-laenge="4"]{font-size:clamp(11px,32cqw,25px)}
 .benutzerLogo[data-laenge="5"],.benutzerLogo[data-laenge="6"],.benutzerLogo[data-laenge="7"],.benutzerLogo[data-laenge="8"]{font-size:clamp(9px,23cqw,22px)}
+.benutzerLogo[data-laenge="9"],.benutzerLogo[data-laenge="10"],.benutzerLogo[data-laenge="11"],.benutzerLogo[data-laenge="12"]{font-size:clamp(8px,17cqw,18px)}
+.benutzerLogo[data-laenge="13"],.benutzerLogo[data-laenge="14"],.benutzerLogo[data-laenge="15"],.benutzerLogo[data-laenge="16"],.benutzerLogo[data-laenge="17"],.benutzerLogo[data-laenge="18"]{font-size:clamp(7px,14cqw,16px)}
+.benutzerLogo[data-laenge="19"],.benutzerLogo[data-laenge="20"],.benutzerLogo[data-laenge="21"],.benutzerLogo[data-laenge="22"],.benutzerLogo[data-laenge="23"],.benutzerLogo[data-laenge="24"],.benutzerLogo[data-laenge="25"],.benutzerLogo[data-laenge="26"],.benutzerLogo[data-laenge="27"],.benutzerLogo[data-laenge="28"],.benutzerLogo[data-laenge="29"],.benutzerLogo[data-laenge="30"]{font-size:clamp(6px,11cqw,14px)}
 .benutzerLogo img,.filmSucheBildVorschau img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
 .teilenLogoBtn .teilenAppLogo{width:min(132px,100%);height:48px;max-width:100%;max-height:48px;object-fit:contain}
 .filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo{font-size:18px}
-.filmSucheBenutzerText{font-size:clamp(11px,8cqw,16px);white-space:nowrap;overflow:hidden}
+.filmSucheBenutzerText{font-size:clamp(11px,8cqw,16px);white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.05}
 </style>
 </head>
 <body>
@@ -1337,7 +1340,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 04:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 05:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4584,9 +4587,7 @@ function personSeiteRendern(p,d){
   <div class="personDaten">
    <h3>Geboren:</h3><div class="personWert">${geb?esc(geb.Text)+(tod?'':' ('+geb.alter+' Jahre)'):'–'}${d.place_of_birth?'<br>'+esc(d.place_of_birth):''}</div>
    ${tod?`<h3>Gestorben:</h3><div class="personWert">${esc(tod.Text)}</div>`:''}
-   <div class="personSucheButtons">${filmSucheEinstellungen.imdb?'<button class="personImdb" id="personImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button>':''}${filmSucheEinstellungen.tmdb?'<button class="personTmdb" id="personTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span></button>':''}${filmSucheEinstellungen.benutzerdefiniert?'<button class="personCustom" id="personCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}</div>
-  </div></div>
- ${d.biography?`<div class="personBio">${esc(d.biography)}</div>`:''}
+   <div class="personSucheButtons">${filmSucheEinstellungen.imdb?'<button class="personImdb" id="personImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button>':''}${filmSucheEinstellungen.tmdb?'<button class="personTmdb" id="personTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span></button>':''}</div></div></div><div class="personBio">${esc(d.biography||'–')}</div>
  <div class="infoRubrik"><h3>Bekannt für:${filme.length?' ('+filme.length+(filme.length===1?' Film':' Filme')+')':''}</h3>
  <div class="personFilme">${filme.map((x,i)=>`
    <button class="personFilm" data-person-film="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><span class="personFilmBild" style="display:block">${x.poster_url||x.poster_path||x.backdrop_url||x.backdrop_path?`<img src="${esc(x.poster_url||x.backdrop_url||('https://image.tmdb.org/t/p/w342'+(x.poster_path||x.backdrop_path)))}" alt="" loading="lazy">`:'<span class="personFilmLeer">🎬</span>'}
@@ -4597,7 +4598,6 @@ function personSeiteRendern(p,d){
   (d.id||p.id)?'https://www.themoviedb.org/person/'+(d.id||p.id)+'?language=de':
   suchLink('https://www.themoviedb.org/search/person?language=de&query=',
    d.name||p.name),'_blank','noopener');
- if($('personCustomBtn'))$('personCustomBtn').onclick=()=>benutzerSucheOeffnen(d.name||p.name,null);
  if($('personImdbBtn'))$('personImdbBtn').onclick=()=>window.open(d.imdb_id?'https://www.imdb.com/name/'+d.imdb_id+'/':
   suchLink('https://www.imdb.com/find/?q=',d.name||p.name),'_blank','noopener');
  document.querySelectorAll('[data-person-film]').forEach(b=>b.onclick=()=>{
@@ -8961,7 +8961,7 @@ function benutzerLogoHtml(){
  if(filmSucheEinstellungen.darstellung==='bild'&&filmSucheEinstellungen.bild)
   return '<span class="benutzerLogo"><img src="'+esc(filmSucheEinstellungen.bild)+'" alt=""></span>';
  const text=benutzerKurztext();
- return '<span class="benutzerLogo" data-laenge="'+Math.min(9,[...text].length)+'">'+esc(text)+'</span>'}
+ return '<span class="benutzerLogo" data-laenge="'+Math.min(30,[...text].length)+'">'+esc(text)+'</span>'}
 async function benutzerLinkHolen(titel,jahr){
  const w=benutzerWebseite();if(w.fehler)return{found:false,fehler:w.fehler};
  const suche=(String(titel||'')+' '+(jahr||'')).trim();
