@@ -1397,7 +1397,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 12:37</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 12:42</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9462,12 +9462,13 @@ async function benutzerWebseiteExistiert(w){
   if(r&&r.status!==404&&r.status!==410)return true}catch(e){}
  return false}
 async function benutzerWebseitePruefen(mitMeldung=true,erzwingen=false){
- // Sofortpruefung in den Einstellungen (Lex, 27.12.2026):
+ // Pruefung in den Einstellungen (Lex, 27.12.2026):
  // Benutzerdefiniert ausgewaehlt -> Webseite muss eingetragen
- // sein, gueltig, nicht gesperrt und existieren. Leer/
- // ungueltig/gesperrt/nicht erreichbar = Meldung plus Hinweis
- // unter dem Feld. Legitime Seiten bleiben frei, nur die
- // exakte Sperrliste in benutzerWebseite() blockiert.
+ // sein, gueltig, nicht gesperrt und existieren. Bei Auswahl
+ // und Aenderung nur Hinweis unter dem Feld, kein Popup; die
+ // Meldung kommt erst beim Verlassen der Einstellungen
+ // (settingsSchliessen). Legitime Seiten bleiben frei, nur
+ // die exakte Sperrliste in benutzerWebseite() blockiert.
  const lauf=++benutzerWebseitePruefungLauf;
  const status=$('filmSucheWebseiteStatus');
  const setzen=(text,klasse)=>{if(status){
@@ -9480,6 +9481,9 @@ async function benutzerWebseitePruefen(mitMeldung=true,erzwingen=false){
   benutzerWebseitePruefungStand.schluessel===schluessel){
   setzen(benutzerWebseitePruefungStand.text,
    benutzerWebseitePruefungStand.klasse);
+  if(mitMeldung&&!benutzerWebseitePruefungStand.ok){
+   await meldung(benutzerWebseitePruefungStand.text);
+   $('filmSucheWebseite').focus()}
   return benutzerWebseitePruefungStand.ok}
  const w=benutzerWebseite();
  if(w.fehler){setzen(w.fehler,'fehler');
@@ -10011,7 +10015,7 @@ function filmSucheEinstellungenUebernehmen(){
 $('filmSucheBenutzerdefiniert').addEventListener('change',()=>{
  filmSucheEinstellungenUebernehmen();
  if(filmSucheEinstellungen.benutzerdefiniert)
-  benutzerWebseitePruefen(true,true);
+  benutzerWebseitePruefen(false,true);
  else{benutzerWebseitePruefungLauf++;
   const status=$('filmSucheWebseiteStatus');
   if(status){status.textContent='';status.className='note'}}});
@@ -10023,7 +10027,7 @@ $('filmSucheWebseite').addEventListener('input',()=>{
 $('filmSucheWebseite').addEventListener('change',()=>{
  filmSucheEinstellungenUebernehmen();
  if(filmSucheEinstellungen.benutzerdefiniert)
-  benutzerWebseitePruefen()});
+  benutzerWebseitePruefen(false)});
 $('filmSucheKurztext').addEventListener('input',
  filmSucheEinstellungenUebernehmen);
 $('filmSucheBildBtn').onclick=()=>$('filmSucheBildDatei').click();
@@ -10096,12 +10100,30 @@ function settingsOeffnen(){
  try{history.pushState({settingsSeite:true},'');settingsVerlaufAktiv=true}catch(e){settingsVerlaufAktiv=false}
  if(sucheLaeuft)fortschrittSichtbar();
 }
-function settingsSchliessen(ohneVerlauf){
- if($('settings').hidden)return;
- $('settings').hidden=true;document.body.style.overflow='';ioMsgLoeschen();
- scrollWiederherstellen('settings',['fenster']);
- if(settingsVerlaufAktiv&&!ohneVerlauf){settingsVerlaufAktiv=false;history.back()}
- else settingsVerlaufAktiv=false;
+let settingsSchliessenLaeuft=false;
+async function settingsSchliessen(ohneVerlauf){
+ if($('settings').hidden||settingsSchliessenLaeuft)return false;
+ settingsSchliessenLaeuft=true;
+ try{
+  // Meldung zur Benutzerdefiniert-Webseite erst beim
+  // Verlassen (Lex, 27.12.2026), nicht schon bei Auswahl.
+  // Leer/ungueltig/gesperrt: Meldung, Einstellungen bleiben
+  // offen (Webseite eintragen oder Benutzerdefiniert
+  // abwaehlen). Nur nicht erreichbar: Meldung, dann schliessen.
+  filmSucheEinstellungenUebernehmen();
+  if(filmSucheEinstellungen.benutzerdefiniert){
+   const w=benutzerWebseite();
+   const ok=await benutzerWebseitePruefen(true);
+   if(!ok&&w.fehler){
+    if(ohneVerlauf){try{history.pushState({settingsSeite:true},'');
+     settingsVerlaufAktiv=true}catch(e){}}
+    return false}}
+  $('settings').hidden=true;document.body.style.overflow='';ioMsgLoeschen();
+  scrollWiederherstellen('settings',['fenster']);
+  if(settingsVerlaufAktiv&&!ohneVerlauf){settingsVerlaufAktiv=false;history.back()}
+  else settingsVerlaufAktiv=false;
+  return true;
+ }finally{settingsSchliessenLaeuft=false}
 }
 $('settingsBtn').onclick=settingsOeffnen;
 $('settingsZurueck').onclick=()=>settingsSchliessen();
