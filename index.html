@@ -1447,7 +1447,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 17:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 17:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1934,14 +1934,40 @@ const tmdbDetailsPasst=(suchTitel,suchJahr,d)=>{
 // The Killer 2025 findet 2024 und darf nicht orange werden, Lex
 // 21.12.2026). Gleiches Jahr bleibt sicher, fehlendes Jahr moeglich.
 // Keine Sonderregeln pro Funktion.
+// Bestands-Index (Lex, 27.12.2026, Leistung): Vorher normalisierte
+// jede Duplikat-/Haken-Pruefung jeden gespeicherten Titel neu -
+// bei ueber 3.000 Filmen und hunderten Kacheln (Suchliste, Person)
+// Millionen Normalisierungen, Gesehen-Klick und Zurueck hakten
+// sekundenlang. Jetzt einmal je Bestandsstand indizieren
+// (Titel-Identitaet -> Filme), angehaengte Filme ergaenzen,
+// neuer Bestand (Speichern/Loeschen/Import) baut neu.
+let bestandIndex=null;
+function bestandIndexHolen(){
+ const filme=db.films;
+ if(!bestandIndex||bestandIndex.filme!==filme||
+    filme.length<bestandIndex.laenge){
+  const map=new Map();
+  for(const x of filme){const k=titelIdentitaet(x.title);
+   if(!map.has(k))map.set(k,[]);map.get(k).push(x)}
+  bestandIndex={filme,laenge:filme.length,map}}
+ else if(filme.length>bestandIndex.laenge){
+  for(const x of filme.slice(bestandIndex.laenge)){
+   const k=titelIdentitaet(x.title);
+   if(!bestandIndex.map.has(k))bestandIndex.map.set(k,[]);
+   bestandIndex.map.get(k).push(x)}
+  bestandIndex.laenge=filme.length}
+ return bestandIndex.map}
 function duplikatPruefung(title,year,ignoreId){
  // Titel darf eine Variantenliste sein (deutsch/Original/
  // Alternativtitel desselben TMDB-Films): zentral gegen alle
  // pruefen, damit gespeicherter deutscher Titel auch bei
  // englischer Suche als Duplikat/Bestand erkannt wird.
  const titelListe=Array.isArray(title)?title:[title];
- const gleich=db.films.filter(x=>x.id!==ignoreId&&
-  titelListe.some(t=>titelIdentisch(x.title,t)));
+ const index=bestandIndexHolen(),gleich=[],gesehenIds=new Set();
+ for(const t of titelListe){if(!t)continue;
+  for(const x of index.get(titelIdentitaet(t))||[])
+   if(x.id!==ignoreId&&!gesehenIds.has(x.id)){
+    gesehenIds.add(x.id);gleich.push(x)}}
  const sicher=gleich.find(x=>year&&x.year&&+x.year===+year)||null;
  const moeglich=gleich.filter(x=>x!==sicher&&(!year||!x.year||Math.abs(+x.year-+year)===1)
   &&!titelListe.some(t=>year&&x.year&&artikelSprachVariante(x.title,t)));
@@ -3072,7 +3098,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
     (dialogOffen()||!$('infoSeite').hidden||!$('personSeite').hidden||
      !$('settings').hidden||!$('importSeite').hidden||
      !$('sucheSeite').hidden||!$('titelSucheSeite').hidden)?'hidden':'';
-   antw(wert);
+   antw(wert);hauptRenderNachholen();
    scrollStandAnwenden(vorherScroll,
     ['fenster','dialog','import','settings','suche','info','person','titelSuche']);
    if(verlaufAktiv&&!ohneVerlauf){verlaufAktiv=false;
@@ -3985,7 +4011,17 @@ async function filmAusInfoSpeichern(f,kat){
  if(infoSpeichernLaeuft)return;infoSpeichernLaeuft=true;
  try{
   cacheFehlerLoeschen();
-  let p=await filmPruefung(f.title,f.year||null,true);
+  // Detailseite bereits geladen und qualifiziert (Lex,
+  // 27.12.2026, Leistung): keine zweite Online-Filmpruefung
+  // fuer denselben, schon identifizierten Film - sie dauerte
+  // sekundenlang, bevor Gesehen gruen wurde. Nur ohne
+  // geladene Detaildaten (nicht gefunden/noch ladend) laeuft
+  // die zentrale Filmpruefung wie bisher.
+  let p=(infoDaten&&infoFilmId===f.id&&f.year)
+   ?{ok:true,name:f.title,year:+f.year,
+     original_title:f.original_title||infoDaten.original_title||null,
+     altTitles:f.altTitles||[]}
+   :await filmPruefung(f.title,f.year||null,true);
   if(!p.ok&&p.grund==='abweichung'){
    if(!await frage('Filmprüfung: Gefundenes Jahr '+p.year+' weicht vom angegebenen Jahr '+(f.year||'–')+' ab. Mit gefundenem Jahr in „'+KAT[kat]+'“ speichern?'))return;
    p=await filmPruefung(p.name||f.title,p.year,true);
@@ -4012,11 +4048,22 @@ async function filmAusInfoSpeichern(f,kat){
   // Verschachtelt ueber eine Person bleibt die Detailseite offen.
   if(sucheWurzelDetail())infoSeiteSchliessen();
  }catch(e){await meldung(fehlerText(e,'Speichern fehlgeschlagen.'))}
- finally{infoSpeichernLaeuft=false}
+ finally{infoSpeichernLaeuft=false;
+  if(!infoBestand(f))infoAktionenAktualisieren(f)}
 }
 function infoAktionenVerdrahten(f){
  document.querySelectorAll('[data-info-move]').forEach(b=>b.onclick=async()=>{
-  if(dialogRueckkehr)return;
+  if(dialogRueckkehr||infoSpeichernLaeuft)return;
+  // Sofortige Rueckmeldung (Lex, 27.12.2026): gewaehlte
+  // Kategorie sofort ausgefuellt zeigen, nicht erst nach
+  // Pruefung/Speichern/Neuaufbau; bei Fehlschlag stellt
+  // filmAusInfoSpeichern/infoAktionenAktualisieren zurueck.
+  document.querySelectorAll('.infoKat button').forEach(x=>{
+   const aktiv=x===b;
+   x.classList.toggle('active',aktiv);
+   x.classList.toggle('nichtInDb',!aktiv);
+   x.classList.remove('vorschlag');
+   x.setAttribute('aria-pressed',aktiv?'true':'false')});
   const bestand=infoBestand(f);
   if(!bestand){await filmAusInfoSpeichern(f,b.dataset.infoMove);return}
   if(bestand.status===b.dataset.infoMove)return;
@@ -5232,7 +5279,22 @@ function kachelnBeobachten(){
  },{rootMargin:'300px'});
  document.querySelectorAll('[data-kachel]').forEach(el=>kachelObserver.observe(el));
 }
+// Hauptliste nur aufbauen, wenn sie sichtbar ist (Lex,
+// 27.12.2026, Leistung): Hinter Suchliste/Detail/Person baute
+// jeder Kategorie-Klick und jedes Zurueck die komplette
+// Hauptliste (tausende Kacheln) unsichtbar neu. Jetzt merken
+// und beim Schliessen der darueberliegenden Seite nachholen.
+let hauptRenderAusstehend=false;
+function hauptUeberlagert(){
+ return ['infoSeite','personSeite','sucheSeite','titelSucheSeite',
+  'auswahlSeite','importSeite','settings']
+  .some(id=>!$(id).hidden)||dialogOffen()}
+function hauptRenderNachholen(){
+ if(hauptRenderAusstehend&&!hauptUeberlagert()){
+  hauptRenderAusstehend=false;render()}}
 function render(){
+ if(hauptUeberlagert()){hauptRenderAusstehend=true;return}
+ hauptRenderAusstehend=false;
  const fensterY=scrollY;
  const years=[...new Set(db.films.map(f=>f.year).filter(Boolean))].sort((a,b)=>b-a);
  if(filterJahre.length&&years.length)
@@ -5475,7 +5537,7 @@ function dialogSeiteSchliessen(ohneVerlauf){
  $('dlg').hidden=true;
  if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&$('importSeite').hidden&&$('titelSucheSeite').hidden)
   document.body.style.overflow='';
- nachDialogSchliessen();
+ nachDialogSchliessen();hauptRenderNachholen();
  scrollWiederherstellen('dialog');
  if(dialogVerlaufAktiv&&!ohneVerlauf){
   dialogVerlaufAktiv=false;dialogVerlaufIgnorieren=true;history.back()}
@@ -7279,8 +7341,13 @@ function kategorieHakenHtml(film,klasse){
 // render(). Aufruf zentral aus save() und bei Rueckkehr auf
 // die Personenseite.
 function kategorieHakenAktualisieren(){
- const personKacheln=document.querySelectorAll('[data-person-film]');
- const auswahlKacheln=document.querySelectorAll('[data-haken-titel]:not([data-haken-bereich])');
+ // Nur sichtbare Listen nachziehen (Lex, 27.12.2026,
+ // Leistung): verdeckte Such-/Personen-/Auswahl-Kacheln
+ // werden bei Rueckkehr ohnehin neu gezeigt/nachgezogen.
+ const personKacheln=$('personSeite').hidden?[]
+  :document.querySelectorAll('[data-person-film]');
+ const auswahlKacheln=$('auswahlSeite').hidden?[]
+  :document.querySelectorAll('[data-haken-titel]:not([data-haken-bereich])');
  // Einzel-Plakat (Lex, 26.12.2026): Das Plakat-Popup traegt
  // data-haken-bereich mit Titel/Jahr/
  // Originaltitel und bekommen den Haken frisch aus der
@@ -7289,7 +7356,8 @@ function kategorieHakenAktualisieren(){
  // Detailseite haben bewusst keinen Haken; der Film-Dialog
  // zieht seinen Haken ueber dialogPlakatHakenAktualisieren.
  const bereiche=document.querySelectorAll('[data-haken-bereich]');
- const sucheKacheln=document.querySelectorAll('.sucheKachel[data-suche-film]');
+ const sucheKacheln=$('sucheSeite').hidden?[]
+  :document.querySelectorAll('.sucheKachel[data-suche-film]');
  // Dialog-Plakat (Lex, 26.12.2026) ebenfalls frisch ziehen,
  // z. B. nach Speichern/Loeschen im Hintergrund.
  if(typeof dialogPlakatHakenAktualisieren==='function')
@@ -9057,7 +9125,7 @@ function sucheSchliessen(ohneVerlauf){
  if(sucheVerlaufAktiv&&!ohneVerlauf){sucheVerlaufAktiv=false;
   sucheVerlaufIgnorieren=true;history.back()}
  else sucheVerlaufAktiv=false;
- scrollWiederherstellen('suche',['fenster'])}
+ hauptRenderNachholen();scrollWiederherstellen('suche',['fenster'])}
 $('sucheZurueck').onclick=()=>sucheSchliessen();
 // Zentrale Kriterien-Komponente im Suchbild (Lex, 22.12.2026):
 // Knoepfe rechts neben dem Titel, Reihenfolge Stream, Kino,
@@ -9780,7 +9848,7 @@ function titelSucheSchliessen(ohneVerlauf){
   titelSucheVerlaufAktiv=false;
   titelSucheVerlaufIgnorieren=true;history.back()}
  else titelSucheVerlaufAktiv=false;
- scrollWiederherstellen('titelSuche',['fenster'])}
+ hauptRenderNachholen();scrollWiederherstellen('titelSuche',['fenster'])}
 $('titelSucheBtn').onclick=()=>titelSucheOeffnen();
 $('titelSucheZurueck').onclick=()=>titelSucheSchliessen();
 $('titelSucheMehr').onclick=titelSucheWeitereLaden;
@@ -10560,7 +10628,7 @@ async function settingsSchliessen(ohneVerlauf){
   if(filmSucheEinstellungen.benutzerdefiniert){
    const ok=await benutzerWebseitePruefen(true);
    if(!ok)return false}
-  $('settings').hidden=true;document.body.style.overflow='';ioMsgLoeschen();
+  $('settings').hidden=true;document.body.style.overflow='';ioMsgLoeschen();hauptRenderNachholen();
   scrollWiederherstellen('settings',['fenster']);
   if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;history.back()}
   return true;
@@ -11349,7 +11417,7 @@ function ergebnisSeiteSchliessen(ohneVerlauf){
  if(importVerlaufAktiv&&!ohneVerlauf){
   importVerlaufAktiv=false;importVerlaufIgnorieren=true;history.back()}
  else if(ohneVerlauf)importVerlaufAktiv=false;
- scrollWiederherstellen('import',['settings','fenster'])}
+ hauptRenderNachholen();scrollWiederherstellen('import',['settings','fenster'])}
 // Zentrale Ergebnis-Seite fuer den Import: Ampel-Abschnitte, gleiche
 // Rueckkehr nach dem Bearbeiten (inkl. Scroll-Position und Markierung
 // des bearbeiteten Films, damit man bei langen Listen die Stelle
