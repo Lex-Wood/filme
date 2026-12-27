@@ -1447,7 +1447,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 17:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 18:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5395,6 +5395,20 @@ let dialogPlakatLauf=0,dialogPlakatTimer=null;
 // verzweigung), Zurueck oeffnet den Dialog mit demselben Stand
 // wieder und Speichern laeuft danach wie ohne Exkurs.
 let dialogIdentifiziert=null,dialogRueckkehr=null;
+// Bestandene Filmpruefung im Dialog merken (Lex, 27.12.2026):
+// Speichern mit unveraendertem Titel/Jahr verwendet sie wieder,
+// statt die komplette Online-Pruefung erneut zu laufen. Jede
+// Titel-/Jahr-Aenderung und jedes neue Oeffnen loescht sie
+// zentral (dialogMeldungLoeschen/openDlg); kein Film wird
+// dadurch ungeprueft gespeichert.
+let dialogPruefungBestanden=null;
+function dialogPruefungMerken(p){
+ dialogPruefungBestanden=p&&p.ok&&p.name&&p.year?
+  {titel:p.name,jahr:+p.year,ergebnis:{...p}}:null}
+function dialogPruefungWiederverwenden(titel,jahr){
+ const b=dialogPruefungBestanden;
+ return b&&jahr&&+jahr===b.jahr&&
+  normTitle(titel)===normTitle(b.titel)?{...b.ergebnis}:null}
 let dialogPlakatFilm=null;
 function dialogIdentifiziertSetzen(film){
  dialogIdentifiziert=film&&film.title&&film.year?
@@ -5556,6 +5570,7 @@ function dialogWiederOeffnen(r){
  $('lookupMsg').textContent=r.lookupMsg||'';$('formErr').textContent=r.formErr||'';
  moeglichBestaetigt=r.moeglichBestaetigt||null;
  auswahlBestaetigt=r.auswahlBestaetigt||null;
+ dialogPruefungBestanden=r.pruefungBestanden||null;
  infoNachDialogId=r.infoNachDialogId||null;
  const ju=$('jahrUebernehmen');ju.hidden=!r.jahrUebernehmen;
  if(r.jahrUebernehmen)ju.dataset.jahr=r.jahrUebernehmen;
@@ -5601,7 +5616,8 @@ const dialogDetailAusDialogOeffnen=()=>{const img=$('dlgPoster');
  const mitte=document.querySelector('#dlg .dialogMitte');
  dialogRueckkehr={editId,title:t,year:y,kategorie:dialogKategorie,vorschlag:dialogKategorieVorschlag,
   dlgTitle:$('dlgTitle').textContent,poster:img.hidden?null:img.src,
-  identifiziert:dialogIdentifiziert,lookupMsg:$('lookupMsg').textContent,
+  identifiziert:dialogIdentifiziert,pruefungBestanden:dialogPruefungBestanden,
+  lookupMsg:$('lookupMsg').textContent,
   formErr:$('formErr').textContent,moeglichBestaetigt,auswahlBestaetigt,
   infoNachDialogId,
   jahrUebernehmen:$('jahrUebernehmen').hidden?null:$('jahrUebernehmen').dataset.jahr,
@@ -5717,6 +5733,7 @@ function dialogSperre(an){
   el.disabled=(an&&el.id!=='cancelBtn'&&el.id!=='dlgZurueck')||el.classList.contains('aktionsPlatz')})}
 function openDlg(f){dialogLauf++;dialogSperre(false);
  moeglichBestaetigt=null;auswahlBestaetigt=null;infoNachDialogId=null;
+ dialogPruefungBestanden=null;
  const inDb=!!f&&db.films.some(x=>x.id===f.id);
  editId=f&&!inDb?f.id:null;
  $('dlgTitle').textContent='Film hinzufügen';
@@ -5736,7 +5753,7 @@ function openDlg(f){dialogLauf++;dialogSperre(false);
 // Lex Titel oder Jahr, sind graue und rote Filmpruefungs-Meldung
 // veraltet (sie zeigten sonst noch das alte Jahr, z. B. aus der
 // Importdatei) und werden zentral geloescht (Lex, 19.12.2026).
-const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;dialogIdentifiziertSetzen(null);dialogPlakatLauf++;dialogPlakatZeigen(null);$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
+const dialogMeldungLoeschen=()=>{auswahlBestaetigt=null;dialogPruefungBestanden=null;dialogIdentifiziertSetzen(null);dialogPlakatLauf++;dialogPlakatZeigen(null);$('lookupMsg').textContent='';$('formErr').textContent='';$('jahrUebernehmen').hidden=true};
 ['fTitle','fYearIn'].forEach(id=>$(id).addEventListener('input',()=>{dialogMeldungLoeschen();dialogPlakatPlanen()}));
 $('jahrUebernehmen').onclick=()=>{const b=$('jahrUebernehmen'),j=b.dataset.jahr;if(!j)return;const t=b.dataset.titel||$('fTitle').value.trim();$('fTitle').value=t;$('fYearIn').value=j;b.hidden=true;auswahlBestaetigt=t+'|'+j;$('lookup').click()};
 // +Film ist der feste schwebende Knopf im Hauptbild; Klick zentral
@@ -5815,10 +5832,11 @@ $('form').addEventListener('submit',async e=>{
  // gesetzt (Lex, 21.12.2026). Nicht gefunden, mehrdeutig oder
  // ab 2 Jahren abweichendes Jahr = nicht speichern, Dialog offen.
  $('formErr').textContent='';$('jahrUebernehmen').hidden=true;$('lookupMsg').textContent='Filmprüfung läuft …';
- cacheFehlerLoeschen();
- let p;
+ let p=dialogPruefungWiederverwenden(title,year);
+ if(!p){cacheFehlerLoeschen();
  try{p=await filmPruefung(title,year,true,auswahlBestaetigt!==title+'|'+year)}
- catch(err){if(lauf!==dialogLauf)return;dialogSperre(false);$('lookupMsg').textContent='';$('formErr').textContent=fehlerText(err,'Filmprüfung fehlgeschlagen.');return}
+ catch(err){if(lauf!==dialogLauf)return;dialogSperre(false);$('lookupMsg').textContent='';$('formErr').textContent=fehlerText(err,'Filmprüfung fehlgeschlagen.');return}}
+ dialogPruefungMerken(p);
  if(lauf!==dialogLauf||!dialogOffen())return;
  if(!p.ok){
   $('lookupMsg').textContent='';
@@ -6951,6 +6969,7 @@ $('lookup').onclick=async()=>{
   const p=await filmPruefung(t,curY,true,auswahlBestaetigt!==t+'|'+curY);
   if(lauf!==dialogLauf||!dialogOffen())return;dialogSperre(false);
   if(!p.ok){
+   dialogPruefungBestanden=null;
    dialogIdentifiziertSetzen(null);
    if(p.grund==='abweichung'){dialogAbweichungAnzeigen(p,'lookupMsg','.');return}
    dialogPlakatZeigen(p.poster,{title:p.name,year:p.year});
@@ -6961,6 +6980,7 @@ $('lookup').onclick=async()=>{
   dialogTitelUebernehmen(p.name);$('fYearIn').value=p.year;dialogPlakatZeigen(p.poster,{title:p.name,year:p.year});
   if(!p.poster)dialogPlakatNachladen(p.name||t,p.year);
   dialogIdentifiziertSetzen({title:p.name||t,year:p.year});
+  dialogPruefungMerken(p);
   auswahlBestaetigt=(p.name||t)+'|'+p.year;
   $('lookupMsg').textContent='Filmprüfung bestanden: '+p.name+' ('+p.year+').';
   }catch(e){if(lauf!==dialogLauf)return;dialogSperre(false);$('lookupMsg').textContent=fehlerText(e,'Filmprüfung fehlgeschlagen.')}
