@@ -1322,7 +1322,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 </fieldset>
 <div class="filmSucheKurztext" id="filmSucheKurztextWrap">
 <label for="filmSucheKurztext">Kurztext</label>
-<input type="text" id="filmSucheKurztext" maxlength="30" placeholder="z. B. Moviebreak" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
+<input type="text" id="filmSucheKurztext" maxlength="30" placeholder="z. B. Meine Filmsuche" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
 </div>
 <div class="filmSucheBild" id="filmSucheBild" hidden>
 <button type="button" id="filmSucheBildBtn">Bild hochladen</button>
@@ -1340,7 +1340,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 05:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 05:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -8962,41 +8962,154 @@ function benutzerLogoHtml(){
   return '<span class="benutzerLogo"><img src="'+esc(filmSucheEinstellungen.bild)+'" alt=""></span>';
  const text=benutzerKurztext();
  return '<span class="benutzerLogo" data-laenge="'+Math.min(30,[...text].length)+'">'+esc(text)+'</span>'}
+// Benutzerdefinierte Filmsuche (Lex, 27.12.2026): Generisch, die
+// eingetragene Webseite ist im Programm nicht bekannt, keine
+// Sonderfaelle fuer einzelne Seiten. Uebergeben wird nur der
+// Filmtitel (Titel+Jahr fand z. B. bei einer Autovervollstaendigung
+// nichts); das Jahr dient nur zur Auswahl unter den Treffern.
+// Ablauf: Platzhalter-Adresse direkt; sonst Suchformular der
+// eingetragenen Seite erkennen (Formular-Aktion + Suchfeld),
+// Trefferliste auswerten (JSON oder HTML) und exakten Film
+// oeffnen, sonst die Suchseite der Webseite anzeigen. JSON wird
+// nie als Seite geoeffnet.
+function benutzerTitelVarianten(titel){
+ const t=String(titel||'').trim();const v=[t];
+ const kurz=t.split(/\s+[–—-]\s+|:\s+/)[0].trim();
+ if(kurz&&kurz!==t)v.push(kurz);
+ return v.filter(Boolean)}
+function benutzerTrefferWahl(liste,titel,jahr){
+ const ziel=normTitle(titel);let best=null,bestPunkte=-1;
+ for(const x of liste){
+  if(!x||!x.url)continue;
+  const namen=[x.title,x.name,x.body,x.titel].filter(Boolean);
+  let punkte=-1;
+  for(const n of namen){const nn=normTitle(n);
+   if(nn===ziel)punkte=Math.max(punkte,10);
+   else if(nn.startsWith(ziel+' ')||ziel.startsWith(nn+' '))punkte=Math.max(punkte,7);
+   else if(nn.includes(ziel)||ziel.includes(nn))punkte=Math.max(punkte,4)}
+  if(punkte<0)continue;
+  const jy=String(x.subtitle||x.year||x.jahr||x.release_year||'');
+  const m=jy.match(/(19|20)\d{2}/);
+  if(jahr&&m){const d=Math.abs(+m[0]-+jahr);
+   if(d===0)punkte+=3;else if(d===1)punkte+=1;else punkte-=4}
+  if(punkte>bestPunkte){bestPunkte=punkte;best=x}}
+ return bestPunkte>=7?best:null}
+function benutzerJsonTreffer(daten){
+ const out=[];const sehen=new Set();
+ const lauf=(x,tiefe)=>{
+  if(!x||tiefe>5||typeof x!=='object'||sehen.has(x))return;sehen.add(x);
+  if(Array.isArray(x)){x.forEach(y=>lauf(y,tiefe+1));return}
+  const url=x.url||x.link||x.href||x.permalink;
+  if(typeof url==='string'&&url)out.push({...x,url});
+  for(const k of['results','items','data','hits','movies','films','treffer'])
+   if(x[k])lauf(x[k],tiefe+1)};
+ lauf(daten,0);return out}
+async function benutzerSuchSeitePruefen(suchUrl,titel,jahr,basis){
+ // Liefert {url} exakter Treffer, {seite} anzeigbare Suchseite
+ // oder null (z. B. leere JSON-Antwort, nie oeffnen).
+ try{
+  const r=await proxyFetch('https://proxy.cors.dev/'+suchUrl,{frist:7000});
+  if(!r||!r.ok)return null;
+  const text=await r.text();
+  const typ=(r.headers.get('content-type')||'').toLowerCase();
+  if(typ.includes('json')||/^\s*[\[{]/.test(text)){
+   let daten;try{daten=JSON.parse(text)}catch(e){return null}
+   const treffer=benutzerTrefferWahl(benutzerJsonTreffer(daten),titel,jahr);
+   if(treffer)return{url:new URL(treffer.url,basis).href};
+   return null}
+  // HTML: exakten Filmlink suchen, sonst Suchseite anzeigen.
+  try{
+   const doc=new DOMParser().parseFromString(text,'text/html');
+   const liste=[...doc.querySelectorAll('a[href]')].map(a=>({
+    url:a.getAttribute('href'),title:(a.textContent||'').trim(),
+    subtitle:(a.closest('li,article,div')?.textContent||'').slice(0,200)}))
+    .filter(x=>x.url&&!/search|suche|login|anmelden/i.test(x.url));
+   const treffer=benutzerTrefferWahl(liste,titel,jahr);
+   if(treffer)return{url:new URL(treffer.url,basis).href};
+  }catch(e){}
+  // Nur als Suchseite werten, wenn der Titel darin vorkommt;
+  // sonst leitet die Adresse vermutlich nur auf die Hauptseite.
+  const seitenText=normTitle(text.replace(/<[^>]+>/g,' '));
+  return seitenText.includes(normTitle(titel))?{seite:suchUrl}:{seiteUnsicher:suchUrl};
+ }catch(e){return null}}
+function benutzerFormularFinden(html,basis){
+ try{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  let best=null,bestPunkte=0;
+  for(const form of doc.querySelectorAll('form')){
+   const methode=(form.getAttribute('method')||'get').toLowerCase();
+   if(methode!=='get')continue;
+   for(const input of form.querySelectorAll('input')){
+    const typ=(input.getAttribute('type')||'text').toLowerCase();
+    if(!['search','text',''].includes(typ))continue;
+    const name=input.getAttribute('name')||'';if(!name)continue;
+    const hinweis=[name,input.id,input.getAttribute('placeholder'),
+     input.getAttribute('aria-label'),input.getAttribute('title'),
+     form.getAttribute('action'),form.id,form.className]
+     .join(' ').toLowerCase();
+    let punkte=0;
+    if(typ==='search')punkte+=5;
+    if(/^(q|query|search|suche|suchbegriff|keywords|ssearch|s|term|title|titel)$/i.test(name))punkte+=5;
+    if(/search|suche|suchen|finden/.test(hinweis))punkte+=4;
+    if(punkte<=bestPunkte)continue;
+    const versteckt={};
+    form.querySelectorAll('input[type="hidden"]').forEach(h=>{
+     if(h.name)versteckt[h.name]=h.value||''});
+    best={aktion:new URL(form.getAttribute('action')||basis,basis).href,
+     feld:name,versteckt};bestPunkte=punkte}}
+  return bestPunkte>=5?best:null;
+ }catch(e){return null}}
 async function benutzerLinkHolen(titel,jahr){
  const w=benutzerWebseite();if(w.fehler)return{found:false,fehler:w.fehler};
- const suche=(String(titel||'')+' '+(jahr||'')).trim();
+ const suche=String(titel||'').trim();
  let roh=String(filmSucheEinstellungen.webseite||'').trim();
  if(/\{titel\}|\{jahr\}|\{suche\}|\{name\}/i.test(roh)){
   if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(roh))roh='https://'+roh;
-  const url=roh.replace(/\{titel\}|\{name\}/gi,encodeURIComponent(titel||''))
+  const url=roh.replace(/\{titel\}|\{name\}/gi,encodeURIComponent(suche))
    .replace(/\{jahr\}/gi,encodeURIComponent(jahr||''))
    .replace(/\{suche\}/gi,encodeURIComponent(suche).replace(/%20/g,'+'));
   return{found:true,url}}
- const u=new URL(w.url.href);
- // Moviebreak: eigene Suche liefert Trefferliste; exakten Film
- // (Titel + Jahr) direkt oeffnen, sonst Suchadresse.
- if(w.host==='moviebreak.de'){
-  const suchUrl='https://www.moviebreak.de/search?q='+
-   encodeURIComponent(suche).replace(/%20/g,'+');
-  try{
-   const r=await proxyFetch('https://proxy.cors.dev/'+suchUrl,{frist:6000});
-   if(r&&r.ok){const j=await r.json();const treffer=(j.results||[]).find(x=>
-     x.url&&(normTitle(x.title)===normTitle(titel)||normTitle(x.body)===normTitle(titel))&&
-     (!jahr||String(x.subtitle||'')===String(jahr)));
-    if(treffer)return{found:true,url:new URL(treffer.url,'https://www.moviebreak.de').href}}
-  }catch(e){}
-  return{found:true,url:suchUrl}}
- if(w.host==='filmundo.de')
-  return{found:true,url:'https://www.filmundo.de/search?search='+
-   encodeURIComponent(suche).replace(/%20/g,'+')};
- // Generisch: vorhandene Suchparameter ersetzen, sonst q anhaengen.
- const params=['q','query','search','suche','suchbegriff','keywords','sSearch'];
- const vorhanden=params.find(k=>u.searchParams.has(k));
- if(vorhanden)u.searchParams.set(vorhanden,suche);
- else if(u.pathname==='/'||u.pathname==='')
-  {u.pathname='/search';u.searchParams.set('q',suche)}
- else u.searchParams.set('q',suche);
- return{found:true,url:u.href}}
+ const basis=w.url.href;
+ const kandidaten=[];const gesehen=new Set();
+ const dazu=(url)=>{if(url&&!gesehen.has(url)){gesehen.add(url);kandidaten.push(url)}};
+ // 1) Eingetragene Adresse enthaelt schon einen Suchparameter.
+ const params=['q','query','search','suche','suchbegriff','keywords','sSearch','s','term'];
+ const vorhanden=params.find(k=>w.url.searchParams.has(k));
+ if(vorhanden){const u=new URL(basis);u.searchParams.set(vorhanden,suche);dazu(u.href)}
+ // 2) Suchformular der eingetragenen Seite erkennen.
+ try{
+  const r=await proxyFetch('https://proxy.cors.dev/'+basis,{frist:7000});
+  if(r&&r.ok){
+   const formular=benutzerFormularFinden(await r.text(),basis);
+   if(formular){const u=new URL(formular.aktion);
+    for(const[k,v]of Object.entries(formular.versteckt))u.searchParams.set(k,v);
+    u.searchParams.set(formular.feld,suche);dazu(u.href)}}
+ }catch(e){}
+ // 3) Uebliche Suchadressen als Rueckfall.
+ if(!kandidaten.length){
+  const u=new URL(basis);
+  if(u.pathname!=='/'&&u.pathname!==''){
+   const v=new URL(basis);v.searchParams.set('q',suche);dazu(v.href)}
+  for(const pfad of['/search','/suche']){
+   for(const feld of['q','search','suche']){
+    const v=new URL(pfad,u.origin);v.searchParams.set(feld,suche);dazu(v.href)}}
+  const v=new URL('/',u.origin);v.searchParams.set('s',suche);dazu(v.href)}
+ let suchSeite=null,suchSeiteUnsicher=null;
+ for(const kandidat of kandidaten){
+  for(const variante of benutzerTitelVarianten(titel)){
+   const url=variante===suche?kandidat:
+    kandidat.replace(encodeURIComponent(suche).replace(/%20/g,'+'),
+     encodeURIComponent(variante).replace(/%20/g,'+'))
+     .replace(encodeURIComponent(suche),encodeURIComponent(variante));
+   const ergebnis=await benutzerSuchSeitePruefen(url,titel,jahr,basis);
+   if(ergebnis&&ergebnis.url)return{found:true,url:ergebnis.url};
+   if(ergebnis&&ergebnis.seite&&!suchSeite)suchSeite=ergebnis.seite;
+   if(ergebnis&&ergebnis.seiteUnsicher&&!suchSeiteUnsicher)
+    suchSeiteUnsicher=ergebnis.seiteUnsicher;
+   if(ergebnis&&ergebnis.seite)break}}
+ if(suchSeite)return{found:true,url:suchSeite};
+ if(suchSeiteUnsicher)return{found:true,url:suchSeiteUnsicher};
+ return{found:false,fehler:'Der Film wurde auf der eingetragenen Webseite nicht gefunden.'}}
 async function benutzerSucheOeffnen(titel,jahr){
  const ziel=window.open('about:blank','_blank');
  const info=await benutzerLinkHolen(titel,jahr);
