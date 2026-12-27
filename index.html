@@ -74,8 +74,6 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
 #hauptFilterZeile button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 #hauptFilterZeile button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 #hauptFilterZeile button.aktiv[aria-expanded="true"]{color:#082f49}
-#hauptLandStatus{padding:2px 12px 0;font-size:14px}
-.leisteOptionen.landOptionen{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 #filterJahr,.filmsucheJahrText,.titelSucheJahrText{font-size:14px}
 .filterIcon{display:inline-flex;flex:none}.filterIcon svg{width:20px;height:20px;fill:currentColor}
 .kopfWarn{color:#f87171;font-weight:700;font-size:14px;padding:2px 16px 6px}
@@ -1425,21 +1423,20 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <body>
 <div id="kopf"><div class="kopfInnen">
 <header><h1 class="kopfTitelBild"><button type="button" id="kopfBildBtn" title="Filme (Klick: Logo, Doppelklick: Teilen)" aria-label="Filme"><img src="filme-kopf.svg" alt="Filme"></button></h1><input type="search" id="q" name="filme-suche-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><button id="sortBtn" class="kopfBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button id="filterBtn" class="kopfBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><span class="filterIcon"></span></button><button id="darstellungBtn" class="kopfBtn" title="Darstellung" aria-label="Darstellung" aria-haspopup="true" aria-expanded="false"><svg id="darstellungIconKachel" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><svg id="darstellungIconListe" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 6h16v2.6H4zM4 10.7h16v2.6H4zM4 15.4h16V18H4z"/></svg></button><button id="filmsucheBtn" class="kopfBtn" title="Neue Filme suchen" aria-label="Neue Filme suchen" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button><button id="settingsBtn" class="kopfBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
-<div id="hauptFilterZeile" hidden><button type="button" id="hauptJahrBtn" class="jahrFilterBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false"><span id="filterJahr">Jahr</span></button><button type="button" id="hauptLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false">Land</button></div>
+<div id="hauptFilterZeile" hidden><button type="button" id="hauptJahrBtn" class="jahrFilterBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false"><span id="filterJahr">Jahr</span></button></div>
 <div id="dbxWarn" class="kopfWarn" hidden>Keine Dropbox-Verbindung! In den Einstellungen verbinden.</div>
 <div id="tmdbWarn" class="kopfWarn" hidden>Kein TMDB-Schlüssel! In den Einstellungen eingeben.</div>
 <div id="sortLeiste" class="kopfLeiste" hidden><div class="leisteOptionen">
 <button data-sort="title" data-asc="1">A-Z</button><button data-sort="title" data-asc="0">Z-A</button><button data-sort="year" data-asc="1">Jahr ↑</button><button data-sort="year" data-asc="0">Jahr ↓</button>
 </div></div>
 <div id="filterLeiste" class="kopfLeiste" hidden><div class="leisteOptionen" id="filterOptionen"></div></div>
-<div id="landLeiste" class="kopfLeiste" hidden><div class="leisteOptionen landOptionen" id="landOptionen"></div></div>
 <div id="darstellungLeiste" class="kopfLeiste" hidden><div class="leisteOptionen">
 <button data-darstellung="kachel">Kacheln</button><button data-darstellung="liste">Liste</button>
 </div></div>
 <div id="filmsucheLeisteHaupt" class="kopfLeiste" hidden><div class="leisteOptionen">
 <button class="streamBtn" data-filmsuche-start="stream" title="Neue Filme im Stream suchen" aria-label="Neue Filme im Stream suchen" aria-pressed="false">Stream</button><button class="kinoBtn" data-filmsuche-start="kino" title="Neue Filme im Kino suchen" aria-label="Neue Filme im Kino suchen" aria-pressed="false">Kino</button><button class="benutzerBtn" data-filmsuche-start="benutzer" title="Neue Filme benutzerdefiniert suchen" aria-label="Neue Filme benutzerdefiniert suchen" aria-pressed="false" hidden>Benutzerdefiniert</button>
 </div></div>
-<div class="tabsWrap"><div class="tabs" id="tabs"></div></div><div id="hauptLandStatus" class="note" hidden aria-live="polite"></div>
+<div class="tabsWrap"><div class="tabs" id="tabs"></div></div>
 </div></div>
 <main>
 <div id="list"></div>
@@ -1510,7 +1507,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 20:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 20:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1595,8 +1592,8 @@ function jahrFilterKnopfAktualisieren(knopf,textEl,jahre,abJahr){
  textEl.textContent=aktiv?jahrFilterText(jahre,abJahr):'Jahr';
  knopf.title=aktiv?'Jahr: '+jahrFilterText(jahre,abJahr):'Jahr-Filter';
  knopf.setAttribute('aria-label',knopf.title)}
-// Land-Filter-Knopf zentral (Hauptbild, Neue Filme, Film
-// suchen gleich): "Land", einzelnes Land ausgeschrieben,
+// Land-Filter-Knopf zentral (Neue Filme, Film suchen gleich):
+// "Land", einzelnes Land ausgeschrieben,
 // mehrere "Land" aktiv; Tooltip Produktionsland.
 function landFilterKnopfAktualisieren(knopf,laender){
  const einzel=laender.length===1
@@ -1635,15 +1632,14 @@ filterJahre=[...new Set(filterJahre)].sort((a,b)=>b-a);
 // Auswahl, nur Filme ab diesem Jahr bis heute.
 let filterAbJahr=jahrAbGueltig(ansicht.fAbJahr);
 if(filterAbJahr)filterJahre=[];
-// Land-Filter Hauptbild (Lex, 27.12.2026): Auswahl wie in den
-// Suchen (sechs Laender, Mehrfachauswahl), leer = Alle = alle
-// Laender des Bestands. Das Land steht nicht in filme.json
-// (nur Titel/Jahr/Kategorie); es wird ueber TMDB ermittelt und
-// nur lokal gemerkt (filme-land-cache, siehe hauptLandNachladen).
-let filterLaender=(Array.isArray(ansicht.fLand)?ansicht.fLand:[])
- .filter(c=>['US','GB','AU','CA','FR','DE'].includes(c));
+// Kein Land-Filter im Hauptbild (Lex, 27.12.2026): Die
+// Ermittlung des Produktionslands fuer tausende Bestandsfilme
+// war eine Performance-Katastrophe; ein frueher gespeicherter
+// fLand-Wert wird ignoriert und beim Speichern verworfen.
+// Jahr-Filter bleibt. Land bleibt in den Suchen verfuegbar.
+try{localStorage.removeItem('filme-land-cache')}catch(e){}
 const ansichtSpeichern=()=>{try{localStorage.setItem('filme-ansicht',JSON.stringify(
- {fYear:filterJahre,fAbJahr:filterAbJahr,fLand:filterLaender,sort:sortierung,asc}))}catch(e){}};
+ {fYear:filterJahre,fAbJahr:filterAbJahr,sort:sortierung,asc}))}catch(e){}};
 const TEILEN_LABEL='Teilen';
 // Darstellung (Lex, 19./20.12.2026): Kacheln sind Standard, auch
 // wenn noch keine Wahl gespeichert ist; nur ausdruecklich 'liste'
@@ -5349,47 +5345,42 @@ addEventListener('scroll',()=>{const k=$('kopf');if(scrollY>140){k.classList.add
 let offeneLeiste=null;
 function leisteSchliessen(){
  offeneLeiste=null;
- $('sortLeiste').hidden=true;$('filterLeiste').hidden=true;$('landLeiste').hidden=true;$('darstellungLeiste').hidden=true;$('filmsucheLeisteHaupt').hidden=true;
+ $('sortLeiste').hidden=true;$('filterLeiste').hidden=true;$('darstellungLeiste').hidden=true;$('filmsucheLeisteHaupt').hidden=true;
  $('hauptFilterZeile').hidden=true;
  $('sortBtn').setAttribute('aria-expanded','false');
  $('filterBtn').setAttribute('aria-expanded','false');
  $('hauptJahrBtn').setAttribute('aria-expanded','false');
- $('hauptLandBtn').setAttribute('aria-expanded','false');
  $('darstellungBtn').setAttribute('aria-expanded','false');
  $('filmsucheBtn').setAttribute('aria-expanded','false');
 }
 // Hauptbild-Filter (Lex, 27.12.2026): Filter-Icon im Kopf
-// klappt eine zweite Zeile mit Jahr und Land auf (wie die
-// Filterzeile der Neuen Filme); Jahr/Land oeffnen ihre
-// Auswahl darunter, Zeile bleibt dabei offen. Nur eine
+// klappt eine zweite Zeile nur mit Jahr auf; Jahr oeffnet
+// seine Auswahl darunter, Zeile bleibt dabei offen. Nur eine
 // Leiste offen, Sortierung/Darstellung/Suche schliessen sie.
 function leisteZeigen(name){
  if(offeneLeiste===name){leisteSchliessen();return}
  offeneLeiste=name;
- const zeileOffen=['filter','jahr','land'].includes(name);
+ const zeileOffen=['filter','jahr'].includes(name);
  $('hauptFilterZeile').hidden=!zeileOffen;
  const warnHoehe=[...document.querySelectorAll('.kopfWarn')].reduce((summe,w)=>summe+(w.hidden?0:w.offsetHeight),0);
  const zeileHoehe=zeileOffen?$('hauptFilterZeile').offsetHeight:0;
  const oben=document.querySelector('#kopf header').offsetHeight+warnHoehe+zeileHoehe+2;
- $('sortLeiste').style.top=oben+'px';$('filterLeiste').style.top=oben+'px';$('landLeiste').style.top=oben+'px';$('darstellungLeiste').style.top=oben+'px';$('filmsucheLeisteHaupt').style.top=oben+'px';
- $('sortLeiste').hidden=name!=='sort';$('filterLeiste').hidden=name!=='jahr';$('landLeiste').hidden=name!=='land';$('darstellungLeiste').hidden=name!=='darstellung';$('filmsucheLeisteHaupt').hidden=name!=='filmsuche';
+ $('sortLeiste').style.top=oben+'px';$('filterLeiste').style.top=oben+'px';$('darstellungLeiste').style.top=oben+'px';$('filmsucheLeisteHaupt').style.top=oben+'px';
+ $('sortLeiste').hidden=name!=='sort';$('filterLeiste').hidden=name!=='jahr';$('darstellungLeiste').hidden=name!=='darstellung';$('filmsucheLeisteHaupt').hidden=name!=='filmsuche';
  $('sortBtn').setAttribute('aria-expanded',name==='sort'?'true':'false');
  $('filterBtn').setAttribute('aria-expanded',zeileOffen?'true':'false');
  $('hauptJahrBtn').setAttribute('aria-expanded',name==='jahr'?'true':'false');
- $('hauptLandBtn').setAttribute('aria-expanded',name==='land'?'true':'false');
  $('darstellungBtn').setAttribute('aria-expanded',name==='darstellung'?'true':'false');
  $('filmsucheBtn').setAttribute('aria-expanded',name==='filmsuche'?'true':'false');
  kopfAktualisieren();
 }
 function kopfAktualisieren(){
- // Jahr-/Land-Filter-Knoepfe zentral (Lex, 27.12.2026):
- // "Jahr"/"Land" in der zweiten Zeile, aktiv mit Wert;
- // Filter-Icon blau, wenn Jahr oder Land gesetzt ist.
+ // Jahr-Filter-Knopf zentral (Lex, 27.12.2026): "Jahr" in
+ // der zweiten Zeile, aktiv mit Wert; Filter-Icon blau,
+ // wenn ein Jahr-Filter gesetzt ist.
  jahrFilterKnopfAktualisieren($('hauptJahrBtn'),$('filterJahr'),
   filterJahre,filterAbJahr);
- landFilterKnopfAktualisieren($('hauptLandBtn'),filterLaender);
- const filterAktiv=!!filterJahre.length||!!filterAbJahr||
-  !!filterLaender.length;
+ const filterAktiv=!!filterJahre.length||!!filterAbJahr;
  $('filterBtn').classList.toggle('aktiv',filterAktiv);
  $('filterBtn').title=filterAktiv?'Filter (aktiv)':'Filter';
  $('filterBtn').setAttribute('aria-label',$('filterBtn').title);
@@ -5498,106 +5489,6 @@ function hauptRenderNachholen(){
  if(hauptRenderAusstehend&&!hauptUeberlagert()){
   hauptRenderAusstehend=false;render()}}
 
-// Land des Bestands (Lex, 27.12.2026): filme.json speichert nur
-// Titel/Jahr/Kategorie, das Produktionsland wird deshalb ueber
-// die zentrale TMDB-Suche ermittelt und nur lokal gemerkt
-// (filme-land-cache, nicht in Dropbox). Bekannte Laender aus
-// dem Such-Pruef-Cache werden uebernommen. Bei aktivem
-// Land-Filter erscheinen nur nachgewiesen passende Filme;
-// unbekannte werden gedrosselt im Hintergrund ermittelt
-// (4 Arbeiter, Stopp bei TMDB-Blockade), die Liste fuellt sich
-// fortschreitend und der Stand steht unter den Kategorien.
-const hauptLandCache=(()=>{try{
- const c=JSON.parse(localStorage.getItem('filme-land-cache')||'null');
- return c&&typeof c==='object'?c:{}}catch(e){return{}}})();
-let hauptLandCacheGeaendert=0;
-function hauptLandCacheSpeichern(){
- if(Date.now()-hauptLandCacheGeaendert<2000)return;
- hauptLandCacheGeaendert=Date.now();
- try{localStorage.setItem('filme-land-cache',
-  JSON.stringify(hauptLandCache))}catch(e){}}
-const hauptLandSchluessel=f=>normTitle(f.title)+'|'+(f.year||'');
-let hauptLandPruefIndex=null;
-function hauptLandBekannt(f){
- const e=hauptLandCache[hauptLandSchluessel(f)];
- if(e&&Array.isArray(e.laender)&&
-    Date.now()-(+e.zeit||0)<(e.laender.length?180:30)*864e5)
-  return e.laender;
- if(typeof suchPruefCache!=='undefined'){
-  if(!hauptLandPruefIndex){
-   hauptLandPruefIndex=new Map();
-   for(const x of Object.values(suchPruefCache)){
-    if(!x||!x.title||!Array.isArray(x.laender)||!x.laender.length)
-     continue;
-    hauptLandPruefIndex.set(normTitle(x.title)+'|'+(x.year||''),
-     x.laender);
-    if(x.original_title)hauptLandPruefIndex.set(
-     normTitle(x.original_title)+'|'+(x.year||''),x.laender)}}
-  const laender=hauptLandPruefIndex.get(hauptLandSchluessel(f));
-  if(laender){
-   hauptLandCache[hauptLandSchluessel(f)]=
-    {laender,zeit:Date.now()};
-   hauptLandCacheSpeichern();
-   return laender}}
- return null}
-function hauptLandMerken(f,laender){
- if(!f||!f.title)return;
- hauptLandCache[hauptLandSchluessel(f)]=
-  {laender:laender||[],zeit:Date.now()};
- hauptLandCacheSpeichern()}
-let hauptLandLaeuft=false,hauptLandStand=null;
-async function hauptLandNachladen(filme){
- if(hauptLandLaeuft||!filterLaender.length)return;
- const unbekannt=filme.filter(f=>!hauptLandBekannt(f));
- if(!unbekannt.length){hauptLandStand=null;return}
- if(!(tmdbSchluessel||'').trim()){
-  hauptLandStand={ohneSchluessel:true,
-   offen:unbekannt.length,gesamt:filme.length};return}
- hauptLandLaeuft=true;
- hauptLandStand={offen:unbekannt.length,gesamt:filme.length};
- let index=0,fertig=0,letzterRender=Date.now();
- const arbeiter=async()=>{
-  while(index<unbekannt.length&&filterLaender.length&&
-        !tmdbBlockadeStatus){
-   const f=unbekannt[index++];
-   try{
-    const treffer=await tmdbSuche(f.title,f.year||null,true)
-     .catch(()=>null);
-    let laender=(treffer&&treffer.laender)||[];
-    if(treffer&&treffer.tmdbId&&!laender.length){
-     const det=await tmdbSpielfilmDetails(treffer.tmdbId)
-      .catch(()=>null);
-     laender=(det&&det.laender)||[]}
-    hauptLandMerken(f,laender);
-   }catch(e){hauptLandMerken(f,[])}
-   fertig++;
-   hauptLandStand={offen:unbekannt.length-fertig,
-    gesamt:filme.length};
-   if(fertig%20===0||Date.now()-letzterRender>2000){
-    letzterRender=Date.now();
-    hauptLandCacheGeaendert=0;hauptLandCacheSpeichern();
-    if(filterLaender.length&&!hauptUeberlagert())render()}}};
- try{await Promise.all(Array.from(
-  {length:Math.min(4,unbekannt.length)},arbeiter))}
- finally{
-  hauptLandLaeuft=false;
-  hauptLandCacheGeaendert=0;hauptLandCacheSpeichern();
-  if(!filterLaender.length)hauptLandStand=null;
-  else if(tmdbBlockadeStatus)
-   hauptLandStand={blockiert:true,
-    offen:unbekannt.length-fertig,gesamt:filme.length};
-  else if(fertig>=unbekannt.length)hauptLandStand=null;
-  if(filterLaender.length&&!hauptUeberlagert())render()}}
-function hauptLandStatusZeigen(){
- const el=$('hauptLandStatus');if(!el)return;
- if(!filterLaender.length||!hauptLandStand){el.hidden=true;return}
- el.hidden=false;
- el.textContent=hauptLandStand.ohneSchluessel
-  ?'Ohne TMDB-Schlüssel kann das Land nicht ermittelt werden.'
-  :hauptLandStand.blockiert
-   ?'Land-Ermittlung pausiert, TMDB antwortet gerade nicht.'
-   :'Land wird ermittelt … noch '+hauptLandStand.offen+
-    ' von '+hauptLandStand.gesamt+' Filmen.'}
 function render(){
  if(hauptUeberlagert()){hauptRenderAusstehend=true;return}
  hauptRenderAusstehend=false;
@@ -5613,29 +5504,14 @@ function render(){
   'Alle Jahre',(jahre,abJahr,schliessen)=>{
    filterJahre=jahre;filterAbJahr=abJahr;render();
    if(schliessen)leisteSchliessen()});
- // Land-Auswahl zentral wie in den Suchen (Alle + sechs
- // Laender); Alle heisst hier alle Laender des Bestands.
- landFilterAufbauen($('landOptionen'),filterLaender,(neu,alle)=>{
-  filterLaender=neu;render();
-  if(alle)leisteSchliessen()});
  kopfAktualisieren();
  ansichtSpeichern();
  const q=$('q').value.toLowerCase(),fy=filterJahre;
  let list=db.films.filter(f=>f.status===tab)
   .filter(f=>!q||f.title.toLowerCase().includes(q))
   .filter(f=>jahrFilterPasst(f.year,fy,filterAbJahr));
- if(filterLaender.length){
-  // Nur nachgewiesen passende Filme; unbekannte Laender
-  // werden im Hintergrund ermittelt (hauptLandNachladen).
-  const vorLand=list;
-  list=list.filter(f=>{
-   const laender=hauptLandBekannt(f);
-   return laender&&laender.some(c=>filterLaender.includes(c))});
-  hauptLandNachladen(vorLand);
- }else hauptLandStand=null;
- hauptLandStatusZeigen();
  list.sort(sortVergleich(sortierung,asc));
- const gefiltert=q||fy.length||filterAbJahr||filterLaender.length;
+ const gefiltert=q||fy.length||filterAbJahr;
  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} ${gesamt===1?'Film':'Filmen'}`:`${gesamt} ${gesamt===1?'Film':'Filme'}`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
@@ -5670,7 +5546,6 @@ $('q').addEventListener('input',render);
 $('sortBtn').onclick=()=>leisteZeigen('sort');
 $('filterBtn').onclick=()=>leisteZeigen('filter');
 $('hauptJahrBtn').onclick=()=>leisteZeigen('jahr');
-$('hauptLandBtn').onclick=()=>leisteZeigen('land');
 $('darstellungBtn').onclick=()=>leisteZeigen('darstellung');
 // Such-Knopf im Hauptbild klappt dort wie Sortierung/Filter/
 // Darstellung ein Dropdown mit Stream/Kino aus (Lex, 22.12.2026);
