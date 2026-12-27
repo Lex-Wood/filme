@@ -9011,7 +9011,7 @@ function filmSucheEinstellungenSpeichern(){
  try{localStorage.setItem(FILMSUCHE_EINSTELLUNGEN_KEY,
   JSON.stringify(filmSucheEinstellungen));return true}
  catch(e){return false}}
-const BENUTZER_GESPERRTE_DOMAINS=['filmpalast.','kinox.','movie4k.','bs.to','s.to','serienstream.','streamkiste.','kinoger.','cine.to','film-stream.','streamcloud.'];
+const BENUTZER_GESPERRTE_DOMAINS=[];
 function benutzerWebseite(){
  let roh=String(filmSucheEinstellungen.webseite||'').trim();
  if(!roh)return{fehler:'Bitte in den Einstellungen eine Webseite für Benutzerdefiniert eintragen.'};
