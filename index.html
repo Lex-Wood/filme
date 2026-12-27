@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 09:02</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 09:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9360,26 +9360,40 @@ function benutzerFormularFinden(html,basis){
      feld:name,versteckt,knopf,methode};bestPunkte=punkte}}
   return bestPunkte>=5?best:null;
  }catch(e){return null}}
-// v3: Alte Eintraege mit falscher Domain (ohne www) und
-// abgelaufenem versteckten Token ignorieren. Ein einmal falsch
-// erkanntes Formular darf nicht dauerhaft
-// weiterwirken (UNCUT leerer Suchbegriff, Lex 27.12.2026). Alte
-// Eintraege werden ignoriert, neue laufen nach einem Tag ab und
-// werden dann frisch erkannt.
-const BENUTZER_FORMULAR_KEY='filme-benutzer-formular-v3';
+// v4: Alte Eintraege ignorieren. Token-Felder werden nie
+// gemerkt: Sie laufen ab bzw. sind nach dem ersten Absenden
+// verbraucht, ein zweiter Aufruf suchte sonst leer (UNCUT,
+// Lex 27.12.2026). Frisch erkannte Token bleiben erhalten.
+// Ebenso darf eine spaetere Erkennung ueber einen Ersatz-Proxy
+// die einmal bewiesene kanonische Domain (mit/ohne www) nicht
+// wieder durch die Umleitungs-Domain ersetzen: Der erste
+// Aufruf fand den Film, der zweite POST ging an die Domain
+// ohne www, wurde umgeleitet und verlor den Suchbegriff.
+const BENUTZER_FORMULAR_KEY='filme-benutzer-formular-v4';
+function benutzerTokenFeld(name,wert){
+ return /csrf|token|session|nonce|authenticity/i.test(name)||
+  (/^[0-9a-f]{24,}$/i.test(name)&&/^[0-9a-f]{24,}$/i.test(String(wert||'')))}
+function benutzerVerstecktOhneToken(versteckt){
+ const out={};
+ for(const[name,wert]of Object.entries(versteckt||{}))
+  if(!benutzerTokenFeld(name,wert))out[name]=wert;
+ return out}
 function benutzerFormularCacheLesen(host){
  try{const alle=JSON.parse(localStorage.getItem(
   BENUTZER_FORMULAR_KEY)||'{}');const f=alle&&alle[host];
   if(f&&f.aktion&&f.feld&&['get','post'].includes(f.methode)&&
    Date.now()-(f.zeit||0)<24*60*60*1000&&
    !benutzerHostGesperrt(new URL(f.aktion).hostname.toLowerCase()
-    .replace(/^www\./,'')))return f}catch(e){}
+    .replace(/^www\./,'')))
+   return{...f,versteckt:benutzerVerstecktOhneToken(f.versteckt)}}
+ catch(e){}
  return null}
 function benutzerFormularCacheSchreiben(host,formular){
  try{const alle=JSON.parse(localStorage.getItem(
   BENUTZER_FORMULAR_KEY)||'{}');
   alle[host]={aktion:formular.aktion,feld:formular.feld,
-   versteckt:formular.versteckt||{},knopf:formular.knopf||null,
+   versteckt:benutzerVerstecktOhneToken(formular.versteckt),
+   knopf:formular.knopf||null,
    methode:formular.methode,zeit:Date.now()};
   localStorage.setItem(BENUTZER_FORMULAR_KEY,JSON.stringify(alle));
  }catch(e){}}
@@ -9411,6 +9425,16 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   if(!formular||benutzerHostGesperrt(
     new URL(formular.aktion).hostname.toLowerCase().replace(/^www\./,'')))
    return;
+  // Bewiesene kanonische Domain behalten (siehe v4 oben): Nur
+  // www-Unterschied, gleiche Webseite, dann gewinnt der
+  // gemerkte Host gegen eine spaetere Ersatz-Proxy-Erkennung.
+  try{const alt=benutzerFormularCacheLesen(w.host);
+   if(alt&&alt.aktion){const a=new URL(formular.aktion);
+    const b=new URL(alt.aktion);
+    if(a.hostname!==b.hostname&&
+     a.hostname.replace(/^www\./,'')===b.hostname.replace(/^www\./,'')){
+     a.hostname=b.hostname;formular={...formular,aktion:a.href}}}}
+  catch(e){}
   formularGefunden=true;
   benutzerFormularCacheSchreiben(w.host,formular);
   if(formular.methode==='post')dazu({formular});
