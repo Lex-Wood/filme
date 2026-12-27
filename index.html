@@ -1507,7 +1507,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 20:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 20:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4573,19 +4573,20 @@ function streamCacheMerken(titel,jahr,geprueft,neu,tmdbId){
 // Lex' Geraet eine Fehlermeldung. Eine Fehlermeldung auf der
 // fremden Seite kann die App nachtraeglich nicht erkennen
 // (kein Zugriff auf fremde Seiten), daher fuehrt Disney+
-// als Fallback direkt auf die Hauptseite statt in die Suche.
+// als Fallback direkt zur Anmeldung statt in die Suche
+// (Hauptseite zeigte nur App-Download, Lex 27.12.2026).
 const streamAnbieterUrl=(id,titel,jahr)=>{
  const q=encodeURIComponent((titel+' '+(jahr||'')).trim());
  return {prime:'https://www.amazon.de/s?k='+q+'&i=instant-video',
   netflix:'https://www.netflix.com/search?q='+q,
-  disney:'https://www.disneyplus.com/de-at/home',
+  disney:'https://www.disneyplus.com/de-at/login',
   apple:'https://tv.apple.com/at/search?term='+q}[id]||''};
 const streamLogoHtml=(id,film)=>{
  const a=FILMSUCHE_ANBIETER.find(x=>x.id===id);
  if(!a)return'';
  const logo=a.logo.replace('prime video','prime');
  if(film&&film.title){const ziel=a.id==='disney'?
-   'Hauptseite öffnen (Test)':'Film suchen (Test)';
+   'Anmelden öffnen (Test)':'Film suchen (Test)';
   return '<a class="kopfDienstLogo kopfLogo-'+a.id+
   '" data-stream-dienst="'+a.id+'" href="'+
   streamAnbieterUrl(a.id,film.title,film.year)+
