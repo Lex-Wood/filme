@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:45</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:57</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9204,6 +9204,34 @@ function benutzerJsonTreffer(daten){
   for(const k of['results','items','data','hits','movies','films','treffer'])
    if(x[k])lauf(x[k],tiefe+1)};
  lauf(daten,0);return out}
+// Formularwerte wie ein echter Klick, zentral fuer Proxy-Pruefung
+// und Oeffnen im Browser: Standardwerte, Filmtitel im erkannten
+// Suchfeld und zusaetzlich unter den ueblichen Suchfeld-Namen.
+// Grund (UNCUT, Lex 27.12.2026): Wird ein falsches Feld erkannt
+// oder gemerkt, laeuft die Suche mit leerem Begriff („“), obwohl
+// der Titel abgeschickt wurde. Steht der Titel unter jedem
+// ueblichen Namen, liest die Seite ihn in jedem Fall. Aktivierungs-
+// felder (z. B. Search=1) kommen zuletzt und werden nie mit dem
+// Titel ueberschrieben; Gross-/Kleinschreibung bleibt getrennt.
+const BENUTZER_SUCHFELD_NAMEN=['suchbegriff','searchstring','suchtext',
+ 'q','query','search','suche','keywords','ssearch','s','term',
+ 'title','titel','name','film'];
+const BENUTZER_AKTIVIERUNG=/^(search|suche|submit|action|do|go|send|senden)$/i;
+function benutzerFormularDaten(formular,titel){
+ const daten=new Map();
+ const setzen=(name,wert)=>{if(name)daten.set(name,String(wert??''))};
+ for(const[name,wert]of Object.entries(formular.versteckt||{}))
+  if(!BENUTZER_AKTIVIERUNG.test(name))setzen(name,wert);
+ for(const name of BENUTZER_SUCHFELD_NAMEN)setzen(name,titel);
+ if(formular.feld&&!BENUTZER_AKTIVIERUNG.test(formular.feld))
+  setzen(formular.feld,titel);
+ for(const[name,wert]of Object.entries(formular.versteckt||{}))
+  if(BENUTZER_AKTIVIERUNG.test(name))setzen(name,wert||'1');
+ if(formular.feld&&BENUTZER_AKTIVIERUNG.test(formular.feld)&&
+  !daten.has(formular.feld))setzen(formular.feld,'1');
+ if(formular.knopf&&formular.knopf.name)
+  setzen(formular.knopf.name,formular.knopf.wert||'');
+ return[...daten.entries()]}
 async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
  // Liefert {url} exakter Treffer, {seite} anzeigbare Suchseite
  // mit Titel, {formular} POST-Suchformular mit Titel oder null
@@ -9213,13 +9241,8 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
  try{
   let r;
   if(formular){
-   const daten=new URLSearchParams(formular.versteckt||{});
-   daten.set(formular.feld,begriff||titel);
-   // Such-Button mituebergeben: Manche Server fuehren die Suche
-   // nur aus, wenn der geklickte Button im Formular steht, sonst
-   // zeigen sie nur die Suchmaske mit ausgefuelltem Begriff.
-   if(formular.knopf&&formular.knopf.name)
-    daten.set(formular.knopf.name,formular.knopf.wert||'');
+   const daten=new URLSearchParams(
+    benutzerFormularDaten(formular,begriff||titel));
    r=await proxyFetch('https://proxy.cors.dev/'+formular.aktion,
     {frist:7000,method:'POST',
      headers:{'Content-Type':'application/x-www-form-urlencoded'},
@@ -9321,11 +9344,16 @@ function benutzerFormularFinden(html,basis){
      feld:name,versteckt,knopf,methode};bestPunkte=punkte}}
   return bestPunkte>=5?best:null;
  }catch(e){return null}}
-const BENUTZER_FORMULAR_KEY='filme-benutzer-formular';
+// v2: Ein einmal falsch erkanntes Formular darf nicht dauerhaft
+// weiterwirken (UNCUT leerer Suchbegriff, Lex 27.12.2026). Alte
+// Eintraege werden ignoriert, neue laufen nach einem Tag ab und
+// werden dann frisch erkannt.
+const BENUTZER_FORMULAR_KEY='filme-benutzer-formular-v2';
 function benutzerFormularCacheLesen(host){
  try{const alle=JSON.parse(localStorage.getItem(
   BENUTZER_FORMULAR_KEY)||'{}');const f=alle&&alle[host];
   if(f&&f.aktion&&f.feld&&['get','post'].includes(f.methode)&&
+   Date.now()-(f.zeit||0)<24*60*60*1000&&
    !benutzerHostGesperrt(new URL(f.aktion).hostname.toLowerCase()
     .replace(/^www\./,'')))return f}catch(e){}
  return null}
@@ -9334,7 +9362,7 @@ function benutzerFormularCacheSchreiben(host,formular){
   BENUTZER_FORMULAR_KEY)||'{}');
   alle[host]={aktion:formular.aktion,feld:formular.feld,
    versteckt:formular.versteckt||{},knopf:formular.knopf||null,
-   methode:formular.methode};
+   methode:formular.methode,zeit:Date.now()};
   localStorage.setItem(BENUTZER_FORMULAR_KEY,JSON.stringify(alle));
  }catch(e){}}
 async function benutzerLinkHolen(titel,jahr,nurAdresse){
@@ -9369,10 +9397,8 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   benutzerFormularCacheSchreiben(w.host,formular);
   if(formular.methode==='post')dazu({formular});
   else{const u=new URL(formular.aktion);
-   for(const[k,v]of Object.entries(formular.versteckt))u.searchParams.set(k,v);
-   u.searchParams.set(formular.feld,suche);
-   if(formular.knopf&&formular.knopf.name)
-    u.searchParams.set(formular.knopf.name,formular.knopf.wert||'');
+   for(const[k,v]of benutzerFormularDaten(formular,suche))
+    u.searchParams.set(k,v);
    dazu(u.href)}};
  const formularVonSeite=async(adresse)=>{
   // Direkt zuerst (manche Seiten erlauben das), sonst Proxy.
@@ -9475,9 +9501,8 @@ async function benutzerSucheOeffnen(titel,jahr){
   else form.target='_blank';
   const feld=(name,wert)=>{const i=document.createElement('input');
    i.type='hidden';i.name=name;i.value=wert;form.appendChild(i)};
-  for(const[name,wert]of Object.entries(f.versteckt||{}))feld(name,wert);
-  feld(f.feld,f.titel||titel);
-  if(f.knopf&&f.knopf.name)feld(f.knopf.name,f.knopf.wert||'');
+  for(const[name,wert]of benutzerFormularDaten(f,f.titel||titel))
+   feld(name,wert);
   document.body.appendChild(form);form.submit();form.remove();
   return}
  if(ziel)ziel.location=info.url;
