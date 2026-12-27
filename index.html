@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 06:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 06:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -6845,7 +6845,7 @@ $('lookupGoogle').onclick=()=>{const t=dialogTitel();if(!t)return;
 // Suchbild gewaehlte Typ ist im Hauptbild-Dropdown vorausgewaehlt.
 // Stream = Streamingstarts der letzten 7 Tage (Quelle: JustWatch, nur
 // Abonnement/kostenlos), Kino = Kinostarts des aktuellen Monats
-// (MovieJones, Moviebreak, UNCUT, AlleKinos; Lex, 27.12.2026).
+// (MovieJones, Moviebreak, UNCUT; Lex, 27.12.2026).
 // Keine IMDb-Einschraenkung, nur Spielfilme
 // (keine Dokumentationen/Reality). Alle gefundenen Filme laufen
 // vor der Anzeige durch die zentrale Filmpruefung; nur bestandene
@@ -7233,7 +7233,10 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // (Lex, 24.12.2026) - alte Liste koennte sie noch enthalten.
  // |13 nur Kino: drei zusaetzliche Quellen (Moviebreak, UNCUT,
  // AlleKinos, Lex, 27.12.2026) - Monatsliste einmal neu laden.
- return typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1)+'|13'
+ // |14 nur Kino: AlleKinos wieder entfernt (Lex, 27.12.2026),
+ // weil die Seite den Abruf blockiert - Monatsliste neu laden,
+ // damit keine unvollstaendige Liste mit AlleKinos-Fehler bleibt.
+ return typ==='kino'?d.getFullYear()+'-'+(d.getMonth()+1)+'|14'
   :datumIso(d)+'|12'};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
@@ -7961,8 +7964,8 @@ function moviejonesParsen(html,heute){
     genre:genreM?genreM[1]:'',mjId:id})}});
  return filme}
 
-// Weitere Kino-Quellen (Lex, 27.12.2026): Moviebreak, UNCUT und
-// AlleKinos neben MovieJones, alle Kinostarts des aktuellen
+// Weitere Kino-Quellen (Lex, 27.12.2026): Moviebreak und UNCUT
+// neben MovieJones, alle Kinostarts des aktuellen
 // Monats. Jede Quelle wird einzeln gelesen; faellt eine aus,
 // bleibt die Liste der anderen und die fehlende Quelle steht
 // ehrlich als "Nicht geladen" im Status. Duplikate (gleicher
@@ -8025,42 +8028,6 @@ function uncutParsen(html,heute){
    poster='https://www.uncut.at'+poster;
   filme.push({title:titel,year:+datum.slice(0,4),poster,datum,
    genre:''})});
- return filme}
-function allekinosParsen(html,heute){
- const doc=new DOMParser().parseFromString(html,'text/html');
- const filme=[];let datum=null;
- // Nur datierte Abschnitte des aktuellen Monats; "Gerade
- // angelaufen" ohne Datum koennte noch der Vormonat sein und
- // wird von den Monatsquellen vollstaendig abgedeckt.
- doc.querySelectorAll('h2').forEach(h2=>{
-  const dm=(h2.textContent||'').match(/(\d{1,2})\.\s*(\w+)/);
-  datum=null;
-  if(dm){const m=monatNummer(dm[2]);
-   if(m===heute.getMonth())
-    datum=datumIso(new Date(heute.getFullYear(),m,+dm[1]))}
-  if(!datum)return;
-  let el=h2.nextElementSibling;
-  while(el&&el.tagName!=='H2'){
-   el.querySelectorAll('li').forEach(li=>{
-    const a=li.querySelector('a');
-    const titel=(a?.textContent||'').replace(/\s+/g,' ').trim();
-    if(!titel)return;
-    const text=(li.textContent||'').replace(/\s+/g,' ').trim();
-    const rest=text.slice(text.indexOf(titel)+titel.length).trim();
-    const teile=rest.split('·').map(t=>t.trim());
-    const jahrM=rest.match(/\b(19|20)\d{2}\b/);
-    const laufM=rest.match(/(\d+)\s*min/);
-    const landM=rest.match(/([A-Z]{2,3}(?:\/[A-Z]{2,3})*)\s*(?:u\. a\.\s*)?\(/);
-    const img=li.querySelector('img');
-    let poster=img?(img.getAttribute('src')||null):null;
-    if(poster&&poster.startsWith('/'))
-     poster='https://allekinos.at'+poster;
-    filme.push({title:titel,
-     year:jahrM?+jahrM[0]:+datum.slice(0,4),poster,datum,
-     genre:teile[0]&&!/^[A-Z]{2,3}(\/|$)/.test(teile[0])?teile[0]:'',
-     runtime:laufM?+laufM[1]:null,
-     laender:landM?landM[1].split('/').map(c=>c==='USA'?'US':c):[]})});
-   el=el.nextElementSibling}});
  return filme}
 // Alle gefundenen Filme zentral pruefen (Lex, 22.12.2026): Nur
 // Filme, die dieselbe zentrale filmPruefung wie Dialog/Import
@@ -8423,7 +8390,7 @@ async function streamFilmeSuchen(nurAnbieter,hintergrund,tageAnzahl=7){
 async function kinoFilmeSuchen(){
  const heute=new Date();
  if(sucheTyp==='kino')sucheStatusSetzen('Kino wird geladen …');
- // Vier Quellen parallel (Lex, 27.12.2026); jede mit Marker,
+ // Drei Quellen parallel (Lex, 27.12.2026); jede mit Marker,
  // damit eine Sperr-/Fehlerseite nie als leere Liste gilt.
  const quellen=[
   {name:'MovieJones',url:moviejonesUrl(heute),
@@ -8435,9 +8402,7 @@ async function kinoFilmeSuchen(){
   {name:'UNCUT',
    url:'https://www.uncut.at/movies/monat.php?year='+
     heute.getFullYear()+'&month='+(heute.getMonth()+1),
-   marker:/iconliste/,parsen:uncutParsen},
-  {name:'AlleKinos',url:'https://allekinos.at/neustarts/',
-   marker:/Österreich-Starts|Neu im Kino/,parsen:allekinosParsen}];
+   marker:/iconliste/,parsen:uncutParsen}];
  const ergebnisse=await Promise.all(quellen.map(async q=>{
   try{const html=await seiteHolen(q.url,q.marker);
    const filme=q.parsen(html,heute);
@@ -8748,7 +8713,7 @@ function filmsucheNote(typ){const d=new Date();
  return typ==='stream'
   ?'Streamingstarts der letzten 7 Tage (Quelle: JustWatch)'
   :'Kinostarts '+MONAT_NAME[d.getMonth()]+' '+d.getFullYear()+
-   ' (Quellen: MovieJones, Moviebreak, UNCUT, AlleKinos).'}
+   ' (Quellen: MovieJones, Moviebreak, UNCUT).'}
 let filmsucheOffeneLeiste=null;
 const FILMSUCHE_LEISTE_KNOPF={sort:'filmsucheSortBtn',jahr:'filmsucheJahrBtn',dienst:'filmsucheDienstBtn',land:'filmsucheLandBtn',
  anzeige:'filmsucheGespeicherteBtn'};
