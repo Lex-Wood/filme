@@ -33,9 +33,10 @@ Verhalten:
   zentrale Filmprüfung bestanden): direkt die Detailseite,
   mit dem Kategorie-Vorschlag umrandet, sofern angegeben.
   Speichern bzw. Verschieben per Kategorie-Klick in der App.
-- Nicht eindeutig, nicht gefunden oder abweichend: Die Seite
-  „Film suchen“ öffnet mit dem Titel (und gegebenenfalls
-  Jahr-Filter) vorausgefüllt; der Benutzer wählt dort selbst.
+- Nicht eindeutig, nicht gefunden oder abweichend: Das
+  übergebene Jahr wird intern verworfen und die Seite
+  „Film suchen“ öffnet nur mit dem Titel vorausgefüllt
+  (kein Jahr-Filter); der Benutzer wählt dort selbst.
   Es gibt keine leere Detailseite.
 
 ## Kategorie öffnen
