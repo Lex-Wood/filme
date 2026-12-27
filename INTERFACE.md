@@ -31,7 +31,7 @@ Verhalten:
 
 - Eindeutig identifizierbarer Film (bereits gespeichert oder
   zentrale Filmprüfung bestanden): direkt die Detailseite,
-  mit dem Kategorie-Vorschlag umrandet, falls angegeben.
+  mit dem Kategorie-Vorschlag umrandet, sofern angegeben.
   Speichern bzw. Verschieben per Kategorie-Klick in der App.
 - Nicht eindeutig, nicht gefunden oder abweichend: Die Seite
   „Film suchen“ öffnet mit dem Titel (und gegebenenfalls
