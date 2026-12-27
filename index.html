@@ -1405,7 +1405,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 13:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 13:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9513,7 +9513,11 @@ async function benutzerWebseitePruefen(mitMeldung=true,erzwingen=false){
  if(!existiert){
   const text='Die eingetragene Webseite wurde nicht gefunden oder ist nicht erreichbar.';
   setzen(text,'fehler');
-  benutzerWebseitePruefungStand={schluessel,text,klasse:'fehler',ok:false};
+  // Nicht erreichbar wird nicht gemerkt: Beim naechsten
+  // Verlassen wird erneut geprueft, sonst bliebe man nach
+  // einem voruebergehenden Netzfehler in den Einstellungen
+  // gefangen, obwohl die Webseite inzwischen erreichbar ist.
+  benutzerWebseitePruefungStand=null;
   if(mitMeldung){await meldung(text);
    if(lauf===benutzerWebseitePruefungLauf)
     $('filmSucheWebseite').focus()}
@@ -10119,23 +10123,30 @@ async function settingsSchliessen(ohneVerlauf){
  if($('settings').hidden||settingsSchliessenLaeuft)return false;
  settingsSchliessenLaeuft=true;
  try{
+  // Browser-/Android-Zurueck hat den Einstellungen-Eintrag
+  // schon verbraucht: sofort ersetzen, damit ein zweites
+  // Zurueck waehrend der Erreichbarkeitspruefung nicht die
+  // App verlaesst. Beim erfolgreichen Schliessen wird der
+  // Ersatz-Eintrag unten wieder verbraucht.
+  if(ohneVerlauf){try{history.pushState({settingsSeite:true},'');
+   settingsVerlaufAktiv=true}catch(e){settingsVerlaufAktiv=false}}
   // Meldung zur Benutzerdefiniert-Webseite erst beim
   // Verlassen (Lex, 27.12.2026), nicht schon bei Auswahl.
-  // Leer/ungueltig/gesperrt: Meldung, Einstellungen bleiben
-  // offen (Webseite eintragen oder Benutzerdefiniert
-  // abwaehlen). Nur nicht erreichbar: Meldung, dann schliessen.
+  // Leer/ungueltig/gesperrt/nicht existierend/nicht
+  // erreichbar: Meldung, Einstellungen bleiben offen
+  // (korrekte Webseite eintragen oder Benutzerdefiniert
+  // abwaehlen). Nur eine korrekte, erreichbare legitime
+  // Webseite laesst das Verlassen zu. Alle Verlassen-Wege
+  // laufen hier durch: Zurueck-Pfeil, Browser-/Android-
+  // Zurueck (popstate) und Esc; ein Wisch-Verlassen gibt
+  // es in den Einstellungen nicht.
   filmSucheEinstellungenUebernehmen();
   if(filmSucheEinstellungen.benutzerdefiniert){
-   const w=benutzerWebseite();
    const ok=await benutzerWebseitePruefen(true);
-   if(!ok&&w.fehler){
-    if(ohneVerlauf){try{history.pushState({settingsSeite:true},'');
-     settingsVerlaufAktiv=true}catch(e){}}
-    return false}}
+   if(!ok)return false}
   $('settings').hidden=true;document.body.style.overflow='';ioMsgLoeschen();
   scrollWiederherstellen('settings',['fenster']);
-  if(settingsVerlaufAktiv&&!ohneVerlauf){settingsVerlaufAktiv=false;history.back()}
-  else settingsVerlaufAktiv=false;
+  if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;history.back()}
   return true;
  }finally{settingsSchliessenLaeuft=false}
 }
@@ -11245,7 +11256,11 @@ $('importClose').onclick=()=>ergebnisSeiteSchliessen();
 $('importZurueck').onclick=()=>ergebnisSeiteSchliessen();
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('importSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]'))ergebnisSeiteSchliessen();
- if(e.key==='Escape'&&!$('sucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]'))sucheSchliessen()});
+ if(e.key==='Escape'&&!$('sucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]'))sucheSchliessen();
+ // Esc verlaesst auch die Einstellungen, aber nur als
+ // oberste Seite und ueber dieselbe zentrale Pruefung wie
+ // Zurueck-Pfeil und Browser-/Android-Zurueck.
+ if(e.key==='Escape'&&!$('settings').hidden&&$('importSeite').hidden&&$('sucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]')){e.preventDefault();settingsSchliessen()}});
 async function importRows(rows){
  const filme=rows.map(normFilm).filter(Boolean);
  if(!filme.length){$('ioMsg').textContent='Keine Filme in der Datei gefunden. Bitte Spalten Filmtitel, Jahr und Kategorie prüfen.';return}
