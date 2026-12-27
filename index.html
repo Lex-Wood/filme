@@ -1354,7 +1354,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 27.12.2026 – 08:45</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9321,6 +9321,22 @@ function benutzerFormularFinden(html,basis){
      feld:name,versteckt,knopf,methode};bestPunkte=punkte}}
   return bestPunkte>=5?best:null;
  }catch(e){return null}}
+const BENUTZER_FORMULAR_KEY='filme-benutzer-formular';
+function benutzerFormularCacheLesen(host){
+ try{const alle=JSON.parse(localStorage.getItem(
+  BENUTZER_FORMULAR_KEY)||'{}');const f=alle&&alle[host];
+  if(f&&f.aktion&&f.feld&&['get','post'].includes(f.methode)&&
+   !benutzerHostGesperrt(new URL(f.aktion).hostname.toLowerCase()
+    .replace(/^www\./,'')))return f}catch(e){}
+ return null}
+function benutzerFormularCacheSchreiben(host,formular){
+ try{const alle=JSON.parse(localStorage.getItem(
+  BENUTZER_FORMULAR_KEY)||'{}');
+  alle[host]={aktion:formular.aktion,feld:formular.feld,
+   versteckt:formular.versteckt||{},knopf:formular.knopf||null,
+   methode:formular.methode};
+  localStorage.setItem(BENUTZER_FORMULAR_KEY,JSON.stringify(alle));
+ }catch(e){}}
 async function benutzerLinkHolen(titel,jahr,nurAdresse){
  const w=benutzerWebseite();if(w.fehler)return{found:false,fehler:w.fehler};
  const suche=String(titel||'').trim();
@@ -9350,6 +9366,7 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
     new URL(formular.aktion).hostname.toLowerCase().replace(/^www\./,'')))
    return;
   formularGefunden=true;
+  benutzerFormularCacheSchreiben(w.host,formular);
   if(formular.methode==='post')dazu({formular});
   else{const u=new URL(formular.aktion);
    for(const[k,v]of Object.entries(formular.versteckt))u.searchParams.set(k,v);
@@ -9358,23 +9375,52 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
     u.searchParams.set(formular.knopf.name,formular.knopf.wert||'');
    dazu(u.href)}};
  const formularVonSeite=async(adresse)=>{
-  try{const r=await proxyFetch('https://proxy.cors.dev/'+adresse,{frist:7000});
+  // Direkt zuerst (manche Seiten erlauben das), sonst Proxy.
+  // Scheitert der Proxy (Drosselung), darf das nicht zur
+  // Hauptseite fuehren, wenn das Formular schon bekannt ist.
+  try{const ctrl=new AbortController();
+   const timer=setTimeout(()=>ctrl.abort(),3500);
+   try{const r=await fetch(adresse,{signal:ctrl.signal});
+    if(r&&r.ok){formularDazu(benutzerFormularFinden(
+     await r.text(),adresse));if(formularGefunden)return}}
+   catch(e){}finally{clearTimeout(timer)}
+   const r=await proxyFetch('https://proxy.cors.dev/'+adresse,{frist:7000});
    if(r&&r.ok)formularDazu(benutzerFormularFinden(await r.text(),adresse));
+   if(formularGefunden)return;
+   // Weitere Abrufwege, falls der erste Proxy gedrosselt ist:
+   // Ohne erkanntes Formular bliebe sonst nur die Hauptseite.
+   for(const weg of['https://api.codetabs.com/v1/proxy/?quest='+
+     encodeURIComponent(adresse),
+    'https://corsproxy.site/?'+adresse]){
+    try{const r2=await fetchMitFrist(weg,null,7000);
+     if(r2&&r2.ok){formularDazu(benutzerFormularFinden(
+      await r2.text(),adresse));if(formularGefunden)return}}
+    catch(e){}}
   }catch(e){}};
- await formularVonSeite(basis);
+ // Bekanntes Suchformular wiederverwenden: Es muss nicht bei
+ // jedem Klick neu ueber den Proxy erkannt werden. Sonst landet
+ // man bei gedrosseltem Proxy auf der Hauptseite, obwohl die
+ // Suche laengst bekannt ist (UNCUT, Lex 27.12.2026).
+ const formularCache=benutzerFormularCacheLesen(w.host);
+ if(formularCache)formularDazu(formularCache);
+ if(!formularGefunden)await formularVonSeite(basis);
  if(!formularGefunden){
   const origin=new URL(basis).origin;
-  await Promise.all(['/suche/','/search/','/suche','/search'].map(pfad=>
-   formularVonSeite(new URL(pfad,origin).href)))}
- // 3) Uebliche Suchadressen immer mitpruefen (z. B. JSON-
- // Autovervollstaendigung ohne auswertbares Formular).
+  for(const pfad of['/suche/','/search/','/suche','/search']){
+   await formularVonSeite(new URL(pfad,origin).href);
+   if(formularGefunden)break}}
+ // 3) Uebliche Suchadressen nur ohne erkanntes Formular
+ // mitpruefen (z. B. JSON-Autovervollstaendigung). Mit Formular
+ // ist dieses massgeblich; viele parallele Proxy-Abrufe loesen
+ // sonst nur Drosselung aus.
  const u=new URL(basis);
+ if(!formularGefunden){
  if(u.pathname!=='/'&&u.pathname!==''){
   const v=new URL(basis);v.searchParams.set('q',suche);dazu(v.href)}
  for(const[pfad,feld]of[['/search','q'],['/suche','q'],
   ['/suche','suche'],['/search','search']]){
   const v=new URL(pfad,u.origin);v.searchParams.set(feld,suche);dazu(v.href)}
- const v=new URL('/',u.origin);v.searchParams.set('s',suche);dazu(v.href);
+ const v=new URL('/',u.origin);v.searchParams.set('s',suche);dazu(v.href)}
  // Alle Kandidaten parallel pruefen: exakter Treffer gewinnt
  // in Kandidatenreihenfolge, sonst erste anzeigbare Suchseite.
  const pruefen=async(begriff)=>{
