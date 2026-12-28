@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 16:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 16:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4674,7 +4674,7 @@ function infoImdbStatusSetzen(f,imdb){
    if(!loeschen)return;
    const aktuell=db.films.find(x=>x.id===bestand.id);
    if(!aktuell)return;
-   db.films=db.films.filter(x=>x.id!==bestand.id);
+   filmAusDbLoeschen(bestand.id);
    if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||
       ergebnisInfoRueckkehr.editId===bestand.id||
       ergebnisInfoRueckkehr.gespeichertId===bestand.id))
@@ -4864,7 +4864,7 @@ function infoAktionenVerdrahten(f){
    const bestand=infoBestand(f);
    if(dialogRueckkehr||auswahlRueckkehr||!bestand)return;
    if(!await frage('Film löschen?'))return;
-   db.films=db.films.filter(x=>x.id!==bestand.id);
+   filmAusDbLoeschen(bestand.id);
    if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||ergebnisInfoRueckkehr.editId===bestand.id||ergebnisInfoRueckkehr.gespeichertId===bestand.id))ergebnisInfoRueckkehr.geloescht=true;
    save();render();infoSeiteSchliessen()}}}
 function seitenSchliessen(){
@@ -13573,6 +13573,10 @@ function suchePopupSperre(){
 }
 function sucheUiZuruecksetzen(text){
  sucheLaeuft=false;$('jahrCancel').hidden=true;
+ // Vorgemerkter Dropbox-Abgleich (waehrend Suche/Import
+ // angefordert) laeuft jetzt, statt verloren zu gehen.
+ if(dbxSyncAusstehend){dbxSyncAusstehend=false;
+  dbxSyncNow().catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))}
  $('konsistenzCancel').hidden=true;
  $('sucheLeisteCancel').textContent='Datenimport abbrechen';
  $('importBtn').disabled=false;
@@ -13929,7 +13933,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const f=neu[i];
   if(konsistenz){
    if(!await frage('Film löschen?'))return;
-   db.films=db.films.filter(x=>x.id!==f.id);save();render();
+   filmAusDbLoeschen(f.id);save();render();
   }else if(db.films.some(x=>x.id===f.id))return;
   neu.splice(i,1);status.delete(f.id);
   const infoMap=duplikatInfo||new Map();infoMap.delete(f.id);
@@ -14221,13 +14225,33 @@ const dbxSyncStandLesen=()=>{try{const o=JSON.parse(localStorage.getItem(DBX_SYN
  return o&&o.hashes&&typeof o.hashes==='object'?o:null}catch(e){return null}};
 const dbxSyncStandSchreiben=(rev,filme)=>{try{const hashes={};
  filmeSaeubern(filme).forEach(f=>{if(f.id)hashes[f.id]=dbxFilmHash(f)});
- localStorage.setItem(DBX_SYNC_KEY,JSON.stringify({rev:rev||null,hashes}))}catch(e){}};
+ localStorage.setItem(DBX_SYNC_KEY,JSON.stringify({rev:rev||null,hashes}));
+ // Loeschvermerk ist erledigt, sobald der abgeglichene Stand
+ // gespeichert ist (Film vorhanden = wieder da, fehlend =
+ // Loeschung in der Datei angekommen).
+ const o=dbxLoeschungenLesen();let geaendert=false;
+ Object.keys(o).forEach(id=>{delete o[id];geaendert=true});
+ if(geaendert)dbxLoeschungenSchreiben(o)}catch(e){}};
 const dbxFilmeGleich=(a,b)=>{const ma=new Map(a.map(f=>[f.id,dbxFilmHash(f)]));
  return ma.size===b.length&&b.every(f=>ma.get(f.id)===dbxFilmHash(f))};
+// Ausdrueckliche Loeschungen merken (Lex, 28.12.2026, xxx1-xxx3
+// fehlten weiter): Nur ein hier vermerkter Film darf beim Abgleich
+// verschwinden, wenn er lokal fehlt. Fehlt ein Film dagegen nur,
+// weil dieser lokale Stand veraltet ist (anderes Fenster/Geraet,
+// aelterer Stand), wird die Dropbox-Version behalten statt sie zu
+// loeschen und die Loeschung hochzuladen. Zentral fuer alle
+// Loeschwege (Detail, IMDb-Popup, Konsistenz-Ergebnis).
+const DBX_LOESCH_KEY='filme-dropbox-loeschungen';
+const dbxLoeschungenLesen=()=>{try{const o=JSON.parse(localStorage.getItem(DBX_LOESCH_KEY));
+ return o&&typeof o==='object'?o:{}}catch(e){return{}}};
+const dbxLoeschungenSchreiben=o=>{try{localStorage.setItem(DBX_LOESCH_KEY,JSON.stringify(o))}catch(e){}};
+function filmAusDbLoeschen(id){
+ db.films=db.films.filter(x=>x.id!==id);
+ const o=dbxLoeschungenLesen();o[id]=Date.now();dbxLoeschungenSchreiben(o)}
 const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function dbxConnect(){
  if(!DROPBOX_APP_KEY){dbxMsg('Dropbox-App-Key fehlt noch in der App – bitte Muse Bescheid geben.');return}
- localStorage.removeItem(DBX_SYNC_KEY);dbxRev=null;
+ localStorage.removeItem(DBX_SYNC_KEY);localStorage.removeItem(DBX_LOESCH_KEY);dbxRev=null;
  const verifier=b64url(crypto.getRandomValues(new Uint8Array(48)));
  const state=b64url(crypto.getRandomValues(new Uint8Array(24)));
  localStorage.setItem('filme-dbx-verifier',verifier);
@@ -14266,11 +14290,16 @@ async function dbxDownload(){
   return{data,rev:meta.rev};
  }catch(e){dbxFehlerMelden();throw e}
 }
-let dbxPending=false,dbxPendingForce=false;
+let dbxPending=false,dbxPendingForce=false,dbxSyncUploadErlaubt=false;
 async function dbxUpload(force){
  // Laeuft schon ein Upload (z. B. grosse Import-Suche speichert laufend),
  // wird der neue Stand vorgemerkt statt verworfen und danach gespeichert.
- if(dbxBusy){dbxPending=true;dbxPendingForce=dbxPendingForce||!!force;return}
+ // Gleiches waehrend eines laufenden Abgleichs (Lex, 28.12.2026):
+ // Ein Upload-Timer darf den Abgleich nicht ueberholen und einen
+ // Stand ohne manuell ergaenzte Filme zurueckschreiben; der eigene
+ // Upload des Abgleichs ist ausdruecklich erlaubt.
+ if(dbxBusy||(typeof dbxSyncLaeuft!=='undefined'&&dbxSyncLaeuft&&!dbxSyncUploadErlaubt)){
+  dbxPending=true;dbxPendingForce=dbxPendingForce||!!force;return}
  dbxBusy=true;
  let fehler=null;
  try{
@@ -14335,6 +14364,7 @@ function dbxAbgleich(remoteFilme,remoteUpdatedAt){
   return[...map.values()];
  }
  const basis=stand.hashes;
+ const loeschungen=dbxLoeschungenLesen();
  const lokalMap=new Map(lokal.map(f=>[f.id,f]));
  const remoteMap=new Map(remote.map(f=>[f.id,f]));
  const ergebnis=[],fertig=new Set();
@@ -14349,7 +14379,7 @@ function dbxAbgleich(remoteFilme,remoteUpdatedAt){
    else if(b&&rh===b)behalten=l;
    else behalten=(remoteUpdatedAt||0)>=(db.updatedAt||0)?r:l;
   }else if(l)behalten=(!b||lh!==b)?l:null;
-  else if(r)behalten=(!b||rh!==b)?r:null;
+  else if(r)behalten=(!b||rh!==b||!loeschungen[id])?r:null;
   if(behalten)ergebnis.push(behalten);
  };
  remote.forEach(f=>entscheiden(f.id));
@@ -14357,16 +14387,26 @@ function dbxAbgleich(remoteFilme,remoteUpdatedAt){
  return ergebnis;
 }
 let dbxSyncLaeuft=false,dbxSyncZuletzt=0;
+let dbxSyncAusstehend=false;const dbxSyncWartende=[];
+// Abgleich nie still verwerfen (Lex, 28.12.2026): Laeuft gerade
+// eine Suche/ein Import oder schon ein Abgleich, wird er
+// vorgemerkt und danach ausgefuehrt, statt dass Rueckkehr- oder
+// manuelles Synchronisieren wirkungslos bleibt und manuell
+// ergaenzte Filme (xxx1-xxx3) nicht erscheinen.
 async function dbxSyncNow(){
- if(sucheLaeuft||dbxSyncLaeuft)return;
+ if(sucheLaeuft||dbxSyncLaeuft){dbxSyncAusstehend=true;
+  return new Promise((res,rej)=>dbxSyncWartende.push({res,rej}))}
  dbxSyncLaeuft=true;
+ let erfolg=false;
  try{
  // Nie parallel zu einem laufenden Upload abgleichen: sonst
  // koennte der Upload einen aelteren Stand zurueckschreiben.
  while(dbxBusy)await new Promise(r=>setTimeout(r,200));
  const remote=await dbxDownload();
  if(!remote){dbxWarnung();dbxMsg('Nicht mit Dropbox verbunden.');return}
- if(remote.missing){await dbxUpload(true);return}
+ if(remote.missing){dbxSyncUploadErlaubt=true;
+  try{await dbxUpload(true)}finally{dbxSyncUploadErlaubt=false}
+  erfolg=true;return}
  if(!remote.data||!Array.isArray(remote.data.films))
   throw new Error('Dropbox-Datei ist ungültig.');
  dbxRev=remote.rev;
@@ -14379,8 +14419,21 @@ async function dbxSyncNow(){
  if(dateiAktuell){
   dbxSyncStandSchreiben(remote.rev,abgeglichen);
   dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
- }else await dbxUpload();
- }finally{dbxSyncLaeuft=false;dbxSyncZuletzt=Date.now()}
+ }else{dbxSyncUploadErlaubt=true;
+  try{await dbxUpload()}finally{dbxSyncUploadErlaubt=false}}
+ erfolg=true;
+ }finally{dbxSyncLaeuft=false;
+  // Drosselung nur nach Erfolg: Nach einem Fehlschlag darf die
+  // naechste Rueckkehr ins Fenster sofort erneut abgleichen.
+  dbxSyncZuletzt=erfolg?Date.now():0;
+  if(dbxPending){const f=dbxPendingForce;dbxPending=false;dbxPendingForce=false;
+   await dbxUpload(f).catch(()=>{})}
+  if(dbxSyncAusstehend&&!sucheLaeuft){dbxSyncAusstehend=false;
+   const wartende=dbxSyncWartende.splice(0);
+   dbxSyncNow().then(()=>wartende.forEach(w=>w.res()),
+    e=>wartende.forEach(w=>w.rej(e)))}
+  else if(!dbxSyncAusstehend)
+   dbxSyncWartende.splice(0).forEach(w=>w.res())}
 }
 // Generische Dropbox-Dateien im App-Ordner (fuer tmdb.json neben der
 // filme.json), gleiche Technik wie filme.json laden/speichern.
@@ -14555,7 +14608,7 @@ function dbxPopupOeffnen(){
 $('dbxBtn').onclick=dbxPopupOeffnen;
 $('dbxClose').onclick=()=>$('dbxDlg').close();
 $('dbxDlg').addEventListener('close',()=>dbxWarnung());
-$('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');localStorage.removeItem(DBX_SYNC_KEY);dbxRev=null;dbxPending=false;dbxFehler=false;tmdbAbgleichOffen=false;aktionsPlatz($('dbxDisconnect'),false);dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
+$('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');localStorage.removeItem(DBX_SYNC_KEY);localStorage.removeItem(DBX_LOESCH_KEY);dbxRev=null;dbxPending=false;dbxFehler=false;tmdbAbgleichOffen=false;aktionsPlatz($('dbxDisconnect'),false);dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
 function dbxCheckboxSpeichern(){localStorage.setItem('filme-dropbox-sichern',$('dbxSichern').checked?'1':'0');dbxWarnung()}
 function dbxPopupSperren(sperren){document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=sperren||el.classList.contains('aktionsPlatz'))}
 async function dbxVerbindenStarten(){
