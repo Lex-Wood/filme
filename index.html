@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 08:47</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 09:00</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -10777,25 +10777,50 @@ function benutzerLogoHtml(nurKurztext){
 function benutzerTitelVarianten(titel){
  const t=String(titel||'').trim();const v=[t];
  const kurz=t.split(/\s+[–—-]\s+|:\s+/)[0].trim();
- if(kurz&&kurz!==t)v.push(kurz);
+ // Kerntitel nur, wenn er fuer sich aussagekraeftig ist
+ // (Violent Night statt Violent Night - Eine toedliche
+ // Bescherung, Lex 28.12.2026); ein einzelnes kurzes Wort
+ // (z. B. Mission) wuerde zu viele fremde Treffer liefern.
+ if(kurz&&kurz!==t&&kurz.length>=8&&
+  (kurz.split(/\s+/).length>=2||kurz.length>=12))v.push(kurz);
  return v.filter(Boolean)}
-function benutzerTrefferWahl(liste,titel,jahr){
- const ziel=normTitle(titel);let best=null,bestPunkte=-1;
+function benutzerTrefferWahl(liste,titel,jahr,suchTitel){
+ // Ausgewertet wird gegen den tatsaechlich gesuchten Begriff:
+ // Beim zweiten Aufruf mit Kerntitel darf nicht weiter der
+ // volle Titel verlangt werden, sonst faellt ein Treffer
+ // „Violent Night“ (2022) gegen „Violent Night - Eine
+ // toedliche Bescherung“ durch (Lex, 28.12.2026). Kerntitel
+ // zaehlt nur exakt (keine Fortsetzung wie „Violent Night 2“)
+ // und nur eindeutig: Mehrere gleich gute verschiedene
+ // Treffer oder ein abweichendes Jahr ergeben keinen exakten
+ // Treffer, das Jahr entscheidet unter gleichen Kerntiteln.
+ const voll=normTitle(titel);
+ const ziel=normTitle(suchTitel||titel);
+ const kern=ziel!==voll;
+ const kandidaten=new Map();
  for(const x of liste){
   if(!x||!x.url)continue;
   const namen=[x.title,x.name,x.body,x.titel].filter(Boolean);
   let punkte=-1;
   for(const n of namen){const nn=normTitle(n);
-   if(nn===ziel)punkte=Math.max(punkte,10);
+   if(nn===voll)punkte=Math.max(punkte,11);
+   else if(nn===ziel)punkte=Math.max(punkte,10);
    else if(nn.startsWith(ziel+' ')&&/^\d{4}\b/.test(nn.slice(ziel.length+1)))punkte=Math.max(punkte,7);
-   else if(nn.includes(ziel)||ziel.includes(nn))punkte=Math.max(punkte,4)}
-  if(punkte<0)continue;
+   else if(!kern&&(nn.includes(ziel)||ziel.includes(nn)))punkte=Math.max(punkte,4)}
+  if(punkte<7)continue;
   const jy=String(x.subtitle||x.year||x.jahr||x.release_year||'');
   const m=jy.match(/(19|20)\d{2}/);
   if(jahr&&m){const d=Math.abs(+m[0]-+jahr);
    if(d===0)punkte+=3;else if(d===1)punkte+=1;else punkte-=4}
-  if(punkte>bestPunkte){bestPunkte=punkte;best=x}}
- return bestPunkte>=7?best:null}
+  if(punkte<7)continue;
+  const alt=kandidaten.get(x.url);
+  if(!alt||punkte>alt.punkte)kandidaten.set(x.url,{x,punkte})}
+ const sortiert=[...kandidaten.values()]
+  .sort((a,b)=>b.punkte-a.punkte);
+ if(!sortiert.length)return null;
+ if(sortiert.length>1&&sortiert[1].punkte===sortiert[0].punkte)
+  return null;
+ return sortiert[0].x}
 function benutzerJsonTreffer(daten){
  const out=[];const sehen=new Set();
  const lauf=(x,tiefe)=>{
@@ -10849,7 +10874,7 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
   const typ=(r.headers.get('content-type')||'').toLowerCase();
   if(typ.includes('json')||/^\s*[\[{]/.test(text)){
    let daten;try{daten=JSON.parse(text)}catch(e){return null}
-   const treffer=benutzerTrefferWahl(benutzerJsonTreffer(daten),titel,jahr);
+   const treffer=benutzerTrefferWahl(benutzerJsonTreffer(daten),titel,jahr,begriff||titel);
    if(treffer)return{url:new URL(treffer.url,basis).href};
    return{keinTreffer:true}}
   // HTML: exakten Filmlink suchen, sonst Suchseite anzeigen.
@@ -10868,7 +10893,7 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
      subtitle:(a.closest('li,tr,article')?.textContent||
       a.parentElement?.textContent||'').slice(0,300)}})
     .filter(x=>x.url&&!/search|suche|login|anmelden/i.test(x.url));
-   const treffer=benutzerTrefferWahl(liste,titel,jahr);
+   const treffer=benutzerTrefferWahl(liste,titel,jahr,begriff||titel);
    if(treffer)return{url:new URL(treffer.url,basis).href};
    // Suchbegriff muss auf der Seite ankommen: im Text oder als
    // Wert des Suchfelds. Eine Seite mit leerem Suchbegriff
@@ -11031,9 +11056,13 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
    .replace(/\{suche\}/gi,encodeURIComponent(suche).replace(/%20/g,'+'));
   // Platzhalter kann Suche oder direkte Filmseite sein: exakten
   // Treffer uebernehmen, sonst unbekannt (nicht ausgrauen).
-  const probe=await benutzerSuchSeitePruefen(url,titel,jahr,url,suche);
-  if(probe&&probe.url&&!benutzerHostGesperrt(new URL(probe.url).hostname))
-   return{found:true,exakt:true,geprueft:true,url:probe.url};
+  for(const begriff of benutzerTitelVarianten(titel)){
+   const vUrl=roh.replace(/\{titel\}|\{name\}/gi,encodeURIComponent(begriff))
+    .replace(/\{jahr\}/gi,encodeURIComponent(jahr||''))
+    .replace(/\{suche\}/gi,encodeURIComponent(begriff).replace(/%20/g,'+'));
+   const probe=await benutzerSuchSeitePruefen(vUrl,titel,jahr,vUrl,begriff);
+   if(probe&&probe.url&&!benutzerHostGesperrt(new URL(probe.url).hostname))
+    return{found:true,exakt:true,geprueft:true,url:probe.url}}
   return{found:true,exakt:false,geprueft:false,url}}
  const basis=w.url.href;
  const kandidaten=[];const gesehen=new Set();
@@ -11127,6 +11156,10 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   const liste=kandidaten.map(kandidat=>{
    if(typeof kandidat!=='string')return kandidat;
    if(begriff===suche)return kandidat;
+   try{const u=new URL(kandidat);let ersetzt=false;
+    for(const[k,v]of[...u.searchParams.entries()])
+     if(v===suche){u.searchParams.set(k,begriff);ersetzt=true}
+    if(ersetzt)return u.href}catch(e){}
    return kandidat.replace(encodeURIComponent(suche).replace(/%20/g,'+'),
      encodeURIComponent(begriff).replace(/%20/g,'+'))
     .replace(encodeURIComponent(suche),encodeURIComponent(begriff))});
