@@ -64,7 +64,7 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
 #filmsucheBtn[aria-expanded="true"]{color:var(--icon-gelb);border-color:var(--icon-gelb)}
 /* Jahr-Filter ueberall gleich (Lex, 27.12.2026): Text "Jahr"
    statt Filter-Icon (Hauptbild, Neue Filme, Film suchen);
-   aktiv steht statt dessen das gewaehlte Jahr, "ab Jahr"
+   aktiv steht statt dessen das gewaehlte Jahr, der Zeitraum
    oder die Anzahl ("2 Jahre") im Knopf. */
 .jahrFilterBtn{width:auto;padding:0 8px;font-size:14px;white-space:nowrap}
 #filterBtn.aktiv{color:var(--accent);border-color:var(--accent)}
@@ -149,7 +149,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 input::-ms-clear{display:none}
 .feldMitX{position:relative;display:block}
 header .feldMitX{flex:1 1 auto;min-width:0}
-.abJahrFeld .feldMitX{flex:1;min-width:0}
+.jahrZeitraumFeld .feldMitX{flex:1;min-width:0}
 .feldMitX>input{width:100%;padding-right:40px}
 #q{padding-right:40px}
 .feldX{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--muted);font-size:22px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer}
@@ -645,13 +645,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheSortBtn,#titelSucheSortBtn{width:40px;padding:0;flex:none}
 #filmsucheSortBtn svg,#titelSucheSortBtn svg{width:20px;height:20px;fill:currentColor}
 #filmsucheJahrBtn,#titelSucheJahrBtn{flex:none;display:inline-flex;align-items:center;justify-content:center}
-/* "ab Jahr"-Eingabe im Jahr-Filter (Hauptbild und Suchliste,
-   Lex 24.12.2026): nach "Alle", vor den Einzeljahren. */
-.abJahrFeld{display:flex;align-items:center;gap:6px;grid-column:span 2}
-.abJahrFeld label{white-space:nowrap;font-weight:700}
-.abJahrFeld input{flex:1;min-width:0;font-size:16px;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);text-align:center}
-.abJahrFeld input.aktiv{border-color:var(--accent);color:var(--accent);font-weight:700}
-.abJahrFeld button{flex:none}
+/* "von Jahr"/"bis Jahr"-Zeitraum im Jahr-Filter (Hauptbild
+   und Suchlisten, Lex 28.12.2026): nach "Alle", vor den
+   Einzeljahren, beide Felder plus OK in einer Zeile. */
+.jahrZeitraumFeld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:6px;grid-column:1/-1}
+.jahrZeitraumTeil{display:flex;align-items:center;gap:5px;min-width:0}
+.jahrZeitraumFeld label{white-space:nowrap;font-weight:700}
+.jahrZeitraumFeld input{flex:1;min-width:0;width:100%;font-size:16px;padding:9px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);text-align:center}
+.jahrZeitraumFeld input.aktiv{border-color:var(--accent);color:var(--accent);font-weight:700}
+.jahrZeitraumFeld button{flex:none}
+.jahrZeitraumFeld .feldMitX>input{padding-right:28px}
+.jahrZeitraumFeld .feldX{width:24px;height:24px;right:1px}
+@media(max-width:480px){.jahrZeitraumFeld{gap:4px}.jahrZeitraumTeil{gap:3px}.jahrZeitraumFeld label{font-size:14px}.jahrZeitraumFeld .feldMitX>input{padding-left:2px;padding-right:22px}.jahrZeitraumFeld .feldX{width:20px;height:20px}.jahrZeitraumFeld>button{padding:9px 7px}}
 #filmsucheGespeicherteBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sucheKopfWrap{position:sticky;top:0;z-index:6;background:var(--bg)}
 .sucheLeiste{left:0;right:0;top:calc(100% + 2px)}
@@ -1537,7 +1542,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 03:59</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 04:12</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1603,24 +1608,35 @@ let tab=['wunsch','verfuegbar','gesehen'].includes(localStorage.getItem('filme-t
 // geoeffnete Rubrik), zentral in render() gespeichert. Das Suchfeld
 // wird beim Neustart geleert (Lex, 22.12.2026): Der Suchtext wird
 // nicht gespeichert und ein alter gespeicherter Wert nicht gelesen.
-// Jahr-Filter zentral (Hauptbild und Suchliste, Lex 24.12.2026):
-// Einzeljahre (Mehrfachauswahl) ODER "ab Jahr" bis heute.
-const jahrAbGueltig=v=>{const j=Number(v);
- return Number.isInteger(j)&&j>=1900&&j<=new Date().getFullYear()?j:null};
-const jahrFilterPasst=(jahr,jahre,abJahr)=>{
- if(abJahr)return !!jahr&&jahr>=abJahr&&jahr<=new Date().getFullYear();
+// Jahr-Filter zentral (Hauptbild und Suchlisten): Einzeljahre
+// (Mehrfachauswahl) ODER Zeitraum "von Jahr" bis "bis Jahr"
+// (Lex, 28.12.2026, ersetzt "ab Jahr" bis heute). Eine leere
+// Grenze ist offen; alter gespeicherter ab-Jahr-Wert wird als
+// von-Jahr uebernommen.
+const jahrGrenzeGueltig=v=>{const j=Number(v);
+ return Number.isInteger(j)&&j>=1900&&j<=2100?j:null};
+const jahrZeitraumGueltig=(von,bis)=>{
+ von=jahrGrenzeGueltig(von);bis=jahrGrenzeGueltig(bis);
+ if(von&&bis&&von>bis)return null;
+ return von||bis?{von,bis}:null};
+const jahrFilterPasst=(jahr,jahre,zeitraum)=>{
+ if(zeitraum)return !!jahr&&
+  (!zeitraum.von||jahr>=zeitraum.von)&&
+  (!zeitraum.bis||jahr<=zeitraum.bis);
  return !jahre.length||jahre.map(String).includes(String(jahr))};
-const jahrFilterText=(jahre,abJahr)=>abJahr?'ab '+abJahr
+const jahrFilterText=(jahre,zeitraum)=>zeitraum?
+ (zeitraum.von&&zeitraum.bis?zeitraum.von+'–'+zeitraum.bis
+  :zeitraum.von?'von '+zeitraum.von:'bis '+zeitraum.bis)
  :jahre.length===1?jahre[0]:jahre.length?jahre.length+' Jahre':'';
 // Jahr-Filter-Knopf zentral (Lex, 27.12.2026): ueberall Text
-// "Jahr" statt Filter-Icon; aktiv gewaehltes Jahr/"ab Jahr"/
-// Anzahl, Tooltip "Jahr-Filter" bzw. "Jahr: ...".
-function jahrFilterKnopfAktualisieren(knopf,textEl,jahre,abJahr){
- const aktiv=!!jahre.length||!!abJahr;
+// "Jahr" statt Filter-Icon; aktiv gewaehltes Jahr, Zeitraum
+// oder Anzahl, Tooltip "Jahr-Filter" bzw. "Jahr: ...".
+function jahrFilterKnopfAktualisieren(knopf,textEl,jahre,zeitraum){
+ const aktiv=!!jahre.length||!!zeitraum;
  knopf.classList.toggle('aktiv',aktiv);
  textEl.hidden=false;
- textEl.textContent=aktiv?jahrFilterText(jahre,abJahr):'Jahr';
- knopf.title=aktiv?'Jahr: '+jahrFilterText(jahre,abJahr):'Jahr-Filter';
+ textEl.textContent=aktiv?jahrFilterText(jahre,zeitraum):'Jahr';
+ knopf.title=aktiv?'Jahr: '+jahrFilterText(jahre,zeitraum):'Jahr-Filter';
  knopf.setAttribute('aria-label',knopf.title)}
 // Land-Filter-Knopf zentral (Neue Filme, Film suchen gleich):
 // "Land", einzelnes Land ausgeschrieben,
@@ -1674,10 +1690,12 @@ let filterJahre=(Array.isArray(ansicht.fYear)?ansicht.fYear:
  ansicht.fYear?[ansicht.fYear]:[])
  .map(String).filter(j=>/^\d{4}$/.test(j));
 filterJahre=[...new Set(filterJahre)].sort((a,b)=>b-a);
-// "ab Jahr" (Lex, 24.12.2026): Alternative zur Einzeljahr-
-// Auswahl, nur Filme ab diesem Jahr bis heute.
-let filterAbJahr=jahrAbGueltig(ansicht.fAbJahr);
-if(filterAbJahr)filterJahre=[];
+// Zeitraum "von Jahr"/"bis Jahr" (Lex, 28.12.2026):
+// Alternative zur Einzeljahr-Auswahl, beliebiger Zeitraum.
+// Alter fAbJahr-Wert wird als von-Jahr uebernommen.
+let filterZeitraum=jahrZeitraumGueltig(
+ ansicht.fVonJahr??ansicht.fAbJahr,ansicht.fBisJahr);
+if(filterZeitraum)filterJahre=[];
 // Kein Land-Filter im Hauptbild (Lex, 27.12.2026): Die
 // Ermittlung des Produktionslands fuer tausende Bestandsfilme
 // war eine Performance-Katastrophe; ein frueher gespeicherter
@@ -1685,7 +1703,7 @@ if(filterAbJahr)filterJahre=[];
 // Jahr-Filter bleibt. Land bleibt in den Suchen verfuegbar.
 try{localStorage.removeItem('filme-land-cache')}catch(e){}
 const ansichtSpeichern=()=>{try{localStorage.setItem('filme-ansicht',JSON.stringify(
- {fYear:filterJahre,fAbJahr:filterAbJahr,sort:sortierung,asc}))}catch(e){}};
+ {fYear:filterJahre,fVonJahr:filterZeitraum?.von||null,fBisJahr:filterZeitraum?.bis||null,sort:sortierung,asc}))}catch(e){}};
 const TEILEN_LABEL='Teilen';
 // Darstellung (Lex, 19./20.12.2026): Kacheln sind Standard, auch
 // wenn noch keine Wahl gespeichert ist; nur ausdruecklich 'liste'
@@ -1800,13 +1818,13 @@ autofillAus();
 // Loesch-X in jedem Eingabefeld zentral (Lex, 24.12.2026):
 // eine Funktion fuer alle Text-/Such-/Zahl-/Passwortfelder
 // (Film hinzufuegen/aendern/uebernehmen Titel und Jahr, Suche
-// im Hauptbild-Kopf, "ab Jahr" in Hauptbild und Suchliste,
+// im Hauptbild-Kopf, "von Jahr"/"bis Jahr" in Hauptbild und Suchlisten,
 // TMDB-Schluessel - dort leert das X nur die neue Eingabe,
 // leer bedeutet unveraendert, der gespeicherte Schluessel
 // bleibt). X nur bei Inhalt; Loeschen loest dieselben
 // input/change-Ereignisse aus wie manuelles Loeschen, dazu
 // "feldGeloescht" fuer Felder mit eigener Leer-Logik
-// ("ab Jahr" zurueck auf Alle). Fokus bleibt im Feld.
+// (Zeitraum-Grenze loeschen). Fokus bleibt im Feld.
 const FELD_X_TYPEN=new Set(['','text','search','number','password','email','tel','url']);
 function feldLoeschenEinrichten(wurzel=document){
  wurzel.querySelectorAll('input').forEach(el=>{
@@ -1849,17 +1867,22 @@ new MutationObserver(muts=>muts.forEach(m=>m.addedNodes.forEach(n=>{
  .observe(document.body,{childList:true,subtree:true});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Jahr-Filter-Optionen zentral aufbauen (Hauptbild und
-// Suchliste gleich): "Alle", danach Eingabefeld "ab Jahr",
-// danach die Einzeljahre. Eingabe loescht Einzeljahre,
-// Einzeljahr loescht ab-Jahr; leere Eingabe = Alle.
-// beiAenderung(jahre,abJahr,schliessen).
-function jahrFilterAufbauen(ziel,jahreListe,jahreRoh,abJahr,alleText,beiAenderung){
+// Suchlisten gleich): "Alle", danach Zeitraum "von Jahr" und
+// "bis Jahr" mit OK, danach die Einzeljahre. Zeitraum loescht
+// Einzeljahre, Einzeljahr loescht Zeitraum; beide Grenzen leer
+// = Alle, eine leere Grenze ist offen.
+// beiAenderung(jahre,zeitraum,schliessen).
+function jahrFilterAufbauen(ziel,jahreListe,jahreRoh,zeitraum,alleText,beiAenderung){
  const jahre=(jahreRoh||[]).map(String);
+ const von=zeitraum?.von||'',bis=zeitraum?.bis||'';
  ziel.innerHTML=
-  `<button type="button" data-jahr-alle class="${!jahre.length&&!abJahr?'aktiv':''}" aria-pressed="${!jahre.length&&!abJahr}">${alleText}</button>`+
-  `<span class="abJahrFeld"><label for="">ab Jahr</label>`+
-  `<input type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" step="1" placeholder="Jahr" value="${abJahr||''}" class="${abJahr?'aktiv':''}" title="Nur Filme ab diesem Jahr bis heute" aria-label="ab Jahr">`+
-  `<button type="button" data-jahr-ab-ok>OK</button></span>`+
+  `<button type="button" data-jahr-alle class="${!jahre.length&&!zeitraum?'aktiv':''}" aria-pressed="${!jahre.length&&!zeitraum}">${alleText}</button>`+
+  `<span class="jahrZeitraumFeld">`+
+  `<span class="jahrZeitraumTeil"><label>von Jahr</label>`+
+  `<input type="number" data-jahr-von inputmode="numeric" min="1900" max="2100" step="1" placeholder="Jahr" value="${von}" class="${von?'aktiv':''}" title="Nur Filme ab diesem Jahr" aria-label="von Jahr"></span>`+
+  `<span class="jahrZeitraumTeil"><label>bis Jahr</label>`+
+  `<input type="number" data-jahr-bis inputmode="numeric" min="1900" max="2100" step="1" placeholder="Jahr" value="${bis}" class="${bis?'aktiv':''}" title="Nur Filme bis zu diesem Jahr" aria-label="bis Jahr"></span>`+
+  `<button type="button" data-jahr-zeitraum-ok>OK</button></span>`+
   jahreListe.map(y=>`<button type="button" data-jahr-einzel="${y}" class="${jahre.includes(String(y))?'aktiv':''}" aria-pressed="${jahre.includes(String(y))}">${y}</button>`).join('');
  ziel.querySelector('[data-jahr-alle]').onclick=()=>beiAenderung([],null,true);
  ziel.querySelectorAll('[data-jahr-einzel]').forEach(b=>b.onclick=()=>{
@@ -1867,22 +1890,32 @@ function jahrFilterAufbauen(ziel,jahreListe,jahreRoh,abJahr,alleText,beiAenderun
   const neu=jahre.includes(j)?jahre.filter(x=>x!==j)
    :[...jahre,j].sort((a,b2)=>b2-a);
   beiAenderung(neu,null,!neu.length)});
- const feld=ziel.querySelector('.abJahrFeld input');
+ const vonFeld=ziel.querySelector('[data-jahr-von]');
+ const bisFeld=ziel.querySelector('[data-jahr-bis]');
  const uebernehmen=()=>{
-  const roh=feld.value.trim();
-  if(!roh){beiAenderung([],null,true);return}
-  const j=jahrAbGueltig(roh);
-  if(!j){feld.setAttribute('aria-invalid','true');
-   feld.title='Bitte ein Jahr von 1900 bis '+new Date().getFullYear()+' eingeben.';
-   feld.focus();feld.select();return}
-  beiAenderung([],j,true)};
- ziel.querySelector('[data-jahr-ab-ok]').onclick=uebernehmen;
- feld.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){e.preventDefault();uebernehmen()}});
- // X im Feld (Lex, 24.12.2026): sofort zurueck auf Alle,
- // wie leere Eingabe mit OK. Manuelles Loeschen einzelner
- // Ziffern loest das nicht aus, damit man neu tippen kann.
- feld.addEventListener('feldGeloescht',()=>beiAenderung([],null,true));
+  const vonRoh=vonFeld.value.trim(),bisRoh=bisFeld.value.trim();
+  if(!vonRoh&&!bisRoh){beiAenderung([],null,true);return}
+  const vonJ=vonRoh?jahrGrenzeGueltig(vonRoh):null;
+  const bisJ=bisRoh?jahrGrenzeGueltig(bisRoh):null;
+  const ungueltig=(feld,roh,j)=>{
+   if(!roh||j)return false;
+   feld.setAttribute('aria-invalid','true');
+   feld.title='Bitte ein Jahr von 1900 bis 2100 eingeben.';
+   feld.focus();feld.select();return true};
+  if(ungueltig(vonFeld,vonRoh,vonJ)||
+     ungueltig(bisFeld,bisRoh,bisJ))return;
+  if(vonJ&&bisJ&&vonJ>bisJ){
+   bisFeld.setAttribute('aria-invalid','true');
+   bisFeld.title='Das bis-Jahr darf nicht vor dem von-Jahr liegen.';
+   bisFeld.focus();bisFeld.select();return}
+  beiAenderung([],{von:vonJ,bis:bisJ},true)};
+ ziel.querySelector('[data-jahr-zeitraum-ok]').onclick=uebernehmen;
+ for(const feld of[vonFeld,bisFeld]){
+  feld.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();uebernehmen()}});
+  // X loescht nur diese Grenze und uebernimmt die andere
+  // sofort; sind beide leer, gilt wieder Alle.
+  feld.addEventListener('feldGeloescht',uebernehmen)}
  autofillAus(ziel);feldLoeschenEinrichten(ziel)}
 const filmAnzeige=f=>f.title+(f.year?' ('+f.year+')':'');
 // Abweichungsmeldung zentral (Lex, 19.12.2026): gefundenes Jahr
@@ -5444,8 +5477,8 @@ function kopfAktualisieren(){
  // der zweiten Zeile, aktiv mit Wert; Filter-Icon blau,
  // wenn ein Jahr-Filter gesetzt ist.
  jahrFilterKnopfAktualisieren($('hauptJahrBtn'),$('filterJahr'),
-  filterJahre,filterAbJahr);
- const filterAktiv=!!filterJahre.length||!!filterAbJahr;
+  filterJahre,filterZeitraum);
+ const filterAktiv=!!filterJahre.length||!!filterZeitraum;
  $('filterBtn').classList.toggle('aktiv',filterAktiv);
  $('filterBtn').title=filterAktiv?'Filter (aktiv)':'Filter';
  $('filterBtn').setAttribute('aria-label',$('filterBtn').title);
@@ -5567,19 +5600,19 @@ function render(){
  // Mehrfachauswahl: Jahr antippen schaltet es um, die Leiste bleibt
  // offen; "Alle Jahre" setzt zurueck und schliesst die Leiste
  // automatisch (Lex, 22.12.2026, wie "Alle" bei Land/Dienst).
- // "ab Jahr" nach "Alle" (Lex, 24.12.2026), zentral wie Suchliste.
- jahrFilterAufbauen($('filterOptionen'),years,filterJahre,filterAbJahr,
-  'Alle Jahre',(jahre,abJahr,schliessen)=>{
-   filterJahre=jahre;filterAbJahr=abJahr;render();
+ // Zeitraum "von Jahr"/"bis Jahr" nach "Alle Jahre" (Lex, 28.12.2026), zentral.
+ jahrFilterAufbauen($('filterOptionen'),years,filterJahre,filterZeitraum,
+  'Alle Jahre',(jahre,zeitraum,schliessen)=>{
+   filterJahre=jahre;filterZeitraum=zeitraum;render();
    if(schliessen)leisteSchliessen()});
  kopfAktualisieren();
  ansichtSpeichern();
  const q=$('q').value.toLowerCase(),fy=filterJahre;
  let list=db.films.filter(f=>f.status===tab)
   .filter(f=>!q||f.title.toLowerCase().includes(q))
-  .filter(f=>jahrFilterPasst(f.year,fy,filterAbJahr));
+  .filter(f=>jahrFilterPasst(f.year,fy,filterZeitraum));
  list.sort(sortVergleich(sortierung,asc));
- const gefiltert=q||fy.length||filterAbJahr;
+ const gefiltert=q||fy.length||filterZeitraum;
  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} ${gesamt===1?'Film':'Filmen'}`:`${gesamt} ${gesamt===1?'Film':'Filme'}`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
@@ -7484,7 +7517,7 @@ const filmsucheEinstellung=(()=>{
   // Film suchen (Lex, 27.12.2026): Sortierung/Jahr/Land wie
   // Kinoliste gemerkt, Standard Jahr absteigend wie Filmauswahl.
   titelSort:{sort:'year',asc:false},
-  streamJahre:[],kinoJahre:[],benutzerJahre:[],titelJahre:[],streamAbJahr:null,kinoAbJahr:null,benutzerAbJahr:null,titelAbJahr:null};
+  streamJahre:[],kinoJahre:[],benutzerJahre:[],titelJahre:[],streamVonJahr:null,streamBisJahr:null,kinoVonJahr:null,kinoBisJahr:null,benutzerVonJahr:null,benutzerBisJahr:null,titelVonJahr:null,titelBisJahr:null};
  try{const roh=JSON.parse(localStorage.getItem('filme-filmsuche')||'null');
   if(roh&&typeof roh==='object'){
    if(Array.isArray(roh.anbieter)){standard.anbieter=
@@ -7535,14 +7568,13 @@ const filmsucheEinstellung=(()=>{
    standard.kinoJahre=jahreWahl(roh.kinoJahre);
    standard.benutzerJahre=jahreWahl(roh.benutzerJahre);
    standard.titelJahre=jahreWahl(roh.titelJahre);
-   standard.streamAbJahr=jahrAbGueltig(roh.streamAbJahr);
-   standard.kinoAbJahr=jahrAbGueltig(roh.kinoAbJahr);
-   standard.benutzerAbJahr=jahrAbGueltig(roh.benutzerAbJahr);
-   standard.titelAbJahr=jahrAbGueltig(roh.titelAbJahr);
-   if(standard.streamAbJahr)standard.streamJahre=[];
-   if(standard.kinoAbJahr)standard.kinoJahre=[];
-   if(standard.benutzerAbJahr)standard.benutzerJahre=[];
-   if(standard.titelAbJahr)standard.titelJahre=[];}
+   // Alter ab-Jahr-Wert wird je Suche als von-Jahr uebernommen.
+   for(const typ of['stream','kino','benutzer','titel']){
+    const zeitraum=jahrZeitraumGueltig(
+     roh[typ+'VonJahr']??roh[typ+'AbJahr'],roh[typ+'BisJahr']);
+    standard[typ+'VonJahr']=zeitraum?.von||null;
+    standard[typ+'BisJahr']=zeitraum?.bis||null;
+    if(zeitraum)standard[typ+'Jahre']=[]}}
  }catch(e){}
  return standard})();
 const filmsucheEinstellungSpeichern=()=>{try{
@@ -7561,8 +7593,12 @@ const filmsucheSortieren=(liste,typ)=>{
  return [...liste].sort(sortVergleich(wahl.sort,wahl.asc))};
 const filmsucheJahre=typ=>filmsucheEinstellung[
  typ+'Jahre'];
-const filmsucheAbJahr=typ=>filmsucheEinstellung[
- typ+'AbJahr'];
+const filmsucheZeitraum=typ=>jahrZeitraumGueltig(
+ filmsucheEinstellung[typ+'VonJahr'],
+ filmsucheEinstellung[typ+'BisJahr']);
+const filmsucheZeitraumSetzen=(typ,zeitraum)=>{
+ filmsucheEinstellung[typ+'VonJahr']=zeitraum?.von||null;
+ filmsucheEinstellung[typ+'BisJahr']=zeitraum?.bis||null};
 const filmsucheAnzeige=typ=>filmsucheEinstellung[
  typ+'Anzeige'];
 // Drei Anzeige-Optionen zentral (Lex, 23.12.2026): Einfahrt
@@ -7998,9 +8034,9 @@ function sucheSichtbareFilme(){
   // Gilt auch fuer eine schon gecachte Liste mit Japan/Indien.
   if(!filmsucheLandPasst(f,laender,mitSchluessel))return false;
   // Jahr-Filter lokal (Lex, 24.12.2026): Einzeljahre oder
-  // "ab Jahr" bis heute, kein neuer Internetabruf.
+  // Zeitraum von/bis Jahr, kein neuer Internetabruf.
   if(!jahrFilterPasst(f.year,filmsucheJahre(sucheTyp),
-   filmsucheAbJahr(sucheTyp)))return false;
+   filmsucheZeitraum(sucheTyp)))return false;
   // Genre-Filter lokal (Lex, 27.12.2026): Mehrfachauswahl wie
   // Land, kein neuer Internetabruf; Genre-Daten stehen schon
   // am Film (TMDB-Anreicherung bzw. Quellenangabe).
@@ -9644,7 +9680,7 @@ function filmsucheFilterGruppeAktualisieren(){
  // Blaues Icon, wenn Jahr/Anbieter/Land/Genre vom Standard
  // abweichen (sonst waere die Abweichung zugeklappt unsichtbar).
  const abweichend=zeigen&&(
-  filmsucheJahre(sucheTyp).length||filmsucheAbJahr(sucheTyp)||
+  filmsucheJahre(sucheTyp).length||filmsucheZeitraum(sucheTyp)||
   filmsucheLaender(sucheTyp).length||
   filmsucheGenres(sucheTyp).length||
   (sucheTyp==='stream'&&filmsucheEinstellung.anbieter.length!==
@@ -9747,9 +9783,9 @@ function filmsucheOptionenAufbauen(){
   const jahreListe=[...new Set(sucheListeDaten.map(f=>f.year)
    .filter(Boolean))].sort((a,b)=>b-a);
   jahrFilterAufbauen(ziel,jahreListe,filmsucheJahre(sucheTyp),
-   filmsucheAbJahr(sucheTyp),'Alle',(jahre,abJahr,schliessen)=>{
+   filmsucheZeitraum(sucheTyp),'Alle',(jahre,zeitraum,schliessen)=>{
     filmsucheEinstellung[sucheTyp+'Jahre']=jahre;
-    filmsucheEinstellung[sucheTyp+'AbJahr']=abJahr;
+    filmsucheZeitraumSetzen(sucheTyp,zeitraum);
     filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
     if(schliessen)filmsucheLeisteSchliessen();
     else filmsucheOptionenAufbauen();
@@ -10017,7 +10053,7 @@ function filmsucheKriterienAktualisieren(){
  const jahrKnopf=$('filmsucheJahrBtn');jahrKnopf.hidden=!zeigen;
  if(zeigen)jahrFilterKnopfAktualisieren(jahrKnopf,
   $('filmsucheJahrText'),filmsucheJahre(sucheTyp),
-  filmsucheAbJahr(sucheTyp));
+  filmsucheZeitraum(sucheTyp));
  const land=$('filmsucheLandBtn');land.hidden=!zeigen;
  if(zeigen){const laender=filmsucheLaender(sucheTyp);
   // Einzelnes Land (Lex, 23./24.12.2026): Name ausgeschrieben
@@ -10093,7 +10129,7 @@ function titelSucheSichtbare(){
  const laender=filmsucheLaender('titel');
  return filmsucheSortieren(titelSucheDaten.filter(f=>
   jahrFilterPasst(f.year,filmsucheJahre('titel'),
-   filmsucheAbJahr('titel'))&&
+   filmsucheZeitraum('titel'))&&
   (!laender.length||(Array.isArray(f.laender)&&
    f.laender.some(c=>laender.includes(c))))&&
   filmsucheGenrePasst(f,filmsucheGenres('titel'))),'titel')}
@@ -10262,9 +10298,9 @@ function titelSucheOptionenAufbauen(){
   const jahreListe=[...new Set(titelSucheDaten.map(f=>f.year)
    .filter(Boolean))].sort((a,b)=>b-a);
   jahrFilterAufbauen(ziel,jahreListe,filmsucheJahre('titel'),
-   filmsucheAbJahr('titel'),'Alle',(jahre,abJahr,schliessen)=>{
+   filmsucheZeitraum('titel'),'Alle',(jahre,zeitraum,schliessen)=>{
     filmsucheEinstellung.titelJahre=jahre;
-    filmsucheEinstellung.titelAbJahr=abJahr;
+    filmsucheZeitraumSetzen('titel',zeitraum);
     filmsucheEinstellungSpeichern();
     titelSucheKriterienAktualisieren();
     if(schliessen)titelSucheLeisteSchliessen();
@@ -10303,7 +10339,7 @@ function titelSucheKriterienAktualisieren(){
  sortKnopf.setAttribute('aria-label',sortKnopf.title);
  jahrFilterKnopfAktualisieren($('titelSucheJahrBtn'),
   $('titelSucheJahrText'),filmsucheJahre('titel'),
-  filmsucheAbJahr('titel'));
+  filmsucheZeitraum('titel'));
  const land=$('titelSucheLandBtn');
  landFilterKnopfAktualisieren(land,filmsucheLaender('titel'));
  const genre=$('titelSucheGenreBtn');
@@ -10329,7 +10365,7 @@ function titelSucheOeffnen(vorschlag=null){
  feld.focus();feld.select()}
 function titelSucheZuruecksetzen(){
  // Beim Verlassen der Suche (Lex, 27.12.2026): Suchfeld
- // leeren und Suchfilter (Jahr/ab Jahr/Land/Genre) entfernen,
+ // leeren und Suchfilter (Jahr-Zeitraum/Land/Genre) entfernen,
  // damit der naechste Aufruf frisch beginnt. Laufende Suche wird
  // verworfen. Detail-Rueckkehr ist kein Verlassen und bleibt
  // mit Suchfeld, Filtern, Liste und Scrollstand erhalten.
@@ -10339,7 +10375,7 @@ function titelSucheZuruecksetzen(){
  titelSucheLaeuft=false;titelSucheVorschlag=null;
  $('titelSucheFeld').value='';
  filmsucheEinstellung.titelJahre=[];
- filmsucheEinstellung.titelAbJahr=null;
+ filmsucheZeitraumSetzen('titel',null);
  filmsucheEinstellung.titelLaender=[];
  filmsucheEinstellung.titelGenres=[];
  filmsucheEinstellungSpeichern();
@@ -12411,7 +12447,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,modus,
    editId:f.id,warInDb:false,vorhandenId:vorhanden?vorhanden.id:null};
   ergebnisSeiteVerbergen();
-  filmsucheEinstellung.titelJahre=[];filmsucheEinstellung.titelAbJahr=null;
+  filmsucheEinstellung.titelJahre=[];filmsucheZeitraumSetzen('titel',null);
   filmsucheEinstellung.titelGenres=[];
   filmsucheEinstellungSpeichern();
   titelSucheOeffnen(f.status);
@@ -13044,7 +13080,7 @@ async function externerFilmOeffnen(){
   // (Lex, 27.12.2026). Auch einen frueher gesetzten Jahr-Filter
   // der Titelsuche zuruecksetzen, sonst bliebe die Liste leer.
   filmsucheEinstellung.titelJahre=[];
-  filmsucheEinstellung.titelAbJahr=null;
+  filmsucheZeitraumSetzen('titel',null);
   filmsucheEinstellung.titelGenres=[];
   filmsucheEinstellungSpeichern();
   titelSucheOeffnen(vorschlag);
