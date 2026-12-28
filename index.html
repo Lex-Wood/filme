@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 15:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 15:40</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2092,6 +2092,238 @@ function eintragFehltIconsAktualisieren(wrap,film,klasse){
  wrap.querySelectorAll('.eintragFehltIcon').forEach(h=>h.remove());
  const html=eintragFehltIconsHtml(film,klasse);
  if(html)wrap.insertAdjacentHTML('beforeend',html)}
+// Hintergrund-Plakatinfos im Leerlauf (Lex, 28.12.2026):
+// Sichtbare Plakate werden wie bisher sofort geprueft. Alles
+// Uebrige (Plakatbild, Streamingdienste, Benutzerdefiniert,
+// TMDB-/IMDb-Status) wird zentral nur nach 2 Sekunden ohne
+// Benutzeraktion, einzeln und in kleinen Schritten nachgeholt.
+// Klick, Beruehrung, Scrollen, Taste, Eingabe oder
+// Groessenaenderung pausieren sofort; eine bereits laufende
+// einzelne Netzabfrage kann nicht abgebrochen werden, danach
+// startet aber nichts Neues bis zum naechsten ruhigen Fenster.
+// Dadurch bleibt die Bedienung frei, keine Liste wird fuer ein
+// einzelnes Ergebnis komplett neu aufgebaut.
+const plakatIdleWarteschlange=[];
+const plakatIdleAufgaben=new Map();
+let plakatIdleAktiv=false,plakatIdleTimer=null,
+ plakatIdleLetzteAktion=Date.now(),plakatIdleNaechste=0;
+const plakatIdleQuellenPause={};
+const plakatIdleQuellenFehler={};
+function plakatIdleSichtbareArbeit(){
+ try{return (typeof kachelLaeuft!=='undefined'&&kachelLaeuft>0)||
+  (typeof sucheDienstAktiv!=='undefined'&&sucheDienstAktiv>0)||
+  (typeof suchePlakatAktiv!=='undefined'&&suchePlakatAktiv>0)||
+  (typeof benutzerPlakatAktiv!=='undefined'&&
+   benutzerPlakatAktiv>0)}catch(e){return false}}
+function plakatIdlePausiert(){
+ try{return document.hidden||
+  !!document.querySelector('dialog[open]')||
+  ($('infoSeite')&&!$('infoSeite').hidden)||
+  ($('settings')&&!$('settings').hidden)||
+  ($('importSeite')&&!$('importSeite').hidden)||
+  (typeof filmsucheLaeuft!=='undefined'&&filmsucheLaeuft)||
+  (typeof titelSucheLaeuft!=='undefined'&&titelSucheLaeuft)||
+  plakatIdleSichtbareArbeit()}catch(e){return document.hidden}}
+function plakatIdlePlanen(){
+ if(plakatIdleAktiv||plakatIdleTimer||
+    !plakatIdleWarteschlange.length)return;
+ const bereit=Math.min(...plakatIdleWarteschlange.map(
+  a=>a.bereit||0));
+ const warte=Math.max(0,plakatIdleLetzteAktion+2000-Date.now(),
+  plakatIdleNaechste-Date.now(),bereit-Date.now());
+ plakatIdleTimer=setTimeout(()=>{
+  plakatIdleTimer=null;
+  const laufen=()=>plakatIdleLauf();
+  if(window.requestIdleCallback)
+   requestIdleCallback(laufen,{timeout:800});
+  else setTimeout(laufen,50)},warte)}
+function plakatIdleAktion(){
+ plakatIdleLetzteAktion=Date.now();
+ if(plakatIdleTimer){clearTimeout(plakatIdleTimer);
+  plakatIdleTimer=null}
+ plakatIdlePlanen()}
+['pointerdown','touchstart','touchmove','wheel','keydown',
+ 'input','resize'].forEach(art=>
+ addEventListener(art,plakatIdleAktion,{passive:true,capture:true}));
+addEventListener('scroll',plakatIdleAktion,
+ {passive:true,capture:true});
+document.addEventListener('visibilitychange',plakatIdleAktion);
+function plakatIdleEinreihen(schluessel,arbeit,el,optionen={}){
+ if(!schluessel||typeof arbeit!=='function')return null;
+ let aufgabe=plakatIdleAufgaben.get(schluessel);
+ if(aufgabe){
+  if(optionen.nurCallback){
+   if(optionen.beiFertig)aufgabe.beiFertig.push(optionen.beiFertig);
+   if(el&&!aufgabe.el)aufgabe.el=el;
+   plakatIdlePlanen();return aufgabe}
+  if(!aufgabe.laeuft){aufgabe.arbeit=arbeit;aufgabe.el=el||aufgabe.el;
+   aufgabe.art=optionen.art||aufgabe.art;
+   aufgabe.pause=optionen.pause||aufgabe.pause}
+  if(optionen.beiFertig)aufgabe.beiFertig.push(optionen.beiFertig);
+  plakatIdlePlanen();return aufgabe}
+ aufgabe={schluessel,arbeit,el:el||null,art:optionen.art||'',
+  pause:optionen.pause||350,bereit:optionen.bereit||0,
+  beiFertig:optionen.beiFertig?[optionen.beiFertig]:[],
+  laeuft:false};
+ plakatIdleAufgaben.set(schluessel,aufgabe);
+ plakatIdleWarteschlange.push(aufgabe);
+ plakatIdlePlanen();return aufgabe}
+function plakatIdleEntfernen(schluessel){
+ const aufgabe=plakatIdleAufgaben.get(schluessel);
+ if(!aufgabe||aufgabe.laeuft)return false;
+ const i=plakatIdleWarteschlange.indexOf(aufgabe);
+ if(i>=0)plakatIdleWarteschlange.splice(i,1);
+ plakatIdleAufgaben.delete(schluessel);return true}
+function plakatIdleAbstand(el){
+ if(!el||!el.isConnected)return Infinity;
+ const r=el.getBoundingClientRect();
+ if(r.bottom>=-300&&r.top<=innerHeight+300)return 0;
+ return r.bottom<-300?-300-r.bottom:r.top-innerHeight-300}
+function plakatIdleNaechsteAufgabe(){
+ for(let i=plakatIdleWarteschlange.length-1;i>=0;i--){
+  const a=plakatIdleWarteschlange[i];
+  if(a.el&&!a.el.isConnected){
+   plakatIdleWarteschlange.splice(i,1);
+   plakatIdleAufgaben.delete(a.schluessel)}}
+ const bereit=plakatIdleWarteschlange.filter(
+  a=>(a.bereit||0)<=Date.now());
+ if(!bereit.length)return null;
+ // Naechstes Plakat zum sichtbaren Bereich zuerst, aber nur
+ // eine begrenzte Stichprobe vermessen (tausende Gesehen-Filme
+ // duerfen den Leerlauf selbst nicht zur Bremse machen).
+ let best=bereit[0],bestAbstand=plakatIdleAbstand(best.el);
+ const schritt=Math.max(1,Math.floor(bereit.length/120));
+ for(let i=schritt;i<bereit.length;i+=schritt){
+  const abstand=plakatIdleAbstand(bereit[i].el);
+  if(abstand<bestAbstand){best=bereit[i];bestAbstand=abstand}}
+ const mitte=bereit.indexOf(best);
+ for(let i=Math.max(0,mitte-schritt);
+     i<Math.min(bereit.length,mitte+schritt);i++){
+  const abstand=plakatIdleAbstand(bereit[i].el);
+  if(abstand<bestAbstand){best=bereit[i];bestAbstand=abstand}}
+ return best}
+async function plakatIdleLauf(){
+ if(plakatIdleAktiv||!plakatIdleWarteschlange.length)return;
+ if(plakatIdlePausiert()||
+    Date.now()-plakatIdleLetzteAktion<2000||
+    Date.now()<plakatIdleNaechste){plakatIdlePlanen();return}
+ const aufgabe=plakatIdleNaechsteAufgabe();
+ if(!aufgabe){plakatIdlePlanen();return}
+ const i=plakatIdleWarteschlange.indexOf(aufgabe);
+ if(i>=0)plakatIdleWarteschlange.splice(i,1);
+ aufgabe.laeuft=true;plakatIdleAktiv=true;
+ let erg;
+ try{erg=await aufgabe.arbeit()}catch(e){}
+ plakatIdleAktiv=false;aufgabe.laeuft=false;
+ plakatIdleAufgaben.delete(aufgabe.schluessel);
+ for(const fn of aufgabe.beiFertig){
+  try{fn(erg)}catch(e){}}
+ plakatIdleNaechste=Date.now()+(aufgabe.pause||350);
+ plakatIdlePlanen()}
+function plakatIdleQuelleUnbekannt(art){
+ if(!art)return;
+ plakatIdleQuellenFehler[art]=
+  (plakatIdleQuellenFehler[art]||0)+1;
+ if(plakatIdleQuellenFehler[art]>=3){
+  plakatIdleQuellenFehler[art]=0;
+  const bis=Date.now()+5*60*1000;
+  plakatIdleQuellenPause[art]=bis;
+  // Quelle voruebergehend nicht weiter belasten; andere
+  // Plakatinfos laufen im Leerlauf trotzdem weiter.
+  plakatIdleWarteschlange.forEach(a=>{
+   if(a.art===art)a.bereit=Math.max(a.bereit||0,bis)})}}
+function plakatIdleQuelleOk(art){
+ if(art)plakatIdleQuellenFehler[art]=0}
+function plakatStatusAnwenden(wrap,film,klasse,status){
+ if(!status||!Object.keys(status).length)return;
+ eintragStatusMerken(film,status);
+ if(wrap&&wrap.isConnected)
+  eintragFehltIconsAktualisieren(wrap,film,klasse)}
+async function plakatTmdbStatusIdle(wrap,film,klasse){
+ const st=eintragStatusHolen(film);
+ if(st.tmdbFehlt!==undefined)return st.tmdbFehlt;
+ if(film.tmdbId){plakatStatusAnwenden(wrap,film,klasse,
+  {tmdbFehlt:false});return false}
+ if(!(typeof tmdbSchluessel!=='undefined'&&
+      (tmdbSchluessel||'').trim()))return undefined;
+ let bestand=false;
+ try{bestand=!!film.status||
+  (typeof filmBestand==='function'&&
+   !!filmBestand(filmTitelVarianten(film),film.year))}
+ catch(e){bestand=!!film.status}
+ const signal={};
+ const treffer=await tmdbSuche(film.title,film.year||null,
+  bestand,signal).catch(()=>null);
+ if(treffer&&(treffer.found||treffer.ambiguous||
+    (treffer.kandidaten&&treffer.kandidaten.length))){
+  plakatIdleQuelleOk('tmdb');
+  if(treffer.tmdbId){film.tmdbId=treffer.tmdbId;
+   try{streamCacheMerken(film.title,film.year,null,null,
+    treffer.tmdbId)}catch(e){}}
+  if(treffer.poster){try{plakatMerken(film,treffer.poster)}
+   catch(e){}}
+  plakatStatusAnwenden(wrap,film,klasse,{tmdbFehlt:false});
+  return false}
+ if(signal.geprueft){plakatIdleQuelleOk('tmdb');
+  film._tmdbFehlt=true;
+  plakatStatusAnwenden(wrap,film,klasse,{tmdbFehlt:true});
+  return true}
+ plakatIdleQuelleUnbekannt('tmdb');return undefined}
+async function plakatImdbStatusIdle(wrap,film,klasse){
+ const st=eintragStatusHolen(film);
+ if(st.imdbFehlt!==undefined)return st.imdbFehlt;
+ if(film.imdbId||film.imdb_id){
+  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false});
+  return false}
+ const imdb=await imdbEintragHolen(film).catch(()=>null);
+ if(imdb&&(imdb.gefunden||imdb.mehrdeutig)){
+  plakatIdleQuelleOk('imdb');
+  if(imdb.imdbId){film.imdbId=imdb.imdbId;
+   film.imdb_id=imdb.imdbId}
+  if(imdb.poster){try{plakatMerken(film,imdb.poster)}
+   catch(e){}}
+  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false});
+  return false}
+ if(imdb&&imdb.geprueft){plakatIdleQuelleOk('imdb');
+  film._imdbFehlt=true;
+  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:true});
+  return true}
+ plakatIdleQuelleUnbekannt('imdb');return undefined}
+function plakatIdleFilmEinreihen(wrap,film,klasse){
+ if(!wrap||!film||!film.title)return;
+ const basis=normTitle(film.title)+'|'+(film.year||'');
+ const st=eintragStatusHolen(film);
+ if(st.tmdbFehlt===undefined&&film.tmdbId)
+  plakatStatusAnwenden(wrap,film,klasse,{tmdbFehlt:false});
+ else if(st.tmdbFehlt===undefined&&
+    typeof tmdbSchluessel!=='undefined'&&
+    (tmdbSchluessel||'').trim())
+  plakatIdleEinreihen('status-tmdb|'+basis,
+   ()=>plakatTmdbStatusIdle(wrap,film,klasse),wrap,
+   {art:'tmdb',pause:900,
+    bereit:plakatIdleQuellenPause.tmdb||0});
+ if(st.imdbFehlt===undefined&&(film.imdbId||film.imdb_id))
+  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false});
+ else if(st.imdbFehlt===undefined)
+  plakatIdleEinreihen('status-imdb|'+basis,
+   ()=>plakatImdbStatusIdle(wrap,film,klasse),wrap,
+   {art:'imdb',pause:900,
+    bereit:plakatIdleQuellenPause.imdb||0});
+ const benutzer=wrap.querySelector('[data-benutzer-plakat]');
+ if(benutzer&&typeof benutzerVorhandenErgebnisse!=='undefined'&&
+    !benutzerVorhandenErgebnisse.has(
+     benutzer.dataset.benutzerSchluessel))
+  plakatIdleEinreihen('benutzer|'+
+   benutzer.dataset.benutzerSchluessel,async()=>{
+    const erg=await benutzerVorhandenPruefen(
+     benutzer.dataset.benutzerTitel,
+     +benutzer.dataset.benutzerJahr||null);
+    if(erg&&erg.geprueft)plakatIdleQuelleOk('benutzer');
+    else plakatIdleQuelleUnbekannt('benutzer');
+    benutzerPlakatAnwenden(benutzer,erg,true);
+    return erg},benutzer,
+   {art:'benutzer',pause:500,
+    bereit:plakatIdleQuellenPause.benutzer||0})}
 // Zentrale Such-Links (JustWatch/IMDb/Google, Info und Teilen):
 // Leerzeichen als + statt %20. WhatsApp loest %20 beim Teilen in
 // echte Leerzeichen auf und erkennt dann nur das erste Wort als
@@ -3599,8 +3831,24 @@ function auswahl(kandidaten,ueberschrift,nachladen){
     else auswahlKachelEntfernen(btn,k)}}
    finally{auswahlPlakatAktiv--}};
   const auswahlPlakatStarten=()=>{
-   while(auswahlPlakatAktiv<4&&auswahlPlakatIndex<ohnePlakat.length)
-    auswahlPlakatArbeiter()};
+   // Sichtbare Auswahl-Plakate sofort, unsichtbare erst im
+   // Leerlauf; Status/Benutzerdefiniert ebenso vorgemerkt.
+   gezeigtKandidaten.forEach(([btn,k])=>
+    plakatIdleFilmEinreihen(
+     btn.querySelector('.kachelBild'),k));
+   while(auswahlPlakatIndex<ohnePlakat.length){
+    const[btn,k]=ohnePlakat[auswahlPlakatIndex];
+    const r=btn.getBoundingClientRect();
+    if(r.bottom>=-200&&r.top<=innerHeight+200&&
+       auswahlPlakatAktiv<4){auswahlPlakatArbeiter();continue}
+    auswahlPlakatIndex++;
+    plakatIdleEinreihen('plakat|'+normTitle(k.title)+'|'+
+     (k.year||''),async()=>{
+      const url=await plakatQuelle(
+       {title:k.title,year:k.year}).catch(()=>null);
+      if(url)auswahlPlakatSetzen(btn,k,url);
+      else auswahlKachelEntfernen(btn,k);
+      return url},btn,{art:'plakat',pause:500})}};
   const gezeigt=new Set();const gezeigtKandidaten=[];
   const schluessel=k=>k.tmdbId?'t'+k.tmdbId:k.imdbId?'i'+k.imdbId:
    normTitle(k.title||'')+'|'+k.year;
@@ -3765,6 +4013,7 @@ async function lookupImdbLaden(f,signal,ausnahme=false){
  try{
   const r=await proxyFetch('https://proxy.cors.dev/'+inner,{signal:ctrl.signal});
   const j=await r.json();
+  if(signal)signal.geprueft=true;
   const norm=normTitle;
   const imdbTypen=ausnahme?['movie','tvMovie','short','video']:['movie'];
   const hits=(j.d||[]).map((h,i)=>({h,i})).filter(x=>x.h.id&&x.h.id.startsWith('tt')&&
@@ -4724,33 +4973,38 @@ async function imdbEintragHolen(f){
  const varianten=[...new Set([f.title,f.name,f.original_title,
   f.original,...(f.altTitles||[])].filter(Boolean))].slice(0,6);
  let imdbId=f.imdbId||f.imdb_id||null,treffer=null;
+ let geprueft=true,mehrdeutig=false;
  if(!imdbId){
   for(const titel of varianten){
+   const signal=titel===varianten[0]?{aka:true}:{};
    treffer=await lookupImdb({title:titel,year:f.year||null},
-    titel===varianten[0]?{aka:true}:null).catch(()=>null);
+    signal).catch(()=>null);
+   if(signal.ambiguous)mehrdeutig=true;
+   if(!signal.geprueft)geprueft=false;
    const m=treffer&&treffer.url&&treffer.url.match(/\/(tt\d+)\//);
    if(m){imdbId=m[1];break}}}
- if(!imdbId)return{gefunden:false,imdbId:null,details:null};
+ if(!imdbId)return{gefunden:false,geprueft:geprueft&&!mehrdeutig,
+  mehrdeutig,imdbId:null,details:null};
  const d=await imdbDetailsHolen(imdbId);
  // Die IMDb-Nummer aus TMDB/Wikidata oder ein passender IMDb-
  // Suchtreffer beweist den Eintrag auch dann, wenn die Detail-
  // Schnittstelle gerade nicht antwortet; Ergaenzungen fehlen
  // dann ehrlich, statt den Film faelschlich zu verwerfen.
- if(!d)return{gefunden:true,imdbId,details:null,
+ if(!d)return{gefunden:true,geprueft:true,imdbId,details:null,
   title:treffer&&treffer.title||null,year:treffer&&treffer.year||f.year||null};
  const typ=String(d.type||d.titleType||'').toUpperCase();
- if(typ&&typ!=='MOVIE')return{gefunden:false,imdbId:null,details:null};
+ if(typ&&typ!=='MOVIE')return{gefunden:false,geprueft:true,imdbId:null,details:null};
  const jahr=d.startYear||d.year||null;
  if(f.year&&jahr&&Math.abs(+jahr-+f.year)>1)
-  return{gefunden:false,imdbId:null,details:null};
+  return{gefunden:false,geprueft:true,imdbId:null,details:null};
  const titel=[d.primaryTitle,d.originalTitle,d.title].filter(Boolean);
  if(!f.imdbId&&!f.imdb_id&&titel.length&&
     !titel.some(t=>varianten.some(v=>titelGleich(t,v)||titelPasst(t,v))))
-  return{gefunden:false,imdbId:null,details:null};
+  return{gefunden:false,geprueft:true,imdbId:null,details:null};
  const genres=(d.genres||[]).map(g=>IMDB_GENRE_DE[g]||g);
  const laender=(d.originCountries||d.countries||[])
   .map(c=>typeof c==='string'?c:c&&(c.code||c.name)).filter(Boolean);
- return{gefunden:true,imdbId,details:d,
+ return{gefunden:true,geprueft:true,imdbId,details:d,
   title:d.primaryTitle||d.title||null,
   original_title:d.originalTitle||null,year:jahr?+jahr:null,
   runtime:d.runtimeSeconds?Math.round(d.runtimeSeconds/60):null,
@@ -5575,6 +5829,22 @@ function personSeiteRendern(p,d){
  if($('personImdbBtn'))$('personImdbBtn').onclick=()=>window.open(d.imdb_id?'https://www.imdb.com/name/'+d.imdb_id+'/':
   suchLink('https://www.imdb.com/find/?q=',d.name||p.name),'_blank','noopener');
  benutzerPlakateBeobachten($('personInnen'));
+ document.querySelectorAll('[data-person-film]').forEach(b=>{
+  const x=personFilmeListe[+b.dataset.personFilm];if(!x)return;
+  const wrap=b.querySelector('.personFilmBild');
+  plakatIdleFilmEinreihen(wrap,x,'person');
+  if(!(x.poster_url||x.poster_path||x.backdrop_url||
+       x.backdrop_path))
+   plakatIdleEinreihen('plakat|'+normTitle(x.title)+'|'+
+    (x.year||''),async()=>{
+     const url=await plakatQuelle(
+      {title:x.title,year:x.year}).catch(()=>null);
+     if(url&&wrap.isConnected){x.poster_url=url;
+      const alt=wrap.querySelector('.personFilmLeer');
+      if(alt){const img=document.createElement('img');
+       img.src=url;img.alt='';img.loading='lazy';
+       alt.replaceWith(img)}}
+     return url},b,{art:'plakat',pause:500})});
  document.querySelectorAll('[data-person-film]').forEach(b=>b.onclick=()=>{
   const x=personFilmeListe[+b.dataset.personFilm];if(!x)return;
   const vorhanden=filmBestand(filmTitelVarianten(x),x.year);
@@ -5957,7 +6227,7 @@ addEventListener('resize',suchPlatzhalter);
 const plakatCache=(()=>{try{const c=JSON.parse(localStorage.getItem('filme-plakat-cache'))||{};Object.keys(c).forEach(k=>{if(!c[k])delete c[k]});return c}catch(e){return{}}})();
 const plakatCacheSpeichern=()=>{try{localStorage.setItem('filme-plakat-cache',JSON.stringify(plakatCache))}catch(e){}};
 let kachelObserver=null,kachelWarteschlange=[],kachelLaeuft=0;
-function kachelPlakatLaden(el){
+function kachelPlakatLaden(el,idle=false){
  const f=db.films.find(x=>x.id===el.dataset.kachel);if(!f)return;
  const schluessel=f.title.toLowerCase()+'|'+(f.year||'');
  const zeigen=url=>{
@@ -5974,14 +6244,17 @@ function kachelPlakatLaden(el){
        img2.alt='Filmplakat';img2.src=neu;alt2.replaceWith(img2)}}}};
    alt.replaceWith(img)}
  };
- if(schluessel in plakatCache){zeigen(plakatCache[schluessel]);return}
- kachelArbeitEinreihen(async()=>{
+ if(schluessel in plakatCache){zeigen(plakatCache[schluessel]);
+  return Promise.resolve(plakatCache[schluessel])}
+ const arbeit=async()=>{
   const url=await plakatQuelle(f).catch(()=>null);
   // Nur gefundene Plakate merken: Ein Nicht-Treffer (Apostroph im
   // Titel, voruebergehender Fehler) darf nicht dauerhaft als leer
   // gespeichert bleiben (Lex, 19.12.2026, Dont be afraid...).
   if(url){plakatCache[schluessel]=url;plakatCacheSpeichern()}zeigen(url);
- });
+  return url};
+ if(idle)return arbeit();
+ kachelArbeitEinreihen(arbeit);
 }
 // Gemeinsame Warteschlange der Haupt-Kacheln: Plakat und
 // Stream-Pruefung zusammen hoechstens vier gleichzeitig.
@@ -5997,16 +6270,17 @@ function kachelArbeitEinreihen(arbeit){
 // nach Ablauf keine neue Titelsuche noetig ist.
 function hauptDiensteHtml(ids){
  return streamDiensteVereinigen(ids).map(streamLogoHtml).join('')}
-function hauptDienstPruefen(el){
+function hauptDienstPruefen(el,idle=false){
  const f=db.films.find(x=>x.id===el.dataset.kachel);
  if(!f||(f.status!=='wunsch'&&f.status!=='verfuegbar'))return;
  const ziel=el.querySelector('[data-haupt-dienste]');if(!ziel)return;
  const gemerkt=streamCacheEintrag(f.title,f.year);
  if(streamCacheFrisch(gemerkt)){
   ziel.innerHTML=hauptDiensteHtml(
-   streamCacheAnzeigeEintrag(gemerkt));return}
- kachelArbeitEinreihen(async()=>{
-  let tmdbId=(gemerkt&&gemerkt.tmdbId)||null;
+   streamCacheAnzeigeEintrag(gemerkt));
+  return Promise.resolve(streamCacheAnzeigeEintrag(gemerkt))}
+ const arbeit=async()=>{
+  let tmdbId=(gemerkt&&gemerkt.tmdbId)||f.tmdbId||null;
   if(!tmdbId&&(tmdbSchluessel||'').trim()){
    const treffer=await tmdbSuche(f.title,f.year||null).catch(()=>null);
    if(treffer&&treffer.found&&treffer.tmdbId&&
@@ -6015,7 +6289,9 @@ function hauptDienstPruefen(el){
   const dienste=await streamDiensteHolen(f.title,f.year,tmdbId)
    .catch(()=>null);
   if(dienste&&el.isConnected)ziel.innerHTML=hauptDiensteHtml(dienste);
- })}
+  return dienste};
+ if(idle)return arbeit();
+ kachelArbeitEinreihen(arbeit)}
 function kachelPumpe(){
  while(kachelLaeuft<4&&kachelWarteschlange.length){
   const arbeit=kachelWarteschlange.shift();kachelLaeuft++;
@@ -6084,6 +6360,22 @@ function render(){
    (list.length?'':'<div class="empty">'+(gefiltert?'Keine Treffer.':'Keine Filme hier.')+'</div>');
 
   kachelnBeobachten();benutzerPlakateBeobachten($('list'));
+  // Leerlauf: unsichtbare Haupt-Plakate nach und nach
+  // ergaenzen, auch Gesehen (Status/Plakat; Streaming und
+  // Benutzerdefiniert bleiben dort wie bisher aus).
+  document.querySelectorAll('[data-kachel]').forEach(el=>{
+   const f=db.films.find(x=>x.id===el.dataset.kachel);
+   if(!f)return;
+   const wrap=el.querySelector('.kachelBild');
+   plakatIdleFilmEinreihen(wrap,f);
+   const basis=normTitle(f.title)+'|'+(f.year||'');
+   if(!(f.title.toLowerCase()+'|'+(f.year||'') in plakatCache))
+    plakatIdleEinreihen('plakat|'+basis,
+     ()=>kachelPlakatLaden(el,true),el,{art:'plakat',pause:500});
+   if((f.status==='wunsch'||f.status==='verfuegbar')&&
+      !streamCacheFrisch(streamCacheEintrag(f.title,f.year)))
+    plakatIdleEinreihen('dienste|'+basis,
+     ()=>hauptDienstPruefen(el,true),el,{art:'dienste',pause:500})});
   if(scrollY!==fensterY)scrollTo(0,fensterY);
   return;
  }
@@ -6800,18 +7092,20 @@ async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
 // Letzter TMDB-Blockade-Status (429/403): Die Konsistenzpruefung
 // stoppt dann sofort, statt gegen die Sperre weiterzulaufen.
 let tmdbBlockadeStatus=0;
-async function tmdbSuche(title,year,ausnahme=false){
+async function tmdbSuche(title,year,ausnahme=false,signal=null){
  const key=(tmdbSchluessel||'').trim();if(!key)return null;
  const cacheKey=normTitle(title)+'|'+(year||'')+(ausnahme?'|bestand':'');
- return cacheEintrag(tmdbCache,cacheKey,async()=>{
+ const erg=await cacheEintrag(tmdbCache,cacheKey,async()=>{
   try{
    const suchen=async(q,lang='de-DE',mitJahr=false,jahrWert=null,seite=1)=>{
     const par={query:q,language:lang,include_adult:'false',page:String(seite)};
     if(mitJahr&&(jahrWert||year))par.primary_release_year=String(jahrWert||year);
     const a=tmdbAnfrage('/search/movie',key,par);
     const r=await fetchMitFrist(a.url,a.opts,8000);
-    if(!r.ok&&(r.status===429||r.status===403))
-     tmdbBlockadeStatus=r.status;
+    if(!r.ok){if(signal)signal.fehler=true;
+     if(r.status===429||r.status===403)
+      tmdbBlockadeStatus=r.status}
+    if(r.ok&&signal)signal.antwort=true;
     return r.ok?(await r.json()).results||[]:null};
    let roh=await suchen(title);
    if(roh===null)return null;
@@ -7044,8 +7338,11 @@ async function tmdbSuche(title,year,ausnahme=false){
    if(zweiter&&(top.x.vote_count||0)>=1000&&
       (top.x.vote_count||0)>(zweiter.x.vote_count||0)*10)return erg(top);
    return{found:false,name:title,year:null,ambiguous:true,kandidaten};
-  }catch(e){return null}
+  }catch(e){if(signal)signal.fehler=true;return null}
  },v=>!v||v.ambiguous);
+ if(signal&&(erg||(signal.antwort&&!signal.fehler)))
+  signal.geprueft=true;
+ return erg;
 }
 async function sucheFilmDaten(title,year,nurTmdb=false,ausnahme=false){
  const tmdb=await tmdbSuche(title,year,ausnahme);
@@ -8678,7 +8975,18 @@ function suchePlakatLogoHtml(f,geprueft,typ){
  return '<span class="plakatDienste">'+ids.map(streamLogoHtml).join('')+'</span>'}
 let sucheDienstBeobachter=null;
 const sucheDienstWarteschlange=[];let sucheDienstAktiv=0;
-function sucheDienstPruefen(kachel,f,typ){
+function sucheDienstPruefen(kachel,f,typ,idle=false){
+ if(idle){
+  const neuVorher=f.anbieterIds;
+  return streamDiensteHolen(f.title,f.year,f.tmdbId)
+   .then(dienste=>{
+    streamCacheMerken(f.title,f.year,null,neuVorher,f.tmdbId);
+    if(dienste)f.anbieterIds=streamDiensteVereinigen(
+     f.anbieterIds,dienste);
+    if(dienste&&kachel.isConnected){
+     const ziel=kachel.querySelector('[data-plakat-dienste]');
+     if(ziel)ziel.innerHTML=suchePlakatLogoHtml(f,dienste,typ)}
+    return dienste}).catch(()=>null)}
  sucheDienstWarteschlange.push([kachel,f]);
  const weiter=()=>{
   while(sucheDienstAktiv<4&&sucheDienstWarteschlange.length){
@@ -8704,9 +9012,8 @@ function sucheListeRendern(){
  // Vollstaendige gepruefte Liste bleibt erhalten; Checkbox und
  // Entfernt-Stand blenden nur aus (Umschalten ohne neue Suche).
  const liste=sucheSichtbareFilme();
- // Fehlende Plakate (auch aus dem Cache) im Hintergrund
- // nachladen, Platzhalter steht sofort (Lex, 24.12.2026).
- liste.forEach(f=>suchePlakatNachladen(f));
+ // Fehlende Plakate: sichtbar sofort, unsichtbar erst im
+ // Leerlauf (Lex, 28.12.2026), Platzhalter steht sofort.
  if(!liste.length){body.innerHTML='<div class="empty">'+
   (sucheTyp==='stream'&&!filmsucheEinstellung.anbieter.length
    ?'Bitte mindestens einen Streamingdienst auswählen.'
@@ -8767,10 +9074,22 @@ function sucheListeRendern(){
    if(!e.isIntersecting)return;
    sucheDienstBeobachter.unobserve(e.target);
    const f=sucheListeDaten[+e.target.dataset.sucheFilm];
-   if(f)sucheDienstPruefen(e.target,f)})},
+   if(f){sucheDienstPruefen(e.target,f);
+    if(!f.poster)suchePlakatNachladen(f,
+     ()=>suchePlakatAnwenden(e.target,f.poster),true,e.target)}})},
   {root:$('sucheSeite'),rootMargin:'200px'});
  body.querySelectorAll('[data-suche-film]').forEach(k=>{
   sucheDienstBeobachter.observe(k);
+  const f=sucheListeDaten[+k.dataset.sucheFilm];
+  if(f){plakatIdleFilmEinreihen(
+    k.querySelector('.kachelBild'),f);
+   const basis=normTitle(f.title)+'|'+(f.year||'');
+   if(!streamCacheFrisch(streamCacheEintrag(f.title,f.year)))
+    plakatIdleEinreihen('dienste|'+basis,
+     ()=>sucheDienstPruefen(k,f,sucheTyp,true),k,
+     {art:'dienste',pause:500});
+   if(!f.poster)suchePlakatNachladen(f,
+    ()=>suchePlakatAnwenden(k,f.poster),false,k)}
   k.onclick=e=>{if(!e.target.closest('[data-suche-entfernen]'))
    oeffnen(+k.dataset.sucheFilm)};
   k.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();
@@ -9468,22 +9787,47 @@ async function filmsucheDirektPruefen(f,laender){
 // aktualisieren. Ein Versuch je Film und Sitzung.
 const suchePlakatVersucht=new WeakSet();
 const suchePlakatWarteschlange=[];let suchePlakatAktiv=0;
-function suchePlakatNachladen(f,beiPoster){
- if(!f||f.poster||suchePlakatVersucht.has(f))return;
- suchePlakatVersucht.add(f);suchePlakatWarteschlange.push(f);
+function suchePlakatAnwenden(kachel,poster){
+ if(!kachel||!poster||!kachel.isConnected)return;
+ const alt=kachel.querySelector('.kachelLeer,.kachelPlakat');
+ if(!alt||alt.classList.contains('kachelPlakat'))return;
+ const img=document.createElement('img');
+ img.className='kachelPlakat';img.alt='';img.loading='lazy';
+ img.src=poster;
+ img.onerror=()=>{const leer=document.createElement('span');
+  leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;
+  if(img.isConnected)img.replaceWith(leer)};
+ alt.replaceWith(img)}
+function suchePlakatNachladen(f,beiPoster,sofort=false,el=null){
+ if(!f||f.poster)return;
+ const schluessel='plakat|'+normTitle(f.title)+'|'+(f.year||'');
+ if(sofort)plakatIdleEntfernen(schluessel);
+ else if(suchePlakatVersucht.has(f)){
+  // Bereits im Leerlauf vorgemerkt: Kachel-Update nur
+  // anhaengen, nicht erneut abrufen.
+  plakatIdleEinreihen(schluessel,async()=>f.poster,el,
+   {beiFertig:beiPoster,nurCallback:true});return}
+ if(suchePlakatVersucht.has(f))return;
+ suchePlakatVersucht.add(f);
+ const arbeit=async()=>{
+  const poster=await plakatQuelle(
+   {title:f.title,year:f.year}).catch(()=>null);
+  if(poster){f.poster=poster;
+   if(Object.values(sucheCache).some(
+       e=>e&&e.liste.includes(f)))
+    sucheCacheLokalSpeichern()}
+  if(beiPoster)beiPoster(f);
+  return poster};
+ if(!sofort){
+  plakatIdleEinreihen(schluessel,arbeit,el,
+   {art:'plakat',pause:500});return}
+ suchePlakatWarteschlange.push([f,arbeit]);
  const weiter=()=>{
   while(suchePlakatAktiv<2&&suchePlakatWarteschlange.length){
-   const film=suchePlakatWarteschlange.shift();
+   const[film,arbeit2]=suchePlakatWarteschlange.shift();
    suchePlakatAktiv++;
-   plakatQuelle({title:film.title,year:film.year}).then(poster=>{
-    if(!poster)return;
-    film.poster=poster;
-    if(Object.values(sucheCache).some(e=>e&&e.liste.includes(film)))
-     sucheCacheLokalSpeichern();
-     if(sucheListeDaten.includes(film)&&!$('sucheSeite').hidden)
-      sucheListeRendern();
-     if(beiPoster)beiPoster(film);
-   }).catch(()=>{}).finally(()=>{suchePlakatAktiv--;weiter()})}};
+   arbeit2().catch(()=>{})
+    .finally(()=>{suchePlakatAktiv--;weiter()})}};
  weiter()}
 async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
  cacheFehlerLoeschen();
@@ -10790,9 +11134,7 @@ function titelSucheRendern(){
     ?'Keine Filme für diese Auswahl.'
     :'Keine Filme gefunden.')+'</div>';
   seite.scrollTop=y;return}
- liste.forEach(f=>{if(!f.poster)suchePlakatNachladen(f,()=>{
-  if(!$('titelSucheSeite').hidden&&titelSucheDaten.includes(f))
-   titelSucheRendern()})});
+ // Fehlende Plakate sichtbar sofort, sonst Leerlauf.
  body.innerHTML='<div class="auswahlKacheln">'+liste.map(f=>{
   const i=titelSucheDaten.indexOf(f);
   const dienstLogo='<span data-plakat-dienste="'+i+'">'+
@@ -10821,10 +11163,22 @@ function titelSucheRendern(){
    if(!e.isIntersecting)return;
    titelSucheDienstBeobachter.unobserve(e.target);
    const f=titelSucheDaten[+e.target.dataset.titelFilm];
-   if(f)sucheDienstPruefen(e.target,f,'titel')})},
+   if(f){sucheDienstPruefen(e.target,f,'titel');
+    if(!f.poster)suchePlakatNachladen(f,
+     ()=>suchePlakatAnwenden(e.target,f.poster),true,e.target)}})},
   {root:seite,rootMargin:'200px'});
  body.querySelectorAll('[data-titel-film]').forEach(k=>{
   titelSucheDienstBeobachter.observe(k);
+  const f=titelSucheDaten[+k.dataset.titelFilm];
+  if(f){plakatIdleFilmEinreihen(
+    k.querySelector('.kachelBild'),f);
+   const basis=normTitle(f.title)+'|'+(f.year||'');
+   if(!streamCacheFrisch(streamCacheEintrag(f.title,f.year)))
+    plakatIdleEinreihen('dienste|'+basis,
+     ()=>sucheDienstPruefen(k,f,'titel',true),k,
+     {art:'dienste',pause:500});
+   if(!f.poster)suchePlakatNachladen(f,
+    ()=>suchePlakatAnwenden(k,f.poster),false,k)}
   k.querySelector('.auswahlFilmBtn').onclick=()=>
    titelSucheDetailOeffnen(titelSucheDaten[+k.dataset.titelFilm])});
  body.querySelectorAll('.kachelPlakat').forEach(img=>{
@@ -11795,11 +12149,11 @@ function benutzerPlakatEinreihen(el,vorne){
  if(vorne)benutzerPlakatWarteschlange.unshift(el);
  else benutzerPlakatWarteschlange.push(el);
  benutzerPlakatPumpe()}
-function benutzerPlakatAnwenden(el,erg){
+function benutzerPlakatAnwenden(el,erg,idle=false){
  if(!el.isConnected)return;
  if(erg&&erg.geprueft&&benutzerPlakatBeobachter)
   benutzerPlakatBeobachter.unobserve(el);
- if(erg&&!erg.geprueft){
+ if(erg&&!erg.geprueft&&!idle){
   const versuche=+(el.dataset.benutzerVersuche||0);
   if(versuche<3&&!el.dataset.benutzerRetry){
    el.dataset.benutzerVersuche=String(versuche+1);
