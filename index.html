@@ -1031,25 +1031,31 @@ summary{cursor:pointer;font-weight:600}
 .kachelJahr{position:absolute;right:4px;bottom:4px;z-index:2;background:#3a3f47;color:#f5f5f5;font-size:12.5px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
 /* Benutzerdefiniert-Icon auf Filmplakaten (Lex, 28.12.2026):
    rechts ueber dem Jahr, in allen Plakatlisten ausser der
-   Gesehen-Liste (Leistung bei tausenden Filmen). Normal =
-   gefunden bzw. noch unbekannt, ausgegraut = nachweislich
-   nicht auf der eingetragenen Webseite gefunden. Nur
-   sichtbare Plakate werden geprueft (IntersectionObserver,
-   Warteschlange mit hoechstens zwei parallelen Pruefungen),
-   Ergebnis je Webseite/Titel/Jahr fuer die Sitzung gemerkt. */
-.benutzerPlakatIcon{position:absolute;right:4px;bottom:29px;z-index:3;display:block;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
-.benutzerPlakatIcon .benutzerLogo{width:auto;height:21px;min-width:28px;max-width:92px;padding:2px 5px;border-radius:6px;font-size:var(--benutzer-plakat-font,10px);white-space:nowrap}
+   Gesehen-Liste (Leistung bei tausenden Filmen). Anzeige nur,
+   wenn der Film auf der eingetragenen Webseite exakt gefunden
+   wurde; unbekannt/nicht gefunden bleibt unsichtbar (kein
+   ausgegrautes Icon). Kurztext in Jahr-Badge-Groesse (12,5 px,
+   laengere Texte kleiner), nicht in der grossen Knopf-Schrift:
+   die allgemeine .benutzerLogo[data-laenge]-Regel weiter unten
+   darf hier nicht gewinnen, darum die staerkere Auswahl mit
+   [data-laenge] in dieser Regel. Nur sichtbare Plakate werden
+   geprueft (IntersectionObserver, Warteschlange mit hoechstens
+   zwei parallelen Pruefungen), Ergebnis je Webseite/Titel/Jahr
+   fuer die Sitzung gemerkt. Das unsichtbare Element bleibt im
+   Layout (visibility), damit der Beobachter es sieht. */
+.benutzerPlakatIcon{position:absolute;right:4px;bottom:29px;z-index:3;display:block;pointer-events:none;visibility:hidden;opacity:0;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.benutzerPlakatIcon.gefunden{visibility:visible;opacity:1}
+.benutzerPlakatIcon .benutzerLogo,.benutzerPlakatIcon .benutzerLogo[data-laenge]{width:auto;height:21px;min-width:28px;max-width:92px;padding:2px 7px;border-radius:999px;font-size:var(--benutzer-plakat-font,12.5px);font-weight:700;line-height:1.2;white-space:nowrap}
 .benutzerPlakatIcon .benutzerLogo img{height:100%;width:auto;max-width:82px}
-.benutzerPlakatIcon.nichtGefunden{opacity:.45;filter:grayscale(1) drop-shadow(0 2px 5px rgba(0,0,0,.65))}
 .benutzerPlakatIcon.person{bottom:40px}
-.benutzerPlakatIcon.person .benutzerLogo{max-width:80px;font-size:calc(var(--benutzer-plakat-font,10px) - 1px)}
+.benutzerPlakatIcon.person .benutzerLogo,.benutzerPlakatIcon.person .benutzerLogo[data-laenge]{max-width:80px;font-size:calc(var(--benutzer-plakat-font,12.5px) - 1px)}
 .benutzerPlakatIcon.gross,.benutzerPlakatIcon.dialog{right:5px;bottom:31px}
-.benutzerPlakatIcon.gross .benutzerLogo,.benutzerPlakatIcon.dialog .benutzerLogo{height:24px;font-size:calc(var(--benutzer-plakat-font,10px) + 1px)}
-/* Anbieter-Logos ruecken ueber das Benutzerdefiniert-Icon,
-   damit nichts ueberlappt: mehrere Logos immer, ein einzelnes
-   nur am Handy (dort steht es rechts ueber dem Jahr). */
-.kachelBild:has(>.benutzerPlakatIcon) .plakatDienste{bottom:54px}
-@media(max-width:640px),(orientation:landscape) and (max-width:900px){.kachelBild:has(>.benutzerPlakatIcon) .plakatDienst{bottom:54px}}
+.benutzerPlakatIcon.gross .benutzerLogo,.benutzerPlakatIcon.gross .benutzerLogo[data-laenge],.benutzerPlakatIcon.dialog .benutzerLogo,.benutzerPlakatIcon.dialog .benutzerLogo[data-laenge]{height:21px;font-size:var(--benutzer-plakat-font,12.5px)}
+/* Anbieter-Logos ruecken nur ueber ein sichtbares (gefundenes)
+   Benutzerdefiniert-Icon, damit nichts ueberlappt: mehrere
+   Logos immer, ein einzelnes nur am Handy. */
+.kachelBild:has(>.benutzerPlakatIcon.gefunden) .plakatDienste{bottom:54px}
+@media(max-width:640px),(orientation:landscape) and (max-width:900px){.kachelBild:has(>.benutzerPlakatIcon.gefunden) .plakatDienst{bottom:54px}}
 .kachelLeer .filmplakatIcon{width:54px;height:54px}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1596,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 08:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 08:47</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -11188,18 +11194,18 @@ function benutzerDetailPruefen(titel,jahr){
 // sichtbare Plakate und hoechstens zwei Pruefungen parallel,
 // damit Listen nicht zur Performance-Bremse werden. Die
 // Gesehen-Liste bekommt gar kein Icon (tausende Filme).
-// Unbekannt (keine Antwort) bleibt normal, nur nachweislich
-// nicht gefunden wird ausgegraut.
+// Anzeige nur bei exakt gefundenem Film; unbekannt oder
+// nicht gefunden bleibt das Icon unsichtbar.
 function benutzerPlakatIconHtml(film,klasse){
  if(!filmSucheEinstellungen.benutzerdefiniert||!film||!film.title)return'';
  const name=benutzerKurztext();
  const laenge=[...name].length;
- const schrift=laenge<=8?10:laenge<=12?9:laenge<=16?8:7;
+ const schrift=laenge<=8?12.5:laenge<=12?11:laenge<=16?9.5:8;
  return '<span class="benutzerPlakatIcon'+(klasse?' '+klasse:'')+
   '" data-benutzer-plakat data-benutzer-titel="'+esc(film.title)+
   '" data-benutzer-jahr="'+esc(film.year||'')+
   '" style="--benutzer-plakat-font:'+schrift+'px" title="'+esc(name)+
-  '" aria-label="'+esc(name)+'" role="img">'+benutzerLogoHtml()+'</span>'}
+  '" aria-hidden="true" role="img">'+benutzerLogoHtml()+'</span>'}
 let benutzerPlakatBeobachter=null;
 const benutzerPlakatWarteschlange=[];let benutzerPlakatAktiv=0;
 function benutzerPlakateBeobachten(wurzel){
@@ -11228,11 +11234,15 @@ function benutzerPlakateBeobachten(wurzel){
   benutzerPlakatBeobachter.observe(el)})}
 function benutzerPlakatAnwenden(el,erg){
  if(!el.isConnected)return;
- const nicht=!!(erg&&erg.geprueft&&!erg.exakt);
- el.classList.toggle('nichtGefunden',nicht);
+ const gefunden=!!(erg&&erg.exakt);
+ el.classList.toggle('gefunden',gefunden);
+ el.classList.remove('nichtGefunden');
  const name=benutzerKurztext();
- el.title=name+(nicht?' – Film nicht gefunden':'');
- el.setAttribute('aria-label',el.title)}
+ el.title=gefunden?name:'';
+ if(gefunden){el.setAttribute('aria-label',name);
+  el.removeAttribute('aria-hidden')}
+ else{el.removeAttribute('aria-label');
+  el.setAttribute('aria-hidden','true')}}
 function benutzerPlakatPumpe(){
  while(benutzerPlakatAktiv<2&&benutzerPlakatWarteschlange.length){
   const el=benutzerPlakatWarteschlange.shift();
