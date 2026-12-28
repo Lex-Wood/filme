@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 09:23</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 09:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -10779,21 +10779,41 @@ function benutzerTitelVarianten(titel){
  const kurz=t.split(/\s+[–—-]\s+|:\s+/)[0].trim();
  if(kurz&&kurz!==t)v.push(kurz);
  return v.filter(Boolean)}
+// Trefferbewertung (Lex, 28.12.2026): Als Titel zaehlt nur der
+// Link selbst (Linktext, Titel-/Bildtext, Adresse), nie das
+// Umfeld (Umfeld/Beschreibung dient nur fuer das Jahr). Alle
+// Jahre im Umfeld werden geprueft, nicht nur das erste (ein
+// fremdes Jahr davor darf einen exakten Treffer nicht verwerfen).
+// Ein kuerzeres Linkwort, das nur Teil des Filmtitels ist, zaehlt
+// nie; der volle Titel in einem laengeren Linktext (Teiltreffer)
+// genuegt allein nicht und braucht zusaetzlich das exakt
+// passende Jahr.
 function benutzerTrefferWahl(liste,titel,jahr){
- const ziel=normTitle(titel);let best=null,bestPunkte=-1;
+ const ziel=normTitle(titel);if(!ziel)return null;
+ let best=null,bestPunkte=-1;
  for(const x of liste){
   if(!x||!x.url)continue;
-  const namen=[x.title,x.name,x.body,x.titel].filter(Boolean);
-  let punkte=-1;
-  for(const n of namen){const nn=normTitle(n);
+  const namen=[x.title,x.name,x.titel,
+   ...(Array.isArray(x.namen)?x.namen:[]),x.slug].filter(Boolean);
+  let punkte=-1;const linkJahre=[];
+  for(const n of namen){const nn=normTitle(n);if(!nn)continue;
    if(nn===ziel)punkte=Math.max(punkte,10);
-   else if(nn.startsWith(ziel+' ')&&/^\d{4}\b/.test(nn.slice(ziel.length+1)))punkte=Math.max(punkte,7);
-   else if(nn.includes(ziel)||ziel.includes(nn))punkte=Math.max(punkte,4)}
+   else if(nn.startsWith(ziel+' ')&&
+    /^(19|20)\d{2}\b/.test(nn.slice(ziel.length+1))){
+    punkte=Math.max(punkte,7);
+    linkJahre.push(+nn.slice(ziel.length+1,ziel.length+5))}
+   else if(ziel.length>=5&&
+    (' '+nn+' ').includes(' '+ziel+' '))
+    punkte=Math.max(punkte,4)}
   if(punkte<0)continue;
-  const jy=String(x.subtitle||x.year||x.jahr||x.release_year||'');
-  const m=jy.match(/(19|20)\d{2}/);
-  if(jahr&&m){const d=Math.abs(+m[0]-+jahr);
-   if(d===0)punkte+=3;else if(d===1)punkte+=1;else punkte-=4}
+  const umfeld=[x.subtitle,x.umfeld,x.body,x.year,x.jahr,
+   x.release_year,x.slug].filter(v=>v!==undefined&&v!==null).join(' ');
+  const jahre=[...new Set([...linkJahre,
+   ...[...umfeld.matchAll(/\b(19|20)\d{2}\b/g)].map(m=>+m[0])])];
+  if(jahr&&jahre.length){
+   if(jahre.includes(+jahr))punkte+=3;
+   else if(jahre.some(y=>Math.abs(y-+jahr)===1))punkte+=1;
+   else punkte-=4}
   if(punkte>bestPunkte){bestPunkte=punkte;best=x}}
  return bestPunkte>=7?best:null}
 function benutzerJsonTreffer(daten){
@@ -10863,8 +10883,10 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
     let slug='';try{slug=decodeURIComponent(
      new URL(a.getAttribute('href'),basis).pathname).replace(/[-_/]+/g,' ')}
     catch(e){}
+    // Nur Link selbst als Titel (Namen + Adresse getrennt),
+    // Umfeld nur fuer das Jahr (siehe benutzerTrefferWahl).
     return{url:a.getAttribute('href'),title:namen[0]||'',
-     body:[...namen,slug].join(' '),
+     namen,slug,
      subtitle:(a.closest('li,tr,article')?.textContent||
       a.parentElement?.textContent||'').slice(0,300)}})
     .filter(x=>x.url&&!/search|suche|login|anmelden/i.test(x.url));
