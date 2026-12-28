@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 19:14</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 20:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4671,7 +4671,7 @@ let infoDarstellerListe=[],infoRegieListe=[];
 // gesperrt und unten ein Hinweis gezeigt, statt erst beim
 // Speichern ein Popup zu zeigen. Bereits gespeicherte Filme
 // bleiben verschiebbar/loeschbar (Alt-Eintrag-Ausnahme).
-let infoImdbFehltFilmId=null,infoImdbBereitFilmId=null,infoImdbPopupStand=null;
+let infoImdbFehltFilmId=null,infoImdbBereitFilmId=null,infoFehltPopupStand=null;
 // Meldung unten zentral aus demselben Stand wie das Plakat-
 // Zeichen (Lex, 28.12.2026, Screenshot "Short Cuts: Mad Max"):
 // Das ausgegraute IMDb-Logo kam aus dem Status-Cache, die rote
@@ -4704,33 +4704,57 @@ function infoImdbStatusSetzen(f,imdb){
   if(infoImdbFehltFilmId===f.id)infoImdbFehltFilmId=null}
  if(infoFilmId!==f.id||$('infoSeite').hidden)return;
  const hinweis=$('infoImdbHinweis');if(hinweis)hinweis.hidden=!infoImdbFehlt(f);
+ const tmdbHinweis=$('infoTmdbHinweis');
+ if(tmdbHinweis)tmdbHinweis.hidden=!infoTmdbFehlt(f);
  eintragFehltIconsAktualisieren(
   document.querySelector('.infoPlakatWrap'),f,'gross');
  infoAktionenAktualisieren(f);
- // Gespeicherter Film ohne IMDb-Eintrag (Lex, 28.12.2026):
- // sofort, noch vor dem Verlassen des Details, entscheiden
- // lassen: Loeschen links, Behalten rechts (Esc = Behalten).
- // Einmal je Detail-Aufruf; Behalten laesst den Film und das
- // Zeichen am Plakat stehen.
- const bestand=!imdb.gefunden&&imdb.geprueft&&!dialogRueckkehr&&
-  !auswahlRueckkehr?infoBestand(f):null;
+ // IMDb entschieden (gefunden oder sicher fehlend): Abfrage
+ // auch dann, wenn der TMDB-Stand noch unbekannt ist.
+ infoEintragFehltPopup(f,!!(imdb.gefunden||imdb.geprueft))}
+// Gespeicherter Film ohne IMDb- und/oder TMDB-Eintrag (Lex,
+// 28.12.2026): sofort, noch vor dem Verlassen des Details,
+// entscheiden lassen: Loeschen links, Behalten rechts (Esc =
+// Behalten). Einmal je Detail-Aufruf; Behalten laesst den Film
+// und die Zeichen am Plakat stehen. Zentral fuer alle drei
+// Faelle (nur IMDb fehlt, nur TMDB fehlt, beides fehlt) -
+// vorher hing die Abfrage nur am IMDb-Abgleich, Udo Juergens
+// (IMDb vorhanden, TMDB fehlt) bekam sie nie. Gewartet wird,
+// bis beide Staende bekannt sind, damit die Meldung den
+// fehlenden Eintrag/die fehlenden Eintraege richtig nennt;
+// endgueltig=true (IMDb entschieden oder Wiederholungen
+// erschoepft) fragt auch bei unbekanntem anderen Stand.
+function infoEintragFehltPopup(f,endgueltig=false){
+ if(!f||infoFilmId!==f.id||$('infoSeite').hidden||
+    dialogRueckkehr||auswahlRueckkehr)return;
+ const imdbFehlt=infoImdbFehlt(f),tmdbFehlt=infoTmdbFehlt(f);
+ if(!imdbFehlt&&!tmdbFehlt)return;
+ const st=eintragStatusHolen(f);
+ const imdbBekannt=imdbFehlt||st.imdbFehlt===false||
+  infoImdbBereitFilmId===f.id;
+ const tmdbBekannt=tmdbFehlt||st.tmdbFehlt===false;
+ if(!endgueltig&&!(imdbBekannt&&tmdbBekannt))return;
+ const bestand=infoBestand(f);if(!bestand)return;
  const stand=infoLauf+'|'+f.id;
- if(bestand&&infoImdbPopupStand!==stand){
-  infoImdbPopupStand=stand;
-  frage('Für „'+bestand.title+'“'+(bestand.year?' ('+bestand.year+')':'')+
-   ' wurde kein IMDb-Eintrag gefunden. Film aus der Datenbank löschen oder behalten?',
-   true,'Löschen',null,'Behalten').then(loeschen=>{
-   if(!loeschen)return;
-   const aktuell=db.films.find(x=>x.id===bestand.id);
-   if(!aktuell)return;
-   filmAusDbLoeschen(bestand.id);
-   if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||
-      ergebnisInfoRueckkehr.editId===bestand.id||
-      ergebnisInfoRueckkehr.gespeichertId===bestand.id))
-    ergebnisInfoRueckkehr.geloescht=true;
-   save();render();
-   if(infoFilmId===f.id&&!$('infoSeite').hidden)
-    infoSeiteSchliessen()}).catch(()=>{})}}
+ if(infoFehltPopupStand===stand)return;
+ infoFehltPopupStand=stand;
+ const grund=imdbFehlt&&tmdbFehlt
+  ?'kein TMDB- und kein IMDb-Eintrag'
+  :tmdbFehlt?'kein TMDB-Eintrag':'kein IMDb-Eintrag';
+ frage('Für „'+bestand.title+'“'+(bestand.year?' ('+bestand.year+')':'')+
+  ' wurde '+grund+' gefunden. Film aus der Datenbank löschen oder behalten?',
+  true,'Löschen',null,'Behalten').then(loeschen=>{
+  if(!loeschen)return;
+  const aktuell=db.films.find(x=>x.id===bestand.id);
+  if(!aktuell)return;
+  filmAusDbLoeschen(bestand.id);
+  if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||
+     ergebnisInfoRueckkehr.editId===bestand.id||
+     ergebnisInfoRueckkehr.gespeichertId===bestand.id))
+   ergebnisInfoRueckkehr.geloescht=true;
+  save();render();
+  if(infoFilmId===f.id&&!$('infoSeite').hidden)
+   infoSeiteSchliessen()}).catch(()=>{})}
 // Seiten-Stapel Film -> Person -> Film -> Person (Lex, 20.12.2026):
 // Zurueck (Pfeil, Android-Back, Randwischen) geht immer eine Seite
 // zurueck, erst am Anfang zur Hauptliste.
@@ -5604,6 +5628,7 @@ function infoSeiteRendern(f,d){
  // ob der Film auf der eingetragenen Webseite gefunden wird;
  // nachweislich nicht gefunden = Knopf ausgegraut.
  infoCustomPruefen(f);
+ infoEintragFehltPopup(f);
 }
 // Detaildaten nicht gefunden (Lex, 24.12.2026, alter Eintrag
 // "Der Nachbar" 2023): ehrlich melden, aber Kategorie, Aendern
@@ -5625,7 +5650,8 @@ function infoNichtGefundenRendern(f){
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
- infoAktionenVerdrahten(f)}
+ infoAktionenVerdrahten(f);
+ infoEintragFehltPopup(f)}
 // Detail-Leistung (Lex, 28.12.2026): Die Detailseite wartet
 // nicht mehr auf den IMDb-Abgleich (gemessen 1-3 Sekunden,
 // obwohl TMDB laengst alles Sichtbare geliefert hatte). Sie
@@ -5662,7 +5688,11 @@ function infoImdbImHintergrund(f,d,lauf,imdbPromise,versuch=0){
      infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
      $('infoSeite').scrollTop=scroll}}}
   else if(imdb){if(d)d._imdbGefunden=false;
-   infoImdbStatusSetzen(f,imdb)}
+   infoImdbStatusSetzen(f,imdb);
+   // Wiederholungen erschoepft, IMDb weiter unbekannt: ein
+   // sicher fehlender TMDB-Eintrag fragt trotzdem ab.
+   if(!imdb.geprueft)infoEintragFehltPopup(f,true)}
+  else infoEintragFehltPopup(f,true);
  }).catch(()=>{})}
 async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(!f)return;
