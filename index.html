@@ -1526,7 +1526,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
 <details id="filmSucheSettings"><summary>Anzeige</summary>
-<details id="externeFilmseitenSettings"><summary>Externe Filmseiten</summary>
+<details id="externeFilmseitenSettings"><summary>Auswahl externer Filmseiten</summary>
 <div class="filmSucheAuswahl">
 <label class="filmSucheOption" title="IMDb"><input type="checkbox" id="filmSucheImdb" checked><span class="infoImdbLogo">IMDb</span></label>
 <label class="filmSucheOption" title="TMDB"><input type="checkbox" id="filmSucheTmdb" checked><span class="tmdbLogo">TMDB</span></label>
@@ -1553,7 +1553,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 </div>
 </div>
 </details>
-<details id="laenderAuswahlSettings"><summary>Länderauswahl</summary>
+<details id="laenderAuswahlSettings"><summary>Auswahl Länder</summary>
 <input type="search" id="laenderAuswahlSuche" class="laenderSuche" name="land-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Land suchen" title="Land suchen" aria-label="Land suchen">
 <p class="note" id="laenderAuswahlStatus" aria-live="polite"></p>
 <div class="laenderAuswahlListe" id="laenderAuswahlListe"></div>
@@ -1567,7 +1567,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 06:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 06:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -11357,7 +11357,10 @@ try{const offen=JSON.parse(localStorage.getItem('filme-knoten')||'null');
  // Alte Reihenfolge war Dropbox/Import/Beschreibung; Dropbox ist jetzt
  // ein Popup, also Import/Beschreibung aus den Positionen 2/3 lesen.
  if(Array.isArray(offen)&&offen.length>=3)knotenListe().forEach((d,i)=>{d.open=!!offen[i+1]});
- else if(offen&&typeof offen==='object')knotenListe().forEach(d=>{if(knotenName(d) in offen)d.open=!!offen[knotenName(d)]})}catch(e){}
+ else if(offen&&typeof offen==='object'){const alias={'Auswahl externer Filmseiten':'Externe Filmseiten','Auswahl Länder':'Länderauswahl'};
+  knotenListe().forEach(d=>{const n=knotenName(d);
+   if(n in offen)d.open=!!offen[n];
+   else if(alias[n] in offen)d.open=!!offen[alias[n]]})}}catch(e){}
 const beschreibungOffenAktualisieren=()=>$('settingsBody')
  .classList.toggle('beschreibungOffen',!!knotenListe()[1]?.open);
 beschreibungOffenAktualisieren();
