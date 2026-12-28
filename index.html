@@ -306,6 +306,20 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .filmSucheBildVorschau{width:160px;height:64px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .filmSucheBildVorschau img{max-width:100%;max-height:100%;object-fit:contain}
 .filmSucheBildVorschau span{color:var(--muted);font-size:13px}
+/* Anzeige-Untereintraege (Lex, 28.12.2026): Externe Filmseiten
+   und Laenderauswahl unter dem umbenannten Filmsuche-Abschnitt. */
+#filmSucheSettings>details{margin:8px 0;padding:8px 10px}
+#filmSucheSettings>details>summary{font-size:.92em;font-weight:600}
+.laenderSuche{width:100%;box-sizing:border-box;margin-top:8px}
+.laenderAuswahlListe{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px;margin-top:8px}
+.laenderAuswahlListe label{display:flex;align-items:center;gap:8px;min-height:34px;min-width:0;padding:3px 6px;border-radius:8px;cursor:pointer}
+.laenderAuswahlListe label span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.laenderAuswahlListe label:has(input:checked){background:rgba(56,189,248,.16)}
+.laenderAuswahlListe input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.laenderAuswahlListe .landCode{margin-left:auto;color:var(--muted);font-size:12px}
+.laenderTrenner{grid-column:1/-1;height:14px}
+.landOptionen .filterTrenner{grid-column:1/-1;height:14px}
+@media(max-width:520px){.laenderAuswahlListe{grid-template-columns:1fr 1fr;gap:2px 8px}.laenderAuswahlListe label{min-height:36px;padding:3px 4px;font-size:14px}#externeFilmseitenSettings .filmSucheOption{gap:5px;padding:6px}#externeFilmseitenSettings .filmSucheOption .tmdbLogo,#externeFilmseitenSettings .filmSucheOption .infoImdbLogo,#externeFilmseitenSettings .filmSucheOption .infoJwLogo{width:72px}#externeFilmseitenSettings .filmSucheBenutzerText{font-size:11.5px;white-space:nowrap}}
 @media(max-width:520px){.filmSucheAuswahl{grid-template-columns:1fr 1fr}.filmSucheOption{gap:7px;padding:6px 8px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:82px}}
 @media(orientation:landscape) and (max-height:500px){.filmSucheAuswahl{gap:6px;margin-top:7px}.filmSucheOption{min-height:46px;padding:4px 7px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{height:34px}}
 .dialogAbschnitt{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}
@@ -1345,9 +1359,10 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  #dlg .dialogMitte{position:relative;padding-right:min(460px,36vw)}
  #dlg .dialogMitte>.dlgPlakatBereich{position:absolute;top:0;right:5px;bottom:0;width:min(440px,34vw);padding:10px 0}
  .dlgPlakatWrap{height:100%;max-width:min(400px,100%);max-height:100%}
- #settingsBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-rows:auto auto 1fr;grid-template-areas:"import bild" "sonstiges bild" "meldung bild";column-gap:clamp(16px,2.5vw,40px);align-items:start}
+ #settingsBody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"import bild" "anzeige bild" "sonstiges bild" "meldung bild";column-gap:clamp(16px,2.5vw,40px);align-items:start}
  #settingsBody>details:nth-of-type(1){grid-area:import}
- #settingsBody>details:nth-of-type(2){grid-area:sonstiges}
+ #settingsBody>details:nth-of-type(2){grid-area:anzeige}
+ #settingsBody>details:nth-of-type(3){grid-area:sonstiges}
  #ioMsg{grid-area:meldung}
  #settingsBody .settingsBild{grid-area:bild;align-self:start;position:sticky;top:0;min-height:120px;height:100%;max-height:calc(var(--sicht-hoehe,100dvh) - 150px);padding:6px 0 2px}
  #settingsBody.beschreibungOffen .settingsBild{min-height:min(760px,82vw,calc(var(--sicht-hoehe,100dvh) - 220px))}
@@ -1507,7 +1522,8 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <input type="file" id="file" accept="*/*" hidden>
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
 </div></details>
-<details id="filmSucheSettings"><summary>Filmsuche</summary>
+<details id="filmSucheSettings"><summary>Anzeige</summary>
+<details id="externeFilmseitenSettings"><summary>Externe Filmseiten</summary>
 <div class="filmSucheAuswahl">
 <label class="filmSucheOption" title="IMDb"><input type="checkbox" id="filmSucheImdb" checked><span class="infoImdbLogo">IMDb</span></label>
 <label class="filmSucheOption" title="TMDB"><input type="checkbox" id="filmSucheTmdb" checked><span class="tmdbLogo">TMDB</span></label>
@@ -1534,6 +1550,13 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 </div>
 </div>
 </details>
+<details id="laenderAuswahlSettings"><summary>Länderauswahl</summary>
+<p class="note">Ausgewählte Länder gelten als Suchkriterium für „Neue Filme“ (Stream, Kino und Benutzerdefiniert) und stehen in den Land-Filtern zur Auswahl. Die bisherigen Premium-Länder stehen zuerst und sind beim ersten Aufruf vorausgewählt.</p>
+<input type="search" id="laenderAuswahlSuche" class="laenderSuche" name="land-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Land suchen" title="Land suchen" aria-label="Land suchen">
+<p class="note" id="laenderAuswahlStatus" aria-live="polite"></p>
+<div class="laenderAuswahlListe" id="laenderAuswahlListe"></div>
+</details>
+</details>
 <details><summary>Sonstiges</summary>
 <div class="ioBar">
 <button id="konsistenzBtn"><span class="ioIcon">✓</span><span class="ioText">Filmprüfung</span></button>
@@ -1542,7 +1565,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 04:12</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 04:37</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1643,7 +1666,7 @@ function jahrFilterKnopfAktualisieren(knopf,textEl,jahre,zeitraum){
 // mehrere "Land" aktiv; Tooltip Produktionsland.
 function landFilterKnopfAktualisieren(knopf,laender){
  const einzel=laender.length===1
-  ?FILMSUCHE_LAENDER.find(l=>l.code===laender[0]):null;
+  ?landVonCode(laender[0]):null;
  knopf.classList.toggle('aktiv',!!laender.length);
  knopf.textContent=einzel?einzel.name:'Land';
  knopf.dataset.filterName=einzel?einzel.name:'';
@@ -7419,24 +7442,82 @@ const FILMSUCHE_ANBIETER=[
  {id:'apple',name:'Apple TV',slug:'apple-tv',paket:'itu',
   logo:'<span class="anbieterLogo logoApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg><span>tv</span></span>'}
 ];
-// Produktionslaender der Land-Auswahl (Lex, 22.12.2026), in dieser
-// Reihenfolge; leer = "Alle" und bedeutet genau diese sechs
-// Laender, nicht alle Laender der Welt (Lex, 23.12.2026: Filme
-// aus Japan/Indien duerfen bei "Alle" nicht erscheinen).
-const FILMSUCHE_LAENDER=[{code:'US',kurz:'USA',name:'USA'},
+// Premium-Laender (Lex, 22./23.12.2026) in dieser Reihenfolge.
+// Seit 28.12.2026 sind sie nur noch der Standard der neuen
+// Laenderauswahl in Einstellungen -> Anzeige: Beim ersten
+// Aufruf sind sie vorausgewaehlt; danach gelten die dort
+// ausgewaehlten Laender als Suchkriterium der Neu-Suchen
+// (Stream/Kino/Benutzerdefiniert). In Einstellungen und allen
+// Land-Filtern stehen die Premium-Laender zu Beginn, durch
+// eine Leerzeile von den weiteren Laendern getrennt.
+const PREMIUM_LAENDER=[{code:'US',kurz:'USA',name:'USA'},
  {code:'GB',name:'Großbritannien'},{code:'AU',name:'Australien'},
  {code:'CA',name:'Kanada'},{code:'FR',name:'Frankreich'},
  {code:'DE',name:'Deutschland'}];
-const FILMSUCHE_LAENDER_CODES=FILMSUCHE_LAENDER.map(l=>l.code);
+const PREMIUM_LAENDER_CODES=PREMIUM_LAENDER.map(l=>l.code);
+// Alle Laender, die TMDB bereitstellt (ISO-3166-1; mit
+// TMDB-Schluessel wird die Liste unten aus
+// /configuration/countries frisch von TMDB uebernommen und
+// gemerkt, ohne Schluessel gilt diese vollstaendige Liste).
+const TMDB_LAENDER_CODES_STANDARD=('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
+const landNameAnzeige=(()=>{let fmt=null;
+ try{fmt=new Intl.DisplayNames(['de'],{type:'region'})}catch(e){}
+ const eigen={US:'USA',GB:'Großbritannien',XG:'DDR'};
+ return code=>eigen[code]||(fmt&&fmt.of(code))||code})();
+let tmdbLaender=TMDB_LAENDER_CODES_STANDARD.map(code=>
+ ({code,name:landNameAnzeige(code)}));
+try{const roh=JSON.parse(localStorage.getItem(
+ 'filme-tmdb-laender')||'null');
+ if(Array.isArray(roh)&&roh.length>50&&roh.every(x=>x&&
+    /^[A-Z]{2}$/.test(x.code)&&typeof x.name==='string'))
+  tmdbLaender=roh}catch(e){}
+const laenderSortiert=liste=>[...liste].sort((a,b)=>
+ a.name.localeCompare(b.name,'de'));
+const landVonCode=code=>PREMIUM_LAENDER.find(l=>l.code===code)||
+ tmdbLaender.find(l=>l.code===code)||
+ {code,name:landNameAnzeige(code)};
+// Ausgewaehlte Laender (Einstellungen -> Anzeige ->
+// Laenderauswahl), dauerhaft gemerkt; erster Aufruf =
+// Premium-Laender vorausgewaehlt und sofort gespeichert.
+const LAENDER_AUSWAHL_KEY='filme-laender-auswahl';
+let laenderAuswahl=[...PREMIUM_LAENDER_CODES];
+try{const roh=JSON.parse(localStorage.getItem(
+  LAENDER_AUSWAHL_KEY)||'null');
+ if(Array.isArray(roh))laenderAuswahl=
+  [...new Set(roh.filter(c=>/^[A-Z]{2}$/.test(c)))];
+ else localStorage.setItem(LAENDER_AUSWAHL_KEY,
+  JSON.stringify(laenderAuswahl));
+}catch(e){}
+if(!laenderAuswahl.length)laenderAuswahl=[...PREMIUM_LAENDER_CODES];
+const ausgewaehlteLaender=()=>[...laenderAuswahl];
+const laenderAuswahlSignatur=()=>
+ [...laenderAuswahl].sort().join(',');
+// Reihenfolge ueberall gleich: Premium (soweit ausgewaehlt bzw.
+// in der Gesamtliste) zuerst, Leerzeile, weitere alphabetisch.
+function laenderReihenfolge(codes){
+ const menge=codes?new Set(codes):null;
+ const premium=PREMIUM_LAENDER.filter(l=>!menge||menge.has(l.code));
+ const weitere=laenderSortiert(tmdbLaender.filter(l=>
+  !PREMIUM_LAENDER_CODES.includes(l.code)&&
+  (!menge||menge.has(l.code))));
+ return{premium,weitere}}
+function laenderAuswahlSpeichern(){
+ try{localStorage.setItem(LAENDER_AUSWAHL_KEY,
+  JSON.stringify(laenderAuswahl))}catch(e){}}
+// Alte Namen weiter als Alias der Premium-Liste (nur noch fuer
+// Stellen, die ausdruecklich die Premium-Laender meinen).
+const FILMSUCHE_LAENDER=PREMIUM_LAENDER;
+const FILMSUCHE_LAENDER_CODES=PREMIUM_LAENDER_CODES;
 // Zentral: Land passt, wenn mindestens ein bekanntes
 // Produktionsland in der Auswahl liegt; "Alle" (leere Auswahl)
-// ist dabei die Sechs-Laender-Liste. Mit TMDB-Schluessel muss
-// das Land bekannt sein, sonst ist nicht bewiesen, dass der
-// Film zu den sechs Laendern gehoert. Ohne Schluessel kann das
-// Land nicht geprueft werden (Kino), bekannte fremde Laender
-// fallen aber trotzdem weg.
+// sind die in den Einstellungen ausgewaehlten Laender (Lex,
+// 28.12.2026, Standard Premium). Mit TMDB-Schluessel muss das
+// Land bekannt sein, sonst ist nicht bewiesen, dass der Film
+// zu den ausgewaehlten Laendern gehoert. Ohne Schluessel kann
+// das Land nicht geprueft werden (Kino), bekannte fremde
+// Laender fallen aber trotzdem weg.
 const filmsucheLandPasst=(f,auswahl,mitSchluessel)=>{
- const erlaubt=auswahl&&auswahl.length?auswahl:FILMSUCHE_LAENDER_CODES;
+ const erlaubt=auswahl&&auswahl.length?auswahl:ausgewaehlteLaender();
  if(Array.isArray(f.laender)&&f.laender.length)
   return f.laender.some(c=>erlaubt.includes(c));
  return !mitSchluessel};
@@ -7502,7 +7583,7 @@ const filmsucheEinstellung=(()=>{
  const standard={anbieter:FILMSUCHE_ANBIETER.map(a=>a.id),
   // Zuletzt im Suchbild gewaehlter Typ, im Hauptbild vorausgewaehlt.
   letzterTyp:null,
-  // Laender je Suche als Liste, leer = Alle = sechs Laender.
+  // Laender je Suche als Liste, leer = Alle = ausgewaehlte Laender.
   streamLaender:[],kinoLaender:[],benutzerLaender:[],titelLaender:[],
    // Genres je Suche als TMDB-Kennungen, leer = Alle.
    streamGenres:[],kinoGenres:[],benutzerGenres:[],titelGenres:[],
@@ -7527,8 +7608,10 @@ const filmsucheEinstellung=(()=>{
     if(!standard.anbieter.length)
      standard.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id)}
    const laender=(liste,alt)=>Array.isArray(liste)
-    ?FILMSUCHE_LAENDER.map(l=>l.code).filter(c=>liste.includes(c))
-    :alt==='premium'?['US','GB','AU','CA']:[];
+    ?[...new Set(liste.filter(c=>/^[A-Z]{2}$/.test(c)&&
+       laenderAuswahl.includes(c)))]
+    :alt==='premium'?['US','GB','AU','CA']
+     .filter(c=>laenderAuswahl.includes(c)):[];
    standard.streamLaender=laender(roh.streamLaender,roh.streamLand);
    standard.kinoLaender=laender(roh.kinoLaender,roh.kinoLand);
    standard.benutzerLaender=laender(roh.benutzerLaender,null);
@@ -7885,16 +7968,20 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // damit keine unvollstaendige Liste mit AlleKinos-Fehler bleibt.
  // |15: Genre TV-Film ausgeschlossen (Lex, 27.12.2026) - alte
  // Listen koennten Fernsehfilme noch enthalten, frisch laden.
- if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+'|15';
+ // |16: Laenderauswahl aus den Einstellungen ist Teil des
+ // Schluessels (Lex, 28.12.2026): geaenderte Auswahl darf nie
+ // die mit den alten Laendern geladene Liste zeigen.
+ const laenderTeil='|16|'+laenderAuswahlSignatur();
+ if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
   // Webseite darf nie die Liste der alten Seite zeigen.
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
-  return datumIso(d)+'|benutzer2|'+ziel}
- return datumIso(d)+'|15'};
+  return datumIso(d)+'|benutzer3|'+ziel+laenderTeil}
+ return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|15'};
+ return datumIso(d)+'|16|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -7991,7 +8078,7 @@ function sucheStatusSetzen(text){
 // Alle Filter wirken lokal auf der einmal geladenen, geprueften
 // Liste (Lex, 22.12.2026): Checkbox, Land und Dienst
 // blenden nur aus/ein, ohne neue Suche. Geladen werden alle
-// Dienste, aber nur Filme der sechs Land-Kriterien (Lex,
+// Dienste, aber nur Filme der ausgewaehlten Land-Kriterien (Lex,
 // 23.12.2026: "Alle" = diese sechs, nicht Japan/Indien usw.);
 // ein Film bei mehreren
 // Diensten traegt alle Anbieter-Kennungen und bleibt sichtbar,
@@ -8029,8 +8116,8 @@ function sucheSichtbareFilme(){
   if(sucheTyp==='stream'&&
    !sucheFilmDienste(f).some(id=>
     filmsucheEinstellung.anbieter.includes(id)))return false;
-  // Land: "Alle" (leere Auswahl) = genau die sechs Laender
-  // (Lex, 23.12.2026), Einzel-/Mehrfachwahl = Teilmenge davon.
+  // Land: "Alle" (leere Auswahl) = ausgewaehlte Laender
+  // (Lex, 28.12.2026), Einzel-/Mehrfachwahl = Teilmenge davon.
   // Gilt auch fuer eine schon gecachte Liste mit Japan/Indien.
   if(!filmsucheLandPasst(f,laender,mitSchluessel))return false;
   // Jahr-Filter lokal (Lex, 24.12.2026): Einzeljahre oder
@@ -8367,7 +8454,7 @@ function justwatchNeuFeld(paket,datum,after,laender,variante,alias){
  // Kein posterUrl (Feld kann Argumente verlangen; Plakat kommt
  // aus TMDB bzw. Hintergrund-Rueckfall). Cursor-Form variiert:
  // after, sonst cursor.
- const codes=(laender&&laender.length?laender:FILMSUCHE_LAENDER_CODES)
+ const codes=(laender&&laender.length?laender:ausgewaehlteLaender())
   .filter(c=>/^[A-Z]{2}$/.test(c));
  const filter=['packages:['+JSON.stringify(paket)+']',
   'objectTypes:[MOVIE]','monetizationTypes:[FLATRATE,FREE,ADS]',
@@ -8943,7 +9030,7 @@ async function filmsuchePruefen(filme,laender,fortschritt,aktiv,onBestanden){
 // geprueften Titel/das gepruefte Jahr nicht mehr veraendern.
 // Ohne Schluessel bleiben die Quellenangaben massgeblich; das
 // Land kann dann bei Kino nicht geprueft werden. Mit Schluessel
-// kommen nur Filme der sechs Land-Kriterien in die Liste
+// kommen nur Filme der ausgewaehlten Land-Kriterien in die Liste
 // ("Alle" = diese sechs, Lex, 23.12.2026).
 async function filmsucheAnreichern(filme,laender,fortschritt){
  const key=(tmdbSchluessel||'').trim();
@@ -8996,7 +9083,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
   if(key&&!f.tmdbId)return false;
   return true})}
 async function streamFilmeSuchen(nurAnbieter,hintergrund,tageAnzahl=7){
- const laender=FILMSUCHE_LAENDER_CODES; // nur sechs Laender suchen, Auswahl lokal filtern
+ const laender=ausgewaehlteLaender(); // Einstellungen-Laender suchen, Filter lokal
  const heute=new Date();heute.setHours(0,0,0,0);
  const von=datumIso(new Date(heute.getTime()-(tageAnzahl-1)*864e5));
  const bis=datumIso(heute);
@@ -9363,7 +9450,7 @@ function sucheFehlendeAnbieterNachladen(eintrag){
     if(erg2&&(erg2.fehler.length<erg.fehler.length||
        erg2.liste.length>erg.liste.length))erg=erg2}
    if(generation!==sucheNachladeGeneration)return;
-   const geprueft=await filmsuchePruefen(erg.liste,FILMSUCHE_LAENDER_CODES,null,()=>true,null);
+   const geprueft=await filmsuchePruefen(erg.liste,ausgewaehlteLaender(),null,()=>true,null);
    if(generation!==sucheNachladeGeneration)return;
    const alt=sucheCache.stream;
    if(!alt||alt.schluessel!==schluessel)return;
@@ -9464,7 +9551,7 @@ async function sucheDatenLaden(typ,fortschritt,bestandenAnzeigen,neuLaden){
   // Auch entfernte Filme mitpruefen und cachen, damit sie per
   // Anzeige-Filter wieder eingeblendet werden koennen.
   const zuPruefen=erg.liste;
-  const geprueft=await filmsuchePruefen(zuPruefen,FILMSUCHE_LAENDER_CODES,fortschritt,
+  const geprueft=await filmsuchePruefen(zuPruefen,ausgewaehlteLaender(),fortschritt,
    ()=>true,bestandenAnzeigen?bestanden=>
     bestandenAnzeigen(sucheListenMischen(
      basisListe.map(f=>({...f})),bestanden)):null);
@@ -9738,26 +9825,36 @@ function sortFilterAufbauen(ziel,wahl,beiAenderung){
 // Antippen von "Alle" selbst; beiAenderung(neu,alle).
 function mehrfachFilterAufbauen(ziel,werte,auswahl,attr,beiAenderung){
  const wahlAttr='data-'+attr+'-wahl';
+ const echte=werte.filter(w=>!w.trenner);
  ziel.innerHTML='<button type="button" '+wahlAttr+'="" class="'+
   (auswahl.length?'':'aktiv')+'" aria-pressed="'+(!auswahl.length)+'">Alle</button>'+
-  werte.map(w=>'<button type="button" '+wahlAttr+'="'+
+  werte.map(w=>w.trenner
+   ?'<span class="filterTrenner" aria-hidden="true"></span>'
+   :'<button type="button" '+wahlAttr+'="'+
    w.wert+'" class="'+(auswahl.includes(w.wert)?'aktiv':'')+
    '" aria-pressed="'+auswahl.includes(w.wert)+'">'+w.name+'</button>').join('');
  ziel.querySelectorAll('['+wahlAttr+']').forEach(b=>b.onclick=()=>{
   const roh=b.getAttribute(wahlAttr);
-  const wert=typeof werte[0].wert==='number'?+roh:roh;
+  const wert=typeof echte[0].wert==='number'?+roh:roh;
   let neu=!roh?[]
    :auswahl.includes(wert)?auswahl.filter(c=>c!==wert)
-   :werte.map(w=>w.wert)
+   :echte.map(w=>w.wert)
      .filter(c=>c===wert||auswahl.includes(c));
-  const alle=!neu.length||neu.length===werte.length;
+  const alle=!neu.length||neu.length===echte.length;
   if(alle)neu=[];
   beiAenderung(neu,alle)})}
-// Land-Optionen: "Alle" plus die sechs Laender.
+// Land-Optionen (Lex, 28.12.2026): "Alle" plus die in den
+// Einstellungen ausgewaehlten Laender, Premium-Laender zu
+// Beginn, durch eine Leerzeile von den weiteren ausgewaehlten
+// Laendern getrennt. Gilt fuer Neue Filme und Film suchen.
 function landFilterAufbauen(ziel,auswahl,beiAenderung){
- mehrfachFilterAufbauen(ziel,
-  FILMSUCHE_LAENDER.map(l=>({wert:l.code,name:l.name})),
-  auswahl,'land',beiAenderung)}
+ const{premium,weitere}=laenderReihenfolge(laenderAuswahl);
+ const werte=[...premium.map(l=>({wert:l.code,name:l.name})),
+  ...(premium.length&&weitere.length?[{trenner:true}]:[]),
+  ...weitere.map(l=>({wert:l.code,name:l.name}))];
+ mehrfachFilterAufbauen(ziel,werte,
+  auswahl.filter(c=>laenderAuswahl.includes(c)),
+  'land',beiAenderung)}
 // Genre-Optionen: "Alle" plus die TMDB-Genres wie im Detail.
 function genreFilterAufbauen(ziel,auswahl,beiAenderung){
  mehrfachFilterAufbauen(ziel,
@@ -10113,7 +10210,7 @@ filmsucheKriterienAufbauen();filmsucheStartAuswahlAktualisieren();
 // Filmsuche-Knoepfe, Teilen, YouTube, Bewertungen,
 // Anbieter-Logos) - kein Detail-Exkurs wie in der Auswahl.
 // Land "Alle" bedeutet hier alle Laender (allgemeine Suche,
-// anders als Neue Filme mit genau sechs Laendern); eine
+// anders als Neue Filme mit den Einstellungen-Laendern); eine
 // Land-Auswahl zeigt nur Filme mit bekanntem passendem
 // Produktionsland.
 let titelSucheDaten=[],titelSucheLauf=0,titelSucheTimer=null,
@@ -11122,6 +11219,83 @@ $('filmSucheBildDatei').addEventListener('change',async e=>{
  }catch(err){
   await meldung('Das Bild konnte nicht gelesen werden. Bitte eine andere Bilddatei auswählen.')}
  filmSucheEinstellungenAnzeigen()});
+// Laenderauswahl (Lex, 28.12.2026): alle TMDB-Laender als
+// Mehrfachauswahl, Premium zuerst, Leerzeile, weitere
+// alphabetisch. Aenderung wirkt sofort: Neu-Suchen laden beim
+// naechsten Einstieg mit den neuen Laendern (Cache-Schluessel
+// enthaelt die Auswahl), Land-Filter zeigen nur noch die
+// ausgewaehlten Laender; eine per Liste gesetzte Land-Wahl
+// wird auf die neue Auswahl beschnitten.
+function laenderAuswahlAnzeigen(){
+ const ziel=$('laenderAuswahlListe');if(!ziel)return;
+ const suche=($('laenderAuswahlSuche').value||'').trim()
+  .toLowerCase();
+ const{premium,weitere}=laenderReihenfolge(null);
+ const passt=l=>!suche||l.name.toLowerCase().includes(suche)||
+  l.code.toLowerCase()===suche;
+ const eintrag=l=>'<label><input type="checkbox" data-land-auswahl="'+
+  l.code+'"'+(laenderAuswahl.includes(l.code)?' checked':'')+
+  '><span>'+esc(l.name)+'</span><span class="landCode">'+
+  l.code+'</span></label>';
+ const p=premium.filter(passt),w=weitere.filter(passt);
+ ziel.innerHTML=p.map(eintrag).join('')+
+  (p.length&&w.length?'<span class="laenderTrenner" aria-hidden="true"></span>':'')+
+  w.map(eintrag).join('');
+ ziel.querySelectorAll('[data-land-auswahl]').forEach(box=>{
+  box.onchange=()=>{
+   const code=box.dataset.landAuswahl;
+   if(box.checked){if(!laenderAuswahl.includes(code))
+     laenderAuswahl.push(code)}
+   else{
+    if(laenderAuswahl.length<=1){box.checked=true;
+     $('laenderAuswahlStatus').textContent=
+      'Mindestens ein Land muss ausgewählt bleiben.';return}
+    laenderAuswahl=laenderAuswahl.filter(c=>c!==code)}
+   laenderAuswahlSpeichern();
+   // Per-Liste-Landwahl auf neue Auswahl beschneiden; wer
+   // jetzt alle ausgewaehlten Laender einzeln gesetzt hat,
+   // ist wieder bei "Alle".
+   for(const typ of['stream','kino','benutzer','titel']){
+    const name=typ+'Laender';
+    filmsucheEinstellung[name]=filmsucheEinstellung[name]
+     .filter(c=>laenderAuswahl.includes(c));
+    if(filmsucheEinstellung[name].length===laenderAuswahl.length)
+     filmsucheEinstellung[name]=[]}
+   filmsucheEinstellungSpeichern();
+   laenderAuswahlAnzeigen();
+   if(sucheTyp)filmsucheKriterienAktualisieren();
+   titelSucheKriterienAktualisieren()}});
+ $('laenderAuswahlStatus').textContent=laenderAuswahl.length+
+  (laenderAuswahl.length===1?' Land ausgewählt'
+   :' Länder ausgewählt')}
+// TMDB-Laenderliste frisch von TMDB holen (mit Schluessel),
+// damit wirklich alle von TMDB bereitgestellten Laender zur
+// Auswahl stehen; Ergebnis gemerkt, Fehler lassen die
+// eingebaute vollstaendige Liste stehen.
+let tmdbLaenderGeholt=false;
+async function tmdbLaenderAktualisieren(){
+ if(tmdbLaenderGeholt)return;tmdbLaenderGeholt=true;
+ const key=(tmdbSchluessel||'').trim();if(!key)return;
+ try{const a=tmdbAnfrage('/configuration/countries',key,
+   {language:'de-DE'});
+  const r=await fetchMitFrist(a.url,a.opts,8000);
+  if(!r.ok)return;
+  const daten=await r.json();
+  if(!Array.isArray(daten)||daten.length<50)return;
+  const liste=daten.filter(x=>x&&/^[A-Z]{2}$/.test(x.iso_3166_1))
+   .map(x=>({code:x.iso_3166_1,
+    name:landNameAnzeige(x.iso_3166_1)}));
+  if(liste.length<50)return;
+  tmdbLaender=liste;
+  try{localStorage.setItem('filme-tmdb-laender',
+   JSON.stringify(liste))}catch(e){}
+  laenderAuswahlAnzeigen()}catch(e){}}
+$('laenderAuswahlSuche').addEventListener('input',
+ laenderAuswahlAnzeigen);
+$('laenderAuswahlSettings').addEventListener('toggle',e=>{
+ if(e.target.open){laenderAuswahlAnzeigen();
+  tmdbLaenderAktualisieren()}});
+laenderAuswahlAnzeigen();
 filmSucheEinstellungenAnzeigen();
 
 // Geoeffnete/geschlossene Knoten in den Einstellungen merken (pro Geraet).
