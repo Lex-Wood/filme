@@ -1045,17 +1045,21 @@ summary{cursor:pointer;font-weight:600}
    Layout (visibility), damit der Beobachter es sieht. */
 .benutzerPlakatIcon{position:absolute;right:4px;bottom:29px;z-index:3;display:block;pointer-events:none;visibility:hidden;opacity:0;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
 .benutzerPlakatIcon.gefunden{visibility:visible;opacity:1}
-.benutzerPlakatIcon .benutzerLogo,.benutzerPlakatIcon .benutzerLogo[data-laenge]{width:auto;height:21px;min-width:28px;max-width:92px;padding:2px 7px;border-radius:999px;font-size:var(--benutzer-plakat-font,12.5px);font-weight:700;line-height:1.2;white-space:nowrap}
-.benutzerPlakatIcon .benutzerLogo img{height:100%;width:auto;max-width:82px}
-.benutzerPlakatIcon.person{bottom:40px}
-.benutzerPlakatIcon.person .benutzerLogo,.benutzerPlakatIcon.person .benutzerLogo[data-laenge]{max-width:80px;font-size:calc(var(--benutzer-plakat-font,12.5px) - 1px)}
-.benutzerPlakatIcon.gross,.benutzerPlakatIcon.dialog{right:5px;bottom:31px}
-.benutzerPlakatIcon.gross .benutzerLogo,.benutzerPlakatIcon.gross .benutzerLogo[data-laenge],.benutzerPlakatIcon.dialog .benutzerLogo,.benutzerPlakatIcon.dialog .benutzerLogo[data-laenge]{height:21px;font-size:var(--benutzer-plakat-font,12.5px)}
-/* Anbieter-Logos ruecken nur ueber ein sichtbares (gefundenes)
-   Benutzerdefiniert-Icon, damit nichts ueberlappt: mehrere
-   Logos immer, ein einzelnes nur am Handy. */
-.kachelBild:has(>.benutzerPlakatIcon.gefunden) .plakatDienste{bottom:54px}
-@media(max-width:640px),(orientation:landscape) and (max-width:900px){.kachelBild:has(>.benutzerPlakatIcon.gefunden) .plakatDienst{bottom:54px}}
+/* Fehlende Eintraege auf Plakaten (Lex, 28.12.2026):
+   ausgegrautes TMDB-Logo links oben = TMDB-Schluessel
+   (TMDB-Kennung) fehlt, ausgegrautes IMDb-Logo rechts oben =
+   IMDb-Eintrag fehlt. Auf allen Plakaten inkl. Gesehen.
+   Nur sicher bekannte Faelle aus dem zentralen Status-Cache,
+   unbekannt bleibt ohne Logo. Tooltip am Logo selbst. */
+.eintragFehltIcon{position:absolute;top:4px;z-index:4;height:21px;display:flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.45);font-size:11px;font-weight:900;line-height:1;letter-spacing:-.02em;filter:grayscale(1);opacity:.78;box-shadow:0 2px 5px rgba(0,0,0,.65)}
+.eintragFehltIcon.tmdbFehlt{left:4px;background:linear-gradient(90deg,#9aa3ad,#6b7280);color:#111827}
+.eintragFehltIcon.imdbFehlt{right:4px;background:linear-gradient(180deg,#d1d5db,#9ca3af);color:#111827}
+.eintragFehltIcon.person{height:19px;top:3px;font-size:10px;padding:2px 5px}
+.eintragFehltIcon.person.tmdbFehlt{left:3px}
+.eintragFehltIcon.person.imdbFehlt{right:3px}
+.eintragFehltIcon.gross,.eintragFehltIcon.dialog{height:26px;top:5px;font-size:13px;padding:3px 8px;border-radius:6px}
+.eintragFehltIcon.gross.tmdbFehlt,.eintragFehltIcon.dialog.tmdbFehlt{left:5px}
+.eintragFehltIcon.gross.imdbFehlt,.eintragFehltIcon.dialog.imdbFehlt{right:5px}
 .kachelLeer .filmplakatIcon{width:54px;height:54px}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1602,7 +1606,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 15:10</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 15:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1996,6 +2000,76 @@ const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const normTitle=s=>String(s||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// Zentraler Eintrag-Status-Cache (Lex, 28.12.2026): Sicher
+// erkannte fehlende IMDb-/TMDB-Eintraege je Titel+Jahr merken,
+// damit das Plakat bei Rueckkehr zum Aufrufer sofort das
+// ausgegraute Logo zeigt, ohne erneut zu pruefen. Unbekannt ist
+// nicht fehlend und bekommt kein Zeichen. 30 Tage gueltig
+// (ein Eintrag kann spaeter entstehen), hoechstens 1000.
+const eintragStatusCache=(()=>{try{
+ const c=JSON.parse(localStorage.getItem('filme-eintrag-status-cache'))||{};
+ return c&&typeof c==='object'?c:{}}catch(e){return{}}})();
+const eintragStatusSchluessel=(titel,jahr)=>normTitle(titel)+'|'+(jahr||'');
+function eintragStatusSpeichern(){
+ const grenze=Date.now()-30*864e5;
+ for(const[k,e]of Object.entries(eintragStatusCache))
+  if(!e||!(+e.zeit>grenze))delete eintragStatusCache[k];
+ const keys=Object.keys(eintragStatusCache);
+ if(keys.length>1000)keys.sort((a,b)=>
+  (eintragStatusCache[a].zeit||0)-(eintragStatusCache[b].zeit||0))
+  .slice(0,keys.length-1000)
+  .forEach(k=>delete eintragStatusCache[k]);
+ try{localStorage.setItem('filme-eintrag-status-cache',
+  JSON.stringify(eintragStatusCache))}catch(e){}}
+function eintragStatusMerken(film,status){
+ if(!film||!film.title||!status)return;
+ const titel=[...new Set([film.title,film.name,film.original_title,
+  film.original].filter(Boolean))];
+ let geaendert=false;
+ for(const t of titel){
+  const k=eintragStatusSchluessel(t,film.year);
+  const alt=eintragStatusCache[k]||{};
+  if(Object.entries(status).some(([feld,wert])=>alt[feld]!==wert)||
+     Date.now()-(+alt.zeit||0)>864e5){
+   eintragStatusCache[k]={...alt,...status,zeit:Date.now()};
+   geaendert=true}}
+ if(geaendert)eintragStatusSpeichern()}
+function eintragStatusHolen(film){
+ if(!film||!film.title)return{};
+ const erg={};
+ if(film.tmdbId||film._tmdbVorhanden)erg.tmdbFehlt=false;
+ else if(film._tmdbFehlt||(film._detailGeprueft&&
+   'tmdbId'in film&&!film.tmdbId&&
+   typeof tmdbSchluessel!=='undefined'&&
+   (tmdbSchluessel||'').trim()))erg.tmdbFehlt=true;
+ if(film.imdbId||film.imdb_id||film._imdbVorhanden)erg.imdbFehlt=false;
+ else if(film._imdbFehlt)erg.imdbFehlt=true;
+ const titel=[...new Set([film.title,film.name,film.original_title,
+  film.original,...(film.altTitles||[])].filter(Boolean))];
+ for(const t of titel){
+  const e=eintragStatusCache[eintragStatusSchluessel(t,film.year)];
+  if(!e||Date.now()-(+e.zeit||0)>30*864e5)continue;
+  if(erg.imdbFehlt===undefined&&typeof e.imdbFehlt==='boolean')
+   erg.imdbFehlt=e.imdbFehlt;
+  if(erg.tmdbFehlt===undefined&&typeof e.tmdbFehlt==='boolean')
+   erg.tmdbFehlt=e.tmdbFehlt}
+ return erg}
+function eintragFehltIconsHtml(film,klasse){
+ const st=eintragStatusHolen(film);let html='';
+ if(st.tmdbFehlt)html+='<span class="eintragFehltIcon tmdbFehlt'+
+  (klasse?' '+klasse:'')+'" title="TMDB-Schlüssel fehlt"'+
+  ' aria-label="TMDB-Schlüssel fehlt" role="img">'+
+  'TMDB</span>';
+ if(st.imdbFehlt)html+='<span class="eintragFehltIcon imdbFehlt'+
+  (klasse?' '+klasse:'')+'" title="IMDb-Eintrag fehlt"'+
+  ' aria-label="IMDb-Eintrag fehlt" role="img">'+
+  'IMDb</span>';
+ return html}
+function eintragFehltIconsAktualisieren(wrap,film,klasse){
+ if(!wrap)return;
+ wrap.querySelectorAll('.eintragFehltIcon').forEach(h=>h.remove());
+ const html=eintragFehltIconsHtml(film,klasse);
+ if(html)wrap.insertAdjacentHTML('beforeend',html)}
 // Zentrale Such-Links (JustWatch/IMDb/Google, Info und Teilen):
 // Leerzeichen als + statt %20. WhatsApp loest %20 beim Teilen in
 // echte Leerzeichen auf und erkennt dann nur das erste Wort als
@@ -2720,7 +2794,7 @@ document.querySelectorAll('dialog').forEach(d=>{
 // Dialog zu ueberschreiben (das Oeffnen wuerde sonst fehlschlagen und die
 // erste Rueckfrage nie beantwortet werden).
 let frageKette=Promise.resolve(),frageNr=0;
-function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
+function frage(text,mitAbbrechen=true,jaText='OK',extraText=null,neinText='Abbrechen'){
  // Button-Beschriftungen sind Aktionen, keine Fragen (Lex, 24.12.2026):
  // Fragezeichen zentral von allen Dialog-Buttons entfernen.
  jaText=String(jaText).replace(/\?+\s*$/,'');
@@ -2746,6 +2820,8 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null){
   $('frageText').replaceChildren(...knoten);
   aktionsPlatz($('frageNein'),mitAbbrechen);
   $('frageJa').textContent=jaText;
+  $('frageJa').className=jaText==='Löschen'?'abbrechen':'primary';
+  $('frageNein').textContent=neinText;
   aktionsPlatz($('frageExtra'),!!extraText);
   if(extraText)$('frageExtra').textContent=extraText;
   const dlg=$('frageDlg');
@@ -3519,7 +3595,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
      '<span class="kachelBild">'+(k.poster?'<img class="kachelPlakat" src="'+esc(k.poster)+'" alt="">'
       :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
      (k.year?'<span class="kachelJahr">'+esc(k.year)+'</span>':'')+
-     kategorieHakenHtml(k)+benutzerPlakatIconHtml(k)+'</span>'+
+     kategorieHakenHtml(k)+benutzerPlakatIconHtml(k)+eintragFehltIconsHtml(k)+'</span>'+
      '<span class="kachelTitel"><span class="kachelTitelText">'+esc(k.title)+'</span></span></button>'+
      '<button type="button" class="auswahlKnopf" title="Diesen Film auswählen"'+
      ' aria-label="Diesen Film auswählen" aria-pressed="false">✓</button>';
@@ -4206,7 +4282,7 @@ function plakatGrossZeigen(url,titel,mitVersion,film){
  if(mitVersion)versionBtn.textContent=$('versionBtn').textContent;
  const gross=url?url.replace('/w342','/w780').replace('/w500','/w780'):null;
  const hakenFilm=(!mitVersion&&film)?film:null;
- $('posterBody').innerHTML=gross?'<span class="posterGrossWrap" data-haken-bereich data-haken-titel="'+esc(hakenFilm?hakenFilm.title||'':'')+'" data-haken-jahr="'+esc(hakenFilm?hakenFilm.year||'':'')+'" data-haken-original="'+esc(hakenFilm?hakenFilm.original||hakenFilm.original_title||'':'')+'"><img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>'+(hakenFilm?kategorieHakenHtml(hakenFilm)+benutzerPlakatIconHtml(hakenFilm,'gross'):'')+'</span>':'<p class="note">Kein Filmplakat vorhanden.</p>';
+ $('posterBody').innerHTML=gross?'<span class="posterGrossWrap" data-haken-bereich data-haken-titel="'+esc(hakenFilm?hakenFilm.title||'':'')+'" data-haken-jahr="'+esc(hakenFilm?hakenFilm.year||'':'')+'" data-haken-original="'+esc(hakenFilm?hakenFilm.original||hakenFilm.original_title||'':'')+'"><img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>'+(hakenFilm?kategorieHakenHtml(hakenFilm)+benutzerPlakatIconHtml(hakenFilm,'gross')+eintragFehltIconsHtml(hakenFilm,'gross'):'')+'</span>':'<p class="note">Kein Filmplakat vorhanden.</p>';
  if(mitVersion){const bild=$('posterBody').querySelector('img');
   if(bild)doppelKlick(bild,qrPopupOeffnen,appTeilen)}
  zeigeDialog('posterDlg');
@@ -4274,16 +4350,46 @@ let infoDarstellerListe=[],infoRegieListe=[];
 // gesperrt und unten ein Hinweis gezeigt, statt erst beim
 // Speichern ein Popup zu zeigen. Bereits gespeicherte Filme
 // bleiben verschiebbar/loeschbar (Alt-Eintrag-Ausnahme).
-let infoImdbFehltFilmId=null;
+let infoImdbFehltFilmId=null,infoImdbPopupStand=null;
 const infoImdbFehlt=f=>!!f&&infoImdbFehltFilmId===f.id;
 const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${infoImdbFehlt(f)?'':' hidden'}><div class="infoWert">Kein IMDb-Eintrag gefunden.</div></div>`;
 function infoImdbStatusSetzen(f,imdb){
  if(!f||!imdb)return;
+ // Gleichzeitig mit der Sperre im Cache kennzeichnen (Lex,
+ // 28.12.2026), damit das Plakat beim Aufrufer das Einfahrt-
+ // IMDb-Logo zeigt; gefunden loescht die Kennzeichnung.
+ eintragStatusMerken(f,{imdbFehlt:!imdb.gefunden});
  if(imdb.gefunden){if(infoImdbFehltFilmId===f.id)infoImdbFehltFilmId=null}
  else infoImdbFehltFilmId=f.id;
  if(infoFilmId!==f.id||$('infoSeite').hidden)return;
  const hinweis=$('infoImdbHinweis');if(hinweis)hinweis.hidden=!infoImdbFehlt(f);
- infoAktionenAktualisieren(f)}
+ eintragFehltIconsAktualisieren(
+  document.querySelector('.infoPlakatWrap'),f,'gross');
+ infoAktionenAktualisieren(f);
+ // Gespeicherter Film ohne IMDb-Eintrag (Lex, 28.12.2026):
+ // sofort, noch vor dem Verlassen des Details, entscheiden
+ // lassen: Loeschen links, Behalten rechts (Esc = Behalten).
+ // Einmal je Detail-Aufruf; Behalten laesst den Film und das
+ // Zeichen am Plakat stehen.
+ const bestand=!imdb.gefunden&&!dialogRueckkehr&&
+  !auswahlRueckkehr?infoBestand(f):null;
+ const stand=infoLauf+'|'+f.id;
+ if(bestand&&infoImdbPopupStand!==stand){
+  infoImdbPopupStand=stand;
+  frage('Für „'+bestand.title+'“'+(bestand.year?' ('+bestand.year+')':'')+
+   ' wurde kein IMDb-Eintrag gefunden. Film aus der Datenbank löschen oder behalten?',
+   true,'Löschen',null,'Behalten').then(loeschen=>{
+   if(!loeschen)return;
+   const aktuell=db.films.find(x=>x.id===bestand.id);
+   if(!aktuell)return;
+   db.films=db.films.filter(x=>x.id!==bestand.id);
+   if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||
+      ergebnisInfoRueckkehr.editId===bestand.id||
+      ergebnisInfoRueckkehr.gespeichertId===bestand.id))
+    ergebnisInfoRueckkehr.geloescht=true;
+   save();render();
+   if(infoFilmId===f.id&&!$('infoSeite').hidden)
+    infoSeiteSchliessen()}).catch(()=>{})}}
 // Seiten-Stapel Film -> Person -> Film -> Person (Lex, 20.12.2026):
 // Zurueck (Pfeil, Android-Back, Randwischen) geht immer eine Seite
 // zurueck, erst am Anfang zur Hauptliste.
@@ -4866,7 +4972,8 @@ function streamCacheMerken(titel,jahr,geprueft,neu,tmdbId){
  if(Array.isArray(neu)&&neu.length){
   e.neu=streamDiensteVereinigen(neu,
    streamCacheNeuFrisch(e)?e.neu:[]);e.neuZeit=Date.now()}
- if(tmdbId)e.tmdbId=tmdbId;
+ if(tmdbId){e.tmdbId=tmdbId;
+  eintragStatusMerken({title:titel,year:jahr},{tmdbFehlt:false})}
  e.dienste=streamCacheAnzeigeEintrag(e);e.zeit=Date.now();
  streamCache[schluessel]=e;streamCacheSpeichern();
  return e.dienste}
@@ -5048,7 +5155,7 @@ function infoSeiteRendern(f,d){
   <div class="infoNav"><button id="infoZurueck" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
   <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div></div>
  <div class="infoOberteil">
-  <div class="infoPlakatWrap">${plakatBild?`<img class="infoPlakat" src="${esc(plakatBild)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat vorhanden.</div>'}
+  <div class="infoPlakatWrap">${plakatBild?`<img class="infoPlakat" src="${esc(plakatBild)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat vorhanden.</div>'}${eintragFehltIconsHtml(f,'gross')}
 </div>
   <div class="infoAktionen">
    <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span><div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoWertung" id="infoJwWert">…</div></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
@@ -5220,6 +5327,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(f);
  infoAktionenVerdrahten(f);
+ let tmdbFehltKandidat=false;
  try{
   if(!key)throw new Error('ohne TMDB');
   // Bekannte TMDB-Kennung aus dem vorhandenen Stream-Cache
@@ -5240,6 +5348,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year)){
     if(versuch===0&&idAusCache){
      treffer=await tmdbSuche(f.title,f.year||null,ausnahme);continue}
+    tmdbFehltKandidat=true;
     throw new Error('nicht gefunden')}
    // IMDb parallel zum TMDB-Detail holen, wenn die Nummer
    // schon aus der Suche bekannt ist.
@@ -5259,7 +5368,9 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    if(tmdbDetailsPasst(f.title,f.year,d))break;
    if(versuch===0&&idAusCache){
     treffer=await tmdbSuche(f.title,f.year||null,ausnahme);continue}
+   tmdbFehltKandidat=true;
    throw new Error('falscher Film')}
+  eintragStatusMerken(f,{tmdbFehlt:false});
   // Deutscher Verleihtitel nur als Alternativtitel (Ruthless
   // People): ihn als Titel zeigen, Originaltitel darunter.
   const deutscherTitel=tmdbDeutscherTitel(d);
@@ -5315,6 +5426,11 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    const el=$('infoTrailer');if(el)el.href=url});
  }catch(e){
   if(lauf!==infoLauf)return;
+  // Nur ein sicherer Nicht-Treffer bei TMDB (Suche ohne
+  // passenden Film) kennzeichnet den Film; Netzfehler oder
+  // fehlender eigener TMDB-Schluessel sind kein fehlender
+  // TMDB-Eintrag des Films.
+  if(tmdbFehltKandidat)eintragStatusMerken(f,{tmdbFehlt:true});
   try{
    const d=await infoOhneTmdb(db.films.find(x=>x.id===f.id)||f,ausnahme);
    if(lauf!==infoLauf)return;
@@ -5427,7 +5543,7 @@ function personSeiteRendern(p,d){
  <div class="infoRubrik"><h3>Bekannt für:${filme.length?' ('+filme.length+(filme.length===1?' Film':' Filme')+')':''}</h3>
  <div class="personFilme">${filme.map((x,i)=>`
    <button class="personFilm" data-person-film="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><span class="personFilmBild" style="display:block">${x.poster_url||x.poster_path||x.backdrop_url||x.backdrop_path?`<img src="${esc(x.poster_url||x.backdrop_url||('https://image.tmdb.org/t/p/w342'+(x.poster_path||x.backdrop_path)))}" alt="" loading="lazy">`:'<span class="personFilmLeer">🎬</span>'}
-   <span class="personFilmTitel">${esc(x.title)}</span>${kategorieHakenHtml(x,'person')}${benutzerPlakatIconHtml(x,'person')}</span><span class="personFilmJahr" style="display:block">${x.year||'–'}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
+   <span class="personFilmTitel">${esc(x.title)}</span>${kategorieHakenHtml(x,'person')}${benutzerPlakatIconHtml(x,'person')}${eintragFehltIconsHtml(x,'person')}</span><span class="personFilmJahr" style="display:block">${x.year||'–'}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}`;
  $('personZurueck').onclick=()=>history.back();
  if($('personTmdbBtn'))$('personTmdbBtn').onclick=()=>window.open(
@@ -5940,7 +6056,7 @@ function render(){
  if(darstellung==='kachel'){
   $('list').innerHTML='<div class="kacheln">'+list.map(f=>
    `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${(f.status==='wunsch'||f.status==='verfuegbar')?`<span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>`:''}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${(f.status==='wunsch'||f.status==='verfuegbar')?benutzerPlakatIconHtml(f):''}</span>
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${(f.status==='wunsch'||f.status==='verfuegbar')?`<span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>`:''}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${(f.status==='wunsch'||f.status==='verfuegbar')?benutzerPlakatIconHtml(f):''}${eintragFehltIconsHtml(f)}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
     </button>`).join('')+'</div>'+
    (list.length?'':'<div class="empty">'+(gefiltert?'Keine Treffer.':'Keine Filme hier.')+'</div>');
@@ -6062,10 +6178,13 @@ function dialogPlakatHakenAktualisieren(){
  const sichtbar=!$('dlgPoster').hidden||!$('dlgPosterLeer').hidden;
  wrap.hidden=!sichtbar;
  if(!sichtbar){wrap.querySelectorAll('.benutzerPlakatIcon')
-   .forEach(h=>h.remove());return}
+   .forEach(h=>h.remove());
+  eintragFehltIconsAktualisieren(wrap,null,'dialog');return}
  const film=dialogPlakatFilm||dialogIdentifiziert;
  if(!film||!film.title){wrap.querySelectorAll('.benutzerPlakatIcon')
-   .forEach(h=>h.remove());return}
+   .forEach(h=>h.remove());
+  eintragFehltIconsAktualisieren(wrap,null,'dialog');return}
+ eintragFehltIconsAktualisieren(wrap,film,'dialog');
  // Benutzerdefiniert-Icon auch ohne Bestand (Lex, 28.12.2026);
  // gleicher Film behaelt sein Icon samt Pruefstand.
  const altIcon=wrap.querySelector('.benutzerPlakatIcon');
@@ -8255,7 +8374,9 @@ function kategorieHakenAktualisieren(){
   if(!bild)return;
   bild.querySelectorAll('.kategorieHaken').forEach(h=>h.remove());
   const html=kategorieHakenHtml(film,klasse);
-  if(html)bild.insertAdjacentHTML('beforeend',html)};
+  if(html)bild.insertAdjacentHTML('beforeend',html);
+  eintragFehltIconsAktualisieren(bild,film,
+   klasse==='person'?'person':bild.classList.contains('posterGrossWrap')?'gross':klasse)};
  personKacheln.forEach(b=>{
   const x=personFilmeListe[+b.dataset.personFilm];if(!x)return;
   setzen(b.querySelector('.personFilmBild'),x,'person')});
@@ -8581,7 +8702,7 @@ function sucheListeRendern(){
   const dienstLogo='<span data-plakat-dienste="'+i+'">'+
    suchePlakatLogoHtml(f,streamCacheAnzeige(f.title,f.year))+'</span>';
   return `<div class="kachel sucheKachel" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-    <span class="kachelBild">${bildUrlVon(f)?`<img class="kachelPlakat" src="${esc(bildUrlVon(f))}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}${benutzerPlakatIconHtml(f)}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
+    <span class="kachelBild">${bildUrlVon(f)?`<img class="kachelPlakat" src="${esc(bildUrlVon(f))}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}${benutzerPlakatIconHtml(f)}${eintragFehltIconsHtml(f)}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
     <span class="kachelTitel"><span class="kachelTitelText">${esc(f.title)}</span></span></div>`}).join('')+'</div>';
  body.querySelectorAll('[data-suche-entfernen]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();
@@ -9208,6 +9329,21 @@ const suchPruefCache=(()=>{try{
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
     roh.eintraege&&typeof roh.eintraege==='object')
   return roh.eintraege}catch(e){}return{}})();
+// Vorhandene TMDB-Kennungen aus Stream-/Pruef-Cache einmalig in
+// den Status-Cache uebernehmen (Lex, 28.12.2026: diese
+// Information hat jeder Film bereits im Cache), damit ein
+// aelteres Fehl-Logo verschwindet. Nur vorhandene Kennungen,
+// Abwesenheit im Cache ist kein Fehl-Nachweis.
+try{for(const[k,e]of Object.entries(streamCache||{})){
+  if(e&&e.tmdbId){const i=k.lastIndexOf('|');
+   eintragStatusCache[k]={...(eintragStatusCache[k]||{}),
+    tmdbFehlt:false,zeit:Date.now()}}}
+ for(const e of Object.values(suchPruefCache||{}))
+  if(e&&e.title)eintragStatusCache[
+   eintragStatusSchluessel(e.title,e.year)]=
+   {...(eintragStatusCache[eintragStatusSchluessel(e.title,e.year)]||{}),
+    tmdbFehlt:false,zeit:Date.now()};
+ eintragStatusSpeichern()}catch(e){}
 function suchPruefCacheSpeichern(){
  const grenze=Date.now()-30*864e5;
  for(const[id,e]of Object.entries(suchPruefCache))
@@ -9221,6 +9357,7 @@ function suchPruefCacheSpeichern(){
   {version:SUCH_PRUEF_CACHE_VERSION,eintraege:suchPruefCache}))}catch(e){}}
 function suchPruefCacheMerken(f){
  if(!f||!f.tmdbId)return;
+ eintragStatusMerken(f,{tmdbFehlt:false});
  suchPruefCache[f.tmdbId]={title:f.title,year:f.year,
   original_title:f.original_title||null,altTitles:f.altTitles||[],
   genreIds:f.genreIds||[],laender:f.laender||[],
@@ -10653,7 +10790,7 @@ function titelSucheRendern(){
     ?'<img class="kachelPlakat" src="'+esc(f.poster)+'" alt="" loading="lazy">'
     :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
    (f.year?'<span class="kachelJahr">'+esc(f.year)+'</span>':'')+
-   dienstLogo+kategorieHakenHtml(f)+benutzerPlakatIconHtml(f)+'</span>'+
+   dienstLogo+kategorieHakenHtml(f)+benutzerPlakatIconHtml(f)+eintragFehltIconsHtml(f)+'</span>'+
    '<span class="kachelTitel"><span class="kachelTitelText">'+
    esc(f.title)+'</span></span></button></div>'}).join('')+'</div>';
  if(titelSucheDienstBeobachter)titelSucheDienstBeobachter.disconnect();
