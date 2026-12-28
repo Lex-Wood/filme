@@ -393,7 +393,15 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .infoLogos>*{min-width:0}
 .infoLogos .benutzerLogo{font-size:13px;word-break:break-word}
 @media(max-width:640px){.infoLogos{gap:4px}.infoLogos .tmdbLogo{font-size:11px;letter-spacing:0;padding:2px}.infoLogos .infoImdbLogo{font-size:14px;padding:2px}.infoLogos .benutzerLogo{font-size:10px;padding:2px}}
-.infoCustom{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
+.infoCustom{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;position:relative}
+/* Benutzerdefiniert im Detail durchgestrichen (Lex, 28.12.2026):
+   Nur wenn die Pruefung auf der eingetragenen Webseite den Film
+   nachweislich nicht gefunden hat, wird der Knopf (Kurztext oder
+   Bild) mit roter Linie durchgestrichen und abgedunkelt; Klick
+   oeffnet weiterhin Suche/Hauptseite als Rueckfall. */
+.infoCustom.nichtGefunden .benutzerLogo{opacity:.45;color:var(--muted);filter:grayscale(1)}
+.infoCustom.nichtGefunden .benutzerLogo img{filter:grayscale(1)}
+.infoCustom.nichtGefunden::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:3px;margin-top:-1.5px;background:#e53935;border-radius:2px;transform:rotate(-8deg);pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 /* Filmplakat im Hinzufuegen-/Aendern-/Uebernahme-Dialog mittig im
    freien Bereich unter der Kategorie (Lex, 21.12.2026): erscheint
    sobald verfuegbar und wechselt mit eingetragenem bzw. von der
@@ -1567,7 +1575,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 06:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 08:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4876,7 +4884,10 @@ function infoSeiteRendern(f,d){
  if($('infoImdbBtn'))$('infoImdbBtn').onclick=()=>window.open(imdbId?'https://www.imdb.com/title/'+imdbId+'/':
   suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),'_blank','noopener');
  if($('infoGoogleBtn'))$('infoGoogleBtn').onclick=()=>googleSucheOeffnen(d.title||f.title,f.year);
- if($('infoCustomBtn'))$('infoCustomBtn').onclick=()=>benutzerSucheOeffnen(f.title,f.year);
+ if($('infoCustomBtn'))$('infoCustomBtn').onclick=e=>{
+  const exakt=e.currentTarget.dataset.exaktUrl;
+  if(exakt)window.open(exakt,'_blank','noopener');
+  else benutzerSucheOeffnen(f.title,f.year)};
  if($('infoJwBtn'))$('infoJwBtn').onclick=async()=>{
   // JustWatch-Filmseite ueber die zentrale Suche finden, sonst Suche.
   const ziel=window.open('about:blank','_blank');
@@ -4917,6 +4928,10 @@ function infoSeiteRendern(f,d){
  // Stream-Verfuegbarkeit unbemerkt im Hintergrund pruefen und
  // Dienst-Bilder anzeigen, sobald sie da sind (Lex, 23.12.2026).
  streamLogosAnzeigen(f,d);
+ // Benutzerdefiniert (Lex, 28.12.2026): im Hintergrund pruefen,
+ // ob der Film auf der eingetragenen Webseite gefunden wird;
+ // nachweislich nicht gefunden = Knopf durchgestrichen.
+ infoCustomPruefen(f);
 }
 // Detaildaten nicht gefunden (Lex, 24.12.2026, alter Eintrag
 // "Der Nachbar" 2023): ehrlich melden, aber Kategorie, Aendern
@@ -10786,13 +10801,14 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
  // mit angekommenem Begriff oder null.
  const auswerten=async(r)=>{
   if(!r||!r.ok)return null;
+  antwortErhalten=true;
   const text=await r.text();
   const typ=(r.headers.get('content-type')||'').toLowerCase();
   if(typ.includes('json')||/^\s*[\[{]/.test(text)){
    let daten;try{daten=JSON.parse(text)}catch(e){return null}
    const treffer=benutzerTrefferWahl(benutzerJsonTreffer(daten),titel,jahr);
    if(treffer)return{url:new URL(treffer.url,basis).href};
-   return null}
+   return{keinTreffer:true}}
   // HTML: exakten Filmlink suchen, sonst Suchseite anzeigen.
   try{
    const doc=new DOMParser().parseFromString(text,'text/html');
@@ -10823,6 +10839,7 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
   }catch(e){}
   if(!formular&&begriffAngekommen)return{seite:suchUrl};
   return null};
+ let antwortErhalten=false;
  try{
   if(formular){
    const daten=new URLSearchParams(
@@ -10844,11 +10861,13 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
    // Kein Weg fand die Detailseite: Das Formular selbst ist die
    // Suchseite, Titel wird beim Oeffnen als echtes Formular
    // abgeschickt (nie nur die Aktionsadresse).
-   return{formular:{...formular,titel:begriff||titel}}}
+   return{formular:{...formular,titel:begriff||titel},
+    geprueft:antwortErhalten}}
   return await auswerten(await proxyFetch(
    'https://proxy.cors.dev/'+suchUrl,{frist:7000}));
  }catch(e){
-  return formular?{formular:{...formular,titel:begriff||titel}}:null}}
+  return formular?{formular:{...formular,titel:begriff||titel},
+   geprueft:antwortErhalten}:null}}
 function benutzerFormularFinden(html,basis){
  try{
   const doc=new DOMParser().parseFromString(html,'text/html');
@@ -10967,7 +10986,12 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   const url=roh.replace(/\{titel\}|\{name\}/gi,encodeURIComponent(suche))
    .replace(/\{jahr\}/gi,encodeURIComponent(jahr||''))
    .replace(/\{suche\}/gi,encodeURIComponent(suche).replace(/%20/g,'+'));
-  return{found:true,url}}
+  // Platzhalter kann Suche oder direkte Filmseite sein: exakten
+  // Treffer uebernehmen, sonst unbekannt (nicht durchstreichen).
+  const probe=await benutzerSuchSeitePruefen(url,titel,jahr,url,suche);
+  if(probe&&probe.url&&!benutzerHostGesperrt(new URL(probe.url).hostname))
+   return{found:true,exakt:true,geprueft:true,url:probe.url};
+  return{found:true,exakt:false,geprueft:false,url}}
  const basis=w.url.href;
  const kandidaten=[];const gesehen=new Set();
  const dazu=(kandidat)=>{const schluessel=typeof kandidat==='string'?kandidat:
@@ -11073,26 +11097,69 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   // Suche auszufuehren (Liste erst nach Button-Klick).
   const seite=ergebnisse.find(e=>e&&e.formular)||
    ergebnisse.find(e=>e&&e.seite);
-  return seite||null};
+  if(seite)return seite;
+  // Antwort erhalten, aber kein exakter Treffer: nachweislich
+  // nicht gefunden (Detail-Knopf wird durchgestrichen). Keine
+  // Antwort (Proxy/Netz) bleibt unbekannt und streicht nichts.
+  return ergebnisse.some(e=>e&&e.keinTreffer)?{keinTreffer:true}:null};
  let ergebnis=await pruefen(suche);
- if(ergebnis&&ergebnis.url)return{found:true,url:ergebnis.url};
+ if(ergebnis&&ergebnis.url)return{found:true,exakt:true,geprueft:true,url:ergebnis.url};
  const varianten=benutzerTitelVarianten(titel).slice(1);
  for(const variante of varianten){
   const vErgebnis=await pruefen(variante);
-  if(vErgebnis&&vErgebnis.url)return{found:true,url:vErgebnis.url};
-  if(vErgebnis&&(vErgebnis.seite||vErgebnis.formular)&&
+  if(vErgebnis&&vErgebnis.url)return{found:true,exakt:true,geprueft:true,url:vErgebnis.url};
+  if(vErgebnis&&(vErgebnis.seite||vErgebnis.formular||vErgebnis.keinTreffer)&&
    !(ergebnis&&(ergebnis.seite||ergebnis.formular)))
    ergebnis=vErgebnis}
- if(ergebnis&&ergebnis.seite)return{found:true,url:ergebnis.seite};
+ if(ergebnis&&ergebnis.seite)return{found:true,exakt:false,geprueft:true,url:ergebnis.seite};
  if(ergebnis&&ergebnis.formular){
   // Teilen braucht eine Adresse: Ein POST-Formular laesst sich
   // nicht als Link teilen, dann Hauptseite statt leerer Suche.
-  if(nurAdresse)return{found:true,url:new URL('/',w.url.origin).href};
-  return{found:true,formular:ergebnis.formular}}
+  if(nurAdresse)return{found:true,exakt:false,geprueft:!!ergebnis.geprueft,url:new URL('/',w.url.origin).href};
+  return{found:true,exakt:false,geprueft:!!ergebnis.geprueft,formular:ergebnis.formular}}
  // Keine Suchseite ermittelbar: Hauptseite der Webseite.
  const hauptseite=new URL('/',w.url.origin).href;
- if(hauptseite)return{found:true,url:hauptseite};
+ if(hauptseite)return{found:true,exakt:false,geprueft:!!(ergebnis&&ergebnis.keinTreffer),url:hauptseite};
  return{found:false,fehler:'Der Film wurde auf der eingetragenen Webseite nicht gefunden.'}}
+// Detail-Pruefung Benutzerdefiniert (Lex, 28.12.2026): dieselbe
+// zentrale Suche wie der Klick, nur ohne Oeffnen. Ergebnis je
+// Webseite/Titel/Jahr fuer die Sitzung gemerkt, damit erneutes
+// Oeffnen desselben Films keine neue schwere Pruefung ausloest;
+// unbekannt (keine Antwort) wird nicht gemerkt und beim
+// naechsten Detail erneut versucht. Nur exakte Treffer liefern
+// eine Adresse fuer den Klick; ein POST-Formular wird nie aus
+// der Pruefung wiederverwendet (Token/Session, UNCUT), der Klick
+// sucht dann frisch wie bisher.
+const benutzerDetailPruefungCache=new Map();
+function benutzerDetailPruefen(titel,jahr){
+ if(!filmSucheEinstellungen.benutzerdefiniert)return Promise.resolve(null);
+ const schluessel=[filmSucheEinstellungen.webseite,titel,jahr||''].join('|');
+ if(benutzerDetailPruefungCache.has(schluessel))
+  return benutzerDetailPruefungCache.get(schluessel);
+ const lauf=(async()=>{
+  try{const info=await benutzerLinkHolen(titel,jahr,true);
+   return{exakt:!!info.exakt,geprueft:!!info.geprueft,
+    url:info.exakt?info.url:null}}
+  catch(e){return{exakt:false,geprueft:false,url:null}}})();
+ benutzerDetailPruefungCache.set(schluessel,lauf);
+ lauf.then(erg=>{if(!erg.geprueft&&
+  benutzerDetailPruefungCache.get(schluessel)===lauf)
+  benutzerDetailPruefungCache.delete(schluessel)});
+ return lauf}
+async function infoCustomPruefen(f){
+ const btn=$('infoCustomBtn');
+ if(!btn||!filmSucheEinstellungen.benutzerdefiniert)return;
+ btn.setAttribute('aria-busy','true');
+ const erg=await benutzerDetailPruefen(f.title,f.year);
+ if($('infoCustomBtn')!==btn||infoFilmId!==f.id)return;
+ btn.removeAttribute('aria-busy');
+ const nicht=!!(erg&&erg.geprueft&&!erg.exakt);
+ btn.classList.toggle('nichtGefunden',nicht);
+ const name=benutzerKurztext();
+ btn.title=name+(nicht?' – Film nicht gefunden':' öffnen');
+ btn.setAttribute('aria-label',btn.title);
+ if(erg&&erg.exakt&&erg.url)btn.dataset.exaktUrl=erg.url;
+ else delete btn.dataset.exaktUrl}
 async function benutzerSucheOeffnen(titel,jahr){
  const ziel=window.open('about:blank','_blank');
  const info=await benutzerLinkHolen(titel,jahr);
