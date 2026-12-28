@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 14:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 14:18</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5130,6 +5130,32 @@ function infoNichtGefundenRendern(f){
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
  infoAktionenVerdrahten(f)}
+// Detail-Leistung (Lex, 28.12.2026): Die Detailseite wartet
+// nicht mehr auf den IMDb-Abgleich (gemessen 1-3 Sekunden,
+// obwohl TMDB laengst alles Sichtbare geliefert hatte). Sie
+// erscheint sofort; IMDb laeuft parallel/im Hintergrund und
+// ergaenzt nur fehlende Angaben, danach wird bei sichtbarer
+// Aenderung einmal neu gezeichnet (Scrollstand bleibt).
+// Speichern vor Abschluss laeuft wie bisher ueber die
+// zentrale Filmpruefung mit IMDb-Abgleich, kein Film wird
+// ungeprueft gespeichert. Nur ein duenner Film, der ohne
+// IMDb-Egaenzung die Qualifikation verfehlen wuerde, wartet
+// weiter auf das Ergebnis (Aufrufer).
+function infoImdbImHintergrund(f,d,lauf,imdbPromise){
+ const stand=()=>JSON.stringify([d.runtime,d.genres,d.overview,
+  d.production_countries,d.poster_url,d.poster_path,
+  d.original_title,(d.credits&&d.credits.cast||[]).length,
+  (d.credits&&d.credits.crew||[]).length]);
+ imdbPromise.then(imdb=>{
+  if(lauf!==infoLauf||infoDaten!==d)return;
+  if(imdb&&imdb.gefunden){
+   const vorher=stand();imdbDatenErgaenzen(d,imdb);
+   if(vorher!==stand()&&!$('infoSeite').hidden){
+    const scroll=$('infoSeite').scrollTop;
+    infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
+    $('infoSeite').scrollTop=scroll}}
+  else d._imdbGefunden=false;
+ }).catch(()=>{if(infoDaten===d)d._imdbGefunden=false})}
 async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(!f)return;
  const key=(tmdbSchluessel||'').trim();
@@ -5175,23 +5201,44 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  infoAktionenVerdrahten(f);
  try{
   if(!key)throw new Error('ohne TMDB');
-  const treffer=f.tmdbId?{found:true,tmdbId:f.tmdbId,year:f.year}
+  // Bekannte TMDB-Kennung aus dem vorhandenen Stream-Cache
+  // wiederverwenden statt erneut zu suchen (Detail-Leistung);
+  // die strenge Detailpruefung unten bleibt, bei Abweichung
+  // wird einmal normal gesucht statt in den Rueckfall zu fallen.
+  let idAusCache=false;
+  if(!f.tmdbId){
+   const ohneErste=titelOhneErsteNummer(f.title);
+   const cacheId=(streamCacheEintrag(f.title,f.year)||{}).tmdbId||
+    (ohneErste?(streamCacheEintrag(ohneErste,f.year)||{}).tmdbId:null);
+   if(cacheId){f={...f,tmdbId:cacheId};idAusCache=true}}
+  let treffer=f.tmdbId?{found:true,tmdbId:f.tmdbId,year:f.year}
    :await tmdbSuche(f.title,f.year||null,ausnahme);
-  if(lauf!==infoLauf)return;
-  if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year))
-   throw new Error('nicht gefunden');
-  const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
-   {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations,watch/providers',
-    include_video_language:'de,en,null'});
-  const r=await fetchMitFrist(a.url,a.opts,10000);
-  if(!r.ok)throw new Error('tmdb');
-  const d=await r.json();
-  if(lauf!==infoLauf)return;
-  // Details selbst nochmals strikt pruefen: Stimmt weder Titel
-  // noch Originaltitel zum gesuchten Film, ist es ein anderer
-  // Film - dann Rueckfall statt falscher Detailseite.
-  if(!tmdbDetailsPasst(f.title,f.year,d))
-   throw new Error('falscher Film');
+  let d=null,imdbPromise=null;
+  for(let versuch=0;versuch<2;versuch++){
+   if(lauf!==infoLauf)return;
+   if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year)){
+    if(versuch===0&&idAusCache){
+     treffer=await tmdbSuche(f.title,f.year||null,ausnahme);continue}
+    throw new Error('nicht gefunden')}
+   // IMDb parallel zum TMDB-Detail holen, wenn die Nummer
+   // schon aus der Suche bekannt ist.
+   if(treffer.imdbId&&!imdbPromise)
+    imdbPromise=imdbEintragHolen({title:f.title,year:f.year,
+     imdbId:treffer.imdbId}).catch(()=>null);
+   const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
+    {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations,watch/providers',
+     include_video_language:'de,en,null'});
+   const r=await fetchMitFrist(a.url,a.opts,10000);
+   if(!r.ok)throw new Error('tmdb');
+   d=await r.json();
+   if(lauf!==infoLauf)return;
+   // Details selbst nochmals strikt pruefen: Stimmt weder Titel
+   // noch Originaltitel zum gesuchten Film, ist es ein anderer
+   // Film - dann Rueckfall statt falscher Detailseite.
+   if(tmdbDetailsPasst(f.title,f.year,d))break;
+   if(versuch===0&&idAusCache){
+    treffer=await tmdbSuche(f.title,f.year||null,ausnahme);continue}
+   throw new Error('falscher Film')}
   // Deutscher Verleihtitel nur als Alternativtitel (Ruthless
   // People): ihn als Titel zeigen, Originaltitel darunter.
   const deutscherTitel=tmdbDeutscherTitel(d);
@@ -5210,23 +5257,33 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    d.overview=nimm('de')||nimm('en')||''}
   if(lauf!==infoLauf)return;
   // IMDb-Eintrag einlesen und fehlende Angaben ergaenzen
-  // (Lex, 28.12.2026); ohne IMDb bleibt die Detailseite
-  // sichtbar, Speichern blockiert die zentrale Filmpruefung.
-  const imdb=await imdbEintragHolen({title:f.title,year:f.year,
-   original_title:d.original_title,altTitles:f.altTitles||[],
+  // (Lex, 28.12.2026), aber nicht mehr vor dem Anzeigen
+  // darauf warten (Detail-Leistung): Qualifizierte TMDB-
+  // Daten erscheinen sofort, IMDb ergaenzt im Hintergrund.
+  if(!imdbPromise)imdbPromise=imdbEintragHolen({title:f.title,
+   year:f.year,original_title:d.original_title,
+   altTitles:f.altTitles||[],
    imdbId:d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null})
    .catch(()=>null);
-  if(lauf!==infoLauf)return;
-  if(imdb&&imdb.gefunden)imdbDatenErgaenzen(d,imdb);
-  else d._imdbGefunden=false;
   // Mindestens drei weitere Angaben (Lex, 25.12.2026): Ein
   // nicht gespeicherter Film mit weniger gilt als nicht
   // gefunden, statt eine leere Detailseite zu zeigen.
-  // Gespeicherte Alt-Eintraege bleiben die Ausnahme.
-  if(!ausnahme&&(!genugFilmInfos({...d,tmdbId:treffer.tmdbId})||
-      !zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId})))
-   throw new Error('zu wenige Angaben');
+  // Gespeicherte Alt-Eintraege bleiben die Ausnahme. Nur
+  // wenn TMDB allein zu duenn ist, darf IMDb noch retten -
+  // dann wird ausnahmsweise auf das Ergebnis gewartet.
+  const qualifiziert=ausnahme||
+   (genugFilmInfos({...d,tmdbId:treffer.tmdbId})&&
+    zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId}));
+  if(!qualifiziert){
+   const imdb=await imdbPromise;
+   if(lauf!==infoLauf)return;
+   if(imdb&&imdb.gefunden)imdbDatenErgaenzen(d,imdb);
+   else d._imdbGefunden=false;
+   if(!genugFilmInfos({...d,tmdbId:treffer.tmdbId})||
+      !zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId}))
+    throw new Error('zu wenige Angaben')}
   infoDaten=d;
+  if(qualifiziert)infoImdbImHintergrund(f,d,lauf,imdbPromise);
   // Erst die Suche (nie tot), Direktlink erst nach Lebend-Pruefung
   // des TMDB-Videos einsetzen, sonst bleibt es bei der Suche.
   infoTrailerUrl=trailerSucheUrl(f.title,f.year);
@@ -5241,16 +5298,22 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    const d=await infoOhneTmdb(db.films.find(x=>x.id===f.id)||f,ausnahme);
    if(lauf!==infoLauf)return;
    if(!d)throw new Error('nicht gefunden');
-   const imdb=await imdbEintragHolen({title:f.title,year:f.year,
+   const imdbPromise=imdbEintragHolen({title:f.title,year:f.year,
     original_title:d.original_title,imdbId:d.imdb_id||null})
     .catch(()=>null);
-   if(lauf!==infoLauf)return;
-   if(imdb&&imdb.gefunden)imdbDatenErgaenzen(d,imdb);
-   else d._imdbGefunden=false;
-   if(!ausnahme&&(!genugFilmInfos({...d,tmdbId:f.tmdbId||null})||
-      !zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null})))
-    throw new Error('nicht gefunden');
+   const qualifiziert=ausnahme||
+    (genugFilmInfos({...d,tmdbId:f.tmdbId||null})&&
+     zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null}));
+   if(!qualifiziert){
+    const imdb=await imdbPromise;
+    if(lauf!==infoLauf)return;
+    if(imdb&&imdb.gefunden)imdbDatenErgaenzen(d,imdb);
+    else d._imdbGefunden=false;
+    if(!genugFilmInfos({...d,tmdbId:f.tmdbId||null})||
+       !zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null}))
+     throw new Error('nicht gefunden')}
    infoDaten=d;infoTrailerUrl=d.trailer_url||null;
+   if(qualifiziert)infoImdbImHintergrund(f,d,lauf,imdbPromise);
    infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
    if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
   }catch(e2){
