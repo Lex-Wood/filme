@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 13:10</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 13:14</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2776,9 +2776,13 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // Titelmuster (Live at/in/from, In Concert, Stand-up, Comedy
 // Special), Formwoerter im Inhalt (Fernsehkonzert, Konzert-
 // mitschnitt/-aufzeichnung, Konzert mit/von, Auftritt) und
-// Rollen "Self" - letztere nur in Verbindung mit
-// Musik-/Komoedie-allein oder Auftritts-Titel, damit ein Self-
-// Gastauftritt in einem Spielfilm nicht verloren geht.
+// Rollen "Self" - letztere nur als Hauptrolle bzw. ohne
+// fiktive Hauptrollen und mit Musik-/Komoedie-allein oder
+// Auftritts-Signal, damit Self-Gastauftritte in einem
+// Spielfilm (Mockumentary-Komödie "Borat" 2006, Lex
+// 28.12.2026) nicht verloren gehen. Komödie ist ein
+// erzählendes Genre: Ein Dokumentarfilm als Thema im Inhalt
+// macht eine Komödie nicht zur Dokumentation.
 // Kurzfilme (Lex, 24.12.2026, "Cyn" 2021, 8 Minuten; Grenze
 // 25.12.2026 auf 45 und 28.12.2026 auf 60 Minuten erhoeht;
 // Genre TV-Film seit 27.12.2026 generell ausgeschlossen, auch
@@ -3019,12 +3023,12 @@ const istSpielfilm=x=>{
  // Erzaehlende Genres schuetzen echte Spielfilme (Musical,
  // Musikdrama, Sportdrama, Komoedie ueber Stand-up) vor blossen
  // Themen-Signalen wie Konzert/Sport/Talkshow im Inhalt.
- const erzaehlIds=[28,12,16,80,18,10751,14,36,27,9648,10749,
+ const erzaehlIds=[28,12,16,35,80,18,10751,14,36,27,9648,10749,
   878,53,10752,37];
- const erzaehlNamen=/^(action|adventure|abenteuer|animation|crime|krimi|drama|family|familie|fantasy|history|historie|horror|mystery|romance|romanze|science fiction|thriller|war|krieg|western)$/;
+ const erzaehlNamen=/^(action|adventure|abenteuer|animation|comedy|komödie|komoedie|crime|krimi|drama|family|familie|fantasy|history|historie|horror|mystery|romance|romanze|science fiction|thriller|war|krieg|western)$/;
  const erzaehlend=genreIds.some(id=>erzaehlIds.includes(id))||
   genreNamen.some(n=>erzaehlNamen.test(n))||
-  kuerzel.some(g=>['act','ani','crm','drm','fam','fnt','hst',
+  kuerzel.some(g=>['act','ani','cmy','crm','drm','fam','fnt','hst',
    'hrr','mys','rma','scf','thr','war','wsn'].includes(g));
  const musikAllein=(genreIds.length||genreNamen.length||
    kuerzel.length)&&
@@ -3063,7 +3067,19 @@ const istSpielfilm=x=>{
   besetzung.filter(c=>/^(self|himself|herself|selbst)\b/i.test(
    String((c&&c.character)||'').trim())).length>=
    Math.ceil(besetzung.length/2);
+ // Fiktive Hauptrollen vor Self-Gastauftritten (Borat/Azamat
+ // vor Herself/Himself-Cameos) belegen einen Spielfilm; die
+ // Self-Mehrheit in den ersten fünf Namen allein nicht.
+ const fiktiveHauptrolle=besetzung.slice(0,3).some(c=>{
+  const rolle=String((c&&c.character)||'').trim();
+  return rolle&&!/^(self|himself|herself|selbst)\b/i.test(rolle)});
  const selbst=selbstRolle||selbstBesetzung;
+ const selbstSignal=selbst&&!fiktiveHauptrolle;
+ // Personen-Filmografie kennt die Besetzungsreihenfolge:
+ // Self als Hauptrolle (order 0/1) ist ein Auftritt, ein
+ // späterer Self-Gastauftritt in einer Komödie nicht.
+ const selbstHauptrolle=selbstRolle&&x.order!==undefined&&
+  x.order!==null&&+x.order<=1;
  // Form-Schluesselwoerter: Konzert-/Musikdoku-/Benefizkonzert
  // sind keine Spielfilme; Stand-up/Live-Musik nur ohne
  // erzaehlendes Genre oder mit Self-/Auftritts-Signal, damit
@@ -3073,13 +3089,14 @@ const istSpielfilm=x=>{
     kwNamen.some(n=>/^(concert film|live concert|music documentary|benefit concert|theatre concert|sports show)$/.test(n)))
   return false;
  if((kwIds.includes(9716)||kwNamen.includes('stand-up comedy'))&&
-    (!erzaehlend||selbst||auftrittTitel))return false;
+    (!erzaehlend||selbstSignal||auftrittTitel))return false;
  if((kwIds.includes(198299)||kwNamen.includes('live music')||
      kwNamen.some(n=>/^(concert|live performance|concert recording|tv concert)$/.test(n)))&&
-    (musikAllein||selbst||auftrittTitel))return false;
+    (musikAllein||selbstSignal||auftrittTitel))return false;
  // Formwort am Inhaltsanfang beschreibt den Eintrag selbst
- // (Fernsehkonzert/Konzertmitschnitt), auch mit Drama-Genre.
- if(/^\s*(fernsehkonzert|konzertmitschnitt|konzertaufzeichnung|live[- ]konzert|live concert|concert recording)\b/.test(inhalt)||
+ // (Fernsehkonzert/Konzertmitschnitt/Bühnenprogramm), auch
+ // mit Drama-/Komödie-Genre.
+ if(/^\s*(fernsehkonzert|konzertmitschnitt|konzertaufzeichnung|live[- ]konzert|live concert|concert recording|bühnenprogramm|buehnenprogramm|kabarettprogramm|comedyprogramm|stand[- ]?up (comedy )?special|comedy special)\b/.test(inhalt)||
     /\b(fernsehkonzert|konzertmitschnitt|konzertaufzeichnung|live[- ]konzert)\b/.test(text))
   return false;
  // Keyword/Typ "short film" ist fuer sich ein Ausschluss,
@@ -3089,8 +3106,10 @@ const istSpielfilm=x=>{
     /\bis an? [^.]{0,60}\bshort film\b/.test(inhalt)||
     /\bist ein[^.]{0,60}kurzfilm\b/.test(inhalt))return false;
  if((auftrittTitel||auftrittInhalt)&&!erzaehlend)return false;
- if(selbst&&(musikAllein||komoedieAllein||auftrittTitel||
-    auftrittInhalt))return false;
+ if(selbstSignal&&(musikAllein||auftrittTitel||
+    (auftrittInhalt&&!erzaehlend)||
+    (komoedieAllein&&((besetzung.length&&selbstBesetzung)||
+     selbstHauptrolle))))return false;
  // Sportuebertragung: "A vs. B" nur mit Sport-/Self-Signal und
  // ohne erzaehlendes Genre; Sport-Spielfilme bleiben.
  if(/\bvs\.?\b/.test(text)&&!erzaehlend&&
@@ -8056,17 +8075,21 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |17: Mindestlaufzeit 60 statt 45 Minuten (Lex,
  // 28.12.2026) - alte Listen koennten 45-59-Minuten-Filme
  // noch enthalten, frisch laden.
- const laenderTeil='|17|'+laenderAuswahlSignatur();
+ // |18: Mockumentary-Komödien mit Self-Gastauftritten
+ // (Borat 2006, Lex 28.12.2026) wurden fälschlich als
+ // Nicht-Spielfilm ausgeschlossen - alte Listen könnten
+ // sie fehlen lassen, frisch laden.
+ const laenderTeil='|18|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
   // Webseite darf nie die Liste der alten Seite zeigen.
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
-  return datumIso(d)+'|benutzer4|'+ziel+laenderTeil}
+  return datumIso(d)+'|benutzer5|'+ziel+laenderTeil}
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|17|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|18|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
