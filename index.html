@@ -1628,13 +1628,13 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 20:55</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 20:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
 <div style="margin:0 0 6px">Dropbox-Synchronisation</div>
 <p class="note" id="dbxStatus">Nicht verbunden. Nach dem Verbinden wird filme.json automatisch aus deinem Dropbox-App-Ordner geladen und jede Änderung dorthin gespeichert – Handy und PC haben denselben Stand.</p>
-<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren. Mit den Schaltflächen unten verbinden bzw. synchronisieren.</p>
+<p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann filme.json exportieren und auf dem anderen Gerät importieren. Mit den Schaltflächen unten verbinden bzw. synchronisieren. Beim ersten Aufruf an einem Tag wird automatisch eine Sicherung der filme.json im Dropbox-Ordner „Backup“ abgelegt; Sicherungen, die älter als 30 Tage sind, werden automatisch gelöscht.</p>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="dbxSichern" style="width:auto"> Dropbox Verbindung prüfen</label>
 <div class="bar dbxAktionen"><button id="dbxConnect" class="primary">Mit Dropbox verbinden</button><button id="dbxSync">Jetzt synchronisieren</button></div>
 <div class="bar aktionsLeiste"><button id="dbxSave" class="primary">Speichern</button><button id="dbxDisconnect" style="color:#f87171">Trennen</button><button id="dbxClose" class="abbrechen">Abbrechen</button></div></dialog>
@@ -14336,6 +14336,9 @@ $('file').onchange=async e=>{
    files.content.read + files.content.write, Redirect URI = diese Seitenadresse. */
 const DROPBOX_APP_KEY='84mpjxjgi92o44a';
 const DBX_PATH='/filme.json';
+const DBX_BACKUP_ORDNER='/Backup';
+const DBX_BACKUP_KEY='filme-dropbox-backup-tag';
+let dbxBackupLaeuft=false;
 let dbxLetzteMeldung='';
 const dbxMsg=t=>{dbxLetzteMeldung=t;const el=$('dbxStatus');if(el)el.textContent=t};
 // "Dropbox Verbindung prüfen" / "TMDB-Schlüssel prüfen" (Lex,
@@ -14406,7 +14409,7 @@ function filmAusDbLoeschen(id){
 const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function dbxConnect(){
  if(!DROPBOX_APP_KEY){dbxMsg('Dropbox-App-Key fehlt noch in der App – bitte Muse Bescheid geben.');return}
- localStorage.removeItem(DBX_SYNC_KEY);localStorage.removeItem(DBX_LOESCH_KEY);dbxRev=null;
+ localStorage.removeItem(DBX_SYNC_KEY);localStorage.removeItem(DBX_LOESCH_KEY);localStorage.removeItem(DBX_BACKUP_KEY);dbxRev=null;
  const verifier=b64url(crypto.getRandomValues(new Uint8Array(48)));
  const state=b64url(crypto.getRandomValues(new Uint8Array(24)));
  localStorage.setItem('filme-dbx-verifier',verifier);
@@ -14577,7 +14580,7 @@ async function dbxSyncNow(){
  }else{dbxSyncUploadErlaubt=true;
   try{await dbxUpload()}finally{dbxSyncUploadErlaubt=false}}
  erfolg=true;
- }finally{dbxSyncLaeuft=false;
+ }finally{if(erfolg)await dbxTagesBackup();dbxSyncLaeuft=false;
   // Drosselung nur nach Erfolg: Nach einem Fehlschlag darf die
   // naechste Rueckkehr ins Fenster sofort erneut abgleichen.
   dbxSyncZuletzt=erfolg?Date.now():0;
@@ -14616,6 +14619,80 @@ async function dbxDateiLoeschen(path){
   body:JSON.stringify({path})},15000);
  if(!r.ok&&r.status!==409){dbxFehlerMelden();throw new Error('Dropbox-Löschen fehlgeschlagen ('+r.status+')')}
  dbxErfolgMelden();
+}
+
+// Autosave-Sicherung (Lex, 28.12.2026): Beim ersten erfolgreichen
+// Dropbox-Abgleich eines Tages wird der dann aktuelle Stand als
+// /Backup/filme-JJJJ-MM-TT.json im Dropbox-App-Ordner abgelegt.
+// Eine vorhandene Tagesdatei (z. B. von einem anderen Geraet) wird
+// nicht ueberschrieben. Nur eigene Sicherungsdateien mit gueltigem
+// Datum im Namen werden nach mehr als 30 Tagen geloescht; andere
+// Dateien im Ordner bleiben unberuehrt. Der lokale Tagesvermerk wird
+// erst nach erfolgreichem Schreiben/Pruefen und Aufraeumen gesetzt,
+// damit ein Fehlschlag (offline, Dropbox-Fehler) beim naechsten
+// Abgleich desselben Tages erneut versucht wird.
+const dbxBackupDatum=(d=new Date())=>d.getFullYear()+'-'+
+ String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dbxBackupDateiDatum=name=>{
+ const m=/^filme-(\d{4})-(\d{2})-(\d{2})\.json$/.exec(name||'');
+ if(!m)return null;
+ const d=new Date(+m[1],+m[2]-1,+m[3]);
+ return dbxBackupDatum(d)===m[1]+'-'+m[2]+'-'+m[3]?d:null};
+async function dbxBackupEintraege(){
+ const at=await dbxAccess();if(!at)return null;
+ const eintraege=[];let cursor=null;
+ do{
+  const r=await fetchMitFrist('https://api.dropboxapi.com/2/files/'+
+   (cursor?'list_folder/continue':'list_folder'),{method:'POST',
+   headers:{Authorization:'Bearer '+at,'Content-Type':'application/json'},
+   body:JSON.stringify(cursor?{cursor}:
+    {path:DBX_BACKUP_ORDNER,recursive:false,include_deleted:false})},15000);
+  if(r.status===409)return null; // Ordner fehlt noch
+  if(!r.ok){dbxFehlerMelden();
+   throw new Error('Dropbox-Sicherung fehlgeschlagen ('+r.status+')')}
+  const j=await r.json();eintraege.push(...(j.entries||[]));
+  cursor=j.has_more?j.cursor:null;
+ }while(cursor);
+ dbxErfolgMelden();return eintraege;
+}
+async function dbxBackupOrdnerAnlegen(){
+ const at=await dbxAccess();if(!at)throw new Error('Nicht mit Dropbox verbunden.');
+ const r=await fetchMitFrist('https://api.dropboxapi.com/2/files/create_folder_v2',
+  {method:'POST',headers:{Authorization:'Bearer '+at,
+   'Content-Type':'application/json'},
+   body:JSON.stringify({path:DBX_BACKUP_ORDNER,autorename:false})},15000);
+ if(!r.ok&&r.status!==409){dbxFehlerMelden();
+  throw new Error('Dropbox-Sicherung fehlgeschlagen ('+r.status+')')}
+ dbxErfolgMelden();
+}
+async function dbxTagesBackup(){
+ if(dbxBackupLaeuft||datenDefekt||!dbxStore().refreshToken)return;
+ const heute=dbxBackupDatum();
+ if(localStorage.getItem(DBX_BACKUP_KEY)===heute)return;
+ dbxBackupLaeuft=true;
+ try{
+  let eintraege=await dbxBackupEintraege();
+  if(!eintraege){await dbxBackupOrdnerAnlegen();eintraege=[]}
+  const dateiName='filme-'+heute+'.json';
+  if(!eintraege.some(e=>e['.tag']==='file'&&e.name===dateiName)){
+   await dbxDateiSchreiben(DBX_BACKUP_ORDNER+'/'+dateiName,
+    JSON.stringify({films:filmeSaeubern(db.films),
+     updatedAt:db.updatedAt||Date.now()},null,2));
+   eintraege.push({'.tag':'file',name:dateiName,
+    path_display:DBX_BACKUP_ORDNER+'/'+dateiName});
+  }
+  const grenze=new Date();grenze.setHours(0,0,0,0);
+  grenze.setDate(grenze.getDate()-30);
+  for(const e of eintraege){
+   if(e['.tag']!=='file')continue;
+   const datum=dbxBackupDateiDatum(e.name);
+   if(datum&&datum<grenze)
+    await dbxDateiLoeschen(e.path_display||e.path_lower||
+     DBX_BACKUP_ORDNER+'/'+e.name);
+  }
+  localStorage.setItem(DBX_BACKUP_KEY,heute);
+ }catch(e){dbxFehlerMelden()}
+ dbxBackupLaeuft=false;
 }
 const TMDB_DBX_PATH='/tmdb.json';
 const tmdbLokalSetzen=key=>{
@@ -14763,7 +14840,7 @@ function dbxPopupOeffnen(){
 $('dbxBtn').onclick=dbxPopupOeffnen;
 $('dbxClose').onclick=()=>$('dbxDlg').close();
 $('dbxDlg').addEventListener('close',()=>dbxWarnung());
-$('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');localStorage.removeItem(DBX_SYNC_KEY);localStorage.removeItem(DBX_LOESCH_KEY);dbxRev=null;dbxPending=false;dbxFehler=false;tmdbAbgleichOffen=false;aktionsPlatz($('dbxDisconnect'),false);dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
+$('dbxDisconnect').onclick=()=>{localStorage.removeItem('filme-dropbox');localStorage.removeItem(DBX_SYNC_KEY);localStorage.removeItem(DBX_LOESCH_KEY);localStorage.removeItem(DBX_BACKUP_KEY);dbxRev=null;dbxPending=false;dbxFehler=false;tmdbAbgleichOffen=false;aktionsPlatz($('dbxDisconnect'),false);dbxMsg('Von Dropbox getrennt. Daten bleiben lokal auf diesem Gerät.');dbxWarnung()};
 function dbxCheckboxSpeichern(){localStorage.setItem('filme-dropbox-sichern',$('dbxSichern').checked?'1':'0');dbxWarnung()}
 function dbxPopupSperren(sperren){document.querySelectorAll('#dbxDlg button,#dbxDlg input').forEach(el=>el.disabled=sperren||el.classList.contains('aktionsPlatz'))}
 async function dbxVerbindenStarten(){
