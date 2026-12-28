@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 13:47</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 14:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2072,6 +2072,33 @@ const titelFastGleich=(a,b)=>{
 // Deshalb zentral in titelPasst pruefen, nicht nur bei IMDb.
 const titelZahlen=t=>normTitle(t).split(' ').filter(w=>/^\d+$/.test(w)).join(' ');
 const zahlenPasst=(a,b)=>titelZahlen(a)===titelZahlen(b);
+// Erste-Teil-Zusatz zentral (Lex, 28.12.2026, Mad Max 1): Ein
+// gespeicherter Titel kann die Reihenfolge mittragen ("Mad Max 1",
+// "Mad Max - Teil 1"), obwohl TMDB/IMDb den Film nur als
+// "Mad Max" fuehren. Die strenge Trefferpruefung verwarf den
+// echten Treffer dann als Fortsetzung (Zahl verschieden, kein
+// langes gemeinsames Wort) und die Detailseite zeigte
+// "Detailinformationen nicht gefunden". Nur ein abschliessender
+// Erste-Teil-Zusatz (1, I, Teil/Part/Kapitel/Chapter/Episode 1)
+// ist eine Titelvariante desselben Films; 2 und jede weitere
+// Zahl bleibt eine Fortsetzung und damit ein anderer Film.
+const ersteNummerMuster=/^(.+?) (?:(?:teil|part|kapitel|chapter|episode) (?:1|i|eins|one)|1|i)$/;
+const titelOhneErsteNummer=t=>{
+ const m=ohneArtikelWoerter(t||'').match(ersteNummerMuster);
+ return m&&!/\d$/.test(m[1])?m[1]:null};
+const titelErsteVariante=(a,b)=>{
+ const x=titelOhneErsteNummer(a),y=titelOhneErsteNummer(b);
+ const na=ohneArtikelWoerter(a||'').replace(/ /g,'');
+ const nb=ohneArtikelWoerter(b||'').replace(/ /g,'');
+ return !!((x&&x.replace(/ /g,'')===nb)||
+  (y&&y.replace(/ /g,'')===na)||(x&&y&&x===y))};
+// Identitaet ohne Erste-Teil-Zusatz fuer Bestand/Duplikat:
+// Artikel-Anwesenheit bleibt massgeblich (Runner/The Runner),
+// nur der Zusatz faellt weg ("Mad Max 1" = "Mad Max").
+const titelErsteIdentitaet=t=>{
+ const m=normTitle(t).match(ersteNummerMuster);
+ return m&&!/\d$/.test(m[1])?
+  m[1].replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,''):null};
 const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
 // Kerntitel-Identitaet fuer Bestandsabgleich (Lex, 27.12.2026,
 // Scooby-Doo): Gespeicherter Titel kann Untertitel/Zusatz tragen
@@ -2079,7 +2106,7 @@ const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
 // nur "Scooby-Doo" - ohne Kernabgleich fehlte der Kategorie-
 // Haken trotz Gesehen. Artikel-Anwesenheit bleibt massgeblich.
 const titelKernIdentitaet=t=>titelIdentitaet(String(t||'').split(/\s[-–:]\s|:/)[0]);
-const titelPasst=(a,b)=>titelGleich(a,b)||
+const titelPasst=(a,b)=>titelGleich(a,b)||titelErsteVariante(a,b)||
  (!!a&&!!b&&zahlenPasst(a,b)&&titelKern(a)===titelKern(b)&&
   (titelKern(a)===ohneArtikel(a)||titelKern(b)===ohneArtikel(b)));
 // Echte Fortsetzungs-/Untertitel-Erweiterung zentral: Rambo ->
@@ -2190,22 +2217,23 @@ const tmdbDetailsPasst=(suchTitel,suchJahr,d)=>{
 let bestandIndex=null;
 function bestandIndexHolen(){
  const filme=db.films;
+ // Auch ohne Erste-Teil-Zusatz indizieren ("Mad Max 1" unter
+ // "Mad Max"), damit Haken/Duplikat den Bestand erkennen.
+ const eintragen=(map,kernMap,x)=>{
+  for(const k of new Set([titelIdentitaet(x.title),
+      titelErsteIdentitaet(x.title)].filter(Boolean))){
+   if(!map.has(k))map.set(k,[]);map.get(k).push(x)}
+  for(const kk of new Set([titelKernIdentitaet(x.title),
+      titelErsteIdentitaet(x.title)].filter(Boolean))){
+   if(!kernMap.has(kk))kernMap.set(kk,[]);kernMap.get(kk).push(x)}};
  if(!bestandIndex||bestandIndex.filme!==filme||
     filme.length<bestandIndex.laenge){
   const map=new Map(),kernMap=new Map();
-  for(const x of filme){const k=titelIdentitaet(x.title);
-   if(!map.has(k))map.set(k,[]);map.get(k).push(x);
-   const kk=titelKernIdentitaet(x.title);
-   if(!kernMap.has(kk))kernMap.set(kk,[]);kernMap.get(kk).push(x)}
+  for(const x of filme)eintragen(map,kernMap,x);
   bestandIndex={filme,laenge:filme.length,map,kernMap}}
  else if(filme.length>bestandIndex.laenge){
-  for(const x of filme.slice(bestandIndex.laenge)){
-   const k=titelIdentitaet(x.title);
-   if(!bestandIndex.map.has(k))bestandIndex.map.set(k,[]);
-   bestandIndex.map.get(k).push(x);
-   const kk=titelKernIdentitaet(x.title);
-   if(!bestandIndex.kernMap.has(kk))bestandIndex.kernMap.set(kk,[]);
-   bestandIndex.kernMap.get(kk).push(x)}
+  for(const x of filme.slice(bestandIndex.laenge))
+   eintragen(bestandIndex.map,bestandIndex.kernMap,x);
   bestandIndex.laenge=filme.length}
  return bestandIndex}
 function duplikatPruefung(title,year,ignoreId){
@@ -2216,9 +2244,11 @@ function duplikatPruefung(title,year,ignoreId){
  const titelListe=Array.isArray(title)?title:[title];
  const index=bestandIndexHolen().map,gleich=[],gesehenIds=new Set();
  for(const t of titelListe){if(!t)continue;
-  for(const x of index.get(titelIdentitaet(t))||[])
-   if(x.id!==ignoreId&&!gesehenIds.has(x.id)){
-    gesehenIds.add(x.id);gleich.push(x)}}
+  for(const k of new Set([titelIdentitaet(t),
+      titelErsteIdentitaet(t)].filter(Boolean)))
+   for(const x of index.get(k)||[])
+    if(x.id!==ignoreId&&!gesehenIds.has(x.id)){
+     gesehenIds.add(x.id);gleich.push(x)}}
  const sicher=gleich.find(x=>year&&x.year&&+x.year===+year)||null;
  const moeglich=gleich.filter(x=>x!==sicher&&(!year||!x.year||Math.abs(+x.year-+year)===1)
   &&!titelListe.some(t=>year&&x.year&&artikelSprachVariante(x.title,t)));
@@ -3674,7 +3704,7 @@ async function lookupImdbLaden(f,signal,ausnahme=false){
    // Nur echte Filme zaehlen als gleichnamige Kandidaten: Kurzfilme,
    // Serien und Videos mit demselben Titel (Cast Away 2012/2016/2024)
    // sind keine Verwechslungsgefahr fuer einen Spielfilm.
-   const exactFilme=hits.filter(x=>norm(x.h.l)===norm(f.title)&&x.h.y&&imdbTypen.includes(x.h.qid));
+   const exactFilme=hits.filter(x=>(norm(x.h.l)===norm(f.title)||titelErsteVariante(x.h.l,f.title))&&x.h.y&&imdbTypen.includes(x.h.qid));
    const exactYears=new Set(exactFilme.map(x=>x.h.y));
    // Ist ein gleichnamiger Film der klar bekannte Hauptfilm (IMDb-Rang
    // weit vor allen anderen, Cast Away 2000 Rang 2384 gegen 186126),
@@ -3706,12 +3736,12 @@ async function lookupImdbLaden(f,signal,ausnahme=false){
   // Gemeinsames Titelwort allein reicht nur bei exakt gleichem Jahr:
   // "Locked In" 2023 ist nicht "Locked-in Society" 2022 (Lex,
   // 21.12.2026). Exakt gleicher Titel darf +-1 Jahr abweichen.
-  const yearOk=hit&&+f.year&&hit.y&&zahlenPasst(hit.l,f.title)&&((Math.abs(hit.y-+f.year)<=1&&titelGleich(hit.l,f.title))||(hit.y===+f.year&&shared)||
+  const yearOk=hit&&+f.year&&hit.y&&(zahlenPasst(hit.l,f.title)||titelErsteVariante(hit.l,f.title))&&((Math.abs(hit.y-+f.year)<=1&&(titelGleich(hit.l,f.title)||titelErsteVariante(hit.l,f.title)))||(hit.y===+f.year&&shared)||
    // Aka-Suche (zentrale Identifikation): IMDb kennt deutsche Titel oft
    // nur als Alternativtitel des Originals (Die letzten Krieger = Furious).
    // Der erste Treffer mit exakt passendem Jahr ist dann dieser Film.
    (signal&&signal.aka&&hit.y===+f.year));
-  if(hit&&(+f.year?yearOk:titelGleich(hit.l,f.title)))
+  if(hit&&(+f.year?yearOk:(titelGleich(hit.l,f.title)||titelErsteVariante(hit.l,f.title))))
    return{url:'https://www.imdb.com/title/'+hit.id+'/',poster:hit.i?hit.i.imageUrl:null,title:hit.l,year:hit.y};
  }catch(e){}finally{clearTimeout(timer)}
  return null;
@@ -6567,10 +6597,13 @@ async function tmdbSuche(title,year,ausnahme=false){
    // nie. Fehlt ein exakt gleichnamiger Film im angegebenen Jahr
    // (+-1), gezielt mit Jahr suchen (erst das Jahr, dann +-1);
    // ohne Jahr bei voller erster Seite auch die zweite Seite.
+   const exaktTitel=x=>titelGleich(x.title,title)||
+    titelGleich(x.original_title,title)||
+    titelErsteVariante(x.title,title)||
+    titelErsteVariante(x.original_title,title);
    const exaktImJahr=liste=>liste.some(x=>{
     const y=+(String(x.release_date||'').slice(0,4))||0;
-    return (titelGleich(x.title,title)||titelGleich(x.original_title,title))&&
-     (!year||Math.abs(y-year)<=1)});
+    return exaktTitel(x)&&(!year||Math.abs(y-year)<=1)});
    const dazu=weitere=>{if(!weitere)return;
     const ids=new Set(roh.map(x=>x.id));
     roh=[...roh,...weitere.filter(x=>!ids.has(x.id))]};
@@ -6584,8 +6617,7 @@ async function tmdbSuche(title,year,ausnahme=false){
      suchen(title,'de-DE',true,y),suchen(title,'en-US',true,y)]);
     const [deJahr,enJahr]=await jahrGruppe(year);
     dazu(deJahr);if(!exaktImJahr(roh))dazu(enJahr);
-    const exaktJahr=()=>roh.some(x=>
-     (titelGleich(x.title,title)||titelGleich(x.original_title,title))&&
+    const exaktJahr=()=>roh.some(x=>exaktTitel(x)&&
      (+String(x.release_date||'').slice(0,4)||0)===year);
     if(!exaktJahr()){
      const [minus,plus]=await Promise.all(
@@ -8076,9 +8108,11 @@ const filmBestand=(title,year)=>{
  if(year){
   const kernMap=bestandIndexHolen().kernMap,kand=new Map();
   for(const t of titelListe){if(!t)continue;
-   for(const x of kernMap.get(titelKernIdentitaet(t))||[])
-    if(x.year&&+x.year===+year&&titelPasst(x.title,t))
-     kand.set(x.id,x)}
+   for(const kk of new Set([titelKernIdentitaet(t),
+       titelErsteIdentitaet(t)].filter(Boolean)))
+    for(const x of kernMap.get(kk)||[])
+     if(x.year&&+x.year===+year&&titelPasst(x.title,t))
+      kand.set(x.id,x)}
   if(kand.size===1)return[...kand.values()][0]}
  // Exakter Titel, Jahr um 1 abweichend (Premiere/Release):
  // nur eindeutig als Bestand werten, sonst kein Haken.
