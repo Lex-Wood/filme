@@ -318,6 +318,9 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .laenderAuswahlListe input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 .laenderAuswahlListe .landCode{margin-left:auto;color:var(--muted);font-size:12px}
 .laenderTrenner{grid-column:1/-1;height:14px}
+.laenderGruppe{grid-column:1/-1;margin:8px 0 0;font-weight:700}
+.laenderGruppe:first-child{margin-top:0}
+.laenderAlleBtn{grid-column:1/-1;width:100%}
 .landOptionen .filterTrenner{grid-column:1/-1;height:14px}
 @media(max-width:520px){.laenderAuswahlListe{grid-template-columns:1fr 1fr;gap:2px 8px}.laenderAuswahlListe label{min-height:36px;padding:3px 4px;font-size:14px}#externeFilmseitenSettings .filmSucheOption{gap:5px;padding:6px}#externeFilmseitenSettings .filmSucheOption .tmdbLogo,#externeFilmseitenSettings .filmSucheOption .infoImdbLogo,#externeFilmseitenSettings .filmSucheOption .infoJwLogo{width:72px}#externeFilmseitenSettings .filmSucheBenutzerText{font-size:11.5px;white-space:nowrap}}
 @media(max-width:520px){.filmSucheAuswahl{grid-template-columns:1fr 1fr}.filmSucheOption{gap:7px;padding:6px 8px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:82px}}
@@ -1551,7 +1554,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 </div>
 </details>
 <details id="laenderAuswahlSettings"><summary>Länderauswahl</summary>
-<p class="note">Ausgewählte Länder gelten als Suchkriterium für „Neue Filme“ (Stream, Kino und Benutzerdefiniert) und stehen in den Land-Filtern zur Auswahl. Die bisherigen Premium-Länder stehen zuerst und sind beim ersten Aufruf vorausgewählt.</p>
+<p class="note">Ausgewählte Länder gelten als Suchkriterium für „Neue Filme“ (Stream, Kino und Benutzerdefiniert) und stehen in den Land-Filtern zur Auswahl. Zuerst stehen die Premium-Länder (beim ersten Aufruf vorausgewählt), danach weitere wichtige Filmländer; alle übrigen Länder sind eingeklappt und über die Suche findbar.</p>
 <input type="search" id="laenderAuswahlSuche" class="laenderSuche" name="land-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Land suchen" title="Land suchen" aria-label="Land suchen">
 <p class="note" id="laenderAuswahlStatus" aria-live="polite"></p>
 <div class="laenderAuswahlListe" id="laenderAuswahlListe"></div>
@@ -1565,7 +1568,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 04:37</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 06:31</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4201,6 +4204,7 @@ const HISTORISCHE_LAENDER={XG:'DDR',SU:'Sowjetunion',
 const infoLand=c=>{if(!c)return'–';
  const code=String((typeof c==='string'?c:c.iso_3166_1)||'')
   .trim().toUpperCase();
+ if(code==='GB')return'Vereinigtes Königreich';
  if(HISTORISCHE_LAENDER[code])return HISTORISCHE_LAENDER[code];
  if(typeof c==='string')return c;
  try{return new Intl.DisplayNames(['de'],{type:'region'})
@@ -7451,10 +7455,21 @@ const FILMSUCHE_ANBIETER=[
 // Land-Filtern stehen die Premium-Laender zu Beginn, durch
 // eine Leerzeile von den weiteren Laendern getrennt.
 const PREMIUM_LAENDER=[{code:'US',kurz:'USA',name:'USA'},
- {code:'GB',name:'Großbritannien'},{code:'AU',name:'Australien'},
- {code:'CA',name:'Kanada'},{code:'FR',name:'Frankreich'},
- {code:'DE',name:'Deutschland'}];
+ {code:'GB',kurz:'UK',name:'Vereinigtes Königreich'},
+ {code:'AU',name:'Australien'},{code:'CA',name:'Kanada'},
+ {code:'FR',name:'Frankreich'},{code:'DE',name:'Deutschland'}];
 const PREMIUM_LAENDER_CODES=PREMIUM_LAENDER.map(l=>l.code);
+// Zweite Reihe wichtiger Film-Laender (Lex, 28.12.2026): Es gibt
+// keine offizielle kurze TMDB-Liste. Diese Auswahl folgt der
+// Produktionsstaerke (u. a. Indien, China, Japan, Suedkorea,
+// Nigeria, Indonesien, Thailand) und den fuer Oesterreich
+// wichtigsten europaeischen/englischsprachigen Film-Laendern.
+// Sie steht in den Einstellungen offen unter den Premium-
+// Laendern; alle uebrigen TMDB-Laender bleiben eingeklappt
+// darunter und sind per Suche erreichbar.
+const WICHTIGE_FILMLAENDER_CODES=('AT AR BE BR CH CN CZ DK ES FI '
+ +'HK HU ID IE IN IT JP KR MX NG NL NO NZ PL RU SE TH TR TW ZA')
+ .split(' ');
 // Alle Laender, die TMDB bereitstellt (ISO-3166-1; mit
 // TMDB-Schluessel wird die Liste unten aus
 // /configuration/countries frisch von TMDB uebernommen und
@@ -7462,7 +7477,7 @@ const PREMIUM_LAENDER_CODES=PREMIUM_LAENDER.map(l=>l.code);
 const TMDB_LAENDER_CODES_STANDARD=('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
 const landNameAnzeige=(()=>{let fmt=null;
  try{fmt=new Intl.DisplayNames(['de'],{type:'region'})}catch(e){}
- const eigen={US:'USA',GB:'Großbritannien',XG:'DDR'};
+ const eigen={US:'USA',GB:'Vereinigtes Königreich',XG:'DDR'};
  return code=>eigen[code]||(fmt&&fmt.of(code))||code})();
 let tmdbLaender=TMDB_LAENDER_CODES_STANDARD.map(code=>
  ({code,name:landNameAnzeige(code)}));
@@ -7476,6 +7491,9 @@ const laenderSortiert=liste=>[...liste].sort((a,b)=>
 const landVonCode=code=>PREMIUM_LAENDER.find(l=>l.code===code)||
  tmdbLaender.find(l=>l.code===code)||
  {code,name:landNameAnzeige(code)};
+// Anzeige-Kuerzel zentral: Vereinigtes Koenigreich immer UK,
+// nie GB (Lex, 28.12.2026); intern bleibt der TMDB-Code GB.
+const landKuerzel=code=>code==='GB'?'UK':code;
 // Ausgewaehlte Laender (Einstellungen -> Anzeige ->
 // Laenderauswahl), dauerhaft gemerkt; erster Aufruf =
 // Premium-Laender vorausgewaehlt und sofort gespeichert.
@@ -7492,15 +7510,21 @@ if(!laenderAuswahl.length)laenderAuswahl=[...PREMIUM_LAENDER_CODES];
 const ausgewaehlteLaender=()=>[...laenderAuswahl];
 const laenderAuswahlSignatur=()=>
  [...laenderAuswahl].sort().join(',');
-// Reihenfolge ueberall gleich: Premium (soweit ausgewaehlt bzw.
-// in der Gesamtliste) zuerst, Leerzeile, weitere alphabetisch.
+// Reihenfolge ueberall gleich: Premium zuerst, Leerzeile,
+// weitere wichtige Film-Laender alphabetisch, Leerzeile, alle
+// uebrigen alphabetisch (jeweils soweit ausgewaehlt bzw. in der
+// Gesamtliste).
 function laenderReihenfolge(codes){
  const menge=codes?new Set(codes):null;
  const premium=PREMIUM_LAENDER.filter(l=>!menge||menge.has(l.code));
+ const wichtig=laenderSortiert(tmdbLaender.filter(l=>
+  WICHTIGE_FILMLAENDER_CODES.includes(l.code)&&
+  (!menge||menge.has(l.code))));
  const weitere=laenderSortiert(tmdbLaender.filter(l=>
   !PREMIUM_LAENDER_CODES.includes(l.code)&&
+  !WICHTIGE_FILMLAENDER_CODES.includes(l.code)&&
   (!menge||menge.has(l.code))));
- return{premium,weitere}}
+ return{premium,wichtig,weitere}}
 function laenderAuswahlSpeichern(){
  try{localStorage.setItem(LAENDER_AUSWAHL_KEY,
   JSON.stringify(laenderAuswahl))}catch(e){}}
@@ -9848,10 +9872,13 @@ function mehrfachFilterAufbauen(ziel,werte,auswahl,attr,beiAenderung){
 // Beginn, durch eine Leerzeile von den weiteren ausgewaehlten
 // Laendern getrennt. Gilt fuer Neue Filme und Film suchen.
 function landFilterAufbauen(ziel,auswahl,beiAenderung){
- const{premium,weitere}=laenderReihenfolge(laenderAuswahl);
- const werte=[...premium.map(l=>({wert:l.code,name:l.name})),
-  ...(premium.length&&weitere.length?[{trenner:true}]:[]),
-  ...weitere.map(l=>({wert:l.code,name:l.name}))];
+ const{premium,wichtig,weitere}=laenderReihenfolge(laenderAuswahl);
+ const gruppe=(liste,vorher)=>liste.length?
+  [...(vorher?[{trenner:true}]:[]),
+   ...liste.map(l=>({wert:l.code,name:l.name}))]:[];
+ const werte=[...gruppe(premium,false),
+  ...gruppe(wichtig,premium.length),
+  ...gruppe(weitere,premium.length||wichtig.length)];
  mehrfachFilterAufbauen(ziel,werte,
   auswahl.filter(c=>laenderAuswahl.includes(c)),
   'land',beiAenderung)}
@@ -10093,7 +10120,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   filmsucheUeberschriftAktualisieren();filterKnopfTextAnpassen()}});
 // Einzelwert nur ausgeschrieben, wenn er wirklich passt (Land
 // Lex 24.12.2026, Genre gleich): am echten Knopf gemessen
-// (Filterzeile Handy oder Kopf PC), sonst Kurzform ("GB" bzw.
+// (Filterzeile Handy oder Kopf PC), sonst Kurzform ("UK" bzw.
 // "Genre"), Text nie abgeschnitten; Tooltip nennt den Wert.
 // Ohne Knopf werden Land- und Genre-Knopf der Neuen Filme
 // angepasst.
@@ -10154,8 +10181,8 @@ function filmsucheKriterienAktualisieren(){
  const land=$('filmsucheLandBtn');land.hidden=!zeigen;
  if(zeigen){const laender=filmsucheLaender(sucheTyp);
   // Einzelnes Land (Lex, 23./24.12.2026): Name ausgeschrieben
-  // (z. B. Grossbritannien statt GB), wenn er platzmaessig
-  // ausgeht, sonst Abkuerzung USA/GB/AU/CA/FR/DE; bei Alle
+  // (z. B. Vereinigtes Koenigreich statt UK), wenn er platzmaessig
+  // ausgeht, sonst Abkuerzung USA/UK/AU/CA/FR/DE; bei Alle
   // oder mehreren Laendern bleibt "Land". Gemessen wird nach
   // der Ueberschrift in filterKnopfTextAnpassen.
   landFilterKnopfAktualisieren(land,laender)}
@@ -11219,28 +11246,51 @@ $('filmSucheBildDatei').addEventListener('change',async e=>{
  }catch(err){
   await meldung('Das Bild konnte nicht gelesen werden. Bitte eine andere Bilddatei auswählen.')}
  filmSucheEinstellungenAnzeigen()});
-// Laenderauswahl (Lex, 28.12.2026): alle TMDB-Laender als
-// Mehrfachauswahl, Premium zuerst, Leerzeile, weitere
-// alphabetisch. Aenderung wirkt sofort: Neu-Suchen laden beim
+// Laenderauswahl (Lex, 28.12.2026): kompakt in drei Gruppen -
+// Premium-Laender, weitere wichtige Film-Laender (zweite Reihe)
+// und alle uebrigen TMDB-Laender eingeklappt dahinter; die
+// Landsuche findet auch eingeklappte Laender. Aenderung wirkt
+// sofort: Neu-Suchen laden beim
 // naechsten Einstieg mit den neuen Laendern (Cache-Schluessel
 // enthaelt die Auswahl), Land-Filter zeigen nur noch die
 // ausgewaehlten Laender; eine per Liste gesetzte Land-Wahl
 // wird auf die neue Auswahl beschnitten.
+let laenderAlleOffen=false;
 function laenderAuswahlAnzeigen(){
  const ziel=$('laenderAuswahlListe');if(!ziel)return;
  const suche=($('laenderAuswahlSuche').value||'').trim()
   .toLowerCase();
- const{premium,weitere}=laenderReihenfolge(null);
+ const{premium,wichtig,weitere}=laenderReihenfolge(null);
  const passt=l=>!suche||l.name.toLowerCase().includes(suche)||
-  l.code.toLowerCase()===suche;
+  l.code.toLowerCase()===suche||
+  landKuerzel(l.code).toLowerCase()===suche||
+  (l.code==='GB'&&'großbritannien'.includes(suche));
  const eintrag=l=>'<label><input type="checkbox" data-land-auswahl="'+
   l.code+'"'+(laenderAuswahl.includes(l.code)?' checked':'')+
   '><span>'+esc(l.name)+'</span><span class="landCode">'+
-  l.code+'</span></label>';
- const p=premium.filter(passt),w=weitere.filter(passt);
- ziel.innerHTML=p.map(eintrag).join('')+
-  (p.length&&w.length?'<span class="laenderTrenner" aria-hidden="true"></span>':'')+
-  w.map(eintrag).join('');
+  landKuerzel(l.code)+'</span></label>';
+ const gruppe=(titel,liste)=>liste.length?
+  '<div class="laenderGruppe">'+titel+'</div>'+
+  liste.map(eintrag).join(''):'';
+ const p=premium.filter(passt),w=wichtig.filter(passt),
+  r=weitere.filter(passt);
+ // Ohne Suche bleiben die uebrigen Laender eingeklappt, damit
+ // die Auswahl kompakt bleibt; mit Suche erscheinen Treffer
+ // aus allen Gruppen sofort.
+ const restOffen=laenderAlleOffen||!!suche;
+ ziel.innerHTML=gruppe('Premium-Länder',p)+
+  gruppe('Weitere wichtige Filmländer',w)+
+  (r.length?'<button type="button" class="laenderAlleBtn" '+
+   'id="laenderAlleBtn" aria-expanded="'+restOffen+'">'+
+   (restOffen?'Alle weiteren Länder ausblenden'
+    :'Alle weiteren Länder anzeigen ('+r.length+')')+
+   '</button>'+(restOffen?gruppe('Alle weiteren Länder',r):'')
+   :'');
+ const alleBtn=$('laenderAlleBtn');
+ if(alleBtn)alleBtn.onclick=()=>{
+  laenderAlleOffen=!laenderAlleOffen;
+  if(!laenderAlleOffen)$('laenderAuswahlSuche').value='';
+  laenderAuswahlAnzeigen()};
  ziel.querySelectorAll('[data-land-auswahl]').forEach(box=>{
   box.onchange=()=>{
    const code=box.dataset.landAuswahl;
