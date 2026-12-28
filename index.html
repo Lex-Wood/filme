@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 09:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 09:11</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2087,6 +2087,31 @@ const titelKernText=t=>{const voll=String(t||'').trim();
 const justwatchSuchLink=(titel,jahr)=>suchLink(
  'https://www.justwatch.com/at/Suche?q=',
  titelKernText(titel)+(jahr?' '+jahr:''));
+// Titelvarianten zentral (Lex, 28.12.2026): Quellen schreiben
+// denselben Film anders - gespeichert "Die Tribute von Panem:
+// Sunrise on the Reaping", MovieJones "Die Tribute von Panem -
+// Der Tag bricht an", JustWatch-Adresse aus dem Originaltitel
+// "The Hunger Games: Sunrise on the Reaping". Externe Aufrufe
+// (JustWatch, Benutzerdefiniert) suchen deshalb mit allen
+// bekannten Varianten: gespeicherter/deutscher Titel,
+// Originaltitel, Alternativtitel (DE/AT/CH) und deren
+// Kerntiteln. Reihenfolge = Wahrscheinlichkeit, begrenzt,
+// damit keine Abfrageflut entsteht.
+const titelVariantenListe=(...titel)=>{
+ const roh=titel.flatMap(t=>Array.isArray(t)?t:[t])
+  .map(t=>String(t||'').trim()).filter(t=>t&&!istPlatzhalterTitel(t));
+ const out=[],gesehen=new Set();
+ const dazu=t=>{const k=normTitle(t);
+  if(t&&k&&!gesehen.has(k)){gesehen.add(k);out.push(t)}};
+ roh.forEach(dazu);
+ roh.forEach(t=>dazu(titelKernText(t)));
+ return out.slice(0,8)};
+const detailTitelVarianten=(f,d)=>{
+ const alt=(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
+  .filter(x=>x&&x.title&&['DE','AT','CH'].includes(x.iso_3166_1))
+  .map(x=>x.title));
+ return titelVariantenListe(f&&f.title,d&&d.title,
+  d&&d.original_title,alt)};
 // Kerntitel-Identitaet fuer Bestandsabgleich (Lex, 27.12.2026,
 // Scooby-Doo): Gespeicherter Titel kann Untertitel/Zusatz tragen
 // (z. B. "Scooby-Doo - Der Film"), Personen-/Suchlisten zeigen
@@ -2473,12 +2498,20 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
  // Proxyfehler bei einem Suchtreffer die Pruefung ab, bevor
  // violent-night je erreicht wurde - der Aufruf landete auf
  // der Suche statt direkt auf der Filmseite.
+ const variantenTitel=titelVariantenListe(title,altTitle);
+ // Reihenfolge: Kerntitel gespeichert, Volltitel aller
+ // Varianten (Original-Adresse bei Panem), Kerntitel der
+ // Varianten, Kuerzel. Artikel-Varianten nur fuer Kerntitel,
+ // sonst explodiert die Adressliste bei vielen Varianten.
  const kern=[...new Set([mkSlug(titelKernText(title)),
-  altTitle?mkSlug(titelKernText(altTitle)):null,mkSlug(title),
-  altTitle?mkSlug(altTitle):null,kurz(title),
-  altTitle?kurz(altTitle):null,kuerzel(title),
-  altTitle?kuerzel(altTitle):null].filter(Boolean))];
- const varianten=kern.flatMap(artikel).filter(s=>!kern.includes(s));
+  ...variantenTitel.map(t=>mkSlug(t)),
+  ...variantenTitel.map(t=>mkSlug(titelKernText(t))),
+  ...variantenTitel.map(t=>kurz(t)),
+  ...variantenTitel.map(t=>kuerzel(t))].filter(Boolean))];
+ const kernNur=[...new Set(variantenTitel.map(t=>
+  mkSlug(titelKernText(t))).filter(Boolean))];
+ const varianten=kernNur.flatMap(artikel)
+  .filter(s=>!kern.includes(s));
  // Reihenfolge nach Wahrscheinlichkeit: erst die echte Titel-Adresse
  // (und ihre Jahres-Form), dann erst Artikel-Varianten. Sonst fragt
  // die App fuer jeden Film gleich zehn Adressen ueber den Proxy ab
@@ -2492,7 +2525,22 @@ async function justwatchSlugs(title,altTitle,year,mitSuche=true){
   cacheEintrag(jwSucheCache,normTitle(title)+'|'+(year||''),()=>
    proxyFetch('https://proxy.cors.dev/'+justwatchSuchLink(title,year))
     .then(r=>r.ok?antwortText(r,h=>new Set([...h.matchAll(/\/at\/Film\/[A-Za-z0-9-]+/g)].map(x=>x[0].toLowerCase())).size>=8):'').catch(()=>''),v=>!v);
-  const html=await jwSucheCache.get(normTitle(title)+'|'+(year||''));
+  let html=await jwSucheCache.get(normTitle(title)+'|'+(year||''));
+  // Kerntitel-Suche leer (Franchise-Kerntitel wie "Die Tribute
+  // von Panem" findet die Reihe statt des Films): mit dem
+  // vollen Original-/Alternativtitel erneut suchen.
+  if(!html||!/\/at\/Film\//.test(html)){
+   const voll=variantenTitel.find(t=>normTitle(t)!==
+    normTitle(titelKernText(title)));
+   if(voll){try{const r2=await proxyFetch(
+     'https://proxy.cors.dev/'+suchLink(
+      'https://www.justwatch.com/at/Suche?q=',
+      voll+(year?' '+year:'')),{frist:7000});
+     if(r2&&r2.ok){const h2=await antwortText(r2,
+       h=>new Set([...h.matchAll(/\/at\/Film\/[A-Za-z0-9-]+/g)]
+        .map(x=>x[0].toLowerCase())).size>=8);
+      if(h2&&/\/at\/Film\//.test(h2))html=(html||'')+h2}}
+    catch(e){}}}
   if(html){const found=[...html.matchAll(/\/at\/Film\/([A-Za-z0-9-]+)/g)].map(x=>x[1].toLowerCase());
    // Kein Filter auf das erste Titelwort: Die echte Adresse kann ganz
    // anders heissen (Die letzten Krieger = Legenda-o-Kolovrate). Ob ein
@@ -2541,6 +2589,30 @@ async function justwatchSeiteLaden(slug){
   return{year:+ym[1],poster:ogBild,beschreibung:ogWert('description')||'',
    wertung:jwM?parseFloat(jwM[1]):null,
    titel:ogTitel?ogTitel.replace(/ - (Film:|Online Stream\b|Jetzt online Stream\b).*$/,''):null}}catch(e){return{fehler:true}}}
+// Adresspruefung ueber die JustWatch-Abfrage statt der Seite:
+// Liefert Titel/Jahr/Wertung zur Adresse oder null, wenn es die
+// Adresse nicht gibt. justwatchGraphql ist eine Funktions-
+// deklaration weiter unten und hier schon verfuegbar.
+const jwAbfrageCache=new Map();
+async function justwatchSeiteAbfrage(slug){
+ if(jwAbfrageCache.has(slug))return jwAbfrageCache.get(slug);
+ const lauf=(async()=>{try{
+  const daten=await justwatchGraphql(
+   'query{urlV2(fullPath:"/at/Film/'+slug+'"){node{... on Movie{'+
+   'content(country:"AT",language:"de"){title originalReleaseYear '+
+   'scoring{jwRating}}}}}}',null,
+   x=>x&&x.urlV2&&'node' in x.urlV2);
+  const c=daten&&daten.urlV2&&daten.urlV2.node&&
+   daten.urlV2.node.content;
+  if(!c||!c.title||!c.originalReleaseYear)return null;
+  return{year:+c.originalReleaseYear,poster:null,beschreibung:'',
+   wertung:c.scoring&&c.scoring.jwRating!=null?c.scoring.jwRating:null,
+   titel:c.title}}catch(e){return{fehler:true}}})();
+ jwAbfrageCache.set(slug,lauf);
+ lauf.then(v=>{if(!v||v.fehler)
+  setTimeout(()=>{if(jwAbfrageCache.get(slug)===lauf)
+   jwAbfrageCache.delete(slug)},15000)});
+ return lauf}
 // Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
 // Originaltitel). Alle Aufrufer (Detail, Plakat, Suchkette) nutzen
@@ -2568,11 +2640,20 @@ const jwExact=(slug,seite,title,altTitle,year)=>{
  // Titelkern der Liste, Jahr stimmt exakt.
  const kernInUntertitel=t=>!!year&&!!seite&&!seite.fehler&&seite.year===+year&&
   !!seite.titel&&untertitel(seite.titel)===titelKern(t);
- return gleich(title)||(!!altTitle&&gleich(altTitle))||untertitelGleich(title)||kernInUntertitel(title)||
-  (!!altTitle&&kernInUntertitel(altTitle))||
-  (!!altTitle&&untertitelGleich(altTitle))||
-  !!(seite&&!seite.fehler&&seite.titel&&(titelPasst(seite.titel,title)||
-   (!!altTitle&&titelPasst(seite.titel,altTitle))))};
+ const varianten=titelVariantenListe(title,altTitle);
+ // Gleicher Kerntitel, anderer Untertitel, exakt gleiches Jahr
+ // (Panem: Sunrise on the Reaping = Der Tag bricht an, 2026):
+ // Jahr und Zahlen muessen stimmen, sonst waere es ein anderer
+ // Teil der Reihe.
+ const kernGleichJahr=t=>!!year&&!!seite&&!seite.fehler&&
+  seite.year===+year&&zahlenPasst(stripped,t)&&
+  titelKern(stripped)===titelKern(t)&&titelKern(t).length>=8&&
+  !!seite.titel&&titelKern(seite.titel)===titelKern(t);
+ return varianten.some(t=>gleich(t)||untertitelGleich(t)||
+   kernInUntertitel(t)||kernGleichJahr(t))||
+  !!(seite&&!seite.fehler&&seite.titel&&
+   varianten.some(t=>titelPasst(seite.titel,t)||
+    (kernGleichJahr(t)&&titelKern(seite.titel)===titelKern(t))));};
 // Kandidaten-Adressen in kleinen Gruppen in Wahrscheinlichkeits-
 // Reihenfolge pruefen (siehe justwatchSlugs): Ist bei bekanntem Jahr
 // der exakte Treffer mit genau diesem Jahr gefunden, sind die
@@ -2598,9 +2679,30 @@ async function jwKandidaten(slugs,title,altTitle,year){
      wertung:seite.wertung!=null?seite.wertung:null,
      beschreibung:seite.beschreibung||''})});
   if(year&&cand.some(c=>c.exact&&c.year===+year))break;
-  // Proxy nicht erreichbar: restliche Varianten nicht auch noch
-  // durchhaemmern (verlaengert Sperre und Suche), sofort melden.
-  if(cand.fehlerSlugs.length&&!cand.length)break}
+  // Proxyfehler bei einer Adresse bricht NICHT ab (Lex,
+  // 28.12.2026: violent-night selbst fehlerte, die Pruefung
+  // endete, obwohl weitere Varianten/Suchtreffer offen waren).
+  // Erst nach vielen Fehlern ohne Treffer aufgeben.
+  if(cand.fehlerSlugs.length>=8&&!cand.length)break}
+ // Zweiter Weg ohne Seiten-Proxy: Adresspruefung ueber die
+ // JustWatch-Abfrage (urlV2, wie bei der Wertung). Nur die
+ // wahrscheinlichsten Adressen, nur wenn der Proxy fehlerte
+ // und noch kein exakter Treffer da ist.
+ if(year&&cand.fehlerSlugs.length&&
+    !cand.some(c=>c.exact&&c.year===+year)){
+  const pruefSlugs=[...new Set(slugs.slice(0,8))]
+   .filter(slug=>!cand.some(c=>c.slug===slug));
+  for(const slug of pruefSlugs){
+   const seite=await justwatchSeiteAbfrage(slug);
+   if(!seite||seite.fehler)continue;
+   cand.geprueftSlugs.push(slug);
+   if(jwExact(slug,seite,title,altTitle,year)&&
+      jahrPasst(seite.year,year)){
+    cand.push({slug,year:seite.year,exact:true,
+     poster:seite.poster||null,
+     wertung:seite.wertung!=null?seite.wertung:null,
+     beschreibung:''});
+    if(seite.year===+year)break}}}
  cand.sort((a,b)=>(b.exact-a.exact)||(year?Math.abs(a.year-year)-Math.abs(b.year-year):0));
  return cand;
 }
@@ -3901,7 +4003,7 @@ function teilenWahl(f){
  })}
 async function justwatchLinkHolen(f){
  try{
-  const alt=(infoFilmId===f.id&&infoDaten)?(infoDaten.original_title||infoDaten.title):null;
+  const alt=(infoFilmId===f.id&&infoDaten)?detailTitelVarianten(f,infoDaten):null;
   if(alt){
    const slugs=await justwatchSlugs(f.title,alt,f.year,true);
    const cand=await jwKandidaten(slugs,f.title,alt,f.year);
@@ -3994,7 +4096,8 @@ async function shareFilm(f){
   await teilenAppMitPlakat(f,text,url);
   return}
  const anzeige=sucheAnzeige(f);
- const info=wahl==='custom'?await benutzerLinkHolen(f.title,f.year,true):wahl==='tmdb'?await tmdbLinkHolen(f):wahl==='imdb'?await imdbLinkHolen(f):await justwatchLinkHolen(f);
+ const info=wahl==='custom'?await benutzerLinkHolen(
+   (infoFilmId===f.id&&infoDaten)?detailTitelVarianten(f,infoDaten):f.title,f.year,true):wahl==='tmdb'?await tmdbLinkHolen(f):wahl==='imdb'?await imdbLinkHolen(f):await justwatchLinkHolen(f);
  if(!anzeige.fertig())return;
  if(!info||!info.found){
   await meldung(wahl==='imdb'&&info&&info.grund==='keineNummer'
@@ -4867,10 +4970,9 @@ const wertungText=(v,prozent)=>{
  const p=n<=1?n*100:n<=100?n:n<=1000?n/10:null;
  return p==null?'--':Math.min(100,Math.round(p))+'%'};
 async function justwatchWertungHolen(f,d){
- try{const slugs=await justwatchSlugs(f.title,
-   (d&&d.original_title)||(d&&d.title),f.year,true);
-  const cand=await jwKandidaten(slugs,f.title,
-   (d&&d.original_title)||(d&&d.title),f.year);
+ try{const varianten=detailTitelVarianten(f,d);
+  const slugs=await justwatchSlugs(f.title,varianten,f.year,true);
+  const cand=await jwKandidaten(slugs,f.title,varianten,f.year);
   if(!cand.length)return null;
   if(cand[0].wertung!=null)return cand[0].wertung;
   const daten=await justwatchGraphql(
@@ -4938,12 +5040,13 @@ function infoSeiteRendern(f,d){
  if($('infoCustomBtn'))$('infoCustomBtn').onclick=e=>{
   const exakt=e.currentTarget.dataset.exaktUrl;
   if(exakt)window.open(exakt,'_blank','noopener');
-  else benutzerSucheOeffnen(f.title,f.year)};
+  else benutzerSucheOeffnen(detailTitelVarianten(f,d),f.year)};
  if($('infoJwBtn'))$('infoJwBtn').onclick=async()=>{
   // JustWatch-Filmseite ueber die zentrale Suche finden, sonst Suche.
   const ziel=window.open('about:blank','_blank');
-  try{const slugs=await justwatchSlugs(f.title,d.original_title||d.title,f.year,true);
-   const cand=await jwKandidaten(slugs,f.title,d.original_title||d.title,f.year);
+  try{const varianten=detailTitelVarianten(f,d);
+   const slugs=await justwatchSlugs(f.title,varianten,f.year,true);
+   const cand=await jwKandidaten(slugs,f.title,varianten,f.year);
    const url=cand.length?'https://www.justwatch.com/at/Film/'+cand[0].slug:
     justwatchSuchLink(f.title,f.year);
    if(ziel)ziel.location=url;else window.open(url,'_blank','noopener');
@@ -4982,7 +5085,7 @@ function infoSeiteRendern(f,d){
  // Benutzerdefiniert (Lex, 28.12.2026): im Hintergrund pruefen,
  // ob der Film auf der eingetragenen Webseite gefunden wird;
  // nachweislich nicht gefunden = Knopf ausgegraut.
- infoCustomPruefen(f);
+ infoCustomPruefen(f,d);
 }
 // Detaildaten nicht gefunden (Lex, 24.12.2026, alter Eintrag
 // "Der Nachbar" 2023): ehrlich melden, aber Kategorie, Aendern
@@ -10797,41 +10900,47 @@ function benutzerLogoHtml(nurKurztext){
 // Ausweg die Meldung „Der Film wurde auf der eingetragenen
 // Webseite nicht gefunden.“ JSON wird nie als Seite geoeffnet.
 function benutzerTitelVarianten(titel){
- const t=String(titel||'').trim();const v=[t];
- // Kerntitel zentral (titelKernText, Violent Night statt
- // Violent Night - Eine toedliche Bescherung, Lex 28.12.2026).
- const kurz=titelKernText(t);
- if(kurz&&kurz!==t)v.push(kurz);
- return v.filter(Boolean)}
+ // Alle bekannten Varianten zentral (gespeichert/Original/
+ // Alternativtitel + Kerntitel, titelVariantenListe): MovieJones
+ // nennt Panem "Der Tag bricht an", gespeichert ist "Sunrise on
+ // the Reaping" - nur mit Varianten wird der Film direkt
+ // gefunden statt nur die Suche geoeffnet (Lex, 28.12.2026).
+ return titelVariantenListe(titel)}
 function benutzerTrefferWahl(liste,titel,jahr,suchTitel){
- // Ausgewertet wird gegen den tatsaechlich gesuchten Begriff:
- // Beim zweiten Aufruf mit Kerntitel darf nicht weiter der
- // volle Titel verlangt werden, sonst faellt ein Treffer
- // „Violent Night“ (2022) gegen „Violent Night - Eine
- // toedliche Bescherung“ durch (Lex, 28.12.2026). Kerntitel
- // zaehlt nur exakt (keine Fortsetzung wie „Violent Night 2“)
- // und nur eindeutig: Mehrere gleich gute verschiedene
- // Treffer oder ein abweichendes Jahr ergeben keinen exakten
- // Treffer, das Jahr entscheidet unter gleichen Kerntiteln.
- const voll=normTitle(titel);
- const ziel=normTitle(suchTitel||titel);
- const kern=ziel!==voll;
+ // Ausgewertet wird gegen alle bekannten Titelvarianten und den
+ // tatsaechlich gesuchten Begriff: Kerntitel zaehlt nur exakt
+ // (keine Fortsetzung wie "Violent Night 2") und nur eindeutig;
+ // gleicher Kerntitel mit anderem Untertitel zaehlt nur mit
+ // exakt gleichem Jahr als Beleg (Panem 2026: Sunrise on the
+ // Reaping = Der Tag bricht an; andere Teile haben andere
+ // Jahre). Mehrere gleich gute Treffer = kein exakter Treffer.
+ const varianten=titelVariantenListe(titel,suchTitel)
+  .map(normTitle);
+ const voll=varianten[0]||'';
+ const kerne=[...new Set(varianten.map(t=>titelKern(t)))];
  const kandidaten=new Map();
  for(const x of liste){
   if(!x||!x.url)continue;
   const namen=[x.title,x.name,x.body,x.titel].filter(Boolean);
-  let punkte=-1;
-  for(const n of namen){const nn=normTitle(n);
-   if(nn===voll)punkte=Math.max(punkte,11);
-   else if(nn===ziel)punkte=Math.max(punkte,10);
-   else if(nn.startsWith(ziel+' ')&&/^\d{4}\b/.test(nn.slice(ziel.length+1)))punkte=Math.max(punkte,7);
-   else if(!kern&&(nn.includes(ziel)||ziel.includes(nn)))punkte=Math.max(punkte,4)}
-  if(punkte<7)continue;
   const jy=String(x.subtitle||x.year||x.jahr||x.release_year||'');
-  const m=jy.match(/(19|20)\d{2}/);
-  if(jahr&&m){const d=Math.abs(+m[0]-+jahr);
-   if(d===0)punkte+=3;else if(d===1)punkte+=1;else punkte-=4}
-  if(punkte<7)continue;
+  const jm=jy.match(/(19|20)\d{2}/);
+  const trefferJahr=jm?+jm[0]:null;
+  let punkte=-1;
+  for(const n of namen){const nn=normTitle(n);if(!nn)continue;
+   for(const v of varianten){
+    if(nn===v)punkte=Math.max(punkte,20);
+    else if(nn.startsWith(v+' ')&&/^\d{4}\b/.test(nn.slice(v.length+1)))
+     punkte=Math.max(punkte,14)}
+   // Gleicher Kerntitel, anderer Untertitel: nur mit exakt
+   // gleichem Jahr und gleichen Zahlen (kein anderer Teil).
+   if(jahr&&trefferJahr===+jahr&&zahlenPasst(nn,voll)&&
+      kerne.includes(titelKern(nn))&&titelKern(nn).length>=8&&
+      !/^\d+$/.test(nn.slice(titelKern(nn).length).trim().split(' ')[0]||''))
+    punkte=Math.max(punkte,12)}
+  if(punkte<12)continue;
+  if(jahr&&trefferJahr){const d=Math.abs(trefferJahr-+jahr);
+   if(d===0)punkte+=3;else if(d===1&&punkte>=14)punkte+=1;
+   else continue}
   const alt=kandidaten.get(x.url);
   if(!alt||punkte>alt.punkte)kandidaten.set(x.url,{x,punkte})}
  const sortiert=[...kandidaten.values()]
@@ -11066,7 +11175,7 @@ function benutzerFormularCacheSchreiben(host,formular){
  }catch(e){}}
 async function benutzerLinkHolen(titel,jahr,nurAdresse){
  const w=benutzerWebseite();if(w.fehler)return{found:false,fehler:w.fehler};
- const suche=String(titel||'').trim();
+ const suche=String(Array.isArray(titel)?titel[0]:titel||'').trim();
  let roh=String(filmSucheEinstellungen.webseite||'').trim();
  if(/\{titel\}|\{jahr\}|\{suche\}|\{name\}/i.test(roh)){
   if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(roh))roh='https://'+roh;
@@ -11228,7 +11337,8 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
 const benutzerDetailPruefungCache=new Map();
 function benutzerDetailPruefen(titel,jahr){
  if(!filmSucheEinstellungen.benutzerdefiniert)return Promise.resolve(null);
- const schluessel=[filmSucheEinstellungen.webseite,titel,jahr||''].join('|');
+ const schluessel=[filmSucheEinstellungen.webseite,
+  Array.isArray(titel)?titel.join('~'):titel,jahr||''].join('|');
  if(benutzerDetailPruefungCache.has(schluessel))
   return benutzerDetailPruefungCache.get(schluessel);
  const lauf=(async()=>{
@@ -11304,11 +11414,12 @@ function benutzerPlakatPumpe(){
    +el.dataset.benutzerJahr||null)
    .then(erg=>benutzerPlakatAnwenden(el,erg)).catch(()=>{})
   .finally(()=>{benutzerPlakatAktiv--;benutzerPlakatPumpe()})}}
-async function infoCustomPruefen(f){
+async function infoCustomPruefen(f,d){
  const btn=$('infoCustomBtn');
  if(!btn||!filmSucheEinstellungen.benutzerdefiniert)return;
  btn.setAttribute('aria-busy','true');
- const erg=await benutzerDetailPruefen(f.title,f.year);
+ const erg=await benutzerDetailPruefen(
+  d?detailTitelVarianten(f,d):f.title,f.year);
  if($('infoCustomBtn')!==btn||infoFilmId!==f.id)return;
  btn.removeAttribute('aria-busy');
  const nicht=!!(erg&&erg.geprueft&&!erg.exakt);
@@ -11332,7 +11443,8 @@ async function benutzerSucheOeffnen(titel,jahr){
   else form.target='_blank';
   const feld=(name,wert)=>{const i=document.createElement('input');
    i.type='hidden';i.name=name;i.value=wert;form.appendChild(i)};
-  for(const[name,wert]of benutzerFormularDaten(f,f.titel||titel))
+  for(const[name,wert]of benutzerFormularDaten(f,
+   f.titel||(Array.isArray(titel)?titel[0]:titel)))
    feld(name,wert);
   document.body.appendChild(form);form.submit();form.remove();
   return}
