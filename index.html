@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 10:11</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 10:31</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2373,11 +2373,11 @@ async function proxyFetch(url,opts){
   // Platz wird beim Freigeben direkt an den naechsten Wartenden
   // uebergeben (proxyAktiv bleibt dann gleich), sonst koennte ein
   // Wiederholungsversuch den Platz doppelt belegen.
-  if(proxyAktiv>=4)await new Promise(r=>proxyWarteschlange.push(r));
+  if(proxyAktiv>=4)await new Promise(r=>opts&&opts.prioritaet?proxyWarteschlange.unshift(r):proxyWarteschlange.push(r));
   else proxyAktiv++;
   try{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),(opts&&opts.frist)||6000);
    if(opts&&opts.signal)opts.signal.addEventListener('abort',()=>ctrl.abort(),{once:true});
-   const fetchOpts={...(opts||{})};delete fetchOpts.frist;delete fetchOpts.ersatzFrist;delete fetchOpts.sperreIgnorieren;
+   const fetchOpts={...(opts||{})};delete fetchOpts.frist;delete fetchOpts.ersatzFrist;delete fetchOpts.sperreIgnorieren;delete fetchOpts.prioritaet;
    const r=await fetch(url,{...fetchOpts,signal:ctrl.signal});clearTimeout(timer);
    if(r.ok||r.status===404)return r;
    if((r.status===403||r.status===429)&&!(opts&&opts.sperreIgnorieren))corsBlockiertBis=Date.now()+5*60000;
@@ -10935,7 +10935,7 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
    return{formular:{...formular,titel:begriff||titel},
     geprueft:antwortErhalten}}
   return await auswerten(await proxyFetch(
-   'https://proxy.cors.dev/'+suchUrl,{frist:7000}));
+   'https://proxy.cors.dev/'+suchUrl,{frist:7000,prioritaet:true}));
  }catch(e){
   return formular?{formular:{...formular,titel:begriff||titel},
    geprueft:antwortErhalten}:null}}
@@ -11022,6 +11022,8 @@ try{for(const alt of['filme-benutzer-formular',
  'filme-benutzer-formular-v2','filme-benutzer-formular-v3',
  'filme-benutzer-formular-v4','filme-benutzer-formular-v5','filme-benutzer-formular-v6'])localStorage.removeItem(alt)}catch(e){}
 const BENUTZER_FORMULAR_KEY='filme-benutzer-formular-v7';
+const benutzerFormularSitzung=new Map();
+let benutzerFormularErkennung=null;
 function benutzerTokenFeld(name,wert){
  return /csrf|token|session|nonce|authenticity/i.test(name)||
   (/^[0-9a-f]{24,}$/i.test(name)&&/^[0-9a-f]{24,}$/i.test(String(wert||'')))}
@@ -11108,7 +11110,7 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
     if(r&&r.ok){formularDazu(benutzerFormularFinden(
      await r.text(),adresse));if(formularGefunden)return}}
    catch(e){}finally{clearTimeout(timer)}
-   const r=await proxyFetch('https://proxy.cors.dev/'+adresse,{frist:7000});
+   const r=await proxyFetch('https://proxy.cors.dev/'+adresse,{frist:7000,prioritaet:true});
    if(r&&r.ok)formularDazu(benutzerFormularFinden(await r.text(),adresse));
    if(formularGefunden)return;
    // Weitere Abrufwege, falls der erste Proxy gedrosselt ist:
@@ -11128,10 +11130,33 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
  // Frisch erkennen zuerst: Versteckte Token im Formular laufen
  // ab, ein gemerktes Formular sucht dann leer. Der Zwischenspeicher
  // ist nur Rueckfall, wenn die frische Erkennung scheitert.
- await formularVonSeite(basis);
- if(!formularGefunden){
-  const formularCache=benutzerFormularCacheLesen(w.host);
-  if(formularCache)formularDazu(formularCache)}
+ // Vorhanden-Pruefung auf vielen Plakaten (PC): Das erkannte
+ // Suchformular fuer die Sitzung wiederverwenden statt es je
+ // Film erneut ueber Proxy zu erkennen (Drosselung/Flackern).
+ // Klick-Oeffnen erkennt weiterhin frisch (Token/Session).
+ const sitzung=nurAdresse?benutzerFormularSitzung.get(w.host):null;
+ if(sitzung&&Date.now()-sitzung.zeit<5*60*1000)
+  formularDazu(sitzung.formular);
+ else if(nurAdresse&&benutzerFormularErkennung){
+  await benutzerFormularErkennung.catch(()=>{});
+  const danach=benutzerFormularSitzung.get(w.host);
+  if(danach)formularDazu(danach.formular);
+  else{const formularCache=benutzerFormularCacheLesen(w.host);
+   if(formularCache)formularDazu(formularCache)}}
+ else{
+  const erkennen=async()=>{
+   await formularVonSeite(basis);
+   if(!formularGefunden){
+    const formularCache=benutzerFormularCacheLesen(w.host);
+    if(formularCache)formularDazu(formularCache)}
+   if(nurAdresse&&formularGefunden){
+    const erkannt=benutzerFormularCacheLesen(w.host);
+    if(erkannt)benutzerFormularSitzung.set(w.host,
+     {formular:erkannt,zeit:Date.now()})}};
+  if(nurAdresse){benutzerFormularErkennung=erkennen();
+   try{await benutzerFormularErkennung}
+   finally{benutzerFormularErkennung=null}}
+  else await erkennen()}
  if(!formularGefunden){
   const origin=new URL(basis).origin;
   for(const pfad of['/suche/','/search/','/suche','/search']){
@@ -11188,6 +11213,10 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   // nicht als Link teilen, dann Hauptseite statt leerer Suche.
   if(nurAdresse)return{found:true,exakt:false,geprueft:!!ergebnis.geprueft,url:new URL('/',w.url.origin).href};
   return{found:true,exakt:false,geprueft:!!ergebnis.geprueft,formular:ergebnis.formular}}
+ // Unbekannt: Sitzungs-Formular verwerfen, damit die
+ // Wiederholung frisch erkennt statt denselben Fehler zu teilen.
+ if(nurAdresse&&!(ergebnis&&ergebnis.keinTreffer))
+  benutzerFormularSitzung.delete(w.host);
  // Keine Suchseite ermittelbar: Hauptseite der Webseite.
  const hauptseite=new URL('/',w.url.origin).href;
  if(hauptseite)return{found:true,exakt:false,geprueft:!!(ergebnis&&ergebnis.keinTreffer),url:hauptseite};
@@ -11209,6 +11238,28 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
 // Klick, ein POST-Formular wird nie aus der Pruefung
 // wiederverwendet (Token/Session, UNCUT).
 const benutzerVorhandenCache=new Map();
+const benutzerVorhandenErgebnisse=new Map();
+// Ergebnis-Cache aller Eintraege auch nach Neustart (Lex,
+// 28.12.2026): Sonst zeigt das Handy bei 30 Filmen nur die
+// erste Haelfte, waehrend der Rest erneut ueber Proxy laeuft.
+// Nur gepruefte Ergebnisse, 24 Stunden, hoechstens 1000.
+const BENUTZER_VORHANDEN_KEY='filme-benutzer-vorhanden-v1';
+try{const alle=JSON.parse(localStorage.getItem(
+ BENUTZER_VORHANDEN_KEY)||'{}');
+ for(const[schluessel,erg]of Object.entries(alle||{}))
+  if(erg&&erg.geprueft&&Date.now()-(erg.zeit||0)<24*60*60*1000)
+   benutzerVorhandenErgebnisse.set(schluessel,
+    {exakt:!!erg.exakt,geprueft:true,url:erg.url||null})}catch(e){}
+function benutzerVorhandenMerken(schluessel,erg){
+ benutzerVorhandenErgebnisse.set(schluessel,erg);
+ try{let alle={};try{alle=JSON.parse(localStorage.getItem(
+   BENUTZER_VORHANDEN_KEY)||'{}')}catch(e){}
+  alle[schluessel]={...erg,zeit:Date.now()};
+  const eintraege=Object.entries(alle)
+   .filter(([,x])=>x&&Date.now()-(x.zeit||0)<24*60*60*1000)
+   .sort((a,b)=>(b[1].zeit||0)-(a[1].zeit||0)).slice(0,1000);
+  localStorage.setItem(BENUTZER_VORHANDEN_KEY,
+   JSON.stringify(Object.fromEntries(eintraege)))}catch(e){}}
 function benutzerVorhandenSchluessel(titel,jahr){
  return[String(filmSucheEinstellungen.webseite||'')
   .trim().toLowerCase(),normTitle(titel),
@@ -11232,7 +11283,9 @@ function benutzerVorhandenPruefen(titel,jahr){
     url:info.exakt?info.url:null}}
   catch(e){return{exakt:false,geprueft:false,url:null}}})();
  benutzerVorhandenCache.set(schluessel,lauf);
- lauf.then(erg=>{benutzerVorhandenAnwenden(schluessel,erg);
+ lauf.then(erg=>{if(erg.geprueft)
+   benutzerVorhandenMerken(schluessel,erg);
+  benutzerVorhandenAnwenden(schluessel,erg);
   if(!erg.geprueft&&
    benutzerVorhandenCache.get(schluessel)===lauf)
    benutzerVorhandenCache.delete(schluessel)});
@@ -11249,9 +11302,12 @@ const benutzerDetailPruefen=benutzerVorhandenPruefen;
 function benutzerPlakatIconHtml(film,klasse){
  if(!filmSucheEinstellungen.benutzerdefiniert||!film||!film.title)return'';
  const name=benutzerKurztext();
+ const bekannt=benutzerVorhandenErgebnisse.get(
+  benutzerVorhandenSchluessel(film.title,film.year));
  const laenge=[...name].length;
  const schrift=laenge<=8?12.5:laenge<=12?11:laenge<=16?9.5:8;
  return '<span class="benutzerPlakatIcon'+(klasse?' '+klasse:'')+
+  (bekannt&&bekannt.exakt?' gefunden':'')+
   '" data-benutzer-plakat data-benutzer-schluessel="'+
   esc(benutzerVorhandenSchluessel(film.title,film.year))+
   '" data-benutzer-titel="'+esc(film.title)+
@@ -11269,23 +11325,44 @@ function benutzerPlakateBeobachten(wurzel){
   benutzerPlakatBeobachter=new IntersectionObserver(eintraege=>{
    eintraege.forEach(e=>{
     if(!e.isIntersecting)return;
-    benutzerPlakatBeobachter.unobserve(e.target);
-    // Schon geprueft (Sitzungs-Cache): ohne Warteschlange
-    // sofort anzeigen, keine neue Netzpruefung.
     const schluessel=e.target.dataset.benutzerSchluessel||
      benutzerVorhandenSchluessel(e.target.dataset.benutzerTitel,
       +e.target.dataset.benutzerJahr||null);
-    if(benutzerVorhandenCache.has(schluessel))
-     benutzerVorhandenPruefen(e.target.dataset.benutzerTitel,
-      +e.target.dataset.benutzerJahr||null)
-      .then(erg=>benutzerPlakatAnwenden(e.target,erg))
-      .catch(()=>{});
-    else{benutzerPlakatWarteschlange.push(e.target);
-     benutzerPlakatPumpe()}})},{rootMargin:'100px'});
+    const bekannt=benutzerVorhandenErgebnisse.get(schluessel);
+    if(bekannt){benutzerPlakatAnwenden(e.target,bekannt);
+     benutzerPlakatBeobachter.unobserve(e.target);return}
+    // Nicht vor einem geprueften Ergebnis abmelden: Am PC sind
+    // viele Plakate sichtbar, Proxy-Abrufe koennen vereinzelt
+    // ohne Antwort bleiben. Solche Elemente bleiben beobachtbar
+    // und werden begrenzt erneut versucht, statt erst nach
+    // Neuladen/Kategorie-Wechsel sporadisch zurueckzukommen.
+    benutzerPlakatEinreihen(e.target)})},{rootMargin:'100px'});
  els.forEach(el=>{el.dataset.benutzerBeobachtet='1';
   benutzerPlakatBeobachter.observe(el)})}
+function benutzerPlakatEinreihen(el,vorne){
+ if(!el||!el.isConnected||el.dataset.benutzerWartend)return;
+ // Abgetrennte Elemente frueherer Kategorie-Renderings nicht
+ // vor den aktuell sichtbaren Plakaten in der Schlange lassen.
+ for(let i=benutzerPlakatWarteschlange.length-1;i>=0;i--)
+  if(!benutzerPlakatWarteschlange[i].isConnected){
+   delete benutzerPlakatWarteschlange[i].dataset.benutzerWartend;
+   benutzerPlakatWarteschlange.splice(i,1)}
+ el.dataset.benutzerWartend='1';
+ if(vorne)benutzerPlakatWarteschlange.unshift(el);
+ else benutzerPlakatWarteschlange.push(el);
+ benutzerPlakatPumpe()}
 function benutzerPlakatAnwenden(el,erg){
  if(!el.isConnected)return;
+ if(erg&&erg.geprueft&&benutzerPlakatBeobachter)
+  benutzerPlakatBeobachter.unobserve(el);
+ if(erg&&!erg.geprueft){
+  const versuche=+(el.dataset.benutzerVersuche||0);
+  if(versuche<3&&!el.dataset.benutzerRetry){
+   el.dataset.benutzerVersuche=String(versuche+1);
+   el.dataset.benutzerRetry='1';
+   setTimeout(()=>{delete el.dataset.benutzerRetry;
+    if(el.isConnected)benutzerPlakatEinreihen(el,true)},
+    [1500,4000,8000][versuche])}}
  const gefunden=!!(erg&&erg.exakt);
  el.classList.toggle('gefunden',gefunden);
  el.classList.remove('nichtGefunden');
@@ -11296,9 +11373,21 @@ function benutzerPlakatAnwenden(el,erg){
  else{el.removeAttribute('aria-label');
   el.setAttribute('aria-hidden','true')}}
 function benutzerPlakatPumpe(){
- while(benutzerPlakatAktiv<2&&benutzerPlakatWarteschlange.length){
-  const el=benutzerPlakatWarteschlange.shift();
+ while(benutzerPlakatAktiv<4&&benutzerPlakatWarteschlange.length){
+  // Sichtbare Plakate zuerst: Beim Scrollen/Sortieren darf die
+  // obere Haelfte nicht hinter laengst weggescrollten Eintraegen
+  // warten (Handy, 30 Filme, Lex 28.12.2026).
+  let idx=benutzerPlakatWarteschlange.findIndex(x=>{
+   if(!x.isConnected)return false;
+   const r=x.getBoundingClientRect();
+   return r.bottom>-100&&r.top<innerHeight+100});
+  if(idx<0)idx=0;
+  const el=benutzerPlakatWarteschlange.splice(idx,1)[0];
+  delete el.dataset.benutzerWartend;
   if(!el.isConnected)continue;
+  const bekannt=benutzerVorhandenErgebnisse.get(
+   el.dataset.benutzerSchluessel);
+  if(bekannt){benutzerPlakatAnwenden(el,bekannt);continue}
   benutzerPlakatAktiv++;
   benutzerVorhandenPruefen(el.dataset.benutzerTitel,
    +el.dataset.benutzerJahr||null)
