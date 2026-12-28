@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 10:31</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 12:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2780,10 +2780,11 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // Musik-/Komoedie-allein oder Auftritts-Titel, damit ein Self-
 // Gastauftritt in einem Spielfilm nicht verloren geht.
 // Kurzfilme (Lex, 24.12.2026, "Cyn" 2021, 8 Minuten; Grenze
-// 25.12.2026 auf 45 Minuten erhoeht; Genre TV-Film seit
-// 27.12.2026 generell ausgeschlossen, auch mit weiterem Genre):
-// bekannte Laufzeit unter 45 Minuten ist ein Kurzfilm und
-// faellt weg (Spielfilm-Grenze ab 45 Minuten); Keyword/Typ "short film"
+// 25.12.2026 auf 45 und 28.12.2026 auf 60 Minuten erhoeht;
+// Genre TV-Film seit 27.12.2026 generell ausgeschlossen, auch
+// mit weiterem Genre): bekannte Laufzeit unter 60 Minuten ist
+// kein Spielfilm fuer diese App und faellt weg (Spielfilm-
+// Grenze ab 60 Minuten); Keyword/Typ "short film"
 // bzw. "Kurzfilm" faellt ebenfalls weg. Fehlende Laufzeit allein
 // schliesst keinen echten Spielfilm aus.
 // Ausnahme fuer bereits gespeicherte Eintraege (Lex, 24.12.2026,
@@ -2799,7 +2800,7 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 // Plakatpruefung abgeschlossen ist (_detailGeprueft), damit ein
 // echter Film nicht nur wegen langsamen Nachladens verschwindet.
 // Fehlt nur eines von beiden, bleibt der Film.
-const MINDESTLAUFZEIT=45;
+const MINDESTLAUFZEIT=60;
 const laufzeitVon=x=>x?([x.runtime,x.laufzeit,x.duration]
   .map(Number).find(v=>v>0&&v<1000)||
   (x.trackTimeMillis>0?Math.round(x.trackTimeMillis/60000):null)):null;
@@ -2856,7 +2857,7 @@ const genreAngabeVon=x=>!!x&&(
 // zusaetzlich Pflicht (Lex, 25.12.2026): Ein TMDB-Eintrag
 // allein, ohne Laufzeit und ohne Genre, reicht nicht, weil
 // sonst ein Kurzfilm nicht erkennbar waere. Die uebrigen
-// Regeln (3-von-8, 45 Minuten, Zusatzpruefung bei fehlendem
+// Regeln (3-von-8, 60 Minuten, Zusatzpruefung bei fehlendem
 // Plakat/TV-Film) bleiben unveraendert.
 const filmInfoAnzahl=x=>{
  if(!x)return 0;let n=0;
@@ -2933,7 +2934,8 @@ const genugFilmInfos=x=>filmBelegVorhanden(x)&&
 // (ausnahme), ihre Detailseite laedt weiterhin.
 // Zusatzpruefung (Lex, 25.12.2026): Fehlt das Plakat, muss
 // zusaetzlich ein TMDB-Eintrag vorhanden sein UND die
-// Laufzeit bekannt und mindestens 60 Minuten betragen, sonst
+// Laufzeit bekannt sein und die zentrale Mindestlaufzeit
+// (60 Minuten seit 28.12.2026) erreichen, sonst
 // faellt der Film weg. In istSpielfilm erst nach
 // abgeschlossener Detailpruefung, damit Anreicherung/
 // Plakat-Rueckfall noch retten kann; Endpruefungen wenden
@@ -2960,7 +2962,7 @@ const zusatzPruefungBestanden=x=>{
  if(!x||tvFilmGenre(x))return false;
  if(plakatVon(x))return true;
  const laufzeit=laufzeitVon(x);
- return !!(x.tmdbId||x.tmdb_id)&&!!laufzeit&&laufzeit>=60};
+ return !!(x.tmdbId||x.tmdb_id)&&!!laufzeit&&laufzeit>=MINDESTLAUFZEIT};
 const istSpielfilm=x=>{
  if(!x||tvFilmGenre(x))return false;
  if(x.media_type&&x.media_type!=='movie')return false;
@@ -2992,8 +2994,8 @@ const istSpielfilm=x=>{
     10767,10768].includes(id)))return false;
  if(kuerzel.some(g=>g==='doc'||g==='rly'))return false;
  if(qids.includes('Q93204')||qids.includes('Q24862'))return false;
- // Bekannte Laufzeit unter 45 Minuten = Kurzfilm (Lex,
- // 24.12.2026, Grenze 25.12.2026 erhoeht). Nur sicher
+ // Bekannte Laufzeit unter 60 Minuten = kein Spielfilm
+ // (Lex, 28.12.2026). Nur sicher
  // bekannte Werte zaehlen: fehlende,
  // null oder unplausible Laufzeit schliesst nichts aus.
  const laufzeit=laufzeitVon(x);
@@ -5200,14 +5202,15 @@ function personSeiteRendern(p,d){
 // Kurzfilme einer Person gebuendelt finden (Lex, 24.12.2026):
 // combined_credits kennt weder Laufzeit noch Keywords. Statt
 // jeden Film einzeln per Detailabruf zu pruefen (Performance),
-// drei Discover-Abfragen: bekannte Laufzeit unter 45 Minuten,
-// Keyword "short film" (263548) und bekannte Laufzeit ab 45
-// Minuten, Folgeseiten parallel. Filme ohne Plakat und ohne
+// drei Discover-Abfragen: bekannte Laufzeit unter der
+// zentralen Mindestlaufzeit (60 Minuten), Keyword "short
+// film" (263548) und bekannte Laufzeit ab 60 Minuten,
+// Folgeseiten parallel. Filme ohne Plakat und ohne
 // bekannte Laufzeit fallen weg (Lex, 24.12.2026). Scheitert Discover, bleibt die Liste wie
 // bisher (kein Blockieren der Personenseite).
 async function tmdbPersonFilmIds(pid,key){
- const kurzIds=new Set(),laufzeitIds=new Set(),lang60Ids=new Set();
- let laufzeitOk=false,lang60Ok=false;
+ const kurzIds=new Set(),laufzeitIds=new Set();
+ let laufzeitOk=false;
  const seite=async(extra,page)=>{
   try{const a=tmdbAnfrage('/discover/movie',key,
     {language:'de-DE',include_adult:'false',with_people:String(pid),
@@ -5227,21 +5230,17 @@ async function tmdbPersonFilmIds(pid,key){
     if(x.id)ziel.add(+x.id)}))}
   return true};
  // Dritte gebuendelte Abfrage (Lex, 24.12.2026): Filme mit
- // bekannter Laufzeit ab 45 Minuten. Ein Film ohne Plakat, der
+ // bekannter Laufzeit ab der Mindestlaufzeit (60 Minuten).
+ // Ein Film ohne Plakat, der
  // hier nicht steht, hat auch keine bekannte Laufzeit und
  // faellt weg. Scheitert die Abfrage, bleibt die Liste wie
  // bisher (kein Verschwinden durch Ladefehler).
  const erg=await Promise.all([
   lauf({'with_runtime.lte':String(MINDESTLAUFZEIT-1)},kurzIds),
   lauf({with_keywords:'263548'},kurzIds),
-  lauf({'with_runtime.gte':String(MINDESTLAUFZEIT)},laufzeitIds),
-  // Zusatzpruefung Person (Lex, 25.12.2026): Ohne Plakat
-  // braucht es Laufzeit ab 60 Minuten; TMDB-Eintrag ist
-  // hier immer vorhanden. Scheitert die Abfrage, bleibt die
-  // Liste wie bisher statt durch Ladefehler zu verschwinden.
-  lauf({'with_runtime.gte':'60'},lang60Ids)]);
- laufzeitOk=erg[2];lang60Ok=erg[3];
- return{kurzIds,laufzeitIds,laufzeitOk,lang60Ids,lang60Ok}}
+  lauf({'with_runtime.gte':String(MINDESTLAUFZEIT)},laufzeitIds)]);
+ laufzeitOk=erg[2];
+ return{kurzIds,laufzeitIds,laufzeitOk}}
 async function personSeiteOeffnen(p){
  // Vom Dialog-Plakat aus keine Weiterverzweigung (Lex, 21.12.2026);
  // aus dem Suchbild ist die Verzweigung aktiv (Lex, 23.12.2026).
@@ -5278,7 +5277,7 @@ async function personSeiteOeffnen(p){
    const r2=await fetchMitFrist(a2.url,a2.opts,8000);
    if(r2.ok)d.biography=(await r2.json()).biography||''}catch(e){}}
   if(lauf!==personLauf)return;
-  const{kurzIds,laufzeitIds,laufzeitOk,lang60Ids,lang60Ok}=
+  const{kurzIds,laufzeitIds,laufzeitOk}=
    await tmdbPersonFilmIds(pid,key);
   if(lauf!==personLauf)return;
   const gesehen=new Set();
@@ -5287,8 +5286,6 @@ async function personSeiteOeffnen(p){
    .filter(x=>istSpielfilm(x)&&(genreAngabeVon(x)||
      genugFilmInfos({...x,tmdbId:x.id}))&&!kurzIds.has(+x.id)&&
     (x.poster_path||x.backdrop_path||!laufzeitOk||laufzeitIds.has(+x.id))&&
-    (!lang60Ok||(x.poster_path||x.backdrop_path)||
-      lang60Ids.has(+x.id))&&
     x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
    .map(x=>({tmdbId:x.id,title:x.title,
     // Originaltitel mitnehmen (Lex, 26.12.2026): Der zentrale
@@ -5305,7 +5302,7 @@ async function personSeiteOeffnen(p){
     vote_count:x.vote_count||0,genre_ids:x.genre_ids||[],
     character:x.character||'',overview:x.overview||'',
     // Die Person selbst ist Darsteller bzw. Regisseur dieses
-    // Films, bekannte Laufzeit ab 45 Minuten zaehlt als
+    // Films, bekannte Laufzeit ab 60 Minuten zaehlt als
     // Laufzeit-Angabe (Info-Regel, Lex 25.12.2026).
     cast:x.character?[{name:p.name,character:x.character}]:[],
     regie:x.job==='Director'?[p.name]:[],
@@ -8056,17 +8053,20 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |16: Laenderauswahl aus den Einstellungen ist Teil des
  // Schluessels (Lex, 28.12.2026): geaenderte Auswahl darf nie
  // die mit den alten Laendern geladene Liste zeigen.
- const laenderTeil='|16|'+laenderAuswahlSignatur();
+ // |17: Mindestlaufzeit 60 statt 45 Minuten (Lex,
+ // 28.12.2026) - alte Listen koennten 45-59-Minuten-Filme
+ // noch enthalten, frisch laden.
+ const laenderTeil='|17|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
   // Webseite darf nie die Liste der alten Seite zeigen.
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
-  return datumIso(d)+'|benutzer3|'+ziel+laenderTeil}
+  return datumIso(d)+'|benutzer4|'+ziel+laenderTeil}
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|16|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|17|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -8916,8 +8916,10 @@ function filmsucheDetailsUebernehmen(f,d){
 // Bei Titel-/Jahr-Abweichung wird der Eintrag verworfen und neu
 // geprueft. Stream-Verfuegbarkeit steht NICHT hier, sie bleibt
 // im 24-Stunden-Cache (streamCache). Kein allgemeiner Detail-
-// Cache fuer die Detailseite.
-const SUCH_PRUEF_CACHE_VERSION=10;
+// Cache fuer die Detailseite. Version 11 (28.12.2026):
+// Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
+// 45-59-Minuten-Eintraege verwerfen.
+const SUCH_PRUEF_CACHE_VERSION=11;
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
