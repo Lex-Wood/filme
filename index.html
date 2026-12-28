@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 16:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 16:38</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4754,17 +4754,21 @@ function infoKatButtons(f){
  if(dialogRueckkehr||auswahlRueckkehr)return Object.keys(KAT).map(k=>
   `<button class="move ${k}${bestand&&k===bestand.status?' active':''}${!(bestand&&k===bestand.status)?' nichtInDb':''}${vorschlag===k&&!(bestand&&k===bestand.status)?' vorschlag':''}" disabled title="${KAT[k]}${vorschlag===k&&!(bestand&&k===bestand.status)?' (Vorschlag)':''}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('');
  const imdbFehlt=!bestand&&infoImdbFehlt(f);
+ // Auch ein fehlender TMDB-Eintrag sperrt (Lex, 28.12.2026,
+ // Udo-Juergens-Import: IMDb vorhanden, TMDB fehlt - Knoepfe
+ // waren frei und erst der Klick brachte das Popup).
+ const tmdbFehlt=!bestand&&infoTmdbFehlt(f);
  // Ungespeicherter Film (Lex, 28.12.2026): Kategorie-Knoepfe
  // erst freigeben, wenn der IMDb-Eintrag sicher gefunden ist.
  // So ist ein ungueltiger Import-Eintrag im Detail gar nicht
  // erst anklickbar und es kommt kein Popup erst nach dem Klick.
  // Gespeicherte Alt-Eintraege bleiben verschiebbar/loeschbar.
- const imdbLaeuft=!bestand&&!imdbFehlt&&infoImdbBereitFilmId!==f.id;
- const gesperrt=imdbFehlt||imdbLaeuft;
+ const imdbLaeuft=!bestand&&!imdbFehlt&&!tmdbFehlt&&infoImdbBereitFilmId!==f.id;
+ const gesperrt=imdbFehlt||tmdbFehlt||imdbLaeuft;
  return Object.keys(KAT).map(k=>{
   const gespeichert=!!bestand&&k===bestand.status;
   const istVorschlag=vorschlag===k&&!gespeichert;
-  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert||gesperrt?'':` data-info-move="${k}"`}${gesperrt?' disabled':''} title="${imdbFehlt?'Kein IMDb-Eintrag gefunden':imdbLaeuft?'IMDb-Prüfung läuft':gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag&&!gesperrt?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
+  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert||gesperrt?'':` data-info-move="${k}"`}${gesperrt?' disabled':''} title="${imdbFehlt?'Kein IMDb-Eintrag gefunden':tmdbFehlt?'Kein TMDB-Eintrag gefunden':imdbLaeuft?'IMDb-Prüfung läuft':gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag&&!gesperrt?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
 function infoAktionenAktualisieren(f){
  infoFilm=f;infoFilmId=f.id;
  const oben=seitenStapel[seitenStapel.length-1];
@@ -4778,7 +4782,7 @@ let infoSpeichernLaeuft=false;
 // 20.12.2026): zentrale Filmpruefung und Duplikat-Regel wie
 // ueberall, kein Film ungeprueft in die Datenbank.
 async function filmAusInfoSpeichern(f,kat){
- if(infoSpeichernLaeuft||infoImdbFehlt(f)||
+ if(infoSpeichernLaeuft||infoImdbFehlt(f)||infoTmdbFehlt(f)||
     (!infoBestand(f)&&infoImdbBereitFilmId!==f.id))return;
  infoSpeichernLaeuft=true;
  try{
@@ -13877,7 +13881,13 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // nicht uebernommene Filme (Hinzufuegen-Dialog), gespeicherte
   // Filme werden nicht mehr geaendert.
   const pruefBtn=(!konsistenz&&!inDb)?'<button class="pruefenTextBtn" data-imp-pruefen="'+f.id+'" title="Film prüfen" aria-label="Film prüfen">Prüfen</button>':'';
- return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td data-imp-info="'+f.id+'" title="Detailinformationen">'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td data-imp-info="'+f.id+'" title="Detailinformationen">'+(f.year||'–')+'</td><td>'+pruefBtn+'</td></tr>'
+ // Roter Import-Eintrag (Lex, 28.12.2026): kein Sprung ins
+ // Detail, dort wird ohnehin nichts gefunden und die Kategorie
+ // ist gesperrt; nur "Pruefen" (Film suchen) und "Entfernen".
+ // Konsistenz-Rot ist ein gespeicherter Film, Detail bleibt.
+ const detailKlick=konsistenz||st!=='rot';
+ const infoAttr=detailKlick?' data-imp-info="'+f.id+'" title="Detailinformationen"':'';
+ return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td'+infoAttr+'>'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td'+infoAttr+'>'+(f.year||'–')+'</td><td>'+pruefBtn+'</td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
