@@ -1064,7 +1064,13 @@ summary{cursor:pointer;font-weight:600}
    IMDb-Eintrag fehlt. Auf allen Plakaten inkl. Gesehen.
    Nur sicher bekannte Faelle aus dem zentralen Status-Cache,
    unbekannt bleibt ohne Logo. Tooltip am Logo selbst. */
-.eintragFehltIcon{position:absolute;top:4px;z-index:4;height:21px;display:flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.45);font-size:11px;font-weight:900;line-height:1;letter-spacing:-.02em;filter:grayscale(1);opacity:.78;box-shadow:0 2px 5px rgba(0,0,0,.65)}
+.eintragFehltIcon{position:absolute;top:4px;z-index:4;height:21px;display:flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.45);font-size:11px;font-weight:900;line-height:1;letter-spacing:-.02em;opacity:.85;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.65)}
+/* Roter Strich links unten nach rechts oben ueber den
+   ausgegrauten Logos (Lex, 28.12.2026): duenn (2 px), exakt
+   von Ecke zu Ecke. Kein grayscale-Filter auf dem Element,
+   sonst wuerde der Strich mit ausgegraut; die Logos bleiben
+   ueber ihre grauen Verlaeufe ausgegraut. */
+.eintragFehltIcon::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent calc(50% - 1px),#dc2626 calc(50% - 1px),#dc2626 calc(50% + 1px),transparent calc(50% + 1px));pointer-events:none}
 .eintragFehltIcon.tmdbFehlt{left:4px;background:linear-gradient(90deg,#9aa3ad,#6b7280);color:#111827}
 .eintragFehltIcon.imdbFehlt{right:4px;background:linear-gradient(180deg,#d1d5db,#9ca3af);color:#111827}
 .eintragFehltIcon.person{height:19px;top:3px;font-size:10px;padding:2px 5px}
@@ -1261,6 +1267,9 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoRubrik{margin:6px 6px 0}
 .infoRubrik>h3,.infoDoppel h3{margin:0;background:#2b454c;color:#c7d3d6;font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(13px,2.2vw,18px);padding:5px 12px}
 .infoWert{background:#000;padding:8px 14px;font-size:clamp(14px,2.4vw,19px);line-height:1.35;white-space:pre-line}
+/* Hinweise unten im Detail zu fehlenden TMDB-/IMDb-Infos rot
+   (Lex, 28.12.2026), wie die Kopf-Warnungen. */
+.infoWert.infoHinweisRot{color:#f87171;font-weight:600}
 .infoDoppel{display:grid;grid-template-columns:1.25fr .75fr;gap:0;margin:6px 6px 0}
 .infoDoppel .infoWert{display:flex;align-items:center;min-height:0}
 .infoDoppel>div:last-child h3,.infoDoppel>div:last-child .infoWert{justify-content:flex-end;text-align:right}
@@ -1619,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 15:26</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 15:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4365,7 +4374,7 @@ let infoDarstellerListe=[],infoRegieListe=[];
 // bleiben verschiebbar/loeschbar (Alt-Eintrag-Ausnahme).
 let infoImdbFehltFilmId=null,infoImdbPopupStand=null;
 const infoImdbFehlt=f=>!!f&&infoImdbFehltFilmId===f.id;
-const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${infoImdbFehlt(f)?'':' hidden'}><div class="infoWert">Kein IMDb-Eintrag gefunden.</div></div>`;
+const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${infoImdbFehlt(f)?'':' hidden'}><div class="infoWert infoHinweisRot">Kein IMDb-Eintrag gefunden.</div></div>`;
 function infoImdbStatusSetzen(f,imdb){
  if(!f||!imdb)return;
  // Gleichzeitig mit der Sperre im Cache kennzeichnen (Lex,
@@ -5185,7 +5194,7 @@ function infoSeiteRendern(f,d){
    <button class="infoPerson" data-person="${i}"${(dialogRueckkehr||auswahlRueckkehr)?' disabled':''} title="${esc(x.name)}" aria-label="${esc(x.name)}"><span class="infoPersonBild" style="display:block"><img src="${esc(x.profile_url||('https://image.tmdb.org/t/p/w185'+x.profile_path))}" alt="">
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
- ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
+ ${d.hinweis?`<div class="infoRubrik"><div class="infoWert infoHinweisRot">${esc(d.hinweis)}</div></div>`:''}
  ${infoImdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
@@ -5557,7 +5566,7 @@ function personSeiteRendern(p,d){
  <div class="personFilme">${filme.map((x,i)=>`
    <button class="personFilm" data-person-film="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><span class="personFilmBild" style="display:block">${x.poster_url||x.poster_path||x.backdrop_url||x.backdrop_path?`<img src="${esc(x.poster_url||x.backdrop_url||('https://image.tmdb.org/t/p/w342'+(x.poster_path||x.backdrop_path)))}" alt="" loading="lazy">`:'<span class="personFilmLeer">🎬</span>'}
    <span class="personFilmTitel">${esc(x.title)}</span>${kategorieHakenHtml(x,'person')}${benutzerPlakatIconHtml(x,'person')}${eintragFehltIconsHtml(x,'person')}</span><span class="personFilmJahr" style="display:block">${x.year||'–'}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
- ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}`;
+ ${d.hinweis?`<div class="infoRubrik"><div class="infoWert infoHinweisRot">${esc(d.hinweis)}</div></div>`:''}`;
  $('personZurueck').onclick=()=>history.back();
  if($('personTmdbBtn'))$('personTmdbBtn').onclick=()=>window.open(
   (d.id||p.id)?'https://www.themoviedb.org/person/'+(d.id||p.id)+'?language=de':
