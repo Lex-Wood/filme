@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 20:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 20:55</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3555,7 +3555,8 @@ const filmExistiert=x=>{
 // - das ist EIN Kandidat mit dem fruehesten Jahr, keine Auswahl
 // zwischen demselben Film. Echte gleichnamige Filme liegen weiter
 // auseinander und bleiben getrennt (Dune 1984/2021).
-function kandidatenZusammenfassen(kandidaten,ausnahme=false){
+function kandidatenZusammenfassen(kandidaten,ausnahme=false,
+ reihenfolgeBehalten=false){
  const liste=[];
  // Nicht-Spielfilme nicht einfach wegfiltern, sondern als
  // Ausschluss merken: Derselbe Film darf nicht ueber eine zweite
@@ -3645,15 +3646,17 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false){
     vorhanden.poster=k.poster||k.poster_url;
    if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId}});
  // Filmauswahl (Lex, 21.12.2026): Jahr absteigend, dann Titel A-Z.
- return liste.filter(k=>ausnahme||(!k._nichtSpielfilm&&
+ // "Film suchen" (Lex, 28.12.2026): Fundreihenfolge behalten
+ // (beste/beliebteste Treffer zuerst), keine Voraus-Sortierung.
+ const erg=liste.filter(k=>ausnahme||(!k._nichtSpielfilm&&
   !(k._wederNoch&&wederLaufzeitNochPlakat(k))&&
   !(k._infoMangel&&!genugFilmInfos(k))&&
-  !(k._zusatzMangel&&!zusatzPruefungBestanden(k))))
-  .sort((a,b)=>(b.year-a.year)||
+  !(k._zusatzMangel&&!zusatzPruefungBestanden(k))));
+ return reihenfolgeBehalten?erg:erg.sort((a,b)=>(b.year-a.year)||
   String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
 }
 let auswahlKette=Promise.resolve(),auswahlNr=0;
-async function kandidatenAnzeigePruefen(liste){
+async function kandidatenAnzeigePruefen(liste,reihenfolgeBehalten=false){
  // Auswahl-Kandidaten vor dem Oeffnen zentral pruefen (Lex,
  // 24./25.12.2026): TMDB-Kandidaten per Detail (Genre, Laufzeit,
  // Keywords), damit Dokumentationen/Kurzfilme/Konzerte gar nicht
@@ -3739,7 +3742,8 @@ async function kandidatenAnzeigePruefen(liste){
  return kandidatenZusammenfassen(erg.filter(k=>istSpielfilm(k)&&
   genugFilmInfos(k)&&zusatzPruefungBestanden(k)&&
   !(key&&k.tmdbId&&k._detailGeprueft&&!genreAngabeVon(k)&&
-  !(genugFilmInfos(k)&&zusatzPruefungBestanden(k)))))}
+  !(genugFilmInfos(k)&&zusatzPruefungBestanden(k)))),
+  false,reihenfolgeBehalten)}
 // Detail-Exkurs aus der Filmauswahl (Lex, 26.12.2026): Klick auf
 // Film/Plakat in der Auswahlseite oeffnet die Detailseite ohne
 // Aenderungsmoeglichkeit (Kategorie/Aendern/Loeschen und
@@ -7798,7 +7802,7 @@ async function sucheFilmDaten(title,year,nurTmdb=false,ausnahme=false,signal=nul
 // eingegeben -> Auswahl passender Filme mit Jahr und Plakat,
 // Wahl uebernimmt Titel und Jahr. TMDB zuerst, sonst IMDb-Vorschlaege
 // und Apple. Import bleibt unveraendert (kein Teilname dort).
-async function teilnameKandidaten(title,year){
+async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
  const woerter=normTitle(title).split(' ').filter(Boolean);
  const passt=t=>{const n=normTitle(t);return n.includes(normTitle(title))||
   woerter.every(w=>n.split(' ').some(x=>x.startsWith(w)))};
@@ -8046,7 +8050,8 @@ async function teilnameKandidaten(title,year){
   const pool=liste.filter(k=>gueltig(k)&&
    !schonDa(k,gezeigtListe)&&!schonDa(k,warteschlange));
   const sortiert=kandidatenZusammenfassen(pool.sort((a,b)=>
-   (reihenTitel(a)-reihenTitel(b))||(a.rang||0)-(b.rang||0)));
+   (reihenTitel(a)-reihenTitel(b))||(a.rang||0)-(b.rang||0)),
+   false,reihenfolgeBehalten);
   warteschlange.push(...sortiert.filter(k=>!schonDa(k,warteschlange)))};
  const hatWeitere=()=>warteschlange.length>0||
   !!(tmdbSeite&&deNaechsteSeite<=deGesamtSeiten);
@@ -8642,9 +8647,12 @@ const filmsucheEinstellung=(()=>{
   // Standards wie bisher Stream Jahr absteigend, Kino A-Z.
   streamSort:{sort:'year',asc:false},kinoSort:{sort:'title',asc:true},
   benutzerSort:{sort:'year',asc:false},
-  // Film suchen (Lex, 27.12.2026): Sortierung/Jahr/Land wie
-  // Kinoliste gemerkt, Standard Jahr absteigend wie Filmauswahl.
-  titelSort:{sort:'year',asc:false},
+  // Film suchen (Lex, 28.12.2026): KEINE vorausgewaehlte
+  // Sortierung (null = Fundreihenfolge, beste/beliebteste
+  // zuerst), wird nicht gemerkt und beim Verlassen auf null
+  // zurueckgesetzt. Erst nach dem Laden der ersten Eintraege
+  // kann der Benutzer eine Sortierung waehlen.
+  titelSort:null,
   streamJahre:[],kinoJahre:[],benutzerJahre:[],titelJahre:[],streamVonJahr:null,streamBisJahr:null,kinoVonJahr:null,kinoBisJahr:null,benutzerVonJahr:null,benutzerBisJahr:null,titelVonJahr:null,titelBisJahr:null};
  try{const roh=JSON.parse(localStorage.getItem('filme-filmsuche')||'null');
   if(roh&&typeof roh==='object'){
@@ -8690,7 +8698,6 @@ const filmsucheEinstellung=(()=>{
    standard.streamSort=sortWahl(roh.streamSort,standard.streamSort);
    standard.kinoSort=sortWahl(roh.kinoSort,standard.kinoSort);
    standard.benutzerSort=sortWahl(roh.benutzerSort,standard.benutzerSort);
-   standard.titelSort=sortWahl(roh.titelSort,standard.titelSort);
    const jahreWahl=v=>Array.isArray(v)
     ?[...new Set(v.map(String).filter(j=>/^\d{4}$/.test(j)))]
       .sort((a,b)=>b-a):[];
@@ -8708,7 +8715,12 @@ const filmsucheEinstellung=(()=>{
  }catch(e){}
  return standard})();
 const filmsucheEinstellungSpeichern=()=>{try{
- localStorage.setItem('filme-filmsuche',JSON.stringify(filmsucheEinstellung))}catch(e){}};
+ // titelSort nie speichern (Lex, 28.12.2026).
+ const{titelSort,...rest}=filmsucheEinstellung;
+ localStorage.setItem('filme-filmsuche',JSON.stringify(rest))}catch(e){}};
+// Alte gemerkte titelSort einmalig aus dem Speicher entfernen.
+try{if(JSON.parse(localStorage.getItem('filme-filmsuche')||'{}')
+ .titelSort)filmsucheEinstellungSpeichern()}catch(e){}
 const filmsucheLaender=typ=>filmsucheEinstellung[typ+'Laender']||[];
 const filmsucheGenres=typ=>filmsucheEinstellung[typ+'Genres']||[];
 // Sortierung zentral (Lex, 22./24.12.2026): Standard Stream
@@ -8720,6 +8732,7 @@ const filmsucheSortWahl=typ=>filmsucheEinstellung[
  typ+'Sort'];
 const filmsucheSortieren=(liste,typ)=>{
  const wahl=filmsucheSortWahl(typ);
+ if(!wahl)return[...liste];
  return [...liste].sort(sortVergleich(wahl.sort,wahl.asc))};
 const filmsucheJahre=typ=>filmsucheEinstellung[
  typ+'Jahre'];
@@ -10935,7 +10948,7 @@ function sortFilterAufbauen(ziel,wahl,beiAenderung){
  const optionen=[['title',true,'A-Z'],['title',false,'Z-A'],
   ['year',true,'Jahr ↑'],['year',false,'Jahr ↓']];
  ziel.innerHTML=optionen.map(([sort,asc,text])=>{
-  const an=wahl.sort===sort&&wahl.asc===asc;
+  const an=!!wahl&&wahl.sort===sort&&wahl.asc===asc;
   return '<button type="button" data-sort-wahl="'+sort+
    '" data-sort-asc="'+(asc?'1':'0')+'" class="'+(an?'aktiv':'')+
    '" aria-pressed="'+an+'">'+text+'</button>'}).join('');
@@ -11351,12 +11364,15 @@ const TITELSUCHE_LEISTE_KNOPF={sort:'titelSucheSortBtn',
  genre:'titelSucheGenreBtn'};
 function titelSucheSichtbare(){
  const laender=filmsucheLaender('titel');
- return filmsucheSortieren(titelSucheDaten.filter(f=>
+ // Keine Voraus-Sortierung (Lex, 28.12.2026): Reihenfolge ist
+ // die Fundreihenfolge bzw. die vom Benutzer gewaehlte Sortierung
+ // der bereits geladenen Eintraege; "Weitere laden" haengt unten an.
+ return titelSucheDaten.filter(f=>
   jahrFilterPasst(f.year,filmsucheJahre('titel'),
    filmsucheZeitraum('titel'))&&
   (!laender.length||(Array.isArray(f.laender)&&
    f.laender.some(c=>laender.includes(c))))&&
-  filmsucheGenrePasst(f,filmsucheGenres('titel'))),'titel')}
+  filmsucheGenrePasst(f,filmsucheGenres('titel')))}
 function titelSucheStatusSetzen(text){
  $('titelSucheStatus').textContent=text}
 function titelSucheRendern(){
@@ -11366,6 +11382,7 @@ function titelSucheRendern(){
  const fuss=$('titelSucheFuss'),mehr=$('titelSucheMehr');
  fuss.hidden=!(titelSucheGesucht&&titelSucheHatWeitere);
  mehr.disabled=titelSucheLaeuft;
+ titelSucheKriterienAktualisieren();
  aktionsLeistePruefen(fuss);
  if(!titelSucheGesucht){
   body.innerHTML='';
@@ -11453,6 +11470,8 @@ function titelSucheDetailOeffnen(f){
 async function titelSucheStarten(roh){
  const q=String(roh||'').trim();
  const lauf=++titelSucheLauf;
+ // Jede neue Suche beginnt ohne Sortierung in Fundreihenfolge.
+ filmsucheEinstellung.titelSort=null;
  if(q.length<2){
   titelSucheDaten=[];titelSucheGesucht='';
   titelSucheMehrLaden=null;titelSucheHatWeitere=false;
@@ -11462,10 +11481,10 @@ async function titelSucheStarten(roh){
  titelSucheStatusSetzen('Filme werden gesucht …');
  titelSucheRendern();
  try{
-  const block=await teilnameKandidaten(q,null);
+  const block=await teilnameKandidaten(q,null,true);
   if(lauf!==titelSucheLauf)return;
   const liste=await kandidatenAnzeigePruefen(
-   kandidatenZusammenfassen(block));
+   kandidatenZusammenfassen(block,false,true),true);
   if(lauf!==titelSucheLauf)return;
   titelSucheDaten=liste;
   titelSucheMehrLaden=block.weitereLaden||null;
@@ -11491,10 +11510,13 @@ async function titelSucheWeitereLaden(){
   const block=await titelSucheMehrLaden();
   if(lauf!==titelSucheLauf)return;
   const neue=await kandidatenAnzeigePruefen(
-   kandidatenZusammenfassen(block||[]));
+   kandidatenZusammenfassen(block||[],false,true),true);
   if(lauf!==titelSucheLauf)return;
+  // Unten anhaengen, nicht einsortieren (Lex, 28.12.2026),
+  // auch wenn der Benutzer schon sortiert hat; Scroll/Cursor
+  // bleibt durch titelSucheRendern an seiner Stelle.
   titelSucheDaten=kandidatenZusammenfassen(
-   [...titelSucheDaten,...neue]);
+   [...titelSucheDaten,...neue],false,true);
   titelSucheMehrLaden=(block&&block.weitereLaden)||
    titelSucheMehrLaden;
   titelSucheHatWeitere=!!(block&&block.hatWeitere);
@@ -11525,8 +11547,12 @@ function titelSucheOptionenAufbauen(){
    :'jahrOptionen');
  if(titelSucheOffeneLeiste==='sort'){
   sortFilterAufbauen(ziel,filmsucheSortWahl('titel'),wahl=>{
+   if(!titelSucheDaten.length)return;
    filmsucheEinstellung.titelSort=wahl;
-   filmsucheEinstellungSpeichern();
+   // Nur die bereits geladenen Eintraege sortieren; spaeter
+   // nachgeladene werden unten angehaengt. Nicht merken.
+   titelSucheDaten=[...titelSucheDaten]
+    .sort(sortVergleich(wahl.sort,wahl.asc));
    titelSucheKriterienAktualisieren();
    titelSucheLeisteSchliessen();titelSucheRendern()});
  }else if(titelSucheOffeneLeiste==='jahr'){
@@ -11568,9 +11594,13 @@ function titelSucheFilterGruppeAktualisieren(){
 function titelSucheKriterienAktualisieren(){
  const wahl=filmsucheSortWahl('titel');
  const sortKnopf=$('titelSucheSortBtn');
- const text=wahl.sort==='year'?(wahl.asc?'Jahr ↑':'Jahr ↓')
+ // Erst wenn die ersten Eintraege eingelesen sind, kann der
+ // Benutzer eine Sortierung festlegen (Lex, 28.12.2026).
+ sortKnopf.disabled=!titelSucheDaten.length;
+ sortKnopf.classList.toggle('aktiv',!!wahl);
+ const text=!wahl?'':wahl.sort==='year'?(wahl.asc?'Jahr ↑':'Jahr ↓')
   :(wahl.asc?'A-Z':'Z-A');
- sortKnopf.title='Sortierung: '+text;
+ sortKnopf.title=text?'Sortierung: '+text:'Sortierung';
  sortKnopf.setAttribute('aria-label',sortKnopf.title);
  jahrFilterKnopfAktualisieren($('titelSucheJahrBtn'),
   $('titelSucheJahrText'),filmsucheJahre('titel'),
@@ -11586,7 +11616,9 @@ function titelSucheKriterienAktualisieren(){
   document.querySelector('.titelSucheKopf'))}
 function titelSucheOeffnen(vorschlag=null){
  titelSucheVorschlag=KAT[vorschlag]?vorschlag:null;
- if($('titelSucheSeite').hidden)scrollSichern('titelSuche');
+ if($('titelSucheSeite').hidden){
+  filmsucheEinstellung.titelSort=null;
+  scrollSichern('titelSuche')}
  leisteSchliessen();titelSucheLeisteSchliessen();
  $('titelSucheSeite').hidden=false;
  document.body.style.overflow='hidden';
@@ -11609,6 +11641,8 @@ function titelSucheZuruecksetzen(){
  titelSucheMehrLaden=null;titelSucheHatWeitere=false;
  titelSucheLaeuft=false;titelSucheVorschlag=null;
  $('titelSucheFeld').value='';
+ // Sortierung auf Standard (keine) zurueck, nicht gemerkt.
+ filmsucheEinstellung.titelSort=null;
  filmsucheEinstellung.titelJahre=[];
  filmsucheZeitraumSetzen('titel',null);
  filmsucheEinstellung.titelLaender=[];
