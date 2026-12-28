@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 16:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 16:26</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4623,8 +4623,19 @@ let infoDarstellerListe=[],infoRegieListe=[];
 // Speichern ein Popup zu zeigen. Bereits gespeicherte Filme
 // bleiben verschiebbar/loeschbar (Alt-Eintrag-Ausnahme).
 let infoImdbFehltFilmId=null,infoImdbBereitFilmId=null,infoImdbPopupStand=null;
-const infoImdbFehlt=f=>!!f&&infoImdbFehltFilmId===f.id;
+// Meldung unten zentral aus demselben Stand wie das Plakat-
+// Zeichen (Lex, 28.12.2026, Screenshot "Short Cuts: Mad Max"):
+// Das ausgegraute IMDb-Logo kam aus dem Status-Cache, die rote
+// Meldung hing aber nur am laufenden Detail-Abgleich und blieb
+// bei Titelwechsel/unbekanntem Ergebnis versteckt. Jetzt gilt
+// fuer Meldung, Sperre und Zeichen derselbe bekannte Stand,
+// analog fuer einen fehlenden TMDB-Eintrag.
+const infoImdbFehlt=f=>!!f&&(infoImdbFehltFilmId===f.id||
+ f._imdbGefunden===false||eintragStatusHolen(f).imdbFehlt===true);
+const infoTmdbFehlt=f=>!!f&&(f._tmdbGefunden===false||
+ eintragStatusHolen(f).tmdbFehlt===true);
 const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${infoImdbFehlt(f)?'':' hidden'}><div class="infoWert infoHinweisRot">Kein IMDb-Eintrag gefunden.</div></div>`;
+const infoTmdbHinweisHtml=f=>`<div class="infoRubrik" id="infoTmdbHinweis"${infoTmdbFehlt(f)?'':' hidden'}><div class="infoWert infoHinweisRot">Kein TMDB-Eintrag gefunden.</div></div>`;
 function infoImdbStatusSetzen(f,imdb){
  if(!f||!imdb)return;
  // Gleichzeitig mit der Sperre im Cache kennzeichnen (Lex,
@@ -5472,6 +5483,7 @@ function infoSeiteRendern(f,d){
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert infoHinweisRot">${esc(d.hinweis)}</div></div>`:''}
+ ${infoTmdbHinweisHtml(f)}
  ${infoImdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
@@ -5550,6 +5562,7 @@ function infoNichtGefundenRendern(f){
  <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span>${f.year?`<div class="infoOriginalTitel">(${esc(f.year)})</div>`:''}</div>
  <div class="infoLaden">Detailinformationen nicht gefunden.</div>
  <div class="infoKat">${infoKatButtons(f)}</div>
+ ${infoTmdbHinweisHtml(f)}
  ${infoImdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
@@ -5634,7 +5647,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div></div>
   <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span></div><div class="infoLaden">Detailinformationen werden geladen …</div>
   <div class="infoKat">${infoKatButtons(f)}</div>
-  ${infoImdbHinweisHtml(f)}
+  ${infoTmdbHinweisHtml(f)}
+ ${infoImdbHinweisHtml(f)}
   <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(f);
@@ -5690,7 +5704,12 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // Bestand erst mit deutschem Titel/Alternativtiteln sicher
   // erkennbar (englischer Einstieg, deutscher Bestand).
   f={...f,title:d.title||f.title,original_title:d.original_title||f.original_title||null,
-   altTitles:tmdbTitelVarianten(d)};
+   altTitles:tmdbTitelVarianten(d),tmdbId:treffer.tmdbId,
+   imdbId:d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||f.imdbId||null};
+  // Gefundenen TMDB-Stand auch unter dem angezeigten Titel
+  // merken, sonst zeigt die Meldung unten einen alten Cache-
+  // Stand zum neuen Titel (analog IMDb-Logo/Meldung).
+  eintragStatusMerken(f,{tmdbFehlt:false});
   infoFilm=f;
   // Inhalt ohne Zusatzabruf: Uebersetzungen kommen im selben
   // Detail-Abruf mit (deutsch, sonst englisch), statt danach noch
@@ -14294,8 +14313,14 @@ function dbxAbgleich(remoteFilme,remoteUpdatedAt){
  lokal.forEach(f=>entscheiden(f.id));
  return ergebnis;
 }
+let dbxSyncLaeuft=false,dbxSyncZuletzt=0;
 async function dbxSyncNow(){
- if(sucheLaeuft)return;
+ if(sucheLaeuft||dbxSyncLaeuft)return;
+ dbxSyncLaeuft=true;
+ try{
+ // Nie parallel zu einem laufenden Upload abgleichen: sonst
+ // koennte der Upload einen aelteren Stand zurueckschreiben.
+ while(dbxBusy)await new Promise(r=>setTimeout(r,200));
  const remote=await dbxDownload();
  if(!remote){dbxWarnung();dbxMsg('Nicht mit Dropbox verbunden.');return}
  if(remote.missing){await dbxUpload(true);return}
@@ -14312,6 +14337,7 @@ async function dbxSyncNow(){
   dbxSyncStandSchreiben(remote.rev,abgeglichen);
   dbxErfolgMelden();dbxMsg('Mit Dropbox verbunden. Aktueller Stand geladen: '+new Date().toLocaleTimeString('de-AT'));
  }else await dbxUpload();
+ }finally{dbxSyncLaeuft=false;dbxSyncZuletzt=Date.now()}
 }
 // Generische Dropbox-Dateien im App-Ordner (fuer tmdb.json neben der
 // filme.json), gleiche Technik wie filme.json laden/speichern.
@@ -14509,6 +14535,20 @@ async function dbxInit(){
  // statt erst beim naechsten Speichern oder App-Start.
  window.addEventListener('offline',()=>{if(dbxStore().refreshToken)dbxFehlerMelden()});
  window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().then(tmdbDropboxAbgleich).catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
+ // Rueckkehr ins App-Fenster (Lex, 28.12.2026): filme.json kann
+ // inzwischen manuell im Texteditor oder auf einem anderen Geraet
+ // geaendert worden sein - dann sofort zentral abgleichen, statt
+ // erst beim naechsten App-Start oder manuellen Synchronisieren.
+ // Gedrosselt, Doppelereignisse (Fokus + sichtbar) nur einmal.
+ const dbxRueckkehrSync=()=>{
+  if(document.hidden||!dbxStore().refreshToken)return;
+  if(Date.now()-dbxSyncZuletzt<5000)return;
+  dbxSyncZuletzt=Date.now();
+  dbxSyncNow().then(tmdbDropboxAbgleich)
+   .catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))};
+ document.addEventListener('visibilitychange',dbxRueckkehrSync);
+ window.addEventListener('focus',dbxRueckkehrSync);
+ window.addEventListener('pageshow',dbxRueckkehrSync);
  const code=new URLSearchParams(location.search).get('code');
  if(code){
   const stateOk=new URLSearchParams(location.search).get('state')===
