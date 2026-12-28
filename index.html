@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 14:18</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 15:10</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4268,6 +4268,22 @@ async function showPoster(f){
 // (Details+Credits+Videos, Deutsch), nichts wird gespeichert.
 let infoFilmId=null,infoFilm=null,infoDaten=null,infoTrailerUrl=null,infoLauf=0,personLauf=0;
 let infoDarstellerListe=[],infoRegieListe=[];
+// Kein IMDb-Eintrag im Detail (Lex, 28.12.2026): Sobald der
+// Hintergrund-Abgleich das sicher erkennt, werden die
+// Kategorie-Knoepfe fuer einen noch nicht gespeicherten Film
+// gesperrt und unten ein Hinweis gezeigt, statt erst beim
+// Speichern ein Popup zu zeigen. Bereits gespeicherte Filme
+// bleiben verschiebbar/loeschbar (Alt-Eintrag-Ausnahme).
+let infoImdbFehltFilmId=null;
+const infoImdbFehlt=f=>!!f&&infoImdbFehltFilmId===f.id;
+const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${infoImdbFehlt(f)?'':' hidden'}><div class="infoWert">Kein IMDb-Eintrag gefunden.</div></div>`;
+function infoImdbStatusSetzen(f,imdb){
+ if(!f||!imdb)return;
+ if(imdb.gefunden){if(infoImdbFehltFilmId===f.id)infoImdbFehltFilmId=null}
+ else infoImdbFehltFilmId=f.id;
+ if(infoFilmId!==f.id||$('infoSeite').hidden)return;
+ const hinweis=$('infoImdbHinweis');if(hinweis)hinweis.hidden=!infoImdbFehlt(f);
+ infoAktionenAktualisieren(f)}
 // Seiten-Stapel Film -> Person -> Film -> Person (Lex, 20.12.2026):
 // Zurueck (Pfeil, Android-Back, Randwischen) geht immer eine Seite
 // zurueck, erst am Anfang zur Hauptliste.
@@ -4339,10 +4355,11 @@ function infoKatButtons(f){
  // ausgefuellt, Dialog-Wahl/Vorschlag nur umrandet.
  if(dialogRueckkehr||auswahlRueckkehr)return Object.keys(KAT).map(k=>
   `<button class="move ${k}${bestand&&k===bestand.status?' active':''}${!(bestand&&k===bestand.status)?' nichtInDb':''}${vorschlag===k&&!(bestand&&k===bestand.status)?' vorschlag':''}" disabled title="${KAT[k]}${vorschlag===k&&!(bestand&&k===bestand.status)?' (Vorschlag)':''}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('');
+ const imdbFehlt=!bestand&&infoImdbFehlt(f);
  return Object.keys(KAT).map(k=>{
   const gespeichert=!!bestand&&k===bestand.status;
   const istVorschlag=vorschlag===k&&!gespeichert;
-  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert?'':` data-info-move="${k}"`} title="${gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
+  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert||imdbFehlt?'':` data-info-move="${k}"`}${imdbFehlt?' disabled':''} title="${imdbFehlt?'Kein IMDb-Eintrag gefunden':gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag&&!imdbFehlt?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
 function infoAktionenAktualisieren(f){
  infoFilm=f;infoFilmId=f.id;
  const oben=seitenStapel[seitenStapel.length-1];
@@ -4356,7 +4373,7 @@ let infoSpeichernLaeuft=false;
 // 20.12.2026): zentrale Filmpruefung und Duplikat-Regel wie
 // ueberall, kein Film ungeprueft in die Datenbank.
 async function filmAusInfoSpeichern(f,kat){
- if(infoSpeichernLaeuft)return;infoSpeichernLaeuft=true;
+ if(infoSpeichernLaeuft||infoImdbFehlt(f))return;infoSpeichernLaeuft=true;
  try{
   cacheFehlerLoeschen();
   // Detailseite bereits geladen und qualifiziert (Lex,
@@ -4444,7 +4461,7 @@ function seitenSchliessen(){
  if(dialogRueckkehr){dialogDetailZurueck(true);return}
  infoLauf++;personLauf++;
  $('infoSeite').hidden=true;$('personSeite').hidden=true;
- infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;
+ infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;infoImdbFehltFilmId=null;
  seitenStapel=[];
  if(!$('sucheSeite').hidden){document.body.style.overflow='hidden';
   render();sucheListeRendern();
@@ -5049,6 +5066,7 @@ function infoSeiteRendern(f,d){
    <span class="infoPersonName">${esc(x.name)}</span></span><span class="infoRolle" style="display:block">${esc(x.character||'')}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}
+ ${infoImdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
@@ -5126,6 +5144,7 @@ function infoNichtGefundenRendern(f){
  <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span>${f.year?`<div class="infoOriginalTitel">(${esc(f.year)})</div>`:''}</div>
  <div class="infoLaden">Detailinformationen nicht gefunden.</div>
  <div class="infoKat">${infoKatButtons(f)}</div>
+ ${infoImdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
@@ -5149,13 +5168,14 @@ function infoImdbImHintergrund(f,d,lauf,imdbPromise){
  imdbPromise.then(imdb=>{
   if(lauf!==infoLauf||infoDaten!==d)return;
   if(imdb&&imdb.gefunden){
+   infoImdbStatusSetzen(f,imdb);
    const vorher=stand();imdbDatenErgaenzen(d,imdb);
    if(vorher!==stand()&&!$('infoSeite').hidden){
     const scroll=$('infoSeite').scrollTop;
     infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
     $('infoSeite').scrollTop=scroll}}
-  else d._imdbGefunden=false;
- }).catch(()=>{if(infoDaten===d)d._imdbGefunden=false})}
+  else if(imdb){d._imdbGefunden=false;infoImdbStatusSetzen(f,imdb)}
+ }).catch(()=>{})}
 async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(!f)return;
  const key=(tmdbSchluessel||'').trim();
@@ -5176,7 +5196,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  // Datenbank, nicht aus uebergebenem Zustand.
  const ausnahme=!!infoBestand(f);
  const lauf=++infoLauf;
- infoFilm=f;infoFilmId=f.id;infoDaten=null;infoTrailerUrl=null;
+ infoFilm=f;infoFilmId=f.id;infoDaten=null;infoTrailerUrl=null;infoImdbFehltFilmId=null;
  if(!ausStapel){
   // Herkunfts-Stand sichern: Person/Detail im Seiten-Stapel,
   // sonst Wurzel (Hauptliste, Suchliste, Import, Einstellungen,
@@ -5195,6 +5215,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   <button id="infoTeilen" title="${TEILEN_LABEL}" aria-label="${TEILEN_LABEL}"><svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8L8.9 12.7c0-.2.1-.5.1-.7s0-.5-.1-.7l7-4.1c.6.5 1.3.8 2.1.8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7l-7 4.1c-.6-.5-1.3-.8-2.1-.8-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2.1-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg></button></div></div>
   <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span></div><div class="infoLaden">Detailinformationen werden geladen …</div>
   <div class="infoKat">${infoKatButtons(f)}</div>
+  ${infoImdbHinweisHtml(f)}
   <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(f);
@@ -5277,8 +5298,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   if(!qualifiziert){
    const imdb=await imdbPromise;
    if(lauf!==infoLauf)return;
-   if(imdb&&imdb.gefunden)imdbDatenErgaenzen(d,imdb);
-   else d._imdbGefunden=false;
+   if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);imdbDatenErgaenzen(d,imdb)}
+   else if(imdb){d._imdbGefunden=false;infoImdbStatusSetzen(f,imdb)}
    if(!genugFilmInfos({...d,tmdbId:treffer.tmdbId})||
       !zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId}))
     throw new Error('zu wenige Angaben')}
@@ -5307,8 +5328,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    if(!qualifiziert){
     const imdb=await imdbPromise;
     if(lauf!==infoLauf)return;
-    if(imdb&&imdb.gefunden)imdbDatenErgaenzen(d,imdb);
-    else d._imdbGefunden=false;
+    if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);imdbDatenErgaenzen(d,imdb)}
+    else if(imdb){d._imdbGefunden=false;infoImdbStatusSetzen(f,imdb)}
     if(!genugFilmInfos({...d,tmdbId:f.tmdbId||null})||
        !zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null}))
      throw new Error('nicht gefunden')}
