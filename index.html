@@ -1602,7 +1602,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 09:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 10:11</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4916,7 +4916,8 @@ function infoSeiteRendern(f,d){
  if($('infoCustomBtn'))$('infoCustomBtn').onclick=e=>{
   const exakt=e.currentTarget.dataset.exaktUrl;
   if(exakt)window.open(exakt,'_blank','noopener');
-  else benutzerSucheOeffnen(f.title,f.year)};
+  else benutzerSucheOeffnen(f.benutzerTitel||f.title,
+   f.benutzerJahr??f.year)};
  if($('infoJwBtn'))$('infoJwBtn').onclick=async()=>{
   // JustWatch-Filmseite ueber die zentrale Suche finden, sonst Suche.
   const ziel=window.open('about:blank','_blank');
@@ -4990,6 +4991,11 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  // wenn der gespeicherte Bestand sie nicht kennt.
  if(uebergeben.anbieterIds)f={...f,anbieterIds:uebergeben.anbieterIds};
  if(uebergeben.tmdbId&&!f.tmdbId)f={...f,tmdbId:uebergeben.tmdbId};
+ // Benutzerdefiniert zentral (Lex, 28.12.2026): Plakat und
+ // Detail pruefen denselben Eintragstitel/-jahr, nicht den
+ // spaeter angezeigten (ggf. deutschen) Detailtitel.
+ f={...f,benutzerTitel:uebergeben.benutzerTitel||f.title,
+  benutzerJahr:uebergeben.benutzerJahr??f.year??null};
  if(!f.id)f.id='tmp-'+normTitle(f.title)+'-'+(f.year||'');
  // Bereits gespeichert: Detaildaten auch fuer Kurzfilm/Konzert
  // laden (Ausnahme, Lex 24.12.2026). Bestand frisch aus der
@@ -11186,31 +11192,53 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
  const hauptseite=new URL('/',w.url.origin).href;
  if(hauptseite)return{found:true,exakt:false,geprueft:!!(ergebnis&&ergebnis.keinTreffer),url:hauptseite};
  return{found:false,fehler:'Der Film wurde auf der eingetragenen Webseite nicht gefunden.'}}
-// Detail-Pruefung Benutzerdefiniert (Lex, 28.12.2026): dieselbe
-// zentrale Suche wie der Klick, nur ohne Oeffnen. Ergebnis je
-// Webseite/Titel/Jahr fuer die Sitzung gemerkt, damit erneutes
-// Oeffnen desselben Films keine neue schwere Pruefung ausloest;
-// unbekannt (keine Antwort) wird nicht gemerkt und beim
-// naechsten Detail erneut versucht. Nur exakte Treffer liefern
-// eine Adresse fuer den Klick; ein POST-Formular wird nie aus
-// der Pruefung wiederverwendet (Token/Session, UNCUT), der Klick
-// sucht dann frisch wie bisher.
-const benutzerDetailPruefungCache=new Map();
-function benutzerDetailPruefen(titel,jahr){
- if(!filmSucheEinstellungen.benutzerdefiniert)return Promise.resolve(null);
- const schluessel=[filmSucheEinstellungen.webseite,titel,jahr||''].join('|');
- if(benutzerDetailPruefungCache.has(schluessel))
-  return benutzerDetailPruefungCache.get(schluessel);
+// Zentrale Vorhanden-Pruefung Benutzerdefiniert (Lex,
+// 28.12.2026): Plakat-Icon und Detail-Knopf nutzen exakt
+// dieselbe Pruefung, denselben normalisierten Schluessel
+// (Webseite/Titel/Jahr), denselben laufenden Abruf und
+// dasselbe Ergebnis. Geprueft wird nur, ob der Film auf der
+// eingetragenen Webseite vorhanden ist - ohne jeden Zeitraum.
+// Der 7-Tage-Zeitraum gilt nur fuer die Download-/Neu-Liste
+// (benutzerNeuParsen), nie fuer Plakat oder Detail. Ein
+// Ergebnis wird an alle sichtbaren Plakate und den offenen
+// Detail-Knopf desselben Films verteilt, damit ein spaeteres
+// Ergebnis (z. B. Detail nach unbekanntem Plakat-Abruf) die
+// Anzeige ueberall gleichzieht. Unbekannt (keine Antwort)
+// wird nicht gemerkt und beim naechsten Aufruf erneut
+// versucht; nur exakte Treffer liefern eine Adresse fuer den
+// Klick, ein POST-Formular wird nie aus der Pruefung
+// wiederverwendet (Token/Session, UNCUT).
+const benutzerVorhandenCache=new Map();
+function benutzerVorhandenSchluessel(titel,jahr){
+ return[String(filmSucheEinstellungen.webseite||'')
+  .trim().toLowerCase(),normTitle(titel),
+  jahr?+jahr:''].join('|')}
+function benutzerVorhandenAnwenden(schluessel,erg){
+ document.querySelectorAll('[data-benutzer-plakat]')
+  .forEach(el=>{if(el.dataset.benutzerSchluessel===schluessel)
+   benutzerPlakatAnwenden(el,erg)});
+ const btn=$('infoCustomBtn');
+ if(btn&&btn.dataset.benutzerSchluessel===schluessel)
+  infoCustomAnwenden(btn,erg)}
+function benutzerVorhandenPruefen(titel,jahr){
+ if(!filmSucheEinstellungen.benutzerdefiniert)
+  return Promise.resolve(null);
+ const schluessel=benutzerVorhandenSchluessel(titel,jahr);
+ if(benutzerVorhandenCache.has(schluessel))
+  return benutzerVorhandenCache.get(schluessel);
  const lauf=(async()=>{
   try{const info=await benutzerLinkHolen(titel,jahr,true);
    return{exakt:!!info.exakt,geprueft:!!info.geprueft,
     url:info.exakt?info.url:null}}
   catch(e){return{exakt:false,geprueft:false,url:null}}})();
- benutzerDetailPruefungCache.set(schluessel,lauf);
- lauf.then(erg=>{if(!erg.geprueft&&
-  benutzerDetailPruefungCache.get(schluessel)===lauf)
-  benutzerDetailPruefungCache.delete(schluessel)});
+ benutzerVorhandenCache.set(schluessel,lauf);
+ lauf.then(erg=>{benutzerVorhandenAnwenden(schluessel,erg);
+  if(!erg.geprueft&&
+   benutzerVorhandenCache.get(schluessel)===lauf)
+   benutzerVorhandenCache.delete(schluessel)});
  return lauf}
+const benutzerDetailPruefungCache=benutzerVorhandenCache;
+const benutzerDetailPruefen=benutzerVorhandenPruefen;
 // Benutzerdefiniert-Icon auf Plakaten (Lex, 28.12.2026):
 // dieselbe zentrale Pruefung wie im Detail, aber nur fuer
 // sichtbare Plakate und hoechstens zwei Pruefungen parallel,
@@ -11224,7 +11252,9 @@ function benutzerPlakatIconHtml(film,klasse){
  const laenge=[...name].length;
  const schrift=laenge<=8?12.5:laenge<=12?11:laenge<=16?9.5:8;
  return '<span class="benutzerPlakatIcon'+(klasse?' '+klasse:'')+
-  '" data-benutzer-plakat data-benutzer-titel="'+esc(film.title)+
+  '" data-benutzer-plakat data-benutzer-schluessel="'+
+  esc(benutzerVorhandenSchluessel(film.title,film.year))+
+  '" data-benutzer-titel="'+esc(film.title)+
   '" data-benutzer-jahr="'+esc(film.year||'')+
   '" style="--benutzer-plakat-font:'+schrift+'px" title="'+esc(name)+
   '" aria-hidden="true" role="img">'+benutzerLogoHtml()+'</span>'}
@@ -11242,11 +11272,11 @@ function benutzerPlakateBeobachten(wurzel){
     benutzerPlakatBeobachter.unobserve(e.target);
     // Schon geprueft (Sitzungs-Cache): ohne Warteschlange
     // sofort anzeigen, keine neue Netzpruefung.
-    const schluessel=[filmSucheEinstellungen.webseite,
-     e.target.dataset.benutzerTitel,
-     e.target.dataset.benutzerJahr||''].join('|');
-    if(benutzerDetailPruefungCache.has(schluessel))
-     benutzerDetailPruefen(e.target.dataset.benutzerTitel,
+    const schluessel=e.target.dataset.benutzerSchluessel||
+     benutzerVorhandenSchluessel(e.target.dataset.benutzerTitel,
+      +e.target.dataset.benutzerJahr||null);
+    if(benutzerVorhandenCache.has(schluessel))
+     benutzerVorhandenPruefen(e.target.dataset.benutzerTitel,
       +e.target.dataset.benutzerJahr||null)
       .then(erg=>benutzerPlakatAnwenden(e.target,erg))
       .catch(()=>{});
@@ -11270,16 +11300,11 @@ function benutzerPlakatPumpe(){
   const el=benutzerPlakatWarteschlange.shift();
   if(!el.isConnected)continue;
   benutzerPlakatAktiv++;
-  benutzerDetailPruefen(el.dataset.benutzerTitel,
+  benutzerVorhandenPruefen(el.dataset.benutzerTitel,
    +el.dataset.benutzerJahr||null)
    .then(erg=>benutzerPlakatAnwenden(el,erg)).catch(()=>{})
   .finally(()=>{benutzerPlakatAktiv--;benutzerPlakatPumpe()})}}
-async function infoCustomPruefen(f){
- const btn=$('infoCustomBtn');
- if(!btn||!filmSucheEinstellungen.benutzerdefiniert)return;
- btn.setAttribute('aria-busy','true');
- const erg=await benutzerDetailPruefen(f.title,f.year);
- if($('infoCustomBtn')!==btn||infoFilmId!==f.id)return;
+function infoCustomAnwenden(btn,erg){
  btn.removeAttribute('aria-busy');
  const nicht=!!(erg&&erg.geprueft&&!erg.exakt);
  btn.classList.toggle('nichtGefunden',nicht);
@@ -11288,6 +11313,17 @@ async function infoCustomPruefen(f){
  btn.setAttribute('aria-label',btn.title);
  if(erg&&erg.exakt&&erg.url)btn.dataset.exaktUrl=erg.url;
  else delete btn.dataset.exaktUrl}
+async function infoCustomPruefen(f){
+ const btn=$('infoCustomBtn');
+ if(!btn||!filmSucheEinstellungen.benutzerdefiniert)return;
+ const titel=f.benutzerTitel||f.title;
+ const jahr=f.benutzerJahr??f.year;
+ btn.dataset.benutzerSchluessel=
+  benutzerVorhandenSchluessel(titel,jahr);
+ btn.setAttribute('aria-busy','true');
+ const erg=await benutzerVorhandenPruefen(titel,jahr);
+ if($('infoCustomBtn')!==btn||infoFilmId!==f.id)return;
+ infoCustomAnwenden(btn,erg)}
 async function benutzerSucheOeffnen(titel,jahr){
  const ziel=window.open('about:blank','_blank');
  const info=await benutzerLinkHolen(titel,jahr);
