@@ -394,14 +394,14 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .infoLogos .benutzerLogo{font-size:13px;word-break:break-word}
 @media(max-width:640px){.infoLogos{gap:4px}.infoLogos .tmdbLogo{font-size:11px;letter-spacing:0;padding:2px}.infoLogos .infoImdbLogo{font-size:14px;padding:2px}.infoLogos .benutzerLogo{font-size:10px;padding:2px}}
 .infoCustom{flex:none;text-align:center;width:78px;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0;position:relative}
-/* Benutzerdefiniert im Detail durchgestrichen (Lex, 28.12.2026):
+/* Benutzerdefiniert im Detail ausgegraut (Lex, 28.12.2026):
    Nur wenn die Pruefung auf der eingetragenen Webseite den Film
    nachweislich nicht gefunden hat, wird der Knopf (Kurztext oder
-   Bild) mit roter Linie durchgestrichen und abgedunkelt; Klick
-   oeffnet weiterhin Suche/Hauptseite als Rueckfall. */
+   Bild) ausgegraut; keine Durchstreich-Linie (Lex, 28.12.2026:
+   das Ausgegraute reicht). Klick oeffnet weiterhin
+   Suche/Hauptseite als Rueckfall. */
 .infoCustom.nichtGefunden .benutzerLogo{opacity:.45;color:var(--muted);filter:grayscale(1)}
 .infoCustom.nichtGefunden .benutzerLogo img{filter:grayscale(1)}
-.infoCustom.nichtGefunden::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:3px;margin-top:-1.5px;background:#e53935;border-radius:2px;transform:rotate(-8deg);pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 /* Filmplakat im Hinzufuegen-/Aendern-/Uebernahme-Dialog mittig im
    freien Bereich unter der Kategorie (Lex, 21.12.2026): erscheint
    sobald verfuegbar und wechselt mit eingetragenem bzw. von der
@@ -1029,6 +1029,27 @@ summary{cursor:pointer;font-weight:600}
    Wrapper bleibt beim Plakat-Nachladen stehen, Badge bleibt. */
 .kachelBild{position:relative;display:block;width:100%}
 .kachelJahr{position:absolute;right:4px;bottom:4px;z-index:2;background:#3a3f47;color:#f5f5f5;font-size:12.5px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
+/* Benutzerdefiniert-Icon auf Filmplakaten (Lex, 28.12.2026):
+   rechts ueber dem Jahr, in allen Plakatlisten ausser der
+   Gesehen-Liste (Leistung bei tausenden Filmen). Normal =
+   gefunden bzw. noch unbekannt, ausgegraut = nachweislich
+   nicht auf der eingetragenen Webseite gefunden. Nur
+   sichtbare Plakate werden geprueft (IntersectionObserver,
+   Warteschlange mit hoechstens zwei parallelen Pruefungen),
+   Ergebnis je Webseite/Titel/Jahr fuer die Sitzung gemerkt. */
+.benutzerPlakatIcon{position:absolute;right:4px;bottom:29px;z-index:3;display:block;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.benutzerPlakatIcon .benutzerLogo{width:auto;height:21px;min-width:28px;max-width:92px;padding:2px 5px;border-radius:6px;font-size:var(--benutzer-plakat-font,10px);white-space:nowrap}
+.benutzerPlakatIcon .benutzerLogo img{height:100%;width:auto;max-width:82px}
+.benutzerPlakatIcon.nichtGefunden{opacity:.45;filter:grayscale(1) drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.benutzerPlakatIcon.person{bottom:40px}
+.benutzerPlakatIcon.person .benutzerLogo{max-width:80px;font-size:calc(var(--benutzer-plakat-font,10px) - 1px)}
+.benutzerPlakatIcon.gross,.benutzerPlakatIcon.dialog{right:5px;bottom:31px}
+.benutzerPlakatIcon.gross .benutzerLogo,.benutzerPlakatIcon.dialog .benutzerLogo{height:24px;font-size:calc(var(--benutzer-plakat-font,10px) + 1px)}
+/* Anbieter-Logos ruecken ueber das Benutzerdefiniert-Icon,
+   damit nichts ueberlappt: mehrere Logos immer, ein einzelnes
+   nur am Handy (dort steht es rechts ueber dem Jahr). */
+.kachelBild:has(>.benutzerPlakatIcon) .plakatDienste{bottom:54px}
+@media(max-width:640px),(orientation:landscape) and (max-width:900px){.kachelBild:has(>.benutzerPlakatIcon) .plakatDienst{bottom:54px}}
 .kachelLeer .filmplakatIcon{width:54px;height:54px}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1575,7 +1596,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 08:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 08:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3441,7 +3462,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
      '<span class="kachelBild">'+(k.poster?'<img class="kachelPlakat" src="'+esc(k.poster)+'" alt="">'
       :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
      (k.year?'<span class="kachelJahr">'+esc(k.year)+'</span>':'')+
-     kategorieHakenHtml(k)+'</span>'+
+     kategorieHakenHtml(k)+benutzerPlakatIconHtml(k)+'</span>'+
      '<span class="kachelTitel"><span class="kachelTitelText">'+esc(k.title)+'</span></span></button>'+
      '<button type="button" class="auswahlKnopf" title="Diesen Film auswählen"'+
      ' aria-label="Diesen Film auswählen" aria-pressed="false">✓</button>';
@@ -3454,7 +3475,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    else ohnePlakat.push([btn,k]);
    return btn};
   liste.forEach(kachelHinzufuegen);
-  body.append(raster);
+  body.append(raster);benutzerPlakateBeobachten(raster);
   auswahlPlakatStarten();
   const mehrBtn=$('auswahlSeitenMehr');
   let mehrLaeuft=false;
@@ -3507,6 +3528,7 @@ function auswahl(kandidaten,ueberschrift,nachladen){
    if(beantwortet||nr!==auswahlNr||$('auswahlSeite').hidden)return;
    let erste=null;
    neue.forEach(k=>{const btn=kachelHinzufuegen(k);if(!erste)erste=btn});
+   benutzerPlakateBeobachten(raster);
    auswahlPlakatStarten();
    mehrZeigen(!!(block&&block.hatWeitere));
    if(erste){
@@ -4127,10 +4149,11 @@ function plakatGrossZeigen(url,titel,mitVersion,film){
  if(mitVersion)versionBtn.textContent=$('versionBtn').textContent;
  const gross=url?url.replace('/w342','/w780').replace('/w500','/w780'):null;
  const hakenFilm=(!mitVersion&&film)?film:null;
- $('posterBody').innerHTML=gross?'<span class="posterGrossWrap" data-haken-bereich data-haken-titel="'+esc(hakenFilm?hakenFilm.title||'':'')+'" data-haken-jahr="'+esc(hakenFilm?hakenFilm.year||'':'')+'" data-haken-original="'+esc(hakenFilm?hakenFilm.original||hakenFilm.original_title||'':'')+'"><img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>'+(hakenFilm?kategorieHakenHtml(hakenFilm):'')+'</span>':'<p class="note">Kein Filmplakat vorhanden.</p>';
+ $('posterBody').innerHTML=gross?'<span class="posterGrossWrap" data-haken-bereich data-haken-titel="'+esc(hakenFilm?hakenFilm.title||'':'')+'" data-haken-jahr="'+esc(hakenFilm?hakenFilm.year||'':'')+'" data-haken-original="'+esc(hakenFilm?hakenFilm.original||hakenFilm.original_title||'':'')+'"><img src="'+esc(gross)+'" alt="'+(mitVersion?'Filme':'Filmplakat')+'"'+(mitVersion?' title="Filme (Klick: QR-Code, Doppelklick: Teilen)"':'')+'>'+(hakenFilm?kategorieHakenHtml(hakenFilm)+benutzerPlakatIconHtml(hakenFilm,'gross'):'')+'</span>':'<p class="note">Kein Filmplakat vorhanden.</p>';
  if(mitVersion){const bild=$('posterBody').querySelector('img');
   if(bild)doppelKlick(bild,qrPopupOeffnen,appTeilen)}
  zeigeDialog('posterDlg');
+ benutzerPlakateBeobachten($('posterBody'));
  if(hakenFilm&&gross)posterDiensteAktualisieren(hakenFilm,
   $('posterBody').querySelector('.posterGrossWrap'));
 }
@@ -4930,7 +4953,7 @@ function infoSeiteRendern(f,d){
  streamLogosAnzeigen(f,d);
  // Benutzerdefiniert (Lex, 28.12.2026): im Hintergrund pruefen,
  // ob der Film auf der eingetragenen Webseite gefunden wird;
- // nachweislich nicht gefunden = Knopf durchgestrichen.
+ // nachweislich nicht gefunden = Knopf ausgegraut.
  infoCustomPruefen(f);
 }
 // Detaildaten nicht gefunden (Lex, 24.12.2026, alter Eintrag
@@ -5144,7 +5167,7 @@ function personSeiteRendern(p,d){
  <div class="infoRubrik"><h3>Bekannt für:${filme.length?' ('+filme.length+(filme.length===1?' Film':' Filme')+')':''}</h3>
  <div class="personFilme">${filme.map((x,i)=>`
    <button class="personFilm" data-person-film="${i}" title="${esc(x.title)}" aria-label="${esc(x.title)}"><span class="personFilmBild" style="display:block">${x.poster_url||x.poster_path||x.backdrop_url||x.backdrop_path?`<img src="${esc(x.poster_url||x.backdrop_url||('https://image.tmdb.org/t/p/w342'+(x.poster_path||x.backdrop_path)))}" alt="" loading="lazy">`:'<span class="personFilmLeer">🎬</span>'}
-   <span class="personFilmTitel">${esc(x.title)}</span>${kategorieHakenHtml(x,'person')}</span><span class="personFilmJahr" style="display:block">${x.year||'–'}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
+   <span class="personFilmTitel">${esc(x.title)}</span>${kategorieHakenHtml(x,'person')}${benutzerPlakatIconHtml(x,'person')}</span><span class="personFilmJahr" style="display:block">${x.year||'–'}</span></button>`).join('')||'<div class="infoWert">–</div>'}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert">${esc(d.hinweis)}</div></div>`:''}`;
  $('personZurueck').onclick=()=>history.back();
  if($('personTmdbBtn'))$('personTmdbBtn').onclick=()=>window.open(
@@ -5153,6 +5176,7 @@ function personSeiteRendern(p,d){
    d.name||p.name),'_blank','noopener');
  if($('personImdbBtn'))$('personImdbBtn').onclick=()=>window.open(d.imdb_id?'https://www.imdb.com/name/'+d.imdb_id+'/':
   suchLink('https://www.imdb.com/find/?q=',d.name||p.name),'_blank','noopener');
+ benutzerPlakateBeobachten($('personInnen'));
  document.querySelectorAll('[data-person-film]').forEach(b=>b.onclick=()=>{
   const x=personFilmeListe[+b.dataset.personFilm];if(!x)return;
   const vorhanden=filmBestand(filmTitelVarianten(x),x.year);
@@ -5661,12 +5685,12 @@ function render(){
  if(darstellung==='kachel'){
   $('list').innerHTML='<div class="kacheln">'+list.map(f=>
    `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${(f.status==='wunsch'||f.status==='verfuegbar')?`<span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>`:''}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}</span>
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${(f.status==='wunsch'||f.status==='verfuegbar')?`<span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>`:''}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${(f.status==='wunsch'||f.status==='verfuegbar')?benutzerPlakatIconHtml(f):''}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
     </button>`).join('')+'</div>'+
    (list.length?'':'<div class="empty">'+(gefiltert?'Keine Treffer.':'Keine Filme hier.')+'</div>');
 
-  kachelnBeobachten();
+  kachelnBeobachten();benutzerPlakateBeobachten($('list'));
   if(scrollY!==fensterY)scrollTo(0,fensterY);
   return;
  }
@@ -5782,9 +5806,20 @@ function dialogPlakatHakenAktualisieren(){
  wrap.querySelectorAll('.kategorieHaken').forEach(h=>h.remove());
  const sichtbar=!$('dlgPoster').hidden||!$('dlgPosterLeer').hidden;
  wrap.hidden=!sichtbar;
- if(!sichtbar)return;
+ if(!sichtbar){wrap.querySelectorAll('.benutzerPlakatIcon')
+   .forEach(h=>h.remove());return}
  const film=dialogPlakatFilm||dialogIdentifiziert;
- if(!film||!film.title)return;
+ if(!film||!film.title){wrap.querySelectorAll('.benutzerPlakatIcon')
+   .forEach(h=>h.remove());return}
+ // Benutzerdefiniert-Icon auch ohne Bestand (Lex, 28.12.2026);
+ // gleicher Film behaelt sein Icon samt Pruefstand.
+ const altIcon=wrap.querySelector('.benutzerPlakatIcon');
+ if(!altIcon||altIcon.dataset.benutzerTitel!==film.title||
+    altIcon.dataset.benutzerJahr!==String(film.year||'')){
+  if(altIcon)altIcon.remove();
+  const iconHtml=benutzerPlakatIconHtml(film,'dialog');
+  if(iconHtml){wrap.insertAdjacentHTML('beforeend',iconHtml);
+   benutzerPlakateBeobachten(wrap)}}
  const bestand=(typeof filmBestand==='function')
   ?filmBestand(filmTitelVarianten(film),film.year):null;
  if(!bestand)return;
@@ -8251,7 +8286,7 @@ function sucheListeRendern(){
   const dienstLogo='<span data-plakat-dienste="'+i+'">'+
    suchePlakatLogoHtml(f,streamCacheAnzeige(f.title,f.year))+'</span>';
   return `<div class="kachel sucheKachel" data-suche-film="${i}" tabindex="0" role="button" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-    <span class="kachelBild">${bildUrlVon(f)?`<img class="kachelPlakat" src="${esc(bildUrlVon(f))}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
+    <span class="kachelBild">${bildUrlVon(f)?`<img class="kachelPlakat" src="${esc(bildUrlVon(f))}" alt="" loading="lazy">`:`<span class="kachelLeer">${FILMPLAKAT_ICON}</span>`}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${dienstLogo}${haken}${benutzerPlakatIconHtml(f)}<button type="button" class="entfernenBtn${weg?'':' nichtEntfernt'}" data-suche-entfernen="${i}" title="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-label="${weg?'Entfernt – Eintrag löschen':'Entfernen'}" aria-pressed="${weg}">✕</button></span>
     <span class="kachelTitel"><span class="kachelTitelText">${esc(f.title)}</span></span></div>`}).join('')+'</div>';
  body.querySelectorAll('[data-suche-entfernen]').forEach(b=>b.onclick=e=>{
   e.stopPropagation();
@@ -8306,6 +8341,7 @@ function sucheListeRendern(){
   img.onerror=()=>{const leer=document.createElement('span');
    leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;
    if(img.isConnected)img.replaceWith(leer)}});
+ benutzerPlakateBeobachten(body);
  // Filtern/Sortieren/Nachladen verschiebt die Liste nicht.
  if($('sucheSeite').scrollTop!==sucheY)$('sucheSeite').scrollTop=sucheY;
 }
@@ -10320,7 +10356,7 @@ function titelSucheRendern(){
     ?'<img class="kachelPlakat" src="'+esc(f.poster)+'" alt="" loading="lazy">'
     :'<span class="kachelLeer">'+FILMPLAKAT_ICON+'</span>')+
    (f.year?'<span class="kachelJahr">'+esc(f.year)+'</span>':'')+
-   dienstLogo+kategorieHakenHtml(f)+'</span>'+
+   dienstLogo+kategorieHakenHtml(f)+benutzerPlakatIconHtml(f)+'</span>'+
    '<span class="kachelTitel"><span class="kachelTitelText">'+
    esc(f.title)+'</span></span></button></div>'}).join('')+'</div>';
  if(titelSucheDienstBeobachter)titelSucheDienstBeobachter.disconnect();
@@ -10339,6 +10375,7 @@ function titelSucheRendern(){
   img.onerror=()=>{const leer=document.createElement('span');
    leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;
    if(img.isConnected)img.replaceWith(leer)}});
+ benutzerPlakateBeobachten(body);
  if(seite.scrollTop!==y)seite.scrollTop=y;
 }
 function titelSucheDetailOeffnen(f){
@@ -10987,7 +11024,7 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
    .replace(/\{jahr\}/gi,encodeURIComponent(jahr||''))
    .replace(/\{suche\}/gi,encodeURIComponent(suche).replace(/%20/g,'+'));
   // Platzhalter kann Suche oder direkte Filmseite sein: exakten
-  // Treffer uebernehmen, sonst unbekannt (nicht durchstreichen).
+  // Treffer uebernehmen, sonst unbekannt (nicht ausgrauen).
   const probe=await benutzerSuchSeitePruefen(url,titel,jahr,url,suche);
   if(probe&&probe.url&&!benutzerHostGesperrt(new URL(probe.url).hostname))
    return{found:true,exakt:true,geprueft:true,url:probe.url};
@@ -11099,7 +11136,7 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
    ergebnisse.find(e=>e&&e.seite);
   if(seite)return seite;
   // Antwort erhalten, aber kein exakter Treffer: nachweislich
-  // nicht gefunden (Detail-Knopf wird durchgestrichen). Keine
+  // nicht gefunden (Detail-Knopf/Icon wird ausgegraut). Keine
   // Antwort (Proxy/Netz) bleibt unbekannt und streicht nichts.
   return ergebnisse.some(e=>e&&e.keinTreffer)?{keinTreffer:true}:null};
  let ergebnis=await pruefen(suche);
@@ -11146,6 +11183,65 @@ function benutzerDetailPruefen(titel,jahr){
   benutzerDetailPruefungCache.get(schluessel)===lauf)
   benutzerDetailPruefungCache.delete(schluessel)});
  return lauf}
+// Benutzerdefiniert-Icon auf Plakaten (Lex, 28.12.2026):
+// dieselbe zentrale Pruefung wie im Detail, aber nur fuer
+// sichtbare Plakate und hoechstens zwei Pruefungen parallel,
+// damit Listen nicht zur Performance-Bremse werden. Die
+// Gesehen-Liste bekommt gar kein Icon (tausende Filme).
+// Unbekannt (keine Antwort) bleibt normal, nur nachweislich
+// nicht gefunden wird ausgegraut.
+function benutzerPlakatIconHtml(film,klasse){
+ if(!filmSucheEinstellungen.benutzerdefiniert||!film||!film.title)return'';
+ const name=benutzerKurztext();
+ const laenge=[...name].length;
+ const schrift=laenge<=8?10:laenge<=12?9:laenge<=16?8:7;
+ return '<span class="benutzerPlakatIcon'+(klasse?' '+klasse:'')+
+  '" data-benutzer-plakat data-benutzer-titel="'+esc(film.title)+
+  '" data-benutzer-jahr="'+esc(film.year||'')+
+  '" style="--benutzer-plakat-font:'+schrift+'px" title="'+esc(name)+
+  '" aria-label="'+esc(name)+'" role="img">'+benutzerLogoHtml()+'</span>'}
+let benutzerPlakatBeobachter=null;
+const benutzerPlakatWarteschlange=[];let benutzerPlakatAktiv=0;
+function benutzerPlakateBeobachten(wurzel){
+ if(!filmSucheEinstellungen.benutzerdefiniert)return;
+ const els=(wurzel||document).querySelectorAll(
+  '[data-benutzer-plakat]:not([data-benutzer-beobachtet])');
+ if(!els.length)return;
+ if(!benutzerPlakatBeobachter)
+  benutzerPlakatBeobachter=new IntersectionObserver(eintraege=>{
+   eintraege.forEach(e=>{
+    if(!e.isIntersecting)return;
+    benutzerPlakatBeobachter.unobserve(e.target);
+    // Schon geprueft (Sitzungs-Cache): ohne Warteschlange
+    // sofort anzeigen, keine neue Netzpruefung.
+    const schluessel=[filmSucheEinstellungen.webseite,
+     e.target.dataset.benutzerTitel,
+     e.target.dataset.benutzerJahr||''].join('|');
+    if(benutzerDetailPruefungCache.has(schluessel))
+     benutzerDetailPruefen(e.target.dataset.benutzerTitel,
+      +e.target.dataset.benutzerJahr||null)
+      .then(erg=>benutzerPlakatAnwenden(e.target,erg))
+      .catch(()=>{});
+    else{benutzerPlakatWarteschlange.push(e.target);
+     benutzerPlakatPumpe()}})},{rootMargin:'100px'});
+ els.forEach(el=>{el.dataset.benutzerBeobachtet='1';
+  benutzerPlakatBeobachter.observe(el)})}
+function benutzerPlakatAnwenden(el,erg){
+ if(!el.isConnected)return;
+ const nicht=!!(erg&&erg.geprueft&&!erg.exakt);
+ el.classList.toggle('nichtGefunden',nicht);
+ const name=benutzerKurztext();
+ el.title=name+(nicht?' – Film nicht gefunden':'');
+ el.setAttribute('aria-label',el.title)}
+function benutzerPlakatPumpe(){
+ while(benutzerPlakatAktiv<2&&benutzerPlakatWarteschlange.length){
+  const el=benutzerPlakatWarteschlange.shift();
+  if(!el.isConnected)continue;
+  benutzerPlakatAktiv++;
+  benutzerDetailPruefen(el.dataset.benutzerTitel,
+   +el.dataset.benutzerJahr||null)
+   .then(erg=>benutzerPlakatAnwenden(el,erg)).catch(()=>{})
+  .finally(()=>{benutzerPlakatAktiv--;benutzerPlakatPumpe()})}}
 async function infoCustomPruefen(f){
  const btn=$('infoCustomBtn');
  if(!btn||!filmSucheEinstellungen.benutzerdefiniert)return;
