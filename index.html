@@ -491,7 +491,7 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .vergleichDarsteller{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
 .vergleichPerson{text-align:center;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .vergleichPerson img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#222}
-.vergleichAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.vergleichAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .vergleichAktionen button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
 @media(max-width:560px){.vergleichRaster{gap:6px}.vergleichKarte{padding:7px;border-width:2px}.vergleichKarte h3{font-size:15px}.vergleichTitel{font-size:16px}.vergleichFeld{font-size:14px}.vergleichAktionen{gap:5px}.vergleichAktionen button{padding:7px 3px;font-size:14px}}
 /* Aktionszeile (Loeschen) in der Ergebnis-Tabelle */
@@ -1047,6 +1047,7 @@ summary{cursor:pointer;font-weight:600}
 .ergAbschnitt{margin:0;background:none;border:0;border-radius:0;padding:0}
 .ergAbschnitt>summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:1.17em;font-weight:700;margin:18px 0 8px;padding:6px 2px}
 .ergAbschnitt>summary::-webkit-details-marker{display:none}
+.ergInfo{color:var(--muted);font-size:14px;line-height:1.45;margin:0 2px 8px}
 .ergPfeil{display:inline-block;flex:none;transition:transform .15s}
 .ergAbschnitt[open]>summary .ergPfeil{transform:rotate(90deg)}
 .ioBar{display:flex;flex-direction:column;gap:6px;align-items:stretch}
@@ -1671,7 +1672,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 19:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 20:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -14584,32 +14585,31 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // auch ein gleichnamiger Film eines anderen Jahres sein.
   const inDb=db.films.some(x=>x.id===f.id);
   const hinweis=!info?'':info.verdacht?
-   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+'einfach schließen. Ist es ein anderer Film, '+(inDb?'über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.':'über Prüfen den richtigen Film suchen und speichern. Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
+   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+'</div>'
    :'';
   const hinweis2=info&&!info.verdacht?(konsistenz
-   ?'<div class="note">Gleicher Film auch vorhanden in „'+(vor?KAT[vor.status]:'')+'“'+(vor&&vor.year?' ('+vor.year+')':'')+'. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.</div>'
+   ?'<div class="note">Auch vorhanden in „'+(vor?KAT[vor.status]:'')+'“'+(vor&&vor.year?' ('+vor.year+')':'')+'.</div>'
    :'<div class="note">Gefunden: <strong>'+esc(info.year)+'</strong>. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht übernommen.':'Bereits vorhanden – deshalb nicht übernommen.')+'</div>'):'';
   const st=status.get(f.id);
   const grundText=f._grund==='tmdbImdbNichtGefunden'?'Kein TMDB- und kein IMDb-Eintrag gefunden'
     :f._grund==='tmdbNichtGefunden'?'Kein TMDB-Eintrag gefunden'
     :f._grund==='imdbNichtGefunden'?'Kein IMDb-Eintrag gefunden'
     :'Film nicht gefunden';
+  // Allgemeine Zweig-Info steht einmal unter der
+  // Zweig-Ueberschrift (Lex, 29.12.2026 20:02); unter dem
+  // Film nur zusaetzliche/abweichende Infos, im Jahr-Zweig
+  // z. B. nur "Gefunden: <Jahr> / Gespeichert: <Jahr>".
+  const jahrInfo=(gefundenWort,gespeichertWort)=>'<div class="note">Gefunden: <strong>'+esc(f._pruefJahr||'–')+'</strong> / '+gespeichertWort+': '+esc(f.year||'–')+'</div>';
   const hinweis3=info?'':konsistenz?(st==='rot'
-    ?'<div class="note">'+grundText+'. Über „Vergleichen“ einen ähnlichen Film prüfen und entscheiden, welcher Eintrag gespeichert bleibt.</div>'
-    :st==='auffaellig'?'<div class="note">'+esc(f._hinweis||'Auffällig: kein Spielfilm nach unseren Regeln.')+' Eintrag bleibt gespeichert.</div>'
-    :st==='unklar'?'<div class="note">Nicht eindeutig zuordenbar'+(f._hinweis?' ('+esc(f._hinweis)+')':'')+'. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.</div>'
-    :st==='abbruch'?'<div class="note">Nicht geprüft – Prüfung abgebrochen.</div>'
-    :st==='gelb'?(f._pruefJahr&&!f.year
-      ?'<div class="note">Jahr fehlt. Gefunden: <strong>'+esc(f._pruefJahr)+'</strong>.</div>'
-      :f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'gespeicherten',f.year,'. Über „Vergleichen“ die TMDB-Version mit dem gefundenen Jahr speichern.')+'</div>'
-      :'<div class="note">Jahr nicht eindeutig gefunden. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.</div>')
+    ?(grundText!=='Film nicht gefunden'?'<div class="note">'+grundText+'.</div>':'')
+    :st==='auffaellig'?(f._hinweis?'<div class="note">'+esc(f._hinweis)+'</div>':'')
+    :st==='unklar'?(f._hinweis?'<div class="note">'+esc(f._hinweis)+'.</div>':'')
+    :st==='abbruch'?''
+    :st==='gelb'?jahrInfo('Gefunden','Gespeichert')
     :'')
-   :st==='rot'?'<div class="note">Filmprüfung: '+grundText+' – nicht übernommen. Über Prüfen den richtigen Film suchen und in der Detailseite speichern; dabei wird erneut geprüft.</div>'
-   :st==='abbruch'?'<div class="note">Nicht geprüft – Import abgebrochen, nicht hinzugefügt. Prüfen öffnet „Film suchen“ mit diesem Titel.</div>'
-   :st==='gelb'?(f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-     ?'<div class="note">'+abweichungHtml(f._pruefJahr,'angegebenen',f.year,' – nicht übernommen. Bitte prüfen und ggf. über Prüfen den richtigen Film suchen und speichern; dabei wird erneut geprüft.')+'</div>'
-     :'<div class="note">Filmprüfung: Jahr nicht eindeutig gefunden – nicht übernommen. Bitte über Prüfen den richtigen Film suchen und in der Detailseite speichern; dabei wird erneut geprüft.</div>')
+   :st==='rot'?'<div class="note">'+grundText+'.</div>'
+   :st==='abbruch'?''
+   :st==='gelb'?jahrInfo('Gefunden','Angegeben')
    :'';
   // Konsistenz-Ergebnis (Lex, 29.12.2026 19:23): In allen
   // Problem-Zweigen nur noch "Vergleichen" (Tooltip "Filme
@@ -14635,7 +14635,15 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td'+infoAttr+'>'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td'+infoAttr+'>'+(f.year||'–')+'</td><td>'+pruefBtn+'</td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
- const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary><div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
+ const zweigInfo={
+  rot:konsistenz?'Diese Filme wurden nicht gefunden. Über „Vergleichen“ einen ähnlichen Film prüfen und entscheiden, welcher Eintrag gespeichert bleibt.':'Diese Filme wurden nicht übernommen. Über „Prüfen“ den richtigen Film suchen und in der Detailseite speichern; dabei wird erneut geprüft.',
+  auffaellig:'Diese Einträge bleiben gespeichert. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.',
+  gelb:konsistenz?'Das gefundene Jahr weicht vom gespeicherten Jahr ab oder das Jahr fehlt. Über „Vergleichen“ die TMDB-Version mit dem gefundenen Jahr speichern.':'Das gefundene Jahr weicht vom angegebenen Jahr ab oder das Jahr ist nicht eindeutig. Diese Filme wurden nicht übernommen.',
+  duplikat:konsistenz?'Gleiche Filme sind auch noch einmal vorhanden. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.':'Diese Filme sind bereits vorhanden und wurden nicht übernommen.',
+  unklar:'Diese Filme konnten nicht eindeutig zugeordnet werden. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.',
+  abbruch:konsistenz?'Diese Filme wurden nicht geprüft, weil die Prüfung abgebrochen wurde.':'Diese Filme wurden nicht geprüft, weil der Import abgebrochen wurde; sie wurden nicht hinzugefügt. „Prüfen“ öffnet „Film suchen“ mit dem jeweiligen Titel.',
+  gruen:konsistenz?'Diese Filme sind in Ordnung.':'Diese Filme wurden geprüft und übernommen.'};
+ const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary>'+(zweigInfo[key]?'<div class="ergInfo">'+zweigInfo[key]+'</div>':'')+'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),abbruch=neu.filter(f=>status.get(f.id)==='abbruch'),gruen=neu.filter(f=>status.get(f.id)==='gruen'),auffaellig=neu.filter(f=>status.get(f.id)==='auffaellig'),unklar=neu.filter(f=>status.get(f.id)==='unklar');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'+(konsistenz
@@ -14769,6 +14777,15 @@ function vergleichKarte(art,ueberschrift,f,d){
  const feld=(name,wert)=>'<div class="vergleichFeld"><b>'+name+':</b>'+esc(wert||'–')+'</div>';
  return '<article class="vergleichKarte'+(gespeichert?' ausgewaehlt':'')+'" data-vergleich-karte="'+art+'">'
   +'<h3>'+esc(ueberschrift)+'</h3>'
+  // Speichern/Loeschen gleich unter der Ueberschrift
+  // "Gespeicherter Film" bzw. "TMDB-Version" (Lex,
+  // 29.12.2026 20:02), nicht erst am Kartenende.
+  +'<div class="vergleichAktionen">'
+  +'<button type="button" class="primary" data-vergleich-speichern="'+art+'"'
+  +((gespeichert||(art==='neu'&&!st.neuGefunden))?' disabled':'')+'>Speichern</button>'
+  +'<button type="button" class="loeschenBtn" data-vergleich-loeschen="'+art+'"'
+  +(gespeichert?'':' disabled')+'>Löschen</button>'
+  +'</div>'
   +(poster?'<img class="vergleichPlakat" src="'+esc(poster)+'" alt="Filmplakat">'
     :'<div class="vergleichPlakatLeer">Kein Filmplakat vorhanden.</div>')
   +'<div class="vergleichTitel">'+esc((d&&d.title)||f.title)+'</div>'
@@ -14789,12 +14806,7 @@ function vergleichKarte(art,ueberschrift,f,d){
   +'</div>'
   +feld('Land',laender)
   +(d?'':'<div class="vergleichFeld">Detailinformationen nicht gefunden.</div>')
-  +'<div class="vergleichAktionen">'
-  +'<button type="button" class="primary" data-vergleich-speichern="'+art+'"'
-  +((gespeichert||(art==='neu'&&!st.neuGefunden))?' disabled':'')+'>Speichern</button>'
-  +'<button type="button" class="loeschenBtn" data-vergleich-loeschen="'+art+'"'
-  +(gespeichert?'':' disabled')+'>Löschen</button>'
-  +'</div></article>'}
+  +'</article>'}
 function vergleichRendern(){
  const st=vergleichStand;if(!st)return;
  $('vergleichBody').innerHTML='<div class="vergleichRaster">'
@@ -14901,13 +14913,17 @@ $('vergleichZurueck').onclick=()=>vergleichSchliessen();
 
 function konsistenzKopfText(filme,status){
  const z=s=>filme.filter(f=>status.get(f.id)===s).length;
- const teile=[z('gruen')+' in Ordnung'];
- if(z('auffaellig'))teile.push(z('auffaellig')+' auffällig');
+ // Reihenfolge wie die Zweige im Ergebnis (Lex,
+ // 29.12.2026 20:02): Nicht gefunden zuerst, In Ordnung
+ // zuletzt.
+ const teile=[];
  if(z('rot'))teile.push(z('rot')+' nicht gefunden');
+ if(z('auffaellig'))teile.push(z('auffaellig')+' auffällig');
  if(z('gelb'))teile.push(z('gelb')+' Jahr weicht ab/fehlt');
  if(z('duplikat'))teile.push(z('duplikat')+' doppelt');
  if(z('unklar'))teile.push(z('unklar')+' unklar');
  if(z('abbruch'))teile.push(z('abbruch')+' nicht geprüft');
+ teile.push(z('gruen')+' in Ordnung');
  return filme.length+(filme.length===1?' Film':' Filme')+' geprüft: '
   +teile.join(', ')+'. Es wurde nichts automatisch geändert oder gelöscht.';
 }
