@@ -1645,7 +1645,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 16:23</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 16:31</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2680,22 +2680,22 @@ const filmTrefferPasst=(suchTitel,suchJahr,titel,originalTitel,jahr)=>{
 // zentral als Titel, Jahr muss wie immer passen (+-1).
 const tmdbAltTitel=(d,suchTitel)=>(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
  .map(x=>x&&x.title).find(t=>t&&(titelGleich(t,suchTitel)||titelPasst(t,suchTitel)))||null);
-// Deutscher TMDB-Titel zentral (Lex, 26.12.2026, 12 Dates):
-// Die Suche liefert oft nur den englischen Titel, obwohl ein
-// deutscher Verleihtitel in Uebersetzung/Alternativtiteln steht
-// und die Detailseite ihn zeigt. Auswahl, Dialog, Bestand und
-// Duplikatpruefung muessen denselben deutschen Titel verwenden,
-// sonst fehlt der Kategorie-Haken und es droht ein Duplikat.
-const tmdbDeutscherTitel=d=>{
+// Korrekter TMDB-Haupttitel zentral (Lex, 29.12.2026, Shaun of
+// the Dead): Nur die deutsche TMDB-Uebersetzung bzw. der
+// Haupttitel der de-DE-Antwort zaehlt als Titel zum Anzeigen
+// und Speichern. Alternativtitel (DE/AT/CH) dienen nur noch
+// zum Finden/Erkennen, nie als gespeicherter Titel - sonst
+// landet z. B. der alte Alternativtitel "Ein Zombie kommt
+// selten allein" statt "Shaun of the Dead" in der Datenbank
+// und die Konsistenzpruefung meldet ihn als verdaechtig.
+// Auswahl, Detail, Import, Bestand und Duplikatpruefung
+// verwenden denselben Haupttitel.
+const tmdbHaupttitel=d=>{
  if(!d)return null;
  const ue=((d.translations&&d.translations.translations)||[])
   .find(x=>x&&x.iso_639_1==='de');
- const alt=((d.alternative_titles&&d.alternative_titles.titles)||[])
-  .filter(x=>x&&x.title);
- const land=code=>(alt.find(x=>x.iso_3166_1===code)||{}).title||null;
- return (ue&&ue.data&&ue.data.title)||land('DE')||land('AT')||
-  land('CH')||d.title||null};
-const tmdbTitelVarianten=d=>[...new Set([tmdbDeutscherTitel(d),
+ return (ue&&ue.data&&ue.data.title)||d.title||null};
+const tmdbTitelVarianten=d=>[...new Set([tmdbHaupttitel(d),
  d&&d.title,d&&d.original_title,
  ...(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
   .map(x=>x&&x.title))].filter(t=>t&&!istPlatzhalterTitel(t)))];
@@ -6084,9 +6084,9 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
     treffer=await tmdbSuche(f.title,f.year||null,ausnahme);continue}
    throw new Error('falscher Film')}
   eintragStatusMerken(f,{tmdbFehlt:false});infoFrischFehlt.tmdb=false;
-  // Deutscher Verleihtitel nur als Alternativtitel (Ruthless
-  // People): ihn als Titel zeigen, Originaltitel darunter.
-  const deutscherTitel=tmdbDeutscherTitel(d);
+  // Nur TMDB-Haupttitel zeigen/speichern, Alternativtitel
+  // nur zum Finden (Lex, 29.12.2026, Shaun of the Dead).
+  const deutscherTitel=tmdbHaupttitel(d);
   if(deutscherTitel)d.title=deutscherTitel;
   // Bestand erst mit deutschem Titel/Alternativtiteln sicher
   // erkennbar (englischer Einstieg, deutscher Bestand).
@@ -7646,7 +7646,7 @@ async function tmdbSpielfilmDetails(id){
    if(!r.ok){if(r.status===429||r.status===403)
      tmdbBlockadeStatus=r.status;return null}
    const d=await r.json();
-   return{title:tmdbDeutscherTitel(d),
+   return{title:tmdbHaupttitel(d),
     imdb_id:d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null,
     original_title:d.original_title||null,
     altTitles:tmdbTitelVarianten(d),
@@ -7883,7 +7883,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
    const exaktRoh=treffer.filter(t=>t.exact);
    const exakt=exaktRoh.some(t=>t.identisch)?exaktRoh.filter(t=>t.identisch):exaktRoh;
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?t.x.title:null),name:(t.x._altTitel&&!istPlatzhalterTitel(t.x._altTitel)?t.x._altTitel:null)||(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?t.x.title:null),name:(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
     genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
     runtime:t.x.runtime||null,keywords:t.x.keywords||[],
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -8658,6 +8658,10 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
   else return{ok:false,status:'rot',grund:'imdbNichtGefunden',
    name:title,year:year||null,poster:null,tmdbId:null,
    original_title:null,genreIds:[]}}
+ // Korrekter TMDB-Haupttitel gewinnt zentral vor Eingabe-/
+ // Alternativtitel (Lex, 29.12.2026): Import und Speichern
+ // uebernehmen p.name, also muss hier der Haupttitel stehen.
+ if(m.tmdbName)m.name=m.tmdbName;
  if(!m.found||!m.year)
   return{ok:false,status:m.ambiguous?'gelb':'rot',
    grund:m.ambiguous?'mehrdeutig':'nichtgefunden',name:m.name||title,tmdbName:m.tmdbName||null,year:m.year||null,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
@@ -9524,7 +9528,8 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |19: TV-Film/TV-Genres kein Ausschluss mehr (Lex,
  // 29.12.2026) - alte Listen koennten solche Filme fehlen
  // lassen, frisch laden.
- const laenderTeil='|19|'+laenderAuswahlSignatur();
+ // |20: TMDB-Haupttitel statt Alternativtitel (29.12.2026).
+ const laenderTeil='|20|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -9534,7 +9539,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|19|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|20|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -10409,7 +10414,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=12;
+const SUCH_PRUEF_CACHE_VERSION=13; // 13: TMDB-Haupttitel statt Alternativtitel (29.12.2026)
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -10507,7 +10512,7 @@ async function filmsucheDirektPruefen(f,laender){
      :!tmdbDetailsPasst(f.title,f.year,d))return null;
   const alt=tmdbAltTitel(d,f.title);
   const geprueft={...f,quelleKey:entferntKey(f),
-   title:tmdbDeutscherTitel(d)||d.title||f.title,
+   title:tmdbHaupttitel(d)||d.title||f.title,
    altTitles:tmdbTitelVarianten(d),
    year:jahr,tmdbId:d.id||f.tmdbId,
    poster:(d.poster_path||d.backdrop_path)?'https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path)
