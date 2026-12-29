@@ -1645,7 +1645,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 13:47</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 16:23</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -7883,7 +7883,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
    const exaktRoh=treffer.filter(t=>t.exact);
    const exakt=exaktRoh.some(t=>t.identisch)?exaktRoh.filter(t=>t.identisch):exaktRoh;
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,tmdbId:t.x.id,name:(t.x._altTitel&&!istPlatzhalterTitel(t.x._altTitel)?t.x._altTitel:null)||(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?t.x.title:null),name:(t.x._altTitel&&!istPlatzhalterTitel(t.x._altTitel)?t.x._altTitel:null)||(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
     genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
     runtime:t.x.runtime||null,keywords:t.x.keywords||[],
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -8637,7 +8637,7 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
   m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,auswahl:true,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,original_title:wahl.original||wahl.original_title||null,altTitles:wahl.altTitles||[],genre_ids:wahl.genre_ids||wahl.genreIds||[],runtime:wahl.runtime||null,keywords:wahl.keywords||[],overview:wahl.overview||'',regie:wahl.regie||[],cast:wahl.cast||[],laender:wahl.laender||[]};
  }
  if(m.ambiguous&&!year)
-  return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,year:m.year||null,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
+  return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,tmdbName:m.tmdbName||null,year:m.year||null,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
  if(imdbAbgleich&&(!m.found||!m.year)&&!m.ambiguous){
   // Ohne TMDB-Schluessel/-Eintrag entscheidet IMDb allein:
   // vorhanden = weiter pruefen, sonst faellt der Film weg
@@ -8660,7 +8660,7 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
    original_title:null,genreIds:[]}}
  if(!m.found||!m.year)
   return{ok:false,status:m.ambiguous?'gelb':'rot',
-   grund:m.ambiguous?'mehrdeutig':'nichtgefunden',name:m.name||title,year:m.year||null,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
+   grund:m.ambiguous?'mehrdeutig':'nichtgefunden',name:m.name||title,tmdbName:m.tmdbName||null,year:m.year||null,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
  // +-1 Jahr bei eindeutigem Titel automatisch uebernehmen (Lex,
  // 21.12.2026): bestanden mit gefundenem Jahr, Aufrufer zeigen/
  // speichern dieses Jahr (Dialog sichtbar im Jahr-Feld, Import
@@ -8684,7 +8684,7 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
   m._imdb=imdb;imdbDatenErgaenzen(m,imdb)}
  if(year&&+m.year!==+year&&
     (m.ambiguous||Math.abs(+m.year-+year)!==1))
-  return{ok:false,status:'gelb',grund:'abweichung',name:m.name||title,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,imdbId:m.imdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
+  return{ok:false,status:'gelb',grund:'abweichung',name:m.name||title,tmdbName:m.tmdbName||null,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,imdbId:m.imdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
  // Platzhalter nie bestehen lassen (Lex, 23.12.2026): Konnte kein
  // echter Titel ermittelt werden (Quelle bestaetigt nur sich
  // selbst, z. B. JustWatch-Arbeitstitel), gilt der Film als nicht
@@ -8728,7 +8728,7 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
   }catch(e){}
   if(!genugFilmInfos(m)||!zusatzPruefungBestanden(m))
    return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]}}
- return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,imdbId:m.imdbId||null,original_title:m.original_title||null,altTitles:m.altTitles||[],genreIds:m.genre_ids||m.genreIds||[],genres:m.genres||[],overview:m.overview||'',video:m.video===true,runtime:m.runtime||null,keywords:m.keywords||[],regie:m.regie||[],cast:m.cast||[],laender:m.laender||[]};
+ return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,tmdbName:m.tmdbName||null,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,imdbId:m.imdbId||null,original_title:m.original_title||null,altTitles:m.altTitles||[],genreIds:m.genre_ids||m.genreIds||[],genres:m.genres||[],overview:m.overview||'',video:m.video===true,runtime:m.runtime||null,keywords:m.keywords||[],regie:m.regie||[],cast:m.cast||[],laender:m.laender||[]};
 }
 
 // Zentrale Filmpruefung mit Eintrag-Status (Lex, 28.12.2026):
@@ -14477,7 +14477,7 @@ function ergebnisInfoAktualisieren(r){
   if(r.modus==='konsistenz'&&treffer.id===alt.id&&
      treffer.title===alt.title&&+treffer.year===+alt.year&&
      treffer.status===alt.status)return alt.id;
-  const neuFilm={...treffer,_pruefJahr:alt._pruefJahr,_hinweis:alt._hinweis,_grund:alt._grund,_tmdbGefunden:alt._tmdbGefunden,_imdbGefunden:alt._imdbGefunden};
+  const neuFilm={...treffer,_pruefJahr:alt._pruefJahr,_hinweis:alt._hinweis,_grund:alt._grund,_tmdbTitel:alt._tmdbTitel,_tmdbGefunden:alt._tmdbGefunden,_imdbGefunden:alt._imdbGefunden};
   r.neu[i]=neuFilm;
   if(treffer.id!==alt.id){r.status.delete(alt.id);if(r.duplikatInfo)r.duplikatInfo.delete(alt.id)}
   if(r.bereitsVorhanden||(r.vorhandenId&&treffer.id===r.vorhandenId&&!r.warInDb)){
@@ -14520,14 +14520,14 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
     :f._grund==='imdbNichtGefunden'?'Kein IMDb-Eintrag gefunden'
     :'Film nicht gefunden';
   const hinweis3=info?'':konsistenz?(st==='rot'
-    ?'<div class="note">'+grundText+'. Gespeicherten Eintrag löschen und mit richtigem Titel/Jahr neu anlegen.</div>'
-    :st==='auffaellig'?'<div class="note">'+esc(f._hinweis||'Auffällig: kein Spielfilm nach unseren Regeln.')+' Eintrag bleibt gespeichert, bis du ihn löschst und ggf. neu anlegst.</div>'
+    ?'<div class="note">'+grundText+'. Über „Film suchen“ den richtigen Film suchen oder den gespeicherten Eintrag löschen.</div>'
+    :st==='auffaellig'?'<div class="note">'+esc(f._hinweis||'Auffällig: kein Spielfilm nach unseren Regeln.')+' Eintrag bleibt gespeichert.</div>'
     :st==='unklar'?'<div class="note">Nicht eindeutig zuordenbar'+(f._hinweis?' ('+esc(f._hinweis)+')':'')+'. Gespeicherten Eintrag löschen und neu anlegen.</div>'
     :st==='abbruch'?'<div class="note">Nicht geprüft – Prüfung abgebrochen.</div>'
     :st==='gelb'?(f._pruefJahr&&!f.year
       ?'<div class="note">Jahr fehlt. Gefunden: <strong>'+esc(f._pruefJahr)+'</strong>.</div>'
       :f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'gespeicherten',f.year,'. Bitte prüfen und ggf. löschen und mit gefundenem Jahr neu anlegen.')+'</div>'
+      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'gespeicherten',f.year,'. Über „Jahr ändern“ das gefundene Jahr im Datensatz speichern.')+'</div>'
       :'<div class="note">Jahr nicht eindeutig gefunden. Gespeicherten Eintrag löschen und mit Jahr neu anlegen.</div>')
     :'')
    :st==='rot'?'<div class="note">Filmprüfung: '+grundText+' – nicht übernommen. Über Prüfen den richtigen Film suchen und in der Detailseite speichern; dabei wird erneut geprüft.</div>'
@@ -14540,8 +14540,19 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // "Jahr aendern" uebernimmt das gefundene Jahr direkt, ohne
   // Umweg ueber den Bearbeiten-Dialog; Duplikatpruefung zentral
   // wie ueberall, Ergebnis wird danach aktualisiert.
-  const jahrBtn=!konsistenz&&st==='gelb'&&f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
+  // Konsistenz-Ergebnis (Lex, 29.12.2026): Neben "Loeschen"
+  // je Zweig eine direkte Korrektur - "Jahr aendern" (Jahr
+  // weicht ab/fehlt, gefundenes Jahr in den Datensatz),
+  // "Film suchen" (nicht gefunden, Titel vorausgefuellt und
+  // Jahr als Jahresfilter) und "Filmtitel aendern" (echte
+  // TMDB-Schreibweise in den Datensatz, Popup alt -> neu).
+  const jahrBtn=st==='gelb'&&f._pruefJahr&&(!f.year||+f._pruefJahr!==+f.year)
    ?'<button data-imp-jahr="'+esc(f.id)+'" title="Mit gefundenem Jahr speichern">Jahr ändern</button> ':'';
+  const titelBtn=konsistenz&&(st==='auffaellig'||st==='gelb')&&f._tmdbTitel&&
+   normTitle(f._tmdbTitel)!==normTitle(f.title)
+   ?'<button data-imp-titel="'+esc(f.id)+'" title="TMDB-Schreibweise im Datensatz speichern">Filmtitel ändern</button> ':'';
+  const suchBtn=konsistenz&&st==='rot'
+   ?'<button data-imp-suchen="'+esc(f.id)+'" title="Film suchen">Film suchen</button> ':'';
   // Ausstehende Eintraege (nicht in der Datenbank) direkt aus dem
   // Ergebnis entfernen koennen (Lex, 19.12.2026), zentral fuer alle
   // nicht uebernommenen Rubriken: rot, gelb, orange, Abbruch.
@@ -14551,7 +14562,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // pruefung bleibt es "Loeschen" (gespeicherter Film).
   const loeschBtn=(konsistenz?st&&st!=='gruen':!inDb&&st&&st!=='gruen')
    ?'<button class="loeschenBtn" data-imp-loeschen="'+esc(f.id)+'" title="'+(konsistenz?'Film löschen':'Import-Eintrag entfernen')+'" aria-label="'+(konsistenz?'Film löschen':'Import-Eintrag entfernen')+'">'+(konsistenz?'Löschen':'Entfernen')+'</button>':'';
-  const aktionen=(jahrBtn||loeschBtn)?'<div class="impAktionen">'+jahrBtn+loeschBtn+'</div>':'';
+  const aktionen=(jahrBtn||titelBtn||suchBtn||loeschBtn)?'<div class="impAktionen">'+jahrBtn+titelBtn+suchBtn+loeschBtn+'</div>':'';
   // Import-Ergebnis (Lex, 26.12.2026): "Prüfen" nur fuer noch
   // nicht uebernommene Filme (Hinzufuegen-Dialog), gespeicherte
   // Filme werden nicht mehr geaendert.
@@ -14599,19 +14610,77 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  document.querySelectorAll('[data-imp-jahr]').forEach(b=>b.onclick=()=>{
   const f=neu.find(x=>String(x.id)===b.dataset.impJahr);
   if(!f||!f._pruefJahr)return;
-  f.year=+f._pruefJahr;
-  if(konsistenz){const bestand=db.films.find(x=>x.id===f.id);
-   if(bestand)bestand.year=f.year}
   const infoMap=duplikatInfo||new Map();
-  if(duplikatVerdacht(f,status,infoMap,{year:f.year,geprueft:true})){
-   // Orange: nicht in die Datenbank, bleibt im Ergebnis stehen.
+  if(konsistenz){
+   // Gefundenes Jahr direkt in den Datenbank-Eintrag (Lex,
+   // 29.12.2026), auch bei fehlendem Jahr. Nur ein sicherer
+   // gleicher Film (gleicher Titel, neues Jahr) bleibt als
+   // doppelt stehen; ein gleichnamiger Film eines anderen
+   // Jahres ist kein Duplikat.
+   const bestand=db.films.find(x=>x.id===f.id);
+   if(!bestand)return;
+   bestand.year=+f._pruefJahr;f.year=+f._pruefJahr;
+   const sicher=duplikatPruefung([f.title],f.year,f.id).sicher;
+   if(sicher){status.set(f.id,'duplikat');
+    infoMap.set(f.id,{verdacht:false,year:f.year,geprueft:true,
+     vorhandenId:sicher.id,kandidatenIds:[sicher.id]})}
+   else{status.set(f.id,'gruen');infoMap.delete(f.id)}
   }else{
-   if(!db.films.some(x=>x.id===f.id))db.films.push(f);
-   status.set(f.id,'gruen');infoMap.delete(f.id);
+   f.year=+f._pruefJahr;
+   if(duplikatVerdacht(f,status,infoMap,{year:f.year,geprueft:true})){
+    // Orange: nicht in die Datenbank, bleibt im Ergebnis stehen.
+   }else{
+    if(!db.films.some(x=>x.id===f.id))db.films.push(f);
+    status.set(f.id,'gruen');infoMap.delete(f.id);
+   }
   }
   save();render();
   kopfAktualisieren(infoMap,f.id);
  });
+ document.querySelectorAll('[data-imp-titel]').forEach(b=>b.onclick=async()=>{
+  const f=neu.find(x=>String(x.id)===b.dataset.impTitel);
+  const bestand=f&&db.films.find(x=>x.id===f.id);
+  if(!f||!bestand||!f._tmdbTitel)return;
+  const alt=bestand.title,neuTitel=f._tmdbTitel;
+  if(normTitle(alt)===normTitle(neuTitel))return;
+  // Popup vor dem Aendern (Lex, 29.12.2026): alter und neuer
+  // Titel ausdruecklich, Abbrechen rechts aendert nichts.
+  if(!await frage('Filmtitel ändern?\n\nAlt: „'+alt+'“\nNeu: „'+neuTitel+'“',
+   true,'Filmtitel ändern'))return;
+  const infoMap=duplikatInfo||new Map();
+  const jahr=bestand.year||f.year||f._pruefJahr||null;
+  const sicher=jahr?duplikatPruefung([neuTitel],jahr,f.id).sicher:null;
+  bestand.title=neuTitel;f.title=neuTitel;
+  if(sicher){status.set(f.id,'duplikat');
+   infoMap.set(f.id,{verdacht:false,year:jahr,geprueft:true,
+    vorhandenId:sicher.id,kandidatenIds:[sicher.id]})}
+  else if(status.get(f.id)==='gelb'&&f._pruefJahr&&
+   (!f.year||+f._pruefJahr!==+f.year)){
+   // Jahr weicht weiter ab: Eintrag bleibt im Jahr-Zweig.
+   infoMap.delete(f.id)}
+  else{status.set(f.id,'gruen');f._hinweis=null;infoMap.delete(f.id)}
+  save();render();
+  kopfAktualisieren(infoMap,f.id);
+ });
+ document.querySelectorAll('[data-imp-suchen]').forEach(b=>b.onclick=()=>{
+  const f=neu.find(x=>String(x.id)===b.dataset.impSuchen);
+  if(!f)return;
+  // "Film suchen" aus dem Konsistenz-Ergebnis (Lex,
+  // 29.12.2026): Titel vorausgefuellt, gespeichertes Jahr als
+  // Jahresfilter; Rueckkehr zeigt das Ergebnis wieder.
+  const vorhanden=db.films.find(x=>x.id!==f.id&&titelIdentisch(x.title,f.title)&&
+   [f.year,f._pruefJahr].filter(Boolean).map(Number).includes(+x.year));
+  ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,modus,
+   editId:f.id,warInDb:db.films.some(x=>x.id===f.id),vorhandenId:vorhanden?vorhanden.id:null};
+  ergebnisSeiteVerbergen();
+  filmsucheEinstellung.titelJahre=f.year?[String(f.year)]:[];
+  filmsucheZeitraumSetzen('titel',null);
+  filmsucheEinstellung.titelGenres=[];
+  filmsucheEinstellungSpeichern();
+  titelSucheOeffnen(f.status);
+  $('titelSucheFeld').value=f.title;
+  titelSucheKriterienAktualisieren();
+  titelSucheStarten(f.title)});
  document.querySelectorAll('[data-imp-loeschen]').forEach(b=>b.onclick=async()=>{
   const i=neu.findIndex(x=>String(x.id)===b.dataset.impLoeschen);
   if(i<0)return;
@@ -14725,10 +14794,16 @@ async function konsistenzPruefung(){
    f._hinweis='TMDB hat den Zugriff vorübergehend blockiert, Prüfung gestoppt';
    status.set(f.id,'unklar');return}
   f._pruefJahr=p.year||null;
+  // Echte TMDB-Schreibweise getrennt vom Treffer-Namen (Lex,
+  // 29.12.2026): p.name kann der Alternativtitel sein, der
+  // zur Datenbank-Schreibweise passt; angezeigt und per
+  // "Filmtitel aendern" gespeichert wird nur p.tmdbName,
+  // der TMDB-Anzeigetitel selbst.
+  f._tmdbTitel=p.tmdbName||null;
   if(p.ok){
    if(!f.year||+p.year!==+f.year)status.set(f.id,'gelb');
-   else if(normTitle(p.name||f.title)!==normTitle(f.title)){
-    f._hinweis='Auffällig: Schreibweise bei TMDB „'+(p.name||'')+'“.';
+   else if(f._tmdbTitel&&normTitle(f._tmdbTitel)!==normTitle(f.title)){
+    f._hinweis='Auffällig: Schreibweise bei TMDB „'+f._tmdbTitel+'“.';
     status.set(f.id,'auffaellig')}
    else status.set(f.id,'gruen');
    return}
@@ -14745,6 +14820,7 @@ async function konsistenzPruefung(){
    f._hinweis='TMDB hat den Zugriff vorübergehend blockiert, Prüfung gestoppt';
    status.set(f.id,'unklar');return}
   if(ausnahme&&ausnahme.found){
+   f._tmdbTitel=ausnahme.tmdbName||null;
    f._hinweis='Auffällig: kein Spielfilm nach unseren Regeln (z. B. Kurzfilm, Konzert oder Dokumentation).';
    if(ausnahme.year)f._pruefJahr=ausnahme.year;
    status.set(f.id,'auffaellig')}
