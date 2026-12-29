@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2044,7 +2044,7 @@ function eintragStatusSpeichern(){
   .forEach(k=>delete eintragStatusCache[k]);
  try{localStorage.setItem('filme-eintrag-status-cache-v2',
   JSON.stringify(eintragStatusCache))}catch(e){}}
-function eintragStatusMerken(film,status){
+function eintragStatusMerken(film,status,force){
  if(!film||!film.title||!status)return;
  const titel=[...new Set([film.title,film.name,film.original_title,
   film.original].filter(Boolean))];
@@ -2052,7 +2052,7 @@ function eintragStatusMerken(film,status){
  for(const t of titel){
   const k=eintragStatusSchluessel(t,film.year);
   const alt=eintragStatusCache[k]||{};
-  if(Object.entries(status).some(([feld,wert])=>alt[feld]!==wert)||
+  if(force||Object.entries(status).some(([feld,wert])=>alt[feld]!==wert)||
      Date.now()-(+alt.zeit||0)>864e5){
    eintragStatusCache[k]={...alt,...status,zeit:Date.now()};
    geaendert=true}}
@@ -2106,7 +2106,7 @@ function eintragFehltIconsAktualisieren(wrap,film,klasse){
 // einzelnes Ergebnis komplett neu aufgebaut.
 const plakatIdleWarteschlange=[];
 const plakatIdleAufgaben=new Map();
-let plakatIdleAktiv=false,plakatIdleTimer=null,
+let plakatIdleAktiv=false,plakatIdleTimer=null,plakatIdleVorneBis=0,
  plakatIdleLetzteAktion=Date.now(),plakatIdleNaechste=0;
 const plakatIdleQuellenPause={};
 const plakatIdleQuellenFehler={};
@@ -2169,6 +2169,20 @@ function plakatIdleEinreihen(schluessel,arbeit,el,optionen={}){
  plakatIdleAufgaben.set(schluessel,aufgabe);
  plakatIdleWarteschlange.push(aufgabe);
  plakatIdlePlanen();return aufgabe}
+// Sichtbar gewordene Gesehen-Plakate: ihre Leerlauf-Aufgaben
+// (Streaming/Benutzerdefiniert) vor die tausenden unsichtbaren
+// ziehen, Ausfuehrung bleibt einzeln im ruhigen Fenster.
+function plakatIdleVorne(schluessel){
+ const aufgabe=plakatIdleAufgaben.get(schluessel);
+ if(!aufgabe||aufgabe.laeuft||aufgabe.vorne)return;
+ const i=plakatIdleWarteschlange.indexOf(aufgabe);
+ if(i<0)return;
+ plakatIdleWarteschlange.splice(i,1);
+ aufgabe.vorne=true;
+ plakatIdleVorneBis=Math.min(plakatIdleVorneBis,
+  plakatIdleWarteschlange.length);
+ plakatIdleWarteschlange.splice(plakatIdleVorneBis++,0,aufgabe);
+ plakatIdlePlanen()}
 function plakatIdleEntfernen(schluessel){
  const aufgabe=plakatIdleAufgaben.get(schluessel);
  if(!aufgabe||aufgabe.laeuft)return false;
@@ -2189,6 +2203,8 @@ function plakatIdleNaechsteAufgabe(){
  const bereit=plakatIdleWarteschlange.filter(
   a=>(a.bereit||0)<=Date.now());
  if(!bereit.length)return null;
+ const vorne=bereit.find(a=>a.vorne);
+ if(vorne)return vorne;
  // Naechstes Plakat zum sichtbaren Bereich zuerst, aber nur
  // eine begrenzte Stichprobe vermessen (tausende Gesehen-Filme
  // duerfen den Leerlauf selbst nicht zur Bremse machen).
@@ -2211,7 +2227,8 @@ async function plakatIdleLauf(){
  const aufgabe=plakatIdleNaechsteAufgabe();
  if(!aufgabe){plakatIdlePlanen();return}
  const i=plakatIdleWarteschlange.indexOf(aufgabe);
- if(i>=0)plakatIdleWarteschlange.splice(i,1);
+ if(i>=0){plakatIdleWarteschlange.splice(i,1);
+  if(i<plakatIdleVorneBis)plakatIdleVorneBis--}
  aufgabe.laeuft=true;plakatIdleAktiv=true;
  let erg;
  try{erg=await aufgabe.arbeit()}catch(e){}
@@ -2235,11 +2252,17 @@ function plakatIdleQuelleUnbekannt(art){
    if(a.art===art)a.bereit=Math.max(a.bereit||0,bis)})}}
 function plakatIdleQuelleOk(art){
  if(art)plakatIdleQuellenFehler[art]=0}
-function plakatStatusAnwenden(wrap,film,klasse,status){
+function plakatStatusAnwenden(wrap,film,klasse,status,force){
  if(!status||!Object.keys(status).length)return;
- eintragStatusMerken(film,status);
+ eintragStatusMerken(film,status,force);
  if(wrap&&wrap.isConnected)
-  eintragFehltIconsAktualisieren(wrap,film,klasse)}
+  eintragFehltIconsAktualisieren(wrap,film,klasse);
+ // Gleicher Film in anderer Liste (z. B. Gesehen + Suche):
+ // Kennzeichen dort ebenfalls sofort angleichen.
+ if(film.id)document.querySelectorAll(
+  '[data-kachel="'+CSS.escape(film.id)+'"] .kachelBild')
+  .forEach(w=>{if(w!==wrap)
+   eintragFehltIconsAktualisieren(w,film,klasse)})}
 async function plakatTmdbStatusIdle(wrap,film,klasse){
  const st=eintragStatusHolen(film);
  if(st.tmdbFehlt!==undefined)return st.tmdbFehlt;
@@ -2266,9 +2289,19 @@ async function plakatTmdbStatusIdle(wrap,film,klasse){
   plakatStatusAnwenden(wrap,film,klasse,{tmdbFehlt:true});
   return true}
  plakatIdleQuelleUnbekannt('tmdb');return undefined}
-async function plakatImdbStatusIdle(wrap,film,klasse){
+const plakatImdbErneutSitzung=new Set();
+async function plakatImdbStatusIdle(wrap,film,klasse,erneut){
  const st=eintragStatusHolen(film);
- if(st.imdbFehlt!==undefined)return st.imdbFehlt;
+ if(st.imdbFehlt===false)return false;
+ if(st.imdbFehlt===true&&!erneut)return true;
+ const basis=normTitle(film.title)+'|'+(film.year||'');
+ // Fehlmeldung aus dem Cache in Listen zur Sicherheit im
+ // Hintergrund erneut pruefen (Lex, 29.12.2026), einmal je
+ // Sitzung und Film; unbekannt darf spaeter erneut versucht
+ // werden, bestaetigt fehlend bleibt gekennzeichnet.
+ if(erneut){
+  if(plakatImdbErneutSitzung.has(basis))return true;
+  plakatImdbErneutSitzung.add(basis)}
  if(film.imdbId||film.imdb_id){
   plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false});
   return false}
@@ -2279,12 +2312,14 @@ async function plakatImdbStatusIdle(wrap,film,klasse){
    film.imdb_id=imdb.imdbId}
   if(imdb.poster){try{plakatMerken(film,imdb.poster)}
    catch(e){}}
-  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false});
+  film._imdbFehlt=false;
+  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false},erneut);
   return false}
  if(imdb&&imdb.geprueft){plakatIdleQuelleOk('imdb');
   film._imdbFehlt=true;
-  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:true});
+  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:true},erneut);
   return true}
+ if(erneut)plakatImdbErneutSitzung.delete(basis);
  plakatIdleQuelleUnbekannt('imdb');return undefined}
 // Sichtbare Plakate (Lex, 28.12.2026, Guenter Gruenwald):
 // TMDB-/IMDb-Status nicht erst in der Leerlauf-Schlange hinter
@@ -2320,10 +2355,12 @@ function plakatStatusSichtbar(wrap,film,klasse){
     (tmdbSchluessel||'').trim())
   einreihen('tmdb',plakatTmdbStatusIdle);
  if(st.imdbFehlt===undefined)
-  einreihen('imdb',plakatImdbStatusIdle)}
+  einreihen('imdb',plakatImdbStatusIdle);
+ else if(st.imdbFehlt===true)
+  plakatIdleVorne('status-imdb-erneut|'+basis)}
 function plakatStatusBeobachten(wrap,film,klasse){
  const st=eintragStatusHolen(film);
- if(st.tmdbFehlt!==undefined&&st.imdbFehlt!==undefined)return;
+ if(st.tmdbFehlt!==undefined&&st.imdbFehlt===false)return;
  if(plakatStatusZiele.size>3000)
   for(const el of [...plakatStatusZiele.keys()])
    if(!el.isConnected)plakatStatusZiele.delete(el);
@@ -2356,6 +2393,12 @@ function plakatIdleFilmEinreihen(wrap,film,klasse){
  else if(st.imdbFehlt===undefined)
   plakatIdleEinreihen('status-imdb|'+basis,
    ()=>plakatImdbStatusIdle(wrap,film,klasse),wrap,
+   {art:'imdb',pause:900,
+    bereit:plakatIdleQuellenPause.imdb||0});
+ else if(st.imdbFehlt===true&&
+    !plakatImdbErneutSitzung.has(basis))
+  plakatIdleEinreihen('status-imdb-erneut|'+basis,
+   ()=>plakatImdbStatusIdle(wrap,film,klasse,true),wrap,
    {art:'imdb',pause:900,
     bereit:plakatIdleQuellenPause.imdb||0});
  plakatStatusBeobachten(wrap,film,klasse);
@@ -5414,7 +5457,11 @@ const streamCacheEintrag=(titel,jahr)=>
 const streamCachePruefZeit=e=>(e&&(e.pruefZeit||e.zeit))||0;
 const streamCacheGeprueft=e=>e?(Array.isArray(e.geprueft)
  ?e.geprueft:(Array.isArray(e.dienste)?e.dienste:[])):[];
-const streamCacheFrisch=e=>!!e&&Date.now()-streamCachePruefZeit(e)<
+// Nur eine echte Anbieter-Pruefung gilt als frisch: Ein Eintrag
+// nur mit TMDB-Kennung (Status-Pruefung) darf die Streaming-
+// Pruefung nicht als leeres Ergebnis blockieren (29.12.2026).
+const streamCacheFrisch=e=>!!e&&!!e.pruefZeit&&
+ Date.now()-streamCachePruefZeit(e)<
  (streamCacheGeprueft(e).length?24:1)*3600*1000;
 const streamCacheNeuFrisch=e=>!!e&&Array.isArray(e.neu)&&
  Date.now()-(e.neuZeit||0)<7*24*3600*1000;
@@ -6502,9 +6549,11 @@ function kachelPlakatLaden(el,idle=false){
 // Stream-Pruefung zusammen hoechstens vier gleichzeitig.
 function kachelArbeitEinreihen(arbeit){
  kachelWarteschlange.push(arbeit);kachelPumpe()}
-// Stream-Dienste im Hauptbild (Lex, 24.12.2026): nur
-// Wunschliste und Verfuegbar, nicht Gesehen (dort viel mehr
-// Filme). Nur sichtbare Kacheln ueber denselben Beobachter,
+// Stream-Dienste im Hauptbild (Lex, 24./29.12.2026):
+// Wunschliste/Verfuegbar sichtbare Kacheln sofort, Gesehen
+// (tausende Filme) nur einzeln im Leerlauf-Hintergrund, damit
+// die Bedienung frei bleibt; Cache-Treffer sofort anzeigen.
+// Sichtbare Kacheln ueber denselben Beobachter,
 // Hintergrundpruefung Prime/Netflix/Disney+/Apple TV AT nur
 // Abo/kostenlos ueber den zentralen 24-h-Cache; Logos links
 // unten, Jahr rechts unten bleibt frei. Ohne TMDB-Schluessel
@@ -6514,7 +6563,7 @@ function hauptDiensteHtml(ids){
  return streamDiensteVereinigen(ids).map(streamLogoHtml).join('')}
 function hauptDienstPruefen(el,idle=false){
  const f=db.films.find(x=>x.id===el.dataset.kachel);
- if(!f||(f.status!=='wunsch'&&f.status!=='verfuegbar'))return;
+ if(!f)return;
  const ziel=el.querySelector('[data-haupt-dienste]');if(!ziel)return;
  const gemerkt=streamCacheEintrag(f.title,f.year);
  if(streamCacheFrisch(gemerkt)){
@@ -6533,6 +6582,7 @@ function hauptDienstPruefen(el,idle=false){
   if(dienste&&el.isConnected)ziel.innerHTML=hauptDiensteHtml(dienste);
   return dienste};
  if(idle)return arbeit();
+ if(f.status==='gesehen')return; // nur Leerlauf, s. render()
  kachelArbeitEinreihen(arbeit)}
 function kachelPumpe(){
  while(kachelLaeuft<4&&kachelWarteschlange.length){
@@ -6545,7 +6595,10 @@ function kachelnBeobachten(){
  kachelWarteschlange=[];
  kachelObserver=new IntersectionObserver(eintraege=>{
   eintraege.forEach(e=>{if(e.isIntersecting){kachelObserver.unobserve(e.target);
-   kachelPlakatLaden(e.target);hauptDienstPruefen(e.target)}});
+   kachelPlakatLaden(e.target);hauptDienstPruefen(e.target);
+   const f=db.films.find(x=>x.id===e.target.dataset.kachel);
+   if(f&&f.status==='gesehen')
+    plakatIdleVorne('dienste|'+normTitle(f.title)+'|'+(f.year||''))}});
  },{rootMargin:'300px'});
  document.querySelectorAll('[data-kachel]').forEach(el=>kachelObserver.observe(el));
 }
@@ -6596,15 +6649,16 @@ function render(){
  if(darstellung==='kachel'){
   $('list').innerHTML='<div class="kacheln">'+list.map(f=>
    `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${(f.status==='wunsch'||f.status==='verfuegbar')?`<span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>`:''}${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${(f.status==='wunsch'||f.status==='verfuegbar')?benutzerPlakatIconHtml(f):''}${eintragFehltIconsHtml(f)}</span>
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span><span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${benutzerPlakatIconHtml(f,'',f.status==='gesehen')}${eintragFehltIconsHtml(f)}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
     </button>`).join('')+'</div>'+
    (list.length?'':'<div class="empty">'+(gefiltert?'Keine Treffer.':'Keine Filme hier.')+'</div>');
 
   kachelnBeobachten();benutzerPlakateBeobachten($('list'));
   // Leerlauf: unsichtbare Haupt-Plakate nach und nach
-  // ergaenzen, auch Gesehen (Status/Plakat; Streaming und
-  // Benutzerdefiniert bleiben dort wie bisher aus).
+  // ergaenzen, auch Gesehen inkl. Streaming/Benutzerdefiniert
+  // (Lex, 29.12.2026) - einzeln, erst nach 2 s Ruhe, Pause
+  // bei jeder Benutzeraktion (plakatIdle*).
   document.querySelectorAll('[data-kachel]').forEach(el=>{
    const f=db.films.find(x=>x.id===el.dataset.kachel);
    if(!f)return;
@@ -6614,8 +6668,7 @@ function render(){
    if(!(f.title.toLowerCase()+'|'+(f.year||'') in plakatCache))
     plakatIdleEinreihen('plakat|'+basis,
      ()=>kachelPlakatLaden(el,true),el,{art:'plakat',pause:500});
-   if((f.status==='wunsch'||f.status==='verfuegbar')&&
-      !streamCacheFrisch(streamCacheEintrag(f.title,f.year)))
+   if(!streamCacheFrisch(streamCacheEintrag(f.title,f.year)))
     plakatIdleEinreihen('dienste|'+basis,
      ()=>hauptDienstPruefen(el,true),el,{art:'dienste',pause:500})});
   if(scrollY!==fensterY)scrollTo(0,fensterY);
@@ -12452,10 +12505,11 @@ const benutzerDetailPruefen=benutzerVorhandenPruefen;
 // dieselbe zentrale Pruefung wie im Detail, aber nur fuer
 // sichtbare Plakate und hoechstens zwei Pruefungen parallel,
 // damit Listen nicht zur Performance-Bremse werden. Die
-// Gesehen-Liste bekommt gar kein Icon (tausende Filme).
+// Gesehen (tausende Filme, Lex 29.12.2026): Icon vorhanden,
+// Pruefung aber nur einzeln im Leerlauf, nicht sofort sichtbar.
 // Anzeige nur bei exakt gefundenem Film; unbekannt oder
 // nicht gefunden bleibt das Icon unsichtbar.
-function benutzerPlakatIconHtml(film,klasse){
+function benutzerPlakatIconHtml(film,klasse,nurIdle){
  if(!filmSucheEinstellungen.benutzerdefiniert||!film||!film.title)return'';
  const name=benutzerKurztext();
  const bekannt=benutzerVorhandenErgebnisse.get(
@@ -12464,7 +12518,8 @@ function benutzerPlakatIconHtml(film,klasse){
  const schrift=laenge<=8?12.5:laenge<=12?11:laenge<=16?9.5:8;
  return '<span class="benutzerPlakatIcon'+(klasse?' '+klasse:'')+
   (bekannt&&bekannt.exakt?' gefunden':'')+
-  '" data-benutzer-plakat data-benutzer-schluessel="'+
+  '" data-benutzer-plakat'+(nurIdle?' data-benutzer-nur-idle="1"':'')+
+  ' data-benutzer-schluessel="'+
   esc(benutzerVorhandenSchluessel(film.title,film.year))+
   '" data-benutzer-titel="'+esc(film.title)+
   '" data-benutzer-jahr="'+esc(film.year||'')+
@@ -12481,6 +12536,10 @@ function benutzerPlakateBeobachten(wurzel){
   benutzerPlakatBeobachter=new IntersectionObserver(eintraege=>{
    eintraege.forEach(e=>{
     if(!e.isIntersecting)return;
+    if(e.target.dataset.benutzerNurIdle){
+     benutzerPlakatBeobachter.unobserve(e.target);
+     plakatIdleVorne('benutzer|'+e.target.dataset.benutzerSchluessel);
+     return}
     const schluessel=e.target.dataset.benutzerSchluessel||
      benutzerVorhandenSchluessel(e.target.dataset.benutzerTitel,
       +e.target.dataset.benutzerJahr||null);
