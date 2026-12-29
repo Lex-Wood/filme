@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:59</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2125,11 +2125,24 @@ function plakatIdlePausiert(){
   (typeof filmsucheLaeuft!=='undefined'&&filmsucheLaeuft)||
   (typeof titelSucheLaeuft!=='undefined'&&titelSucheLaeuft)||
   plakatIdleSichtbareArbeit()}catch(e){return document.hidden}}
+function plakatIdleAufraeumen(){
+ // Abgetrennte Kacheln frueherer Listen (tausende Gesehen-Filme,
+ // Kategorie-/Sync-Neuaufbau) nicht in der Warteschlange halten:
+ // sonst wachsen Speicher und Planungszeit mit jedem Neuaufbau.
+ for(let i=plakatIdleWarteschlange.length-1;i>=0;i--){
+  const a=plakatIdleWarteschlange[i];
+  if(!a.laeuft&&a.el&&!a.el.isConnected){
+   plakatIdleWarteschlange.splice(i,1);
+   if(plakatIdleAufgaben.get(a.schluessel)===a)
+    plakatIdleAufgaben.delete(a.schluessel)}}}
 function plakatIdlePlanen(){
  if(plakatIdleAktiv||plakatIdleTimer||
     !plakatIdleWarteschlange.length)return;
- const bereit=Math.min(...plakatIdleWarteschlange.map(
-  a=>a.bereit||0));
+ plakatIdleAufraeumen();
+ if(!plakatIdleWarteschlange.length)return;
+ let bereit=Infinity;
+ for(const a of plakatIdleWarteschlange)
+  if((a.bereit||0)<bereit)bereit=a.bereit||0;
  const warte=Math.max(0,plakatIdleLetzteAktion+2000-Date.now(),
   plakatIdleNaechste-Date.now(),bereit-Date.now());
  plakatIdleTimer=setTimeout(()=>{
@@ -2363,7 +2376,8 @@ function plakatStatusBeobachten(wrap,film,klasse){
  if(st.tmdbFehlt!==undefined&&st.imdbFehlt===false)return;
  if(plakatStatusZiele.size>3000)
   for(const el of [...plakatStatusZiele.keys()])
-   if(!el.isConnected)plakatStatusZiele.delete(el);
+   if(!el.isConnected){plakatStatusZiele.delete(el);
+    if(plakatStatusBeobachter)plakatStatusBeobachter.unobserve(el)}
  plakatStatusZiele.set(wrap,{film,klasse});
  if(!plakatStatusBeobachter)
   plakatStatusBeobachter=new IntersectionObserver(eintraege=>{
@@ -3207,10 +3221,23 @@ const meldung=text=>frage(text,false);
 // anzeigen: zentral in verstaendliches Deutsch uebersetzen, egal
 // aus welchem Fehlerpfad sie kommen (Lex, 17.12.2026).
 const fehlerText=(e,kontext)=>kontext+' Bitte Internetverbindung prüfen und es noch einmal versuchen.';
-let fehlerZuletzt=0;
+// Hintergrundfehler duerfen niemals ein Popup ausloesen
+// (Lex, 29.12.2026, Screenshot Gesehen): Netz-/Proxyfehler,
+// abgebrochene Hintergrundpruefungen und einzelne Programmfehler
+// in Nachlade-Pfaden bleiben unsichtbar; konkrete Benutzeraktionen
+// melden ihre Fehler weiterhin an ihrer eigenen Stelle. Ist die
+// Hauptliste durch einen Fehler leer geblieben, wird sie einmal
+// still neu aufgebaut statt den Benutzer zum Neuladen zu zwingen.
+let fehlerRenderZuletzt=0;
 const fehlerMelden=()=>{const jetzt=Date.now();
- if(jetzt-fehlerZuletzt<10000)return;fehlerZuletzt=jetzt;
- meldung('Etwas ist schiefgelaufen. Bitte die App neu laden und es noch einmal versuchen.').catch(()=>{})};
+ if(jetzt-fehlerRenderZuletzt<10000)return;
+ try{
+  if(typeof render!=='function'||typeof db==='undefined'||
+     !db.films||!db.films.length)return;
+  const liste=$('list');
+  if(!liste||liste.querySelector('[data-kachel],table,.empty'))return;
+  if(typeof hauptUeberlagert==='function'&&hauptUeberlagert())return;
+  fehlerRenderZuletzt=jetzt;render()}catch(e){}};
 addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))fehlerMelden()});
 addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
 
@@ -5734,18 +5761,18 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
  // ohne Treffer bleibt ehrlich -- wie im Screenshot.
  if($('infoImdbWert')){
   if(imdbId)imdbWertungHolen(imdbId).then(w=>{
-   const el=$('infoImdbWert');if(el&&infoFilmId===f.id)el.textContent=w||'--'});
+   const el=$('infoImdbWert');if(el&&infoFilmId===f.id)el.textContent=w||'--'}).catch(()=>{});
   else $('infoImdbWert').textContent='--'}
  if($('infoJwWert'))justwatchWertungHolen(f,d).then(w=>{
   const el=$('infoJwWert');
-  if(el&&infoFilmId===f.id)el.textContent=wertungText(w,true)});
+  if(el&&infoFilmId===f.id)el.textContent=wertungText(w,true)}).catch(()=>{});
  // Stream-Verfuegbarkeit unbemerkt im Hintergrund pruefen und
  // Dienst-Bilder anzeigen, sobald sie da sind (Lex, 23.12.2026).
  streamLogosAnzeigen(f,d);
  // Benutzerdefiniert (Lex, 28.12.2026): im Hintergrund pruefen,
  // ob der Film auf der eingetragenen Webseite gefunden wird;
  // nachweislich nicht gefunden = Knopf ausgegraut.
- infoCustomPruefen(f);
+ infoCustomPruefen(f).catch(()=>{});
  infoEintragFehltPopup(f);
 }
 // Detaildaten nicht gefunden (Lex, 24.12.2026, alter Eintrag
@@ -5981,7 +6008,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
   trailerUrlAusVideos(f,d.videos&&d.videos.results).then(url=>{
    if(lauf!==infoLauf)return;infoTrailerUrl=url;
-   const el=$('infoTrailer');if(el)el.href=url});
+   const el=$('infoTrailer');if(el)el.href=url}).catch(()=>{});
  }catch(e){
   if(lauf!==infoLauf)return;
   // Nur ein sicherer Nicht-Treffer bei TMDB (Suche ohne
@@ -6659,9 +6686,8 @@ function render(){
   // ergaenzen, auch Gesehen inkl. Streaming/Benutzerdefiniert
   // (Lex, 29.12.2026) - einzeln, erst nach 2 s Ruhe, Pause
   // bei jeder Benutzeraktion (plakatIdle*).
-  document.querySelectorAll('[data-kachel]').forEach(el=>{
-   const f=db.films.find(x=>x.id===el.dataset.kachel);
-   if(!f)return;
+  document.querySelectorAll('[data-kachel]').forEach((el,i)=>{
+   const f=list[i];if(!f||f.id!==el.dataset.kachel)return;
    const wrap=el.querySelector('.kachelBild');
    plakatIdleFilmEinreihen(wrap,f);
    const basis=normTitle(f.title)+'|'+(f.year||'');
@@ -12497,7 +12523,7 @@ function benutzerVorhandenPruefen(titel,jahr){
   benutzerVorhandenAnwenden(schluessel,erg);
   if(!erg.geprueft&&
    benutzerVorhandenCache.get(schluessel)===lauf)
-   benutzerVorhandenCache.delete(schluessel)});
+   benutzerVorhandenCache.delete(schluessel)}).catch(()=>{});
  return lauf}
 const benutzerDetailPruefungCache=benutzerVorhandenCache;
 const benutzerDetailPruefen=benutzerVorhandenPruefen;
@@ -12527,8 +12553,16 @@ function benutzerPlakatIconHtml(film,klasse,nurIdle){
   '" aria-hidden="true" role="img">'+benutzerLogoHtml()+'</span>'}
 let benutzerPlakatBeobachter=null;
 const benutzerPlakatWarteschlange=[];let benutzerPlakatAktiv=0;
+const benutzerPlakatBeobachtet=new Set();
 function benutzerPlakateBeobachten(wurzel){
  if(!filmSucheEinstellungen.benutzerdefiniert)return;
+ // Abgetrennte Plakate frueherer Listen abmelden (tausende
+ // Gesehen-Filme): Der Beobachter haelt seine Ziele sonst
+ // ueber jeden Neuaufbau hinweg im Speicher.
+ if(benutzerPlakatBeobachtet.size>3000)
+  for(const el of [...benutzerPlakatBeobachtet])
+   if(!el.isConnected){benutzerPlakatBeobachtet.delete(el);
+    if(benutzerPlakatBeobachter)benutzerPlakatBeobachter.unobserve(el)}
  const els=(wurzel||document).querySelectorAll(
   '[data-benutzer-plakat]:not([data-benutzer-beobachtet])');
  if(!els.length)return;
@@ -12553,6 +12587,7 @@ function benutzerPlakateBeobachten(wurzel){
     // Neuladen/Kategorie-Wechsel sporadisch zurueckzukommen.
     benutzerPlakatEinreihen(e.target)})},{rootMargin:'100px'});
  els.forEach(el=>{el.dataset.benutzerBeobachtet='1';
+  benutzerPlakatBeobachtet.add(el);
   benutzerPlakatBeobachter.observe(el)})}
 function benutzerPlakatEinreihen(el,vorne){
  if(!el||!el.isConnected||el.dataset.benutzerWartend)return;
