@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 28.12.2026 – 20:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:20</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4676,6 +4676,17 @@ let infoDarstellerListe=[],infoRegieListe=[];
 // Speichern ein Popup zu zeigen. Bereits gespeicherte Filme
 // bleiben verschiebbar/loeschbar (Alt-Eintrag-Ausnahme).
 let infoImdbFehltFilmId=null,infoImdbBereitFilmId=null,infoFehltPopupStand=null;
+// Kategorie-Klick waehrend laufendem IMDb-Abgleich (Lex,
+// 29.12.2026): Knoepfe nicht mehr bis zum Abgleich-Ende
+// sperren (wirkte wie Nicht-Reagieren, mehrfaches Tippen).
+// Der Klick gibt sofort Rueckmeldung und wartet auf
+// denselben laufenden Abgleich, statt ihn neu zu starten;
+// nur sicher fehlende Eintraege bleiben gesperrt.
+let infoImdbLaufFilmId=null,infoImdbLaufPromise=null;
+let infoDetailFertigFilmId=null,infoKatWunsch=null;
+function infoImdbPromiseMerken(f,promise){
+ if(f&&promise){infoImdbLaufFilmId=f.id;infoImdbLaufPromise=promise}
+ return promise}
 // Meldung unten zentral aus demselben Stand wie das Plakat-
 // Zeichen (Lex, 28.12.2026, Screenshot "Short Cuts: Mad Max"):
 // Das ausgegraute IMDb-Logo kam aus dem Status-Cache, die rote
@@ -4840,12 +4851,16 @@ function infoKatButtons(f){
  // So ist ein ungueltiger Import-Eintrag im Detail gar nicht
  // erst anklickbar und es kommt kein Popup erst nach dem Klick.
  // Gespeicherte Alt-Eintraege bleiben verschiebbar/loeschbar.
- const imdbLaeuft=!bestand&&!imdbFehlt&&!tmdbFehlt&&infoImdbBereitFilmId!==f.id;
- const gesperrt=imdbFehlt||tmdbFehlt||imdbLaeuft;
+ // Nur solange die Detaildaten selbst noch laden, bleibt ein
+ // ungespeicherter Film gesperrt; danach ist der Klick sofort
+ // moeglich und wartet ggf. auf den laufenden IMDb-Abgleich.
+ const laedt=!bestand&&infoDetailFertigFilmId!==f.id;
+ const gesperrt=imdbFehlt||tmdbFehlt||laedt;
  return Object.keys(KAT).map(k=>{
-  const gespeichert=!!bestand&&k===bestand.status;
+  const gespeichert=!!bestand&&k===bestand.status||
+   !!(infoKatWunsch&&infoKatWunsch.filmId===f.id&&infoKatWunsch.kat===k);
   const istVorschlag=vorschlag===k&&!gespeichert;
-  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert||gesperrt?'':` data-info-move="${k}"`}${gesperrt?' disabled':''} title="${imdbFehlt?'Kein IMDb-Eintrag gefunden':tmdbFehlt?'Kein TMDB-Eintrag gefunden':imdbLaeuft?'IMDb-Prüfung läuft':gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag&&!gesperrt?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
+  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert||gesperrt?'':` data-info-move="${k}"`}${gesperrt?' disabled':''} title="${imdbFehlt?'Kein IMDb-Eintrag gefunden':tmdbFehlt?'Kein TMDB-Eintrag gefunden':laedt?'Detailinformationen werden geladen':gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag&&!gesperrt?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
 function infoAktionenAktualisieren(f){
  infoFilm=f;infoFilmId=f.id;
  const oben=seitenStapel[seitenStapel.length-1];
@@ -4859,11 +4874,20 @@ let infoSpeichernLaeuft=false;
 // 20.12.2026): zentrale Filmpruefung und Duplikat-Regel wie
 // ueberall, kein Film ungeprueft in die Datenbank.
 async function filmAusInfoSpeichern(f,kat){
- if(infoSpeichernLaeuft||infoImdbFehlt(f)||infoTmdbFehlt(f)||
-    (!infoBestand(f)&&infoImdbBereitFilmId!==f.id))return;
+ if(infoSpeichernLaeuft||infoImdbFehlt(f)||infoTmdbFehlt(f))return;
  infoSpeichernLaeuft=true;
  try{
   cacheFehlerLoeschen();
+  // Laufenden Hintergrund-Abgleich abwarten statt neu zu
+  // suchen (Lex, 29.12.2026); Rueckmeldung steht schon.
+  if(!infoBestand(f)&&infoImdbBereitFilmId!==f.id&&
+     infoImdbLaufFilmId===f.id&&infoImdbLaufPromise){
+   const imdb=await infoImdbLaufPromise.catch(()=>null);
+   if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);
+    if(infoDaten&&infoFilmId===f.id)imdbDatenErgaenzen(infoDaten,imdb)}
+   else if(imdb&&imdb.geprueft){infoImdbStatusSetzen(f,imdb);
+    await meldung('Filmprüfung: Kein IMDb-Eintrag gefunden – der Film wird nicht gespeichert.');
+    return}}
   // Detailseite bereits geladen und qualifiziert (Lex,
   // 27.12.2026, Leistung): keine zweite Online-Filmpruefung
   // fuer denselben, schon identifizierten Film - sie dauerte
@@ -4907,7 +4931,7 @@ async function filmAusInfoSpeichern(f,kat){
   // Verschachtelt ueber eine Person bleibt die Detailseite offen.
   if(sucheWurzelDetail())infoSeiteSchliessen();
  }catch(e){await meldung(fehlerText(e,'Speichern fehlgeschlagen.'))}
- finally{infoSpeichernLaeuft=false;
+ finally{infoSpeichernLaeuft=false;infoKatWunsch=null;
   if(!infoBestand(f))infoAktionenAktualisieren(f)}
 }
 function infoAktionenVerdrahten(f){
@@ -4917,6 +4941,7 @@ function infoAktionenVerdrahten(f){
   // Kategorie sofort ausgefuellt zeigen, nicht erst nach
   // Pruefung/Speichern/Neuaufbau; bei Fehlschlag stellt
   // filmAusInfoSpeichern/infoAktionenAktualisieren zurueck.
+  infoKatWunsch={filmId:f.id,kat:b.dataset.infoMove};
   document.querySelectorAll('.infoKat button').forEach(x=>{
    const aktiv=x===b;
    x.classList.toggle('active',aktiv);
@@ -4927,6 +4952,7 @@ function infoAktionenVerdrahten(f){
   if(!bestand){await filmAusInfoSpeichern(f,b.dataset.infoMove);return}
   if(bestand.status===b.dataset.infoMove)return;
   await filmVerschieben(bestand.id,b.dataset.infoMove);
+  infoKatWunsch=null;
   const neu=db.films.find(x=>x.id===bestand.id);if(neu)infoAktionenAktualisieren({...neu,vorschlag:infoVorschlag(f,bestand)});
   // Direkt aus der Filmsuche auch beim Verschieben eines bereits
   // gespeicherten Films zurueck in die Liste (wie beim Speichern);
@@ -5528,7 +5554,7 @@ async function justwatchWertungHolen(f,d){
    daten.urlV2.node.content;
   return c&&c.scoring&&c.scoring.jwRating!=null?
    c.scoring.jwRating:null}catch(e){return null}}
-function infoSeiteRendern(f,d){
+function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
  const poster=d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null);
  const backdrop=d.backdrop_url||(d.backdrop_path?'https://image.tmdb.org/t/p/w1280'+d.backdrop_path:poster);
  // Kein Plakat, aber Backdrop: Filmbild im Plakatbereich.
@@ -5640,7 +5666,7 @@ function infoSeiteRendern(f,d){
 // aktiv - auch ohne Jahr, Plakat oder Detaildaten -, sonst
 // waere der Eintrag nie loeschbar. Nicht gespeicherter Film:
 // Loeschen bleibt deaktiviert (infoAktionenVerdrahten).
-function infoNichtGefundenRendern(f){
+function infoNichtGefundenRendern(f){infoDetailFertigFilmId=f.id;
  infoRegieListe=[];infoDarstellerListe=[];
  $('infoInnen').innerHTML=`
  <div class="infoKopfBild"><div class="infoNav">
@@ -5668,6 +5694,7 @@ function infoNichtGefundenRendern(f){
 // IMDb-Egaenzung die Qualifikation verfehlen wuerde, wartet
 // weiter auf das Ergebnis (Aufrufer).
 function infoImdbImHintergrund(f,d,lauf,imdbPromise,versuch=0){
+ infoImdbPromiseMerken(f,imdbPromise);
  const stand=()=>JSON.stringify([d&&d.runtime,d&&d.genres,
   d&&d.overview,d&&d.production_countries,d&&d.poster_url,
   d&&d.poster_path,d&&d.original_title,
@@ -5723,6 +5750,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  const lauf=++infoLauf;
  infoFilm=f;infoFilmId=f.id;infoDaten=null;infoTrailerUrl=null;
  infoImdbFehltFilmId=null;infoImdbBereitFilmId=null;
+ infoDetailFertigFilmId=null;infoKatWunsch=null;
+ infoImdbLaufFilmId=null;infoImdbLaufPromise=null;
  // Bekannter Stand aus Import/Cache sofort anwenden, damit ein
  // ungueltiger Eintrag nicht erst nach der Hintergrundpruefung
  // gesperrt wird und ein gueltiger nicht unnoetig wartet.
@@ -5787,8 +5816,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    // IMDb parallel zum TMDB-Detail holen, wenn die Nummer
    // schon aus der Suche bekannt ist.
    if(treffer.imdbId&&!imdbPromise)
-    imdbPromise=imdbEintragHolen({title:f.title,year:f.year,
-     imdbId:treffer.imdbId}).catch(()=>null);
+    imdbPromise=infoImdbPromiseMerken(f,imdbEintragHolen({title:f.title,year:f.year,
+     imdbId:treffer.imdbId}).catch(()=>null));
    const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
     {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations,watch/providers',
      include_video_language:'de,en,null'});
@@ -5830,11 +5859,11 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // (Lex, 28.12.2026), aber nicht mehr vor dem Anzeigen
   // darauf warten (Detail-Leistung): Qualifizierte TMDB-
   // Daten erscheinen sofort, IMDb ergaenzt im Hintergrund.
-  if(!imdbPromise)imdbPromise=imdbEintragHolen({title:f.title,
+  if(!imdbPromise)imdbPromise=infoImdbPromiseMerken(f,imdbEintragHolen({title:f.title,
    year:f.year,original_title:d.original_title,
    altTitles:f.altTitles||[],
    imdbId:d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null})
-   .catch(()=>null);
+   .catch(()=>null));
   // Mindestens drei weitere Angaben (Lex, 25.12.2026): Ein
   // nicht gespeicherter Film mit weniger gilt als nicht
   // gefunden, statt eine leere Detailseite zu zeigen.
@@ -5873,9 +5902,9 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    const d=await infoOhneTmdb(db.films.find(x=>x.id===f.id)||f,ausnahme);
    if(lauf!==infoLauf)return;
    if(!d)throw new Error('nicht gefunden');
-   const imdbPromise=imdbEintragHolen({title:f.title,year:f.year,
+   const imdbPromise=infoImdbPromiseMerken(f,imdbEintragHolen({title:f.title,year:f.year,
     original_title:d.original_title,imdbId:d.imdb_id||null})
-    .catch(()=>null);
+    .catch(()=>null));
    const qualifiziert=ausnahme||
     (genugFilmInfos({...d,tmdbId:f.tmdbId||null})&&
      zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null}));
