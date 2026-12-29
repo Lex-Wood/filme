@@ -1058,12 +1058,14 @@ summary{cursor:pointer;font-weight:600}
 .benutzerPlakatIcon.person:has(img){width:42px}
 .benutzerPlakatIcon.gross,.benutzerPlakatIcon.dialog{height:26px;right:6px;bottom:34px}
 .benutzerPlakatIcon.gross:has(img),.benutzerPlakatIcon.dialog:has(img){width:56px}
-/* Fehlende Eintraege auf Plakaten (Lex, 28.12.2026):
+/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
    ausgegrautes TMDB-Logo links oben = TMDB-Schluessel
    (TMDB-Kennung) fehlt, ausgegrautes IMDb-Logo rechts oben =
-   IMDb-Eintrag fehlt. Auf allen Plakaten inkl. Gesehen.
-   Nur sicher bekannte Faelle aus dem zentralen Status-Cache,
-   unbekannt bleibt ohne Logo. Tooltip am Logo selbst. */
+   IMDb-Eintrag fehlt. Auf allen Plakaten ausser der
+   Gesehen-Hauptliste (dort gar keine Plakat-Infos mehr,
+   auch nicht aus dem Cache). Nur sicher bekannte Faelle aus
+   dem zentralen Status-Cache, unbekannt bleibt ohne Logo.
+   Tooltip am Logo selbst. */
 .eintragFehltIcon{position:absolute;top:4px;z-index:4;height:21px;display:flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.45);font-size:11px;font-weight:900;line-height:1;letter-spacing:-.02em;opacity:.85;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.65)}
 /* Roter Strich links unten nach rechts oben ueber den
    ausgegrauten Logos (Lex, 28.12.2026): duenn (2 px), exakt
@@ -1628,7 +1630,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 05:09</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 05:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2117,6 +2119,14 @@ function eintragFehltIconsHtml(film,klasse){
 function eintragFehltIconsAktualisieren(wrap,film,klasse){
  if(!wrap)return;
  wrap.querySelectorAll('.eintragFehltIcon').forEach(h=>h.remove());
+ // Gesehen-Hauptliste (Lex, 29.12.2026): keine IMDb-/TMDB-
+ // fehlt-Anzeige auf den Plakaten, auch nicht aus dem Cache
+ // und auch nicht nachtraeglich aus Detail/Suche. Detail,
+ // Suche, Person, Auswahl und Dialog bleiben unveraendert.
+ const kachel=wrap.closest?wrap.closest('[data-kachel]'):null;
+ const bestand=kachel&&typeof db!=='undefined'&&db.films
+  ?db.films.find(x=>x.id===kachel.dataset.kachel):null;
+ if(bestand&&bestand.status==='gesehen')return;
  const html=eintragFehltIconsHtml(film,klasse);
  if(html)wrap.insertAdjacentHTML('beforeend',html)}
 // Hintergrund-Plakatinfos im Leerlauf (Lex, 28.12.2026):
@@ -2306,8 +2316,9 @@ function plakatStatusAnwenden(wrap,film,klasse,status,force){
  eintragStatusMerken(film,status,force);
  if(wrap&&wrap.isConnected)
   eintragFehltIconsAktualisieren(wrap,film,klasse);
- // Gleicher Film in anderer Liste (z. B. Gesehen + Suche):
- // Kennzeichen dort ebenfalls sofort angleichen.
+ // Gleicher Film in anderer Liste: Kennzeichen dort ebenfalls
+ // sofort angleichen (Gesehen-Hauptliste bleibt ohne Zeichen,
+ // zentral in eintragFehltIconsAktualisieren).
  if(film.id)document.querySelectorAll(
   '[data-kachel="'+CSS.escape(film.id)+'"] .kachelBild')
   .forEach(w=>{if(w!==wrap)
@@ -6767,9 +6778,9 @@ function kachelnBeobachten(){
 // Hintergrund-Plakatinfos der Hauptliste (Lex, 29.12.2026):
 // In Gesehen (tausende Filme) komplett ausgebaut - keine
 // Leerlauf-Datensuche fuer unsichtbare Plakate, keine
-// Streaming-/Benutzerdefiniert-Pruefung, nur sichtbare
-// Plakate laden Bild und TMDB-/IMDb-Status sofort begrenzt
-// parallel. Wunschliste/Verfuegbar unveraendert: sichtbare
+// Streaming-/Benutzerdefiniert-Pruefung und keine IMDb-/
+// TMDB-fehlt-Anzeige oder -Pruefung; nur das sichtbare
+// Plakatbild laedt. Wunschliste/Verfuegbar unveraendert:
 // Kacheln sofort ueber den einen Kachel-Beobachter, der
 // Rest erst im Leerlauf in kleinen Paketen und nur, solange
 // die Leerlauf-Schlange klein bleibt; Kategorie-Wechsel/
@@ -6802,11 +6813,11 @@ function hauptKachelSichtbar(el){
  el.dataset.kachelInfo='1';
  const wrap=el.querySelector('.kachelBild');
  if(f.status==='gesehen'){
-  // Keine Hintergrund-Datensuche in Gesehen (Lex,
-  // 29.12.2026): nur das sichtbare Plakat und sein
-  // TMDB-/IMDb-Status sofort, ohne Leerlauf-Wiederholung,
-  // ohne Streaming-/Benutzerdefiniert-Pruefung.
-  if(wrap)plakatStatusSichtbar(wrap,f,'',true);return}
+  // Keine Plakat-Infos in Gesehen (Lex, 29.12.2026): weder
+  // Stream-/Benutzerdefiniert-Logos noch IMDb-/TMDB-fehlt,
+  // auch nicht aus dem Cache; keine Statuspruefung, nur das
+  // sichtbare Plakatbild (kachelPlakatLaden oben).
+  return}
  hauptDienstPruefen(el);
  hauptFilmHintergrundEinreihen(el,f);
  if(wrap)plakatStatusSichtbar(wrap,f);
@@ -6818,9 +6829,15 @@ function hauptBenutzerIconHtml(f){
  // unvollstaendig, die Anzeige waere Zufall (nur Anfang der
  // Liste). Wunschliste/Verfuegbar unveraendert geprueft.
  return f.status==='gesehen'?'':benutzerPlakatIconHtml(f)}
+function hauptEintragFehltIconsHtml(f){
+ // Gesehen (Lex, 29.12.2026): keine IMDb-/TMDB-fehlt-Anzeige
+ // auf den Plakaten, auch nicht aus dem Status-Cache.
+ // Wunschliste/Verfuegbar und alle anderen Ansichten
+ // (Detail/Suche/Person/Auswahl/Dialog) unveraendert.
+ return f.status==='gesehen'?'':eintragFehltIconsHtml(f)}
 function hauptKachelHtml(f){
  return `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span><span class="hauptDienste" data-haupt-dienste>${f.status==='gesehen'?'':hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${hauptBenutzerIconHtml(f)}${eintragFehltIconsHtml(f)}</span>
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span><span class="hauptDienste" data-haupt-dienste>${f.status==='gesehen'?'':hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${hauptBenutzerIconHtml(f)}${hauptEintragFehltIconsHtml(f)}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
     </button>`}
 // Kachelliste in Paketen aufbauen (Lex, 29.12.2026, keine
