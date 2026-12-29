@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:20</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:42</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2030,7 +2030,7 @@ const normTitle=s=>String(s||'').toLowerCase().replace(/['’`´]/g,'').replace(
 // nicht fehlend und bekommt kein Zeichen. 30 Tage gueltig
 // (ein Eintrag kann spaeter entstehen), hoechstens 1000.
 const eintragStatusCache=(()=>{try{
- const c=JSON.parse(localStorage.getItem('filme-eintrag-status-cache'))||{};
+ const c=JSON.parse(localStorage.getItem('filme-eintrag-status-cache-v2'))||{};
  return c&&typeof c==='object'?c:{}}catch(e){return{}}})();
 const eintragStatusSchluessel=(titel,jahr)=>normTitle(titel)+'|'+(jahr||'');
 function eintragStatusSpeichern(){
@@ -2042,7 +2042,7 @@ function eintragStatusSpeichern(){
   (eintragStatusCache[a].zeit||0)-(eintragStatusCache[b].zeit||0))
   .slice(0,keys.length-1000)
   .forEach(k=>delete eintragStatusCache[k]);
- try{localStorage.setItem('filme-eintrag-status-cache',
+ try{localStorage.setItem('filme-eintrag-status-cache-v2',
   JSON.stringify(eintragStatusCache))}catch(e){}}
 function eintragStatusMerken(film,status){
  if(!film||!film.title||!status)return;
@@ -4044,7 +4044,8 @@ function kategorieFragen(anzahl){
  return erg;
 }
 
-async function lookupImdb(f,signal,ausnahme=false){
+async function lookupImdb(f,signal,ausnahme=false,frisch=false){
+ if(frisch)return lookupImdbLaden(f,signal,ausnahme);
  const key=normTitle(f.title)+'|'+(f.year||'')+'|'+(signal?(signal.aka?'aka':'signal'):'')+(ausnahme?'|bestand':'');
  // Signal mit zwischenspeichern, sonst verliert ein zweiter
  // Aufrufer Mehrdeutigkeit/Kandidaten/Hauptfilm (Finale).
@@ -4067,6 +4068,12 @@ async function lookupImdbLaden(f,signal,ausnahme=false){
  try{
   const r=await proxyFetch('https://proxy.cors.dev/'+inner,{signal:ctrl.signal,prioritaet:!!(signal&&signal.prioritaet)});
   const j=await r.json();
+  // Nur eine echte IMDb-Antwort zaehlt als geprueft (Lex,
+  // 29.12.2026): Proxy-Fehlerseiten liefern ebenfalls JSON,
+  // aber ohne Trefferliste - das galt vorher als sicher
+  // "kein IMDb-Eintrag" und loeste Kennzeichen/Popup aus,
+  // obwohl der Film einen Eintrag hat.
+  if(!r.ok||!j||!Array.isArray(j.d))return null;
   if(signal)signal.geprueft=true;
   const norm=normTitle;
   const imdbTypen=ausnahme?['movie','tvMovie','short','video']:['movie'];
@@ -4683,6 +4690,7 @@ let infoImdbFehltFilmId=null,infoImdbBereitFilmId=null,infoFehltPopupStand=null;
 // denselben laufenden Abgleich, statt ihn neu zu starten;
 // nur sicher fehlende Eintraege bleiben gesperrt.
 let infoImdbLaufFilmId=null,infoImdbLaufPromise=null;
+let infoImdbEntschiedenFilmId=null;
 let infoDetailFertigFilmId=null,infoKatWunsch=null;
 function infoImdbPromiseMerken(f,promise){
  if(f&&promise){infoImdbLaufFilmId=f.id;infoImdbLaufPromise=promise}
@@ -4702,6 +4710,7 @@ const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${info
 const infoTmdbHinweisHtml=f=>`<div class="infoRubrik" id="infoTmdbHinweis"${infoTmdbFehlt(f)?'':' hidden'}><div class="infoWert infoHinweisRot">Kein TMDB-Eintrag gefunden.</div></div>`;
 function infoImdbStatusSetzen(f,imdb){
  if(!f||!imdb)return;
+ if(imdb.gefunden||imdb.geprueft)infoImdbEntschiedenFilmId=f.id;
  // Gleichzeitig mit der Sperre im Cache kennzeichnen (Lex,
  // 28.12.2026), damit das Plakat beim Aufrufer das Einfahrt-
  // IMDb-Logo zeigt; gefunden loescht die Kennzeichnung.
@@ -4742,6 +4751,11 @@ function infoImdbStatusSetzen(f,imdb){
 function infoEintragFehltPopup(f,endgueltig=false){
  if(!f||infoFilmId!==f.id||$('infoSeite').hidden||
     dialogRueckkehr||auswahlRueckkehr)return;
+ // Nie allein aus dem Cache fragen (Lex, 29.12.2026): Erst
+ // wenn der frische Abgleich in diesem Detail entschieden
+ // ist, darf das Popup kommen - eine alte falsche Marke
+ // wird so vorher durch den echten Stand ersetzt.
+ if(infoImdbEntschiedenFilmId!==f.id)return;
  const imdbFehlt=infoImdbFehlt(f),tmdbFehlt=infoTmdbFehlt(f);
  if(!imdbFehlt&&!tmdbFehlt)return;
  const st=eintragStatusHolen(f);
@@ -5119,16 +5133,36 @@ async function imdbEintragHolen(f,prioritaet=false){
   // Titelvarianten parallel statt nacheinander (Lex, 28.12.2026,
   // Import-Performance): Reihenfolge bleibt die Prioritaet, der
   // erste Treffer in Varianten-Reihenfolge gewinnt wie bisher.
-  const laeufe=await Promise.all(varianten.map(async(titel,i)=>{
-   const signal=i===0?{aka:true,prioritaet}:{};
-   const t=await lookupImdb({title:titel,year:f.year||null},
-    signal,true).catch(()=>null);
-   return{t,signal}}));
-  for(const{t,signal}of laeufe){
-   if(signal.ambiguous)mehrdeutig=true;
-   if(!signal.geprueft)geprueft=false;
-   const m=t&&t.url&&t.url.match(/\/(tt\d+)\//);
-   if(m&&!imdbId){imdbId=m[1];treffer=t}}}
+  const runde=async frisch=>{
+   const laeufe=await Promise.all(varianten.map(async(titel,i)=>{
+    const signal=i===0?{aka:true,prioritaet}:{};
+    const t=await lookupImdb({title:titel,year:f.year||null},
+     signal,true,frisch).catch(()=>null);
+    return{t,signal}}));
+   let g=true,md=false,id=null,tr=null;
+   for(const{t,signal}of laeufe){
+    if(signal.ambiguous)md=true;
+    if(!signal.geprueft)g=false;
+    const m=t&&t.url&&t.url.match(/\/(tt\d+)\//);
+    if(m&&!id){id=m[1];tr=t}}
+   return{geprueft:g,mehrdeutig:md,imdbId:id,treffer:tr}};
+  let erg=await runde(false);
+  // Negativ-Ergebnis erst nach Bestaetigungsrunde sicher
+  // (Lex, 29.12.2026): Eine einzelne leere IMDb-Antwort kann
+  // voruebergehend sein (Drosselung/Proxy) und markierte einen
+  // vorhandenen Eintrag faelschlich als fehlend, inkl.
+  // Loeschen/Behalten-Popup. Zweite Runde frisch ohne Cache;
+  // nur wenn beide Runden geprueft leer sind, fehlt der
+  // Eintrag sicher. Unbekannt in Runde 2 = unbekannt, die
+  // Wiederholungen der Aufrufer greifen dann wie bisher.
+  if(!erg.imdbId&&erg.geprueft&&!erg.mehrdeutig){
+   await new Promise(r=>setTimeout(r,1000));
+   const erg2=await runde(true);
+   if(erg2.imdbId)erg=erg2;
+   else erg={geprueft:erg2.geprueft,
+    mehrdeutig:erg2.mehrdeutig,imdbId:null,treffer:null}}
+  geprueft=erg.geprueft;mehrdeutig=erg.mehrdeutig;
+  imdbId=erg.imdbId;treffer=erg.treffer}
  if(!imdbId)return{gefunden:false,geprueft:geprueft&&!mehrdeutig,
   mehrdeutig,imdbId:null,details:null};
  const d=await imdbDetailsHolen(imdbId);
@@ -5722,8 +5756,10 @@ function infoImdbImHintergrund(f,d,lauf,imdbPromise,versuch=0){
    infoImdbStatusSetzen(f,imdb);
    // Wiederholungen erschoepft, IMDb weiter unbekannt: ein
    // sicher fehlender TMDB-Eintrag fragt trotzdem ab.
-   if(!imdb.geprueft)infoEintragFehltPopup(f,true)}
-  else infoEintragFehltPopup(f,true);
+   if(!imdb.geprueft){infoImdbEntschiedenFilmId=f.id;
+    infoEintragFehltPopup(f,true)}}
+  else{infoImdbEntschiedenFilmId=f.id;
+   infoEintragFehltPopup(f,true)}
  }).catch(()=>{})}
 async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(!f)return;
@@ -5752,6 +5788,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  infoImdbFehltFilmId=null;infoImdbBereitFilmId=null;
  infoDetailFertigFilmId=null;infoKatWunsch=null;
  infoImdbLaufFilmId=null;infoImdbLaufPromise=null;
+ infoImdbEntschiedenFilmId=null;
  // Bekannter Stand aus Import/Cache sofort anwenden, damit ein
  // ungueltiger Eintrag nicht erst nach der Hintergrundpruefung
  // gesperrt wird und ein gueltiger nicht unnoetig wartet.
