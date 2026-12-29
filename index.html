@@ -70,7 +70,7 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
 #filterBtn.aktiv{color:var(--accent);border-color:var(--accent)}
 #hauptFilterZeile{display:flex;gap:6px;padding:6px 12px 2px}
 #hauptFilterZeile[hidden]{display:none}
-#hauptFilterZeile button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;text-align:center;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-size:14px}
+#hauptFilterZeile button{flex:1 1 0;min-width:0;min-height:36px;padding:2px 6px;text-align:center;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
 #hauptFilterZeile button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 #hauptFilterZeile button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 #hauptFilterZeile button.aktiv[aria-expanded="true"]{color:#082f49}
@@ -86,7 +86,7 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
    Koenigreich im Land-Filter) brechen mehrzeilig um, statt
    ueber den Nachbar-Button zu laufen oder abgeschnitten zu
    werden. Gilt zentral fuer alle Options-Leisten. */
-.leisteOptionen button{padding:10px 8px;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.15;min-width:0}
+.leisteOptionen button{padding:10px 8px;text-align:center;white-space:normal;overflow-wrap:anywhere;hyphens:auto;line-height:1.15;min-width:0}
 .leisteOptionen button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 @media (max-width:480px){:root{--kopf-titel:20px}header{gap:4px;padding:4px 8px}.kopfBtn{width:35px;height:38px}h1.kopfTitelBild,h1.kopfTitelBild img{height:38px}#q{padding:8px 7px}}
 main{padding:8px 12px 90px}
@@ -166,7 +166,13 @@ input:autofill,select:autofill,textarea:autofill{background:var(--card);color:va
 /* Grundregel aller Buttons, auch kuenftiger (Lex,
    27./29.12.2026): Text/Bild immer vollstaendig sichtbar,
    notfalls mehrzeilig/verkleinert, nie abgeschnitten. */
-button{background:var(--verlauf-neutral);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer;box-shadow:var(--knopf-glanz);overflow-wrap:break-word}
+button{background:var(--verlauf-neutral);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer;box-shadow:var(--knopf-glanz);white-space:normal;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
+/* Kopf-/Filter-Knoepfe zentral (Lex, 29.12.2026 Landscape):
+   dieselbe Regel fuer Hauptbild, Neue Filme und Film suchen
+   statt dreier Einzelkopien mit nowrap/overflow:hidden, die
+   lange Namen (Vereinigtes Koenigreich) abschnitten. Text
+   bricht mehrzeilig um oder wird als Kurzform (UK) gemessen. */
+#hauptFilterZeile button,.sucheKopfKnoepfe button,#filmsucheFilterZeile button{white-space:normal;overflow:visible;overflow-wrap:normal;hyphens:none;line-height:1.05}
 button.primary{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* Loeschen-Knopf zentral (Lex, 21.12.2026): ueberall schwarz mit
@@ -614,8 +620,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    Titel kuerzt sich zentral ab, Knoepfe werden am Handy
    kompakter statt in eine zweite Zeile zu rutschen. */
 .sucheKopfKnoepfe{margin-left:auto;flex:1 1 auto;min-width:0;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
-.sucheKopfKnoepfe button{flex:0 1 auto;min-width:0;overflow:hidden}
-.sucheKopfKnoepfe button{height:40px;padding:0 10px;text-align:center;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.sucheKopfKnoepfe button{flex:none;min-width:0}
+.sucheKopfKnoepfe button{min-height:40px;padding:2px 10px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
 .sucheKopfKnoepfe button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 .sucheKopfKnoepfe button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .sucheKopfKnoepfe button.aktiv[aria-expanded="true"]{color:#082f49}
@@ -636,7 +642,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheFilterGruppeBtn.aktiv[aria-expanded="true"]{color:var(--accent)}
 #filmsucheFilterZeile{display:flex;gap:6px;padding:6px 0 2px}
 #filmsucheFilterZeile[hidden]{display:none}
-#filmsucheFilterZeile button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;text-align:center;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+#filmsucheFilterZeile button{flex:1 1 0;min-width:0;min-height:36px;padding:2px 6px;text-align:center;display:inline-flex;align-items:center;justify-content:center}
 #filmsucheFilterZeile button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 #filmsucheFilterZeile button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 #filmsucheFilterZeile button.aktiv[aria-expanded="true"]{color:#082f49}
@@ -696,7 +702,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .sucheLeiste .leisteOptionen{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:50vh;max-height:50dvh;overflow:auto}
 #filmsucheOptionen.sortOptionen,#titelSucheOptionen.sortOptionen{grid-template-columns:repeat(4,1fr)}
 @media(max-width:640px){#filmsucheOptionen.sortOptionen,#titelSucheOptionen.sortOptionen{grid-template-columns:1fr 1fr}}
-#filmsucheOptionen.landOptionen,#titelSucheOptionen.landOptionen,#filmsucheOptionen.genreOptionen,#titelSucheOptionen.genreOptionen{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+#filmsucheOptionen.landOptionen,#titelSucheOptionen.landOptionen{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#filmsucheOptionen.genreOptionen,#titelSucheOptionen.genreOptionen{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 /* Genre-Anzeige eine Spur groesser (Lex, 27.12.2026): Alle
    18 Genres ohne Scrollen sichtbar, auch bei groesserer
    Systemschrift; Hoehe nur durch den sichtbaren Bereich
@@ -725,7 +732,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 #filmsucheOptionen.dienstOptionen button.dienstAlle{font-weight:700;font-size:16px}
 #filmsucheOptionen.dienstOptionen button:not(.aktiv):not(.dienstAlle){opacity:.55}
 #filmsucheOptionen.dienstOptionen.dienstAlleAktiv button:not(.dienstAlle){opacity:1}
-@media(max-width:640px){#filmsucheTitelBtn{width:30px}.sucheKopf{gap:3px}.sucheKopfKnoepfe{gap:2px}.sucheKopfKnoepfe button{padding:0 5px;font-size:13px;height:36px}#filmsucheSortBtn{width:30px}#filmsucheGespeicherteBtn{width:30px}#filmsucheGespeicherteBtn{flex:none}#filmsucheGespeicherteBtn svg{width:20px;height:20px}.sucheKopf #sucheZurueck{width:34px;height:36px;flex:none}#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(2,1fr)}#filmsucheOptionen.dienstOptionen button.dienstAlle{grid-column:1/-1}}
+@media(max-width:640px){#filmsucheTitelBtn{width:30px}.sucheKopf{gap:3px}.sucheKopfKnoepfe{gap:2px}.sucheKopfKnoepfe button{padding:2px 5px;font-size:13px;min-height:36px}#filmsucheSortBtn{width:30px}#filmsucheGespeicherteBtn{width:30px}#filmsucheGespeicherteBtn{flex:none}#filmsucheGespeicherteBtn svg{width:20px;height:20px}.sucheKopf #sucheZurueck{width:34px;min-height:36px;flex:none}#filmsucheOptionen.dienstOptionen{grid-template-columns:repeat(2,1fr)}#filmsucheOptionen.dienstOptionen button.dienstAlle{grid-column:1/-1}}
 /* Sehr schmaler Suchkopf mit Sortierung/Jahr (Lex, 24.12.2026):
    Knoepfe kompakt, Schrift aber wieder groesser (12,5 px im
    Kopf, 14 px in der Filterzeile), damit kein Knopf-Text
@@ -1638,7 +1645,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 13:08</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 13:16</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -11415,6 +11422,7 @@ function filmsucheLeisteZeigen(name,erzwingen){
  filmsucheOffeneLeiste=name;
  filmsucheOptionenAufbauen();
  $('filmsucheLeiste').hidden=false;
+ filterKnopfTextAnpassen();
  for(const[n,id]of Object.entries(FILMSUCHE_LEISTE_KNOPF))
   $(id).setAttribute('aria-expanded',n===name?'true':'false')}
 // Optionen der offenen Leiste zentral aufbauen: Land als
@@ -11699,23 +11707,34 @@ function filmsucheUeberschriftAktualisieren(){
    .filter(b=>!b.hidden);
   const mitte=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2};
   const kopfMitte=mitte(kinder[0]);
+  const knoepfeWrap=kopf.querySelector('.sucheKopfKnoepfe');
   const einzeilig=kinder.every(e=>Math.abs(mitte(e)-kopfMitte)<2)&&
    knoepfe.every(b=>Math.abs(mitte(b)-kopfMitte)<2)&&
    kopf.scrollWidth<=kopf.clientWidth+1&&
    h.scrollWidth<=h.clientWidth+1&&
-   knoepfe.every(b=>b.scrollWidth<=b.clientWidth+1);
+   (!knoepfeWrap||knoepfeWrap.scrollWidth<=knoepfeWrap.clientWidth+1)&&
+   knoepfe.every(b=>b.scrollWidth<=b.clientWidth&&
+    b.getBoundingClientRect().left>=h.getBoundingClientRect().right-1);
   if(einzeilig)return}
  // "Neu" bleibt stehen; der Kopf bleibt einzeilig (kein Umbruch).
 }
-addEventListener('resize',()=>{
- if(!$('sucheSeite').hidden){filmsucheFilterGruppeAktualisieren();
-  filmsucheUeberschriftAktualisieren();filterKnopfTextAnpassen()}});
-addEventListener('orientationchange',()=>setTimeout(()=>{
- if(!$('sucheSeite').hidden){filmsucheFilterGruppeAktualisieren();
-  filmsucheUeberschriftAktualisieren();filterKnopfTextAnpassen()}},60));
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
- if(!$('sucheSeite').hidden){filmsucheFilterGruppeAktualisieren();
-  filmsucheUeberschriftAktualisieren();filterKnopfTextAnpassen()}});
+// Drehung/Groessenaenderung zentral fuer Neue Filme UND
+// Film suchen (Lex, 29.12.2026): gleiche Bereiche nur einmal
+// im Code, keine getrennten Handler je Seite, die auseinander
+// laufen. Nach dem Layout-Wechsel (rAF + kurz danach) werden
+// Kopf-Knoepfe neu gemessen, damit kein langer Name aus der
+// alten Ausrichtung abgeschnitten stehen bleibt.
+function kopfFilterTexteNeuMessen(){
+ const messen=()=>{
+  if(!$('sucheSeite').hidden){filmsucheFilterGruppeAktualisieren();
+   filmsucheUeberschriftAktualisieren();filterKnopfTextAnpassen()}
+  if(!$('titelSucheSeite').hidden)
+   titelSucheKriterienAktualisieren()};
+ requestAnimationFrame(messen);setTimeout(messen,80)}
+addEventListener('resize',kopfFilterTexteNeuMessen);
+addEventListener('orientationchange',kopfFilterTexteNeuMessen);
+if(window.visualViewport)
+ visualViewport.addEventListener('resize',kopfFilterTexteNeuMessen);
 // Einzelwert nur ausgeschrieben, wenn er wirklich passt (Land
 // Lex 24.12.2026, Genre gleich): am echten Knopf gemessen
 // (Filterzeile Handy oder Kopf PC), sonst Kurzform ("UK" bzw.
@@ -11727,7 +11746,13 @@ function filterKnopfTextAnpassen(knopf,zeile,kopf){
   filterKnopfTextAnpassen($('filmsucheGenreBtn'));return}
  if(!knopf.dataset.filterName)return;
  knopf.textContent=knopf.dataset.filterName;
- if(knopf.hidden||!knopf.offsetParent)return;
+ // Versteckt (zugeklappte Filterzeile/Seite) kann nicht
+ // gemessen werden: Kurzform stehen lassen, sonst steht
+ // beim Oeffnen/Drehen der volle Name abgeschnitten im
+ // schmalen Knopf (Lex, 29.12.2026 Landscape). Beim
+ // Sichtbarwerden wird neu gemessen.
+ if(knopf.hidden||!knopf.offsetParent){
+  knopf.textContent=knopf.dataset.filterKurz;return}
  zeile=zeile||$('filmsucheFilterZeile');
  const inZeile=zeile&&zeile.contains(knopf);
  kopf=kopf||document.querySelector('.sucheKopf');
@@ -11739,10 +11764,13 @@ function filterKnopfTextAnpassen(knopf,zeile,kopf){
   return r.top+r.height/2};
  const gleicheZeile=!kopfTitel||
   Math.abs(mitte(knopf)-mitte(kopfTitel))<4;
+ const knoepfeWrap=!inZeile&&kopf
+  ?kopf.querySelector('.sucheKopfKnoepfe'):null;
  const passt=gleicheZeile&&
-  knopf.scrollWidth<=knopf.clientWidth+1&&
-  (inZeile?zeile.scrollWidth<=zeile.clientWidth+1
-   :!kopf||kopf.scrollWidth<=kopf.clientWidth+1);
+  knopf.scrollWidth<=knopf.clientWidth-1&&
+  (!knoepfeWrap||knoepfeWrap.scrollWidth<=knoepfeWrap.clientWidth+1)&&
+  (inZeile?zeile.scrollWidth<=zeile.clientWidth
+   :!kopf||kopf.scrollWidth<=kopf.clientWidth);
  if(!passt){knopf.textContent=knopf.dataset.filterKurz;
    if(!inZeile&&['filmsucheLandBtn','filmsucheGenreBtn']
     .includes(knopf.id))
@@ -12186,9 +12214,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();e.stopPropagation();
   titelSucheLeisteSchliessen()}
 },true);
-addEventListener('resize',()=>{
- if(!$('titelSucheSeite').hidden)
-  titelSucheKriterienAktualisieren()});
+/* Drehung/Resize: zentral kopfFilterTexteNeuMessen. */
 titelSucheKriterienAktualisieren();
 
 
