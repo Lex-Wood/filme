@@ -1672,7 +1672,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 20:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 20:08</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -14772,7 +14772,10 @@ function vergleichKarte(art,ueberschrift,f,d){
  // Spielfilm-Regeln): Auf der TMDB-Seite gibt es nichts zu
   // entscheiden, Speichern/Loeschen dort wuerde denselben
   // gespeicherten Eintrag treffen.
- const gleicherEintrag=art==='neu'&&st.neuGefunden&&vergleichGleich(st.alt,st.neu);
+ // Gilt in jedem Zweig, auch "Nicht gefunden" (Lex,
+ // 29.12.2026): Ohne abweichende TMDB-Version ist die
+ // rechte Seite nur ein Platzhalter mit denselben Daten.
+ const gleicherEintrag=art==='neu'&&vergleichGleich(st.alt,st.neu);
  const poster=d&&(d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:
   d.backdrop_path?'https://image.tmdb.org/t/p/w500'+d.backdrop_path:null));
  const regie=d?((d.credits&&d.credits.crew)||[]).filter(x=>x.job==='Director').map(x=>x.name).join(', '):'';
@@ -14791,7 +14794,7 @@ function vergleichKarte(art,ueberschrift,f,d){
   +((gespeichert||gleicherEintrag||(art==='neu'&&!st.neuGefunden))?' disabled':'')+'>Speichern</button>'
   +'<button type="button" class="loeschenBtn" data-vergleich-loeschen="'+art+'"'
   +((gespeichert&&!gleicherEintrag)?'':' disabled')+'>Löschen</button>'
-  +(gleicherEintrag?'<div class="vergleichFeld">Gleicher Titel und gleiches Jahr wie der gespeicherte Film – derselbe Eintrag, hier ist keine Entscheidung nötig.</div>':'')
+  +(gleicherEintrag?'<div class="vergleichFeld">'+(st.neuGefunden?'Gleicher Titel und gleiches Jahr wie der gespeicherte Film – derselbe Eintrag, hier ist keine Entscheidung nötig.':'Keine abweichende TMDB-Version gefunden – hier ist keine Entscheidung nötig.')+'</div>':'')
   +'</div>'
   +(poster?'<img class="vergleichPlakat" src="'+esc(poster)+'" alt="Filmplakat">'
     :'<div class="vergleichPlakatLeer">Kein Filmplakat vorhanden.</div>')
