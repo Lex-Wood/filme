@@ -81,7 +81,12 @@ h1.kopfTitelBild button{background:transparent;border:0;box-shadow:none;padding:
 .leisteOptionen{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media (min-width:641px){#sortLeiste .leisteOptionen{grid-template-columns:repeat(4,1fr)}}
 #filterLeiste .leisteOptionen{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:50vh;overflow:auto}
-.leisteOptionen button{padding:10px 8px;text-align:center;white-space:nowrap}
+/* Button-Text nie abgeschnitten (Lex, 27./29.12.2026, auch
+   kuenftig): lange Beschriftungen (z. B. Vereinigtes
+   Koenigreich im Land-Filter) brechen mehrzeilig um, statt
+   ueber den Nachbar-Button zu laufen oder abgeschnitten zu
+   werden. Gilt zentral fuer alle Options-Leisten. */
+.leisteOptionen button{padding:10px 8px;text-align:center;white-space:normal;overflow-wrap:break-word;line-height:1.15;min-width:0}
 .leisteOptionen button.aktiv{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 @media (max-width:480px){:root{--kopf-titel:20px}header{gap:4px;padding:4px 8px}.kopfBtn{width:35px;height:38px}h1.kopfTitelBild,h1.kopfTitelBild img{height:38px}#q{padding:8px 7px}}
 main{padding:8px 12px 90px}
@@ -158,7 +163,10 @@ header .feldMitX{flex:1 1 auto;min-width:0}
 /* Autofill/Vorschlaege am Handy nicht weiss, sondern im App-Design dunkel */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,select:-webkit-autofill,textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--card) inset;box-shadow:0 0 0 1000px var(--card) inset;-webkit-text-fill-color:var(--text);caret-color:var(--text);transition:background-color 9999s ease-in-out 0s}
 input:autofill,select:autofill,textarea:autofill{background:var(--card);color:var(--text)}
-button{background:var(--verlauf-neutral);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer;box-shadow:var(--knopf-glanz)}
+/* Grundregel aller Buttons, auch kuenftiger (Lex,
+   27./29.12.2026): Text/Bild immer vollstaendig sichtbar,
+   notfalls mehrzeilig/verkleinert, nie abgeschnitten. */
+button{background:var(--verlauf-neutral);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer;box-shadow:var(--knopf-glanz);overflow-wrap:break-word}
 button.primary{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 /* Loeschen-Knopf zentral (Lex, 21.12.2026): ueberall schwarz mit
@@ -1630,7 +1638,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 09:38</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 13:08</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -8993,6 +9001,12 @@ try{const roh=JSON.parse(localStorage.getItem(
   JSON.stringify(laenderAuswahl));
 }catch(e){}
 if(!laenderAuswahl.length)laenderAuswahl=[...PREMIUM_LAENDER_CODES];
+// Zeitpunkt der letzten ausdruecklichen Aenderung (fuer den
+// Dropbox-Abgleich der Auswahl zwischen Geraeten, Lex
+// 29.12.2026: Handy hatte die Laender, PC nur den Standard).
+// 0 = nie ausdruecklich geaendert (nur Premium-Standard).
+let laenderAuswahlZeit=+localStorage.getItem(
+ 'filme-laender-auswahl-zeit')||0;
 const ausgewaehlteLaender=()=>[...laenderAuswahl];
 const laenderAuswahlSignatur=()=>
  [...laenderAuswahl].sort().join(',');
@@ -9010,10 +9024,23 @@ function laenderReihenfolge(codes){
   !PREMIUM_LAENDER_CODES.includes(l.code)&&
   !WICHTIGE_FILMLAENDER_CODES.includes(l.code)&&
   (!menge||menge.has(l.code))));
+ // Alle in den Einstellungen gewaehlten Laender muessen im
+ // Filter erscheinen (Lex, 29.12.2026): ein gewaehlter Code,
+ // der in keiner Gruppe steht (z. B. nicht in der
+ // TMDB-Laenderliste), wird hinten angehaengt statt zu fehlen.
+ if(menge){const bekannt=new Set([...premium,...wichtig,
+   ...weitere].map(l=>l.code));
+  for(const code of menge)if(!bekannt.has(code))
+   weitere.push(landVonCode(code))}
  return{premium,wichtig,weitere}}
 function laenderAuswahlSpeichern(){
  try{localStorage.setItem(LAENDER_AUSWAHL_KEY,
-  JSON.stringify(laenderAuswahl))}catch(e){}}
+  JSON.stringify(laenderAuswahl));
+  localStorage.setItem('filme-laender-auswahl-zeit',
+   String(laenderAuswahlZeit))}catch(e){}}
+const laenderAuswahlIstStandard=()=>
+ laenderAuswahl.length===PREMIUM_LAENDER_CODES.length&&
+ PREMIUM_LAENDER_CODES.every(c=>laenderAuswahl.includes(c));
 // Alte Namen weiter als Alias der Premium-Liste (nur noch fuer
 // Stellen, die ausdruecklich die Premium-Laender meinen).
 const FILMSUCHE_LAENDER=PREMIUM_LAENDER;
@@ -13134,6 +13161,25 @@ $('filmSucheBildDatei').addEventListener('change',async e=>{
 // ausgewaehlten Laender; eine per Liste gesetzte Land-Wahl
 // wird auf die neue Auswahl beschnitten.
 let laenderAlleOffen=false;
+// Neue Auswahl zentral anwenden (Einstellungen und Dropbox-
+// Abgleich gleich): Per-Liste-Landwahl auf die Auswahl
+// beschneiden (wer alle ausgewaehlten Laender einzeln gesetzt
+// hat, ist wieder bei "Alle"), Anzeigen/Kriterien frisch.
+function laenderAuswahlAnwenden(){
+ for(const typ of['stream','kino','benutzer','titel']){
+  const name=typ+'Laender';
+  filmsucheEinstellung[name]=filmsucheEinstellung[name]
+   .filter(c=>laenderAuswahl.includes(c));
+  if(filmsucheEinstellung[name].length===laenderAuswahl.length)
+   filmsucheEinstellung[name]=[]}
+ filmsucheEinstellungSpeichern();
+ laenderAuswahlAnzeigen();
+ if(sucheTyp)filmsucheKriterienAktualisieren();
+ titelSucheKriterienAktualisieren();
+ if(filmsucheOffeneLeiste==='land'&&!$('sucheSeite').hidden)
+  filmsucheOptionenAufbauen();
+ if(titelSucheOffeneLeiste==='land'&&
+   !$('titelSucheSeite').hidden)titelSucheOptionenAufbauen()}
 function laenderAuswahlAnzeigen(){
  const ziel=$('laenderAuswahlListe');if(!ziel)return;
  const suche=($('laenderAuswahlSuche').value||'').trim()
@@ -13179,20 +13225,11 @@ function laenderAuswahlAnzeigen(){
      $('laenderAuswahlStatus').textContent=
       'Mindestens ein Land muss ausgewählt bleiben.';return}
     laenderAuswahl=laenderAuswahl.filter(c=>c!==code)}
+   laenderAuswahlZeit=Date.now();
    laenderAuswahlSpeichern();
-   // Per-Liste-Landwahl auf neue Auswahl beschneiden; wer
-   // jetzt alle ausgewaehlten Laender einzeln gesetzt hat,
-   // ist wieder bei "Alle".
-   for(const typ of['stream','kino','benutzer','titel']){
-    const name=typ+'Laender';
-    filmsucheEinstellung[name]=filmsucheEinstellung[name]
-     .filter(c=>laenderAuswahl.includes(c));
-    if(filmsucheEinstellung[name].length===laenderAuswahl.length)
-     filmsucheEinstellung[name]=[]}
-   filmsucheEinstellungSpeichern();
-   laenderAuswahlAnzeigen();
-   if(sucheTyp)filmsucheKriterienAktualisieren();
-   titelSucheKriterienAktualisieren()}});
+   laenderAuswahlAnwenden();
+   // Auswahl ueber Dropbox auf die anderen Geraete bringen.
+   laenderDropboxAbgleich()}});
  $('laenderAuswahlStatus').textContent=laenderAuswahl.length+
   (laenderAuswahl.length===1?' Land ausgewählt'
    :' Länder ausgewählt')}
@@ -15221,6 +15258,43 @@ async function tmdbDropboxAbgleich(){
  }catch(e){/* TMDB ist optional: ohne Abgleich bleibt der lokale Schluessel */}
  finally{tmdbAbgleichOffen=false;dbxWarnung()}
 }
+// Laenderauswahl ueber Dropbox abgleichen (Lex, 29.12.2026):
+// Sie lag nur lokal pro Geraet - am Handy gewaehlt, am PC fehlten
+// die Laender im Filter (nur Premium-Standard). Jetzt als
+// laender.json neben filme.json/tmdb.json; die neueste
+// ausdrueckliche Aenderung gewinnt. Ein Geraet mit reinem
+// Premium-Standard ohne ausdrueckliche Aenderung ueberschreibt
+// nie eine Auswahl von einem anderen Geraet, sondern uebernimmt
+// sie. Ohne Dropbox bleibt die Auswahl lokal wie bisher.
+const LAENDER_DBX_PATH='/laender.json';
+let laenderAbgleichKette=Promise.resolve();
+function laenderDropboxAbgleich(){
+ const lauf=laenderAbgleichKette.then(async()=>{
+  if(!dbxStore().refreshToken)return;
+  try{
+   const remote=await dbxDateiLesen(LAENDER_DBX_PATH);
+   const hochladen=async zeit=>{
+    laenderAuswahlZeit=zeit;laenderAuswahlSpeichern();
+    await dbxDateiSchreiben(LAENDER_DBX_PATH,JSON.stringify(
+     {laender:laenderAuswahl,updatedAt:zeit},null,2))};
+   if(remote&&remote.data&&Array.isArray(remote.data.laender)){
+    const fern=[...new Set(remote.data.laender
+     .filter(c=>/^[A-Z]{2}$/.test(c)))];
+    const fernZeit=+remote.data.updatedAt||0;
+    if(fern.length&&(fernZeit>laenderAuswahlZeit||
+       (!laenderAuswahlZeit&&laenderAuswahlIstStandard()))){
+     if(fern.join(',')!==laenderAuswahl.join(',')){
+      laenderAuswahl=fern;laenderAuswahlZeit=fernZeit;
+      laenderAuswahlSpeichern();laenderAuswahlAnwenden()}
+     else{laenderAuswahlZeit=fernZeit;laenderAuswahlSpeichern()}
+    }else if(laenderAuswahlZeit>fernZeit)
+     await hochladen(laenderAuswahlZeit);
+   }else if(remote&&remote.missing&&
+     (laenderAuswahlZeit||!laenderAuswahlIstStandard()))
+    await hochladen(laenderAuswahlZeit||Date.now());
+  }catch(e){/* lokal bleibt der Stand erhalten */}
+ });
+ laenderAbgleichKette=lauf.catch(()=>{});return lauf}
 // Schluessel-Pruefung beim Speichern (Lex, 19.12.2026): kurze
 // Anfrage an TMDB, damit ein falsch eingefuegter Schluessel nicht
 // still auf die anderen Quellen zurueckfaellt. Ergebnis:
@@ -15327,7 +15401,7 @@ async function dbxVerbindenStarten(){
 }
 async function dbxJetztSynchronisieren(schliessen){
  dbxCheckboxSpeichern();dbxPopupSperren(true);dbxMsg('Synchronisation läuft …');
- try{await dbxSyncNow();await tmdbDropboxAbgleich();dbxPopupSperren(false);
+ try{await dbxSyncNow();await tmdbDropboxAbgleich();await laenderDropboxAbgleich();dbxPopupSperren(false);
   if(schliessen)setTimeout(()=>$('dbxDlg').close(),900);
  }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'));dbxPopupSperren(false)}
 }
@@ -15340,7 +15414,7 @@ async function dbxInit(){
  // Warnung sofort zeigen bzw. automatisch neu synchronisieren,
  // statt erst beim naechsten Speichern oder App-Start.
  window.addEventListener('offline',()=>{if(dbxStore().refreshToken)dbxFehlerMelden()});
- window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().then(tmdbDropboxAbgleich).catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
+ window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().then(()=>Promise.all([tmdbDropboxAbgleich(),laenderDropboxAbgleich()])).catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
  // Rueckkehr ins App-Fenster (Lex, 28.12.2026): filme.json kann
  // inzwischen manuell im Texteditor oder auf einem anderen Geraet
  // geaendert worden sein - dann sofort zentral abgleichen, statt
@@ -15350,7 +15424,7 @@ async function dbxInit(){
   if(document.hidden||!dbxStore().refreshToken)return;
   if(Date.now()-dbxSyncZuletzt<5000)return;
   dbxSyncZuletzt=Date.now();
-  dbxSyncNow().then(tmdbDropboxAbgleich)
+  dbxSyncNow().then(()=>Promise.all([tmdbDropboxAbgleich(),laenderDropboxAbgleich()]))
    .catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))};
  document.addEventListener('visibilitychange',dbxRueckkehrSync);
  window.addEventListener('focus',dbxRueckkehrSync);
@@ -15368,11 +15442,11 @@ async function dbxInit(){
    localStorage.removeItem('filme-dbx-verifier');localStorage.removeItem('filme-dbx-state');
    dbxSet({refreshToken:j.refresh_token,accessToken:j.access_token,
     expiresAt:Date.now()+(j.expires_in||14400)*1000});
-   await dbxSyncNow();await tmdbDropboxAbgleich();
+   await dbxSyncNow();await tmdbDropboxAbgleich();await laenderDropboxAbgleich();
   }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))}
   return;
  }
- if(dbxStore().refreshToken){await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});await tmdbDropboxAbgleich()}
+ if(dbxStore().refreshToken){await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});await tmdbDropboxAbgleich();await laenderDropboxAbgleich()}
 }
 
 // Vereinfachte Schnittstelle (Lex, 27.12.2026): Ein externer Link
