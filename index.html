@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:42</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4691,6 +4691,7 @@ let infoImdbFehltFilmId=null,infoImdbBereitFilmId=null,infoFehltPopupStand=null;
 // nur sicher fehlende Eintraege bleiben gesperrt.
 let infoImdbLaufFilmId=null,infoImdbLaufPromise=null;
 let infoImdbEntschiedenFilmId=null;
+let infoFrischFehlt={};
 let infoDetailFertigFilmId=null,infoKatWunsch=null;
 function infoImdbPromiseMerken(f,promise){
  if(f&&promise){infoImdbLaufFilmId=f.id;infoImdbLaufPromise=promise}
@@ -4710,7 +4711,8 @@ const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${info
 const infoTmdbHinweisHtml=f=>`<div class="infoRubrik" id="infoTmdbHinweis"${infoTmdbFehlt(f)?'':' hidden'}><div class="infoWert infoHinweisRot">Kein TMDB-Eintrag gefunden.</div></div>`;
 function infoImdbStatusSetzen(f,imdb){
  if(!f||!imdb)return;
- if(imdb.gefunden||imdb.geprueft)infoImdbEntschiedenFilmId=f.id;
+ if(imdb.gefunden||imdb.geprueft){infoImdbEntschiedenFilmId=f.id;
+  infoFrischFehlt.imdb=!!imdb.geprueft&&!imdb.gefunden}
  // Gleichzeitig mit der Sperre im Cache kennzeichnen (Lex,
  // 28.12.2026), damit das Plakat beim Aufrufer das Einfahrt-
  // IMDb-Logo zeigt; gefunden loescht die Kennzeichnung.
@@ -4756,7 +4758,12 @@ function infoEintragFehltPopup(f,endgueltig=false){
  // ist, darf das Popup kommen - eine alte falsche Marke
  // wird so vorher durch den echten Stand ersetzt.
  if(infoImdbEntschiedenFilmId!==f.id)return;
- const imdbFehlt=infoImdbFehlt(f),tmdbFehlt=infoTmdbFehlt(f);
+ // Cache-Stand ohne IMDb wird bei Detail-Einstieg erneut
+ // geprueft (Lex, 29.12.2026): Popup nur, wenn das Fehlen in
+ // diesem Detail frisch bestaetigt wurde - bleibt die frische
+ // Pruefung unbekannt, fragt allein die alte Marke nicht ab.
+ const imdbFehlt=infoFrischFehlt.imdb===true,
+  tmdbFehlt=infoFrischFehlt.tmdb===true;
  if(!imdbFehlt&&!tmdbFehlt)return;
  const st=eintragStatusHolen(f);
  const imdbBekannt=imdbFehlt||st.imdbFehlt===false||
@@ -5788,7 +5795,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  infoImdbFehltFilmId=null;infoImdbBereitFilmId=null;
  infoDetailFertigFilmId=null;infoKatWunsch=null;
  infoImdbLaufFilmId=null;infoImdbLaufPromise=null;
- infoImdbEntschiedenFilmId=null;
+ infoImdbEntschiedenFilmId=null;infoFrischFehlt={};
  // Bekannter Stand aus Import/Cache sofort anwenden, damit ein
  // ungueltiger Eintrag nicht erst nach der Hintergrundpruefung
  // gesperrt wird und ein gueltiger nicht unnoetig wartet.
@@ -5869,7 +5876,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    if(versuch===0&&idAusCache){
     treffer=await tmdbSuche(f.title,f.year||null,ausnahme);continue}
    throw new Error('falscher Film')}
-  eintragStatusMerken(f,{tmdbFehlt:false});
+  eintragStatusMerken(f,{tmdbFehlt:false});infoFrischFehlt.tmdb=false;
   // Deutscher Verleihtitel nur als Alternativtitel (Ruthless
   // People): ihn als Titel zeigen, Originaltitel darunter.
   const deutscherTitel=tmdbDeutscherTitel(d);
@@ -5882,7 +5889,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // Gefundenen TMDB-Stand auch unter dem angezeigten Titel
   // merken, sonst zeigt die Meldung unten einen alten Cache-
   // Stand zum neuen Titel (analog IMDb-Logo/Meldung).
-  eintragStatusMerken(f,{tmdbFehlt:false});
+  eintragStatusMerken(f,{tmdbFehlt:false});infoFrischFehlt.tmdb=false;
   infoFilm=f;
   // Inhalt ohne Zusatzabruf: Uebersetzungen kommen im selben
   // Detail-Abruf mit (deutsch, sonst englisch), statt danach noch
@@ -5934,7 +5941,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // passenden Film) kennzeichnet den Film; Netzfehler oder
   // fehlender eigener TMDB-Schluessel sind kein fehlender
   // TMDB-Eintrag des Films.
-  if(tmdbFehltKandidat)eintragStatusMerken(f,{tmdbFehlt:true});
+  if(tmdbFehltKandidat){eintragStatusMerken(f,{tmdbFehlt:true});
+   infoFrischFehlt.tmdb=true}
   try{
    const d=await infoOhneTmdb(db.films.find(x=>x.id===f.id)||f,ausnahme);
    if(lauf!==infoLauf)return;
