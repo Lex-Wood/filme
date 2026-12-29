@@ -1672,7 +1672,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 20:17</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 20:50</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -14408,6 +14408,7 @@ async function filmPruefungAlle(filme,onProgress){
   else if(!fortschrittTimer)
    fortschrittTimer=setTimeout(fortschrittJetzt,warte)};
  const bearbeite=async(f,mitAuswahl)=>{
+  const eingabeTitel=f.title,eingabeJahr=f.year||null;
   try{
    let iv;const p=await Promise.race([filmPruefung(f.title,f.year,mitAuswahl,false,false,false,true), // Import ohne IMDb-Abgleich, ohne Apple (Lex, 29.12.2026): Laufzeit/Falsch-negativ bei vielen Eintraegen
     new Promise(res=>{iv=setInterval(()=>{if(sucheAbbrechen||gen!==sucheGeneration){clearInterval(iv);res({ok:false,status:'abbruch',grund:'abbruch'})}},200)})]);
@@ -14417,16 +14418,34 @@ async function filmPruefungAlle(filme,onProgress){
    f._tmdbGefunden=p.tmdbGefunden;f._imdbGefunden=p.imdbGefunden;
    f._definitiv=!!p.definitiv;
    grund.set(f.id,p.grund||null);
+   // Import-Fehlalarm (Lex, 29.12.2026): Rot/Gelb noch einmal
+   // wie im Filmvergleich mit vollen TMDB-Details pruefen,
+   // bevor der Film als nicht uebernommen gilt. Passt der
+   // Film (Titelvariante, Jahr +-1 wie sonst beim Import)
+   // und bestehen die Details die zentralen Regeln, wird er
+   // mit korrektem TMDB-Haupttitel/-Jahr uebernommen; echte
+   // Kurzfilme/Dokus und Jahr-Abweichungen ab 2 Jahren
+   // bleiben rot/gelb.
+   let ok=p.ok,okJahr=p.year||null;
+   if(!ok&&(p.status==='rot'||p.status==='gelb')){
+    const nach=await tmdbVergleichNachpruefung(
+     eingabeTitel,eingabeJahr,1).catch(()=>null);
+    if(gen!==sucheGeneration)return;
+    if(sucheAbbrechen){status.set(f.id,'abbruch');
+     grund.set(f.id,'abbruch');return}
+    if(nach){ok=true;okJahr=nach.year;f.title=nach.title;
+     f._pruefJahr=nach.year;f._tmdbTitel=nach.title;
+     f._grund=null;grund.set(f.id,null)}}
    // Gefundene Schreibweise zentral uebernehmen wie im Dialog,
    // damit Duplikatpruefung und Bestand denselben Titel nutzen.
-   if(p.name)f.title=p.name;
+   if(!ok&&p.name)f.title=p.name;
    // Zentrale Duplikat-Regel mit dem gefundenen Jahr (auch bei
    // abweichendem Jahr: American History X 1997 -> gefunden 1998
    // ist das vorhandene Duplikat, orange statt gelb).
-   if(p.year&&duplikatVerdacht(f,status,duplikatInfo,{year:p.year,geprueft:true})){
+   if(okJahr&&duplikatVerdacht(f,status,duplikatInfo,{year:okJahr,geprueft:true})){
     duplikate.push(f);return}
-   if(p.ok){
-    f.year=p.year;
+   if(ok){
+    f.year=okJahr;
     if(!db.films.some(x=>x.id===f.id)){db.films.push(f);hinzugefuegt.push(f)}
     ergaenzt++;status.set(f.id,'gruen');
    }else status.set(f.id,p.status);
@@ -14756,9 +14775,10 @@ async function vergleichDetails(f){
   const treffer=await tmdbSuche(f.title,f.year||null,true);
   if(!treffer||!treffer.found||!treffer.tmdbId)return null;
   const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
-   {language:'de-DE',append_to_response:'credits,external_ids,alternative_titles,translations'});
+   {language:'de-DE',append_to_response:'credits,external_ids,alternative_titles,translations,keywords'});
   const r=await fetchMitFrist(a.url,a.opts,10000);
-  if(!r.ok)return null;
+  if(!r.ok){if(r.status===429||r.status===403)
+    tmdbBlockadeStatus=r.status;return null}
   const d=await r.json();
   const haupt=tmdbHaupttitel(d);if(haupt)d.title=haupt;
   if(!d.overview){
@@ -14767,6 +14787,33 @@ async function vergleichDetails(f){
    d.overview=nimm('de')||nimm('en')||''}
   return d;
  }catch(e){return null}}
+// Zweitpruefung wie im Filmvergleich (Lex, 29.12.2026
+// 20:47, Massenlauf und Import-Fehlalarme): Ein Film, den
+// die erste Pruefung als Problem meldet, wird noch einmal
+// wie im Vergleich gesucht (Ausnahme-Suche gespeicherter
+// Filme) und mit den vollen TMDB-Detaildaten zentral
+// bewertet. Nur wenn Titel (Haupt-/Original-/Alternativ-
+// titel) und Jahr passen und die Detaildaten die zentralen
+// Spielfilm-Regeln bestehen, ist es ein Fehlalarm der
+// ersten Pruefung (z. B. Ladefehler/Drosselung im Massen-
+// lauf, danach findet der Vergleich denselben Film).
+// Echte Kurzfilme/Dokus/Konzerte fallen auch hier durch
+// und bleiben Problemfaelle; abweichendes Jahr oder
+// abweichender Haupttitel bleiben Entscheidung des
+// Benutzers (Aufrufer prueft das getrennt).
+async function tmdbVergleichNachpruefung(title,year,jahrToleranz=0){
+ const d=await vergleichDetails({title,year:year||null})
+  .catch(()=>null);
+ if(!d)return null;
+ const jahr=+(String(d.release_date||'').slice(0,4))||null;
+ if(!jahr||(year&&Math.abs(jahr-year)>jahrToleranz))return null;
+ if(!tmdbTitelVarianten(d).some(t=>
+    normTitle(t)===normTitle(title)))return null;
+ const x={...d,tmdbId:d.id||null,_detailGeprueft:true};
+ if(!istSpielfilm(x)||!genugFilmInfos(x)||
+    !zusatzPruefungBestanden(x))return null;
+ return{details:d,title:d.title,year:jahr};
+}
 function vergleichKarte(art,ueberschrift,f,d){
  const st=vergleichStand;
  const gespeichert=!!vergleichEintrag(f);
@@ -14990,6 +15037,27 @@ async function konsistenzPruefung(){
    +bearbeitet+' von '+filme.length+' ('+ok+' in Ordnung)'};
  fortschritt();
  const pruefe=async f=>{
+  // Problemfaelle erst nach der Vergleich-Zweitpruefung
+  // einstufen (Lex, 29.12.2026 20:47): Findet sie denselben
+  // Film mit gleichem Haupttitel und gleichem Jahr und
+  // bestehen die vollen TMDB-Details die zentralen Regeln,
+  // war es ein Fehlalarm des Massenlaufs und der Film ist
+  // in Ordnung, statt im Vergleich als identisch zu stehen.
+  // Schreibweise (anderer Haupttitel), Jahr-Abweichung und
+  // echte Nicht-Spielfilme bleiben Problemzweige.
+  const setzen=async st=>{
+   if(st!=='gruen'&&f.year){
+    const nach=await tmdbVergleichNachpruefung(
+     f.title,f.year,0).catch(()=>null);
+    if(gen!==sucheGeneration||sucheAbbrechen){
+     status.set(f.id,'abbruch');return}
+    if(nach&&normTitle(nach.title)===normTitle(f.title)){
+     f._hinweis=null;f._tmdbTitel=nach.title;
+     f._pruefJahr=nach.year;status.set(f.id,'gruen');return}
+    if(tmdbBlockadeStatus){blockade=true;sucheAbbrechen=true;
+     f._hinweis='TMDB hat den Zugriff vorübergehend blockiert, Prüfung gestoppt';
+     status.set(f.id,'unklar');return}}
+   status.set(f.id,st)};
   let iv;
   const p=await Promise.race([
    filmPruefung(f.title,f.year,false,false,true,false,true), // Konsistenz ohne IMDb-Abgleich, ohne Apple (Lex, 29.12.2026)
@@ -15010,15 +15078,15 @@ async function konsistenzPruefung(){
   // der TMDB-Anzeigetitel selbst.
   f._tmdbTitel=p.tmdbName||null;
   if(p.ok){
-   if(!f.year||+p.year!==+f.year)status.set(f.id,'gelb');
+   if(!f.year||+p.year!==+f.year)await setzen('gelb');
    else if(f._tmdbTitel&&normTitle(f._tmdbTitel)!==normTitle(f.title)){
     f._hinweis='Auffällig: Schreibweise bei TMDB „'+f._tmdbTitel+'“.';
-    status.set(f.id,'auffaellig')}
+    await setzen('auffaellig')}
    else status.set(f.id,'gruen');
    return}
-  if(p.grund==='abweichung'){status.set(f.id,'gelb');return}
+  if(p.grund==='abweichung'){await setzen('gelb');return}
   if(p.grund==='mehrdeutig'){
-   f._hinweis='mehrere gleichnamige Filme';status.set(f.id,'unklar');return}
+   f._hinweis='mehrere gleichnamige Filme';await setzen('unklar');return}
   // Nicht bestanden: Existiert der Film bei TMDB, ist er nur
   // kein Spielfilm nach unseren Regeln (Kurzfilm/Konzert/Doku,
   // z. B. alte Eintraege wie "Der Nachbar") - auffaellig statt
@@ -15032,10 +15100,10 @@ async function konsistenzPruefung(){
    f._tmdbTitel=ausnahme.tmdbName||null;
    f._hinweis='Auffällig: kein Spielfilm nach unseren Regeln (z. B. Kurzfilm, Konzert oder Dokumentation).';
    if(ausnahme.year)f._pruefJahr=ausnahme.year;
-   status.set(f.id,'auffaellig')}
+   await setzen('auffaellig')}
   else if(ausnahme&&ausnahme.ambiguous){
-   f._hinweis='mehrere gleichnamige Filme';status.set(f.id,'unklar')}
-  else status.set(f.id,'rot');
+   f._hinweis='mehrere gleichnamige Filme';await setzen('unklar')}
+  else await setzen('rot');
  };
  const arbeiter=async()=>{
   while(naechster<filme.length&&!sucheAbbrechen&&gen===sucheGeneration){
