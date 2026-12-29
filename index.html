@@ -1672,7 +1672,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 21:13</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 21:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9222,14 +9222,12 @@ const filmsucheEinstellung=(()=>{
    standard.streamLaender=laender(roh.streamLaender,roh.streamLand);
    standard.kinoLaender=laender(roh.kinoLaender,roh.kinoLand);
    standard.benutzerLaender=laender(roh.benutzerLaender,null);
-   standard.titelLaender=laender(roh.titelLaender,null);
    const genres=liste=>Array.isArray(liste)
     ?FILMSUCHE_GENRES.map(g=>g.id)
      .filter(id=>liste.map(Number).includes(id)):[];
    standard.streamGenres=genres(roh.streamGenres);
    standard.kinoGenres=genres(roh.kinoGenres);
    standard.benutzerGenres=genres(roh.benutzerGenres);
-   standard.titelGenres=genres(roh.titelGenres);
    if(['stream','kino','benutzer'].includes(roh.letzterTyp))
     standard.letzterTyp=roh.letzterTyp;
    // Anzeige-Auswahl je Suche (Lex, 23.12.2026): leer =
@@ -9256,9 +9254,8 @@ const filmsucheEinstellung=(()=>{
    standard.streamJahre=jahreWahl(roh.streamJahre);
    standard.kinoJahre=jahreWahl(roh.kinoJahre);
    standard.benutzerJahre=jahreWahl(roh.benutzerJahre);
-   standard.titelJahre=jahreWahl(roh.titelJahre);
    // Alter ab-Jahr-Wert wird je Suche als von-Jahr uebernommen.
-   for(const typ of['stream','kino','benutzer','titel']){
+   for(const typ of['stream','kino','benutzer']){
     const zeitraum=jahrZeitraumGueltig(
      roh[typ+'VonJahr']??roh[typ+'AbJahr'],roh[typ+'BisJahr']);
     standard[typ+'VonJahr']=zeitraum?.von||null;
@@ -9267,12 +9264,18 @@ const filmsucheEinstellung=(()=>{
  }catch(e){}
  return standard})();
 const filmsucheEinstellungSpeichern=()=>{try{
- // titelSort nie speichern (Lex, 28.12.2026).
- const{titelSort,...rest}=filmsucheEinstellung;
+ // "Film suchen": Sortierung und Filter Jahr/Land/Genre nie
+ // speichern (Lex, 28./29.12.2026) - sie gelten nur fuer die
+ // laufende Suche und werden beim Verlassen geloescht.
+ const{titelSort,titelJahre,titelLaender,titelGenres,
+  titelVonJahr,titelBisJahr,...rest}=filmsucheEinstellung;
  localStorage.setItem('filme-filmsuche',JSON.stringify(rest))}catch(e){}};
-// Alte gemerkte titelSort einmalig aus dem Speicher entfernen.
-try{if(JSON.parse(localStorage.getItem('filme-filmsuche')||'{}')
- .titelSort)filmsucheEinstellungSpeichern()}catch(e){}
+// Alte gemerkte "Film suchen"-Filter einmalig aus dem Speicher
+// entfernen, damit sie nicht wieder auftauchen.
+try{const alt=JSON.parse(localStorage.getItem('filme-filmsuche')||'{}');
+ if(['titelSort','titelJahre','titelLaender','titelGenres',
+  'titelVonJahr','titelBisJahr','titelAbJahr'].some(k=>k in alt))
+  filmsucheEinstellungSpeichern()}catch(e){}
 const filmsucheLaender=typ=>filmsucheEinstellung[typ+'Laender']||[];
 const filmsucheGenres=typ=>filmsucheEinstellung[typ+'Genres']||[];
 // Sortierung zentral (Lex, 22./24.12.2026): Standard Stream
@@ -12144,7 +12147,6 @@ function titelSucheOptionenAufbauen(){
    filmsucheZeitraum('titel'),'Alle',(jahre,zeitraum,schliessen)=>{
     filmsucheEinstellung.titelJahre=jahre;
     filmsucheZeitraumSetzen('titel',zeitraum);
-    filmsucheEinstellungSpeichern();
     titelSucheKriterienAktualisieren();
     if(schliessen)titelSucheLeisteSchliessen();
     else titelSucheOptionenAufbauen();
@@ -12152,7 +12154,6 @@ function titelSucheOptionenAufbauen(){
  }else if(titelSucheOffeneLeiste==='genre'){
   genreFilterAufbauen(ziel,filmsucheGenres('titel'),(neu,alle)=>{
    filmsucheEinstellung.titelGenres=neu;
-   filmsucheEinstellungSpeichern();
    titelSucheKriterienAktualisieren();
    if(alle)titelSucheLeisteSchliessen();
    else titelSucheOptionenAufbauen();
@@ -12160,7 +12161,6 @@ function titelSucheOptionenAufbauen(){
  }else{
   landFilterAufbauen(ziel,filmsucheLaender('titel'),(neu,alle)=>{
    filmsucheEinstellung.titelLaender=neu;
-   filmsucheEinstellungSpeichern();
    titelSucheKriterienAktualisieren();
    if(alle)titelSucheLeisteSchliessen();
    else titelSucheOptionenAufbauen();
@@ -12196,10 +12196,18 @@ function titelSucheKriterienAktualisieren(){
   document.querySelector('.titelSucheKopf'));
  filterKnopfTextAnpassen(genre,document.querySelector('.titelSucheKnoepfe'),
   document.querySelector('.titelSucheKopf'))}
+function titelSucheFilterZuruecksetzen(){
+ // Zentral: Filter und Sortierung der Seite "Film suchen"
+ // gelten nur fuer die laufende Suche (Lex, 29.12.2026).
+ filmsucheEinstellung.titelSort=null;
+ filmsucheEinstellung.titelJahre=[];
+ filmsucheZeitraumSetzen('titel',null);
+ filmsucheEinstellung.titelLaender=[];
+ filmsucheEinstellung.titelGenres=[]}
 function titelSucheOeffnen(vorschlag=null){
  titelSucheVorschlag=KAT[vorschlag]?vorschlag:null;
  if($('titelSucheSeite').hidden){
-  filmsucheEinstellung.titelSort=null;
+  titelSucheFilterZuruecksetzen();
   scrollSichern('titelSuche')}
  leisteSchliessen();titelSucheLeisteSchliessen();
  $('titelSucheSeite').hidden=false;
@@ -12213,21 +12221,19 @@ function titelSucheOeffnen(vorschlag=null){
  const feld=$('titelSucheFeld');
  feld.focus();feld.select()}
 function titelSucheZuruecksetzen(){
- // Beim Verlassen der Suche: Suchfeld leeren und laufende
- // Suche verwerfen. Die Header-Filter Jahr/Land/Genre werden
- // dagegen gemerkt und nicht geloescht (Lex, 29.12.2026,
- // ersetzt die Filter-Loeschung vom 27.12.2026); sie stehen
- // schon dauerhaft in filmsucheEinstellung/localStorage.
- // Detail-Rueckkehr ist kein Verlassen und bleibt mit
- // Suchfeld, Filtern, Liste und Scrollstand erhalten.
+ // Beim Verlassen der Suche: Suchfeld leeren, laufende Suche
+ // verwerfen und die Header-Filter Jahr/Land/Genre samt
+ // Sortierung loeschen - nichts davon wird gemerkt oder
+ // gespeichert (Lex, 29.12.2026, ersetzt das Merken vom
+ // selben Tag). Detail-Rueckkehr ist kein Verlassen und
+ // bleibt mit Suchfeld, Filtern, Liste und Scrollstand
+ // erhalten.
  clearTimeout(titelSucheTimer);titelSucheLauf++;
  titelSucheDaten=[];titelSucheGesucht='';
  titelSucheMehrLaden=null;titelSucheHatWeitere=false;
  titelSucheLaeuft=false;titelSucheVorschlag=null;
  $('titelSucheFeld').value='';
- // Sortierung auf Standard (keine) zurueck, nicht gemerkt
- // (Lex, 28.12.2026); Jahr/Land/Genre bleiben gemerkt.
- filmsucheEinstellung.titelSort=null;
+ titelSucheFilterZuruecksetzen();
  titelSucheKriterienAktualisieren();titelSucheRendern();
  $('titelSucheSeite').scrollTop=0}
 function titelSucheSchliessen(ohneVerlauf){
@@ -14736,9 +14742,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,modus,
    editId:f.id,warInDb:false,vorhandenId:vorhanden?vorhanden.id:null};
   ergebnisSeiteVerbergen();
-  filmsucheEinstellung.titelJahre=[];filmsucheZeitraumSetzen('titel',null);
-  filmsucheEinstellung.titelGenres=[];
-  filmsucheEinstellungSpeichern();
+  titelSucheFilterZuruecksetzen();
   titelSucheOeffnen(f.status);
   $('titelSucheFeld').value=f.title;
   titelSucheKriterienAktualisieren();
@@ -15898,10 +15902,7 @@ async function externerFilmOeffnen(){
   // Nicht eindeutig: Jahr intern verwerfen, nur mit Titel suchen
   // (Lex, 27.12.2026). Auch einen frueher gesetzten Jahr-Filter
   // der Titelsuche zuruecksetzen, sonst bliebe die Liste leer.
-  filmsucheEinstellung.titelJahre=[];
-  filmsucheZeitraumSetzen('titel',null);
-  filmsucheEinstellung.titelGenres=[];
-  filmsucheEinstellungSpeichern();
+  titelSucheFilterZuruecksetzen();
   titelSucheOeffnen(vorschlag);
   $('titelSucheFeld').value=title;
   titelSucheKriterienAktualisieren();
