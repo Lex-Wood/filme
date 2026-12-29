@@ -493,7 +493,6 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .vergleichPerson img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#222}
 .vergleichAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .vergleichAktionen button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
-.vergleichAuswahl{width:100%;margin-top:12px;min-height:44px;white-space:normal}
 @media(max-width:560px){.vergleichRaster{gap:6px}.vergleichKarte{padding:7px;border-width:2px}.vergleichKarte h3{font-size:15px}.vergleichTitel{font-size:16px}.vergleichFeld{font-size:14px}.vergleichAktionen{gap:5px}.vergleichAktionen button{padding:7px 3px;font-size:14px}}
 /* Aktionszeile (Loeschen) in der Ergebnis-Tabelle */
 /* Plakat-Popup gross zentral (Lex, 20.12.2026): dasselbe Popup fuer
@@ -1606,7 +1605,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <div id="sucheLeiste" hidden role="status"><span id="sucheLeisteText">Filmprüfung läuft …</span><button id="sucheLeisteCancel" class="abbrechen">Datenimport abbrechen</button></div>
 
 <!-- INAKTIV (Lex, 27.12.2026): Gesamte Seite "Film hinzufügen" (#dlg) ist derzeit deaktiviert: kein Knopf und kein Aufruf fuehrt hierher (zentrale Sperre HINZUFUEGEN_INAKTIV, openDlg kehrt sofort zurueck). HTML/CSS/JS bleiben nur als inaktives Coding erhalten. -->
-<section id="vergleichSeite" hidden aria-label="Filmvergleich"><div class="vergleichInnen"><div class="vergleichKopf"><button type="button" id="vergleichZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Filmvergleich</h2></div><p class="vergleichHinweis">Filme auswählen: eingerahmt = ausgewählt. „Speichern“ übernimmt die Auswahl dieser Spalte, „Löschen“ entfernt den gespeicherten Eintrag. So ist keiner, nur einer oder beide möglich. Ist nur die TMDB-Version ausgewählt, ersetzt sie den gespeicherten Eintrag; sind beide ausgewählt, wird ein zweiter Eintrag angelegt.</p><div id="vergleichBody"></div></div></section>
+<section id="vergleichSeite" hidden aria-label="Filmvergleich"><div class="vergleichInnen"><div class="vergleichKopf"><button type="button" id="vergleichZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Filmvergleich</h2></div><p class="vergleichHinweis">Eingerahmt ist der Film, der in der Datenbank gespeichert ist; der grüne Haken bestätigt das zusätzlich. „Speichern“ speichert diese Version, „Löschen“ entfernt sie nach Bestätigung. So ist keiner, nur einer oder beide möglich. Zum Ersetzen den gespeicherten Film löschen und die TMDB-Version speichern (Reihenfolge egal).</p><div id="vergleichBody"></div></div></section>
 <section id="dlg" hidden aria-hidden="true" data-inaktiv="film-hinzufuegen" aria-label="Film"><div class="dlgInnen"><form id="form" novalidate autocomplete="off">
 <div class="dialogKopf dialogKopfFilm"><div class="dlgKopfLinks"><button type="button" id="dlgZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="dlgTitle">Film</h2></div></div><div class="dialogMitte">
 <label>Filmtitel *</label><input id="fTitle" name="filme-titel-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
@@ -1672,7 +1671,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 18:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 19:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -14585,10 +14584,10 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   // auch ein gleichnamiger Film eines anderen Jahres sein.
   const inDb=db.films.some(x=>x.id===f.id);
   const hinweis=!info?'':info.verdacht?
-   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+'einfach schließen. Ist es ein anderer Film, '+(inDb?'gespeicherten Eintrag löschen und neu anlegen.':'über Prüfen den richtigen Film suchen und speichern. Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
+   '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+' Bitte prüfen: Ist es derselbe Film, '+'einfach schließen. Ist es ein anderer Film, '+(inDb?'über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.':'über Prüfen den richtigen Film suchen und speichern. Einfaches Schließen fügt ihn nicht hinzu.')+'</div>'
    :'';
   const hinweis2=info&&!info.verdacht?(konsistenz
-   ?'<div class="note">Gleicher Film auch vorhanden in „'+(vor?KAT[vor.status]:'')+'“'+(vor&&vor.year?' ('+vor.year+')':'')+'. Bitte einen der Einträge löschen.</div>'
+   ?'<div class="note">Gleicher Film auch vorhanden in „'+(vor?KAT[vor.status]:'')+'“'+(vor&&vor.year?' ('+vor.year+')':'')+'. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.</div>'
    :'<div class="note">Gefunden: <strong>'+esc(info.year)+'</strong>. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht übernommen.':'Bereits vorhanden – deshalb nicht übernommen.')+'</div>'):'';
   const st=status.get(f.id);
   const grundText=f._grund==='tmdbImdbNichtGefunden'?'Kein TMDB- und kein IMDb-Eintrag gefunden'
@@ -14596,15 +14595,15 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
     :f._grund==='imdbNichtGefunden'?'Kein IMDb-Eintrag gefunden'
     :'Film nicht gefunden';
   const hinweis3=info?'':konsistenz?(st==='rot'
-    ?'<div class="note">'+grundText+'. Über „Film suchen“ den richtigen Film suchen oder den gespeicherten Eintrag löschen.</div>'
+    ?'<div class="note">'+grundText+'. Über „Vergleichen“ einen ähnlichen Film prüfen und entscheiden, welcher Eintrag gespeichert bleibt.</div>'
     :st==='auffaellig'?'<div class="note">'+esc(f._hinweis||'Auffällig: kein Spielfilm nach unseren Regeln.')+' Eintrag bleibt gespeichert.</div>'
-    :st==='unklar'?'<div class="note">Nicht eindeutig zuordenbar'+(f._hinweis?' ('+esc(f._hinweis)+')':'')+'. Gespeicherten Eintrag löschen und neu anlegen.</div>'
+    :st==='unklar'?'<div class="note">Nicht eindeutig zuordenbar'+(f._hinweis?' ('+esc(f._hinweis)+')':'')+'. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.</div>'
     :st==='abbruch'?'<div class="note">Nicht geprüft – Prüfung abgebrochen.</div>'
     :st==='gelb'?(f._pruefJahr&&!f.year
       ?'<div class="note">Jahr fehlt. Gefunden: <strong>'+esc(f._pruefJahr)+'</strong>.</div>'
       :f._pruefJahr&&f.year&&+f._pruefJahr!==+f.year
-      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'gespeicherten',f.year,'. Über „Jahr ändern“ das gefundene Jahr im Datensatz speichern.')+'</div>'
-      :'<div class="note">Jahr nicht eindeutig gefunden. Gespeicherten Eintrag löschen und mit Jahr neu anlegen.</div>')
+      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'gespeicherten',f.year,'. Über „Vergleichen“ die TMDB-Version mit dem gefundenen Jahr speichern.')+'</div>'
+      :'<div class="note">Jahr nicht eindeutig gefunden. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.</div>')
     :'')
    :st==='rot'?'<div class="note">Filmprüfung: '+grundText+' – nicht übernommen. Über Prüfen den richtigen Film suchen und in der Detailseite speichern; dabei wird erneut geprüft.</div>'
    :st==='abbruch'?'<div class="note">Nicht geprüft – Import abgebrochen, nicht hinzugefügt. Prüfen öffnet „Film suchen“ mit diesem Titel.</div>'
@@ -14612,39 +14611,20 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
      ?'<div class="note">'+abweichungHtml(f._pruefJahr,'angegebenen',f.year,' – nicht übernommen. Bitte prüfen und ggf. über Prüfen den richtigen Film suchen und speichern; dabei wird erneut geprüft.')+'</div>'
      :'<div class="note">Filmprüfung: Jahr nicht eindeutig gefunden – nicht übernommen. Bitte über Prüfen den richtigen Film suchen und in der Detailseite speichern; dabei wird erneut geprüft.</div>')
    :'';
-  // Gelb mit gefundenem, abweichendem Jahr (Lex, 19.12.2026):
-  // "Jahr aendern" uebernimmt das gefundene Jahr direkt, ohne
-  // Umweg ueber den Bearbeiten-Dialog; Duplikatpruefung zentral
-  // wie ueberall, Ergebnis wird danach aktualisiert.
-  // Konsistenz-Ergebnis (Lex, 29.12.2026): Neben "Loeschen"
-  // je Zweig eine direkte Korrektur - "Jahr aendern" (Jahr
-  // weicht ab/fehlt, gefundenes Jahr in den Datensatz),
-  // "Film suchen" (in ALLEN Zweigen, Lex 29.12.2026 17:55,
-  // Titel vorausgefuellt und Jahr als Jahresfilter) und
-  // "Filmtitel aendern" (echte
-  // TMDB-Schreibweise in den Datensatz, Popup alt -> neu).
-  const jahrBtn=st==='gelb'&&f._pruefJahr&&(!f.year||+f._pruefJahr!==+f.year)
+  // Konsistenz-Ergebnis (Lex, 29.12.2026 19:23): In allen
+  // Problem-Zweigen nur noch "Vergleichen" (Tooltip "Filme
+  // vergleichen") - dort wird per Speichern/Loeschen je
+  // Spalte entschieden. "In Ordnung" bekommt keinen Knopf
+  // (auch kein "Film suchen"). Import behaelt "Jahr aendern"
+  // (gelb, gefundenes Jahr direkt uebernehmen) und
+  // "Entfernen" fuer nicht uebernommene Eintraege.
+  const jahrBtn=!konsistenz&&st==='gelb'&&f._pruefJahr&&(!f.year||+f._pruefJahr!==+f.year)
    ?'<button data-imp-jahr="'+esc(f.id)+'" title="Mit gefundenem Jahr speichern">Jahr ändern</button> ':'';
-  const titelBtn=konsistenz&&(st==='auffaellig'||st==='gelb')&&f._tmdbTitel&&
-   normTitle(f._tmdbTitel)!==normTitle(f.title)
-   ?'<button data-imp-titel="'+esc(f.id)+'" title="TMDB-Schreibweise im Datensatz speichern">Filmtitel ändern</button> ':'';
-  const suchBtn=konsistenz
-   ?'<button data-imp-suchen="'+esc(f.id)+'" title="Film suchen">Film suchen</button> ':'';
   const vergleichBtn=konsistenz&&st&&st!=='gruen'
-   ?'<button data-imp-vergleich="'+esc(f.id)+'" title="Gespeicherten Film und TMDB-Version vergleichen">Vergleichen</button> ':'';
-  // Ausstehende Eintraege (nicht in der Datenbank) direkt aus dem
-  // Ergebnis entfernen koennen (Lex, 19.12.2026), zentral fuer alle
-  // nicht uebernommenen Rubriken: rot, gelb, orange, Abbruch.
-  // Import-Ergebnis (Lex, 28.12.2026): "Entfernen", weil nur der
-  // nicht uebernommene Import-Eintrag entfernt/nicht gespeichert
-  // wird; kein Datenbankfilm wird geloescht. In der Konsistenz-
-  // pruefung bleibt es "Loeschen" (gespeicherter Film).
-  const loeschBtn=(konsistenz?st&&st!=='gruen':!inDb&&st&&st!=='gruen')
-   ?'<button class="loeschenBtn" data-imp-loeschen="'+esc(f.id)+'" title="'+(konsistenz?'Film löschen':'Import-Eintrag entfernen')+'" aria-label="'+(konsistenz?'Film löschen':'Import-Eintrag entfernen')+'">'+(konsistenz?'Löschen':'Entfernen')+'</button>':'';
-  const aktionen=(jahrBtn||titelBtn||suchBtn||vergleichBtn||loeschBtn)?'<div class="impAktionen">'+jahrBtn+titelBtn+suchBtn+vergleichBtn+loeschBtn+'</div>':'';
-  // Import-Ergebnis (Lex, 26.12.2026): "Prüfen" nur fuer noch
-  // nicht uebernommene Filme (Hinzufuegen-Dialog), gespeicherte
-  // Filme werden nicht mehr geaendert.
+   ?'<button data-imp-vergleich="'+esc(f.id)+'" title="Filme vergleichen">Vergleichen</button> ':'';
+  const loeschBtn=(!konsistenz&&!inDb&&st&&st!=='gruen')
+   ?'<button class="loeschenBtn" data-imp-loeschen="'+esc(f.id)+'" title="Import-Eintrag entfernen" aria-label="Import-Eintrag entfernen">Entfernen</button>':'';
+  const aktionen=(jahrBtn||vergleichBtn||loeschBtn)?'<div class="impAktionen">'+jahrBtn+vergleichBtn+loeschBtn+'</div>':'';
   const pruefBtn=(!konsistenz&&!inDb)?'<button class="pruefenTextBtn" data-imp-pruefen="'+f.id+'" title="Film prüfen" aria-label="Film prüfen">Prüfen</button>':'';
  // Roter Import-Eintrag (Lex, 28.12.2026): kein Sprung ins
  // Detail, dort wird ohnehin nichts gefunden und die Kategorie
@@ -14659,8 +14639,8 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),abbruch=neu.filter(f=>status.get(f.id)==='abbruch'),gruen=neu.filter(f=>status.get(f.id)==='gruen'),auffaellig=neu.filter(f=>status.get(f.id)==='auffaellig'),unklar=neu.filter(f=>status.get(f.id)==='unklar');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'+(konsistenz
-  ?abschnitt('auffaellig','🟠','Auffällig – kein Spielfilm / Schreibweise',auffaellig)
-  +abschnitt('rot','🔴','Nicht gefunden',rot)
+  ?abschnitt('rot','🔴','Nicht gefunden',rot)
+  +abschnitt('auffaellig','🟠','Auffällig – kein Spielfilm / Schreibweise',auffaellig)
   +abschnitt('gelb','🟡','Jahr weicht ab / fehlt',gelb)
   +abschnitt('duplikat','🟠','Doppelt vorhanden',duplikat)
   +abschnitt('unklar','🟣','Unklar',unklar)
@@ -14690,94 +14670,26 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const f=neu.find(x=>String(x.id)===b.dataset.impJahr);
   if(!f||!f._pruefJahr)return;
   const infoMap=duplikatInfo||new Map();
-  if(konsistenz){
-   // Gefundenes Jahr direkt in den Datenbank-Eintrag (Lex,
-   // 29.12.2026), auch bei fehlendem Jahr. Nur ein sicherer
-   // gleicher Film (gleicher Titel, neues Jahr) bleibt als
-   // doppelt stehen; ein gleichnamiger Film eines anderen
-   // Jahres ist kein Duplikat.
-   const bestand=db.films.find(x=>x.id===f.id);
-   if(!bestand)return;
-   bestand.year=+f._pruefJahr;f.year=+f._pruefJahr;
-   const sicher=duplikatPruefung([f.title],f.year,f.id).sicher;
-   if(sicher){status.set(f.id,'duplikat');
-    infoMap.set(f.id,{verdacht:false,year:f.year,geprueft:true,
-     vorhandenId:sicher.id,kandidatenIds:[sicher.id]})}
-   else{status.set(f.id,'gruen');infoMap.delete(f.id)}
+  f.year=+f._pruefJahr;
+  if(duplikatVerdacht(f,status,infoMap,{year:f.year,geprueft:true})){
+   // Orange: nicht in die Datenbank, bleibt im Ergebnis stehen.
   }else{
-   f.year=+f._pruefJahr;
-   if(duplikatVerdacht(f,status,infoMap,{year:f.year,geprueft:true})){
-    // Orange: nicht in die Datenbank, bleibt im Ergebnis stehen.
-   }else{
-    if(!db.films.some(x=>x.id===f.id))db.films.push(f);
-    status.set(f.id,'gruen');infoMap.delete(f.id);
-   }
+   if(!db.films.some(x=>x.id===f.id))db.films.push(f);
+   status.set(f.id,'gruen');infoMap.delete(f.id);
   }
   save();render();
   kopfAktualisieren(infoMap,f.id);
  });
- document.querySelectorAll('[data-imp-titel]').forEach(b=>b.onclick=async()=>{
-  const f=neu.find(x=>String(x.id)===b.dataset.impTitel);
-  const bestand=f&&db.films.find(x=>x.id===f.id);
-  if(!f||!bestand||!f._tmdbTitel)return;
-  const alt=bestand.title,neuTitel=f._tmdbTitel;
-  if(normTitle(alt)===normTitle(neuTitel))return;
-  // Popup vor dem Aendern (Lex, 29.12.2026): alter und neuer
-  // Titel ausdruecklich, Abbrechen rechts aendert nichts.
-  if(!await frage('Filmtitel ändern?\n\nAlt: „'+alt+'“\nNeu: „'+neuTitel+'“',
-   true,'Filmtitel ändern'))return;
-  const infoMap=duplikatInfo||new Map();
-  const jahr=bestand.year||f.year||f._pruefJahr||null;
-  const sicher=jahr?duplikatPruefung([neuTitel],jahr,f.id).sicher:null;
-  bestand.title=neuTitel;f.title=neuTitel;
-  if(sicher){status.set(f.id,'duplikat');
-   infoMap.set(f.id,{verdacht:false,year:jahr,geprueft:true,
-    vorhandenId:sicher.id,kandidatenIds:[sicher.id]})}
-  else if(status.get(f.id)==='gelb'&&f._pruefJahr&&
-   (!f.year||+f._pruefJahr!==+f.year)){
-   // Jahr weicht weiter ab: Eintrag bleibt im Jahr-Zweig.
-   infoMap.delete(f.id)}
-  else{status.set(f.id,'gruen');f._hinweis=null;infoMap.delete(f.id)}
-  save();render();
-  kopfAktualisieren(infoMap,f.id);
- });
- document.querySelectorAll('[data-imp-suchen]').forEach(b=>b.onclick=()=>{
-  const f=neu.find(x=>String(x.id)===b.dataset.impSuchen);
-  if(!f)return;
-  // "Film suchen" aus dem Konsistenz-Ergebnis (Lex,
-  // 29.12.2026): mit dem Titel aus TMDB aufrufen, sobald die
-  // Pruefung einen gefunden hat (sonst gespeicherter Titel,
-  // z. B. nicht gefunden/doppelt/nicht geprueft); dazu das
-  // gefundene TMDB-Jahr als Jahresfilter, sonst das
-  // gespeicherte Jahr. Rueckkehr zeigt das Ergebnis wieder.
-  const suchTitel=f._tmdbTitel||f.title;
-  const suchJahr=f._tmdbTitel&&f._pruefJahr?f._pruefJahr:(f.year||f._pruefJahr);
-  const vorhanden=db.films.find(x=>x.id!==f.id&&titelIdentisch(x.title,f.title)&&
-   [f.year,f._pruefJahr].filter(Boolean).map(Number).includes(+x.year));
-  ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,modus,
-   editId:f.id,warInDb:db.films.some(x=>x.id===f.id),vorhandenId:vorhanden?vorhanden.id:null};
-  ergebnisSeiteVerbergen();
-  filmsucheEinstellung.titelJahre=suchJahr?[String(suchJahr)]:[];
-  filmsucheZeitraumSetzen('titel',null);
-  filmsucheEinstellung.titelGenres=[];
-  filmsucheEinstellungSpeichern();
-  titelSucheOeffnen(f.status);
-  $('titelSucheFeld').value=suchTitel;
-  titelSucheKriterienAktualisieren();
-  titelSucheStarten(suchTitel)});
  document.querySelectorAll('[data-imp-vergleich]').forEach(b=>b.onclick=()=>{
   const f=neu.find(x=>String(x.id)===b.dataset.impVergleich);
   if(!f)return;
   vergleichOeffnen(f,{neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,modus});
  });
- document.querySelectorAll('[data-imp-loeschen]').forEach(b=>b.onclick=async()=>{
+ document.querySelectorAll('[data-imp-loeschen]').forEach(b=>b.onclick=()=>{
   const i=neu.findIndex(x=>String(x.id)===b.dataset.impLoeschen);
   if(i<0)return;
   const f=neu[i];
-  if(konsistenz){
-   if(!await frage('Film löschen?'))return;
-   filmAusDbLoeschen(f.id);save();render();
-  }else if(db.films.some(x=>x.id===f.id))return;
+  if(db.films.some(x=>x.id===f.id))return;
   neu.splice(i,1);status.delete(f.id);
   const infoMap=duplikatInfo||new Map();infoMap.delete(f.id);
   kopfAktualisieren(infoMap,null);
@@ -14815,11 +14727,13 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
 // Teil-Ergebnis, bei TMDB-Blockade (429/403) stoppt der Lauf
 // sofort statt gegen die Sperre weiterzulaufen.
 // Vergleich gespeicherter Film vs. TMDB-Version (Lex,
-// 29.12.2026): Alle Detailinfos nebeneinander, je Spalte
-// Auswahlknopf (eingerahmt = ausgewählt), Gespeichert-Haken
-// und darunter Speichern/Löschen. Programm entscheidet:
-// nur TMDB ausgewählt = bestehenden Eintrag ersetzen,
-// beide ausgewählt = zweiter Eintrag, keiner = löschen.
+// 29.12.2026, Auswahlknopf 19:23 wieder entfernt): Alle
+// Detailinfos nebeneinander, je Spalte Speichern/Löschen.
+// Eingerahmt ist, was in der Datenbank gespeichert ist
+// (gruener Haken als zusaetzliche Bestaetigung); erst das
+// bestaetigte Loeschen nimmt den Rahmen weg, Speichern
+// setzt ihn. Keiner, nur einer oder beide sind moeglich;
+// Ersetzen = alten loeschen und TMDB-Version speichern.
 let vergleichStand=null;
 const vergleichGleich=(a,b)=>a&&b&&normTitle(a.title)===normTitle(b.title)&&
  (+a.year||null)===(+b.year||null);
@@ -14844,7 +14758,6 @@ async function vergleichDetails(f){
  }catch(e){return null}}
 function vergleichKarte(art,ueberschrift,f,d){
  const st=vergleichStand;
- const ausgewaehlt=st.auswahl[art];
  const gespeichert=!!vergleichEintrag(f);
  const poster=d&&(d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:
   d.backdrop_path?'https://image.tmdb.org/t/p/w500'+d.backdrop_path:null));
@@ -14854,7 +14767,7 @@ function vergleichKarte(art,ueberschrift,f,d){
   ...tmdbFilmLaender(d).map(c=>({iso_3166_1:c}))]
   .map(c=>[c.iso_3166_1,c])).values()].map(infoLand).join(', '):'';
  const feld=(name,wert)=>'<div class="vergleichFeld"><b>'+name+':</b>'+esc(wert||'–')+'</div>';
- return '<article class="vergleichKarte'+(ausgewaehlt?' ausgewaehlt':'')+'" data-vergleich-karte="'+art+'">'
+ return '<article class="vergleichKarte'+(gespeichert?' ausgewaehlt':'')+'" data-vergleich-karte="'+art+'">'
   +'<h3>'+esc(ueberschrift)+'</h3>'
   +(poster?'<img class="vergleichPlakat" src="'+esc(poster)+'" alt="Filmplakat">'
     :'<div class="vergleichPlakatLeer">Kein Filmplakat vorhanden.</div>')
@@ -14876,20 +14789,17 @@ function vergleichKarte(art,ueberschrift,f,d){
   +'</div>'
   +feld('Land',laender)
   +(d?'':'<div class="vergleichFeld">Detailinformationen nicht gefunden.</div>')
-  +'<button type="button" class="vergleichAuswahl'+(ausgewaehlt?' primary':'')+'" data-vergleich-auswahl="'+art+'" aria-pressed="'+ausgewaehlt+'">'
-  +(ausgewaehlt?'✓ Ausgewählt':'Auswählen')+'</button>'
   +'<div class="vergleichAktionen">'
-  +'<button type="button" class="primary" data-vergleich-speichern="'+art+'">Speichern</button>'
-  +'<button type="button" class="loeschenBtn" data-vergleich-loeschen="'+art+'">Löschen</button>'
+  +'<button type="button" class="primary" data-vergleich-speichern="'+art+'"'
+  +((gespeichert||(art==='neu'&&!st.neuGefunden))?' disabled':'')+'>Speichern</button>'
+  +'<button type="button" class="loeschenBtn" data-vergleich-loeschen="'+art+'"'
+  +(gespeichert?'':' disabled')+'>Löschen</button>'
   +'</div></article>'}
 function vergleichRendern(){
  const st=vergleichStand;if(!st)return;
  $('vergleichBody').innerHTML='<div class="vergleichRaster">'
   +vergleichKarte('alt','Gespeicherter Film',st.alt,st.altDetails)
   +vergleichKarte('neu','TMDB-Version',st.neu,st.neuDetails)+'</div>';
- document.querySelectorAll('[data-vergleich-auswahl]').forEach(b=>b.onclick=()=>{
-  st.auswahl[b.dataset.vergleichAuswahl]=!st.auswahl[b.dataset.vergleichAuswahl];
-  vergleichRendern()});
  document.querySelectorAll('[data-vergleich-speichern]').forEach(b=>b.onclick=()=>
   vergleichSpeichern(b.dataset.vergleichSpeichern));
  document.querySelectorAll('[data-vergleich-loeschen]').forEach(b=>b.onclick=()=>
@@ -14902,9 +14812,8 @@ async function vergleichOeffnen(f,kontext){
   alt:{id:bestand.id,title:bestand.title,year:bestand.year||null,status:bestand.status},
   neu:{title:f._tmdbTitel||bestand.title,
    year:f._pruefJahr||bestand.year||null,status:bestand.status},
-  auswahl:{alt:true,neu:false},altDetails:null,neuDetails:null};
+  neuGefunden:false,altDetails:null,neuDetails:null};
  const st=vergleichStand;
- st.auswahl.neu=!!vergleichEintrag(st.neu)&&!vergleichGleich(st.alt,st.neu);
  ergebnisSeiteVerbergen();
  $('vergleichSeite').hidden=false;document.body.style.overflow='hidden';
  $('vergleichSeite').scrollTop=0;
@@ -14913,44 +14822,54 @@ async function vergleichOeffnen(f,kontext){
   vergleichDetails(st.alt),vergleichDetails(st.neu)]);
  if(vergleichStand!==st)return;
  st.altDetails=altD;st.neuDetails=neuD;
+ if(!neuD){
+  // Nicht gefunden (Lex, 29.12.2026 19:23): aehnlichen Film
+  // mit dem gespeicherten Jahr suchen und im Vergleich
+  // praesentieren - meist der erste Teil des Titels vor dem
+  // Bindestrich (z. B. "Günter Grünwald - Gestern war heute
+  // morgen" -> "Günter Grünwald").
+  const teil=String(bestand.title).split(/\s+[-–—]\s+|[-–—]/)[0].trim();
+  if(teil&&normTitle(teil)!==normTitle(bestand.title)){
+   const aehnlich=await vergleichDetails(
+    {title:teil,year:bestand.year||null});
+   if(vergleichStand!==st)return;
+   if(aehnlich)st.neuDetails=aehnlich;
+  }
+ }
  // TMDB-Haupttitel/-Jahr der neuen Spalte aus den Details,
  // damit genau diese Daten gespeichert werden.
- if(neuD&&neuD.title)st.neu.title=neuD.title;
- const neuJahr=neuD&&+(String(neuD.release_date||'').slice(0,4));
- if(neuJahr)st.neu.year=neuJahr;
+ if(st.neuDetails){
+  st.neuGefunden=true;
+  if(st.neuDetails.title)st.neu.title=st.neuDetails.title;
+  const neuJahr=+(String(st.neuDetails.release_date||'').slice(0,4));
+  if(neuJahr)st.neu.year=neuJahr;
+ }
  vergleichRendern();
 }
 function vergleichSpeichern(art){
  const st=vergleichStand;if(!st)return;
  const ziel=art==='alt'?st.alt:st.neu;
- const andere=art==='alt'?st.neu:st.alt;
- st.auswahl[art]=true;
+ if(art==='neu'&&!st.neuGefunden)return;
+ // Rahmen/Haken folgen allein dem Datenbankstand: Speichern
+ // legt diese Version an (zweiter Eintrag, wenn die andere
+ // noch gespeichert ist; Ersatz, wenn sie geloescht wurde).
  if(!vergleichEintrag(ziel)){
-  const original=db.films.find(x=>x.id===st.alt.id);
-  if(original&&vergleichGleich(original,andere)&&!st.auswahl[art==='alt'?'neu':'alt']){
-   // Nur diese Version ausgewählt: bestehenden Eintrag
-   // ersetzen statt einen zweiten anzulegen.
-   original.title=ziel.title;original.year=ziel.year||null;
-   original.status=ziel.status;
-  }else{
-   // Beide ausgewählt (oder kein Original mehr): zweiter
-   // bzw. neuer Eintrag in derselben Kategorie.
-   db.films.push({id:'f'+Date.now()+Math.random().toString(36).slice(2,9),
-    title:ziel.title,year:ziel.year||null,status:ziel.status});
-  }
+  db.films.push({id:'f'+Date.now()+Math.random().toString(36).slice(2,9),
+   title:ziel.title,year:ziel.year||null,status:ziel.status});
+  save();render();
  }
- save();render();vergleichRendern();
+ vergleichRendern();
 }
 async function vergleichLoeschen(art){
  const st=vergleichStand;if(!st)return;
  const ziel=art==='alt'?st.alt:st.neu;
  const eintrag=vergleichEintrag(ziel);
- st.auswahl[art]=false;
- if(eintrag){
-  if(!await frage('Film löschen?\n\n„'+eintrag.title+'“'+
+ if(!eintrag)return;
+ // Erst die Bestaetigung loescht - Abbrechen laesst Rahmen
+ // und Haken unveraendert stehen (Lex, 29.12.2026 19:23).
+ if(!await frage('Film löschen?\n\n„'+eintrag.title+'“'+
    (eintrag.year?' ('+eintrag.year+')':'')))return;
-  filmAusDbLoeschen(eintrag.id);save();render();
- }
+ filmAusDbLoeschen(eintrag.id);save();render();
  vergleichRendern();
 }
 function vergleichSchliessen(){
@@ -14963,10 +14882,15 @@ function vergleichSchliessen(){
   const i=k.neu.findIndex(x=>x.id===f.id);
   if(i>=0)k.neu.splice(i,1);
   k.status.delete(f.id);infoMap.delete(f.id);
- }else if(neuDa){
-  // Ergebniszeile auf den gespeicherten TMDB-Stand bringen.
+ }else if(neuDa&&!altDa){
+  // Nur TMDB-Version gespeichert: Ergebniszeile auf diesen
+  // Stand bringen.
   const eintrag=vergleichEintrag(st.neu);
   f.title=eintrag.title;f.year=eintrag.year;f.status=eintrag.status;
+  f._hinweis=null;k.status.set(f.id,'gruen');infoMap.delete(f.id);
+ }else if(neuDa&&altDa){
+  // Beide gespeichert: Entscheidung getroffen, Zeile bleibt
+  // der gespeicherte Film und gilt als in Ordnung.
   f._hinweis=null;k.status.set(f.id,'gruen');infoMap.delete(f.id);
  }
  ergebnisKopfAktualisieren(k.neu,k.status,k.importKopf);
