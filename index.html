@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 04:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 05:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -6682,8 +6682,8 @@ function kachelArbeitEinreihen(arbeit,el){
 // Stream-Dienste im Hauptbild (Lex, 24./29.12.2026):
 // Nur Wunschliste/Verfuegbar, sichtbare Kacheln sofort;
 // Gesehen (tausende Filme) keine Dienst-Logos und keine
-// Pruefung (Hintergrund-Datensuche dort ausgebaut, Lex
-// 29.12.2026); Cache-Treffer sofort anzeigen.
+// Pruefung und auch keine Cache-Logos (unvollstaendiger
+// Cache waere Zufallsanzeige, Lex 29.12.2026).
 // Sichtbare Kacheln ueber denselben Beobachter,
 // Hintergrundpruefung Prime/Netflix/Disney+/Apple TV AT nur
 // Abo/kostenlos ueber den zentralen 24-h-Cache; Logos links
@@ -6694,7 +6694,7 @@ function hauptDiensteHtml(ids){
  return streamDiensteVereinigen(ids).map(streamLogoHtml).join('')}
 function hauptDienstPruefen(el,idle=false){
  const f=db.films.find(x=>x.id===el.dataset.kachel);
- if(!f)return;
+ if(!f||f.status==='gesehen')return;
  const ziel=el.querySelector('[data-haupt-dienste]');if(!ziel)return;
  const gemerkt=streamCacheEintrag(f.title,f.year);
  if(streamCacheFrisch(gemerkt)){
@@ -6778,16 +6778,14 @@ function hauptKachelSichtbar(el){
  const icon=el.querySelector('[data-benutzer-plakat]');
  if(icon)benutzerPlakatEinreihen(icon)}
 function hauptBenutzerIconHtml(f){
- // Gesehen (Lex, 29.12.2026): kein Icon-Element und keine
- // Pruefung fuer tausende Filme, aber ein bereits exakt
- // gefundener Cache-Treffer (24 h) wird ohne Netz/Beobachter
- // angezeigt. Nicht gefunden/unbekannt bleibt unsichtbar.
- return f.status==='gesehen'
-  ?benutzerPlakatIconHtml(f,'',false,true)
-  :benutzerPlakatIconHtml(f)}
+ // Gesehen (Lex, 29.12.2026): keine Benutzerdefiniert-Info,
+ // auch nicht aus dem Cache - der ist fuer tausende Filme
+ // unvollstaendig, die Anzeige waere Zufall (nur Anfang der
+ // Liste). Wunschliste/Verfuegbar unveraendert geprueft.
+ return f.status==='gesehen'?'':benutzerPlakatIconHtml(f)}
 function hauptKachelHtml(f){
  return `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span><span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${hauptBenutzerIconHtml(f)}${eintragFehltIconsHtml(f)}</span>
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span><span class="hauptDienste" data-haupt-dienste>${f.status==='gesehen'?'':hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${hauptBenutzerIconHtml(f)}${eintragFehltIconsHtml(f)}</span>
      <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
     </button>`}
 // Kachelliste in Paketen aufbauen (Lex, 29.12.2026, keine
