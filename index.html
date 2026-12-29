@@ -555,7 +555,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    je Reihe, wie bei ca. 165-190px Plakatbreite in die
    Fensterbreite passen; passt sich beim Resize live an.
    Gilt fuer Hauptbild, Suchliste und Filmauswahl gleich. */
-.kacheln,.auswahlKacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kacheln,.auswahlKacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
 @media (orientation:landscape){.kacheln,.auswahlKacheln{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (min-width:641px) and (min-height:501px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
 @media (min-width:1000px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
@@ -1628,7 +1628,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 03:59</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 04:20</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2107,7 +2107,8 @@ function eintragFehltIconsAktualisieren(wrap,film,klasse){
 const plakatIdleWarteschlange=[];
 const plakatIdleAufgaben=new Map();
 let plakatIdleAktiv=false,plakatIdleTimer=null,plakatIdleVorneBis=0,
- plakatIdleLetzteAktion=Date.now(),plakatIdleNaechste=0;
+ plakatIdleLetzteAktion=Date.now(),plakatIdleNaechste=0,
+ plakatIdleAufraeumenZuletzt=0;
 const plakatIdleQuellenPause={};
 const plakatIdleQuellenFehler={};
 function plakatIdleSichtbareArbeit(){
@@ -2116,6 +2117,10 @@ function plakatIdleSichtbareArbeit(){
   (typeof suchePlakatAktiv!=='undefined'&&suchePlakatAktiv>0)||
   (typeof benutzerPlakatAktiv!=='undefined'&&
    benutzerPlakatAktiv>0)}catch(e){return false}}
+// Sichtbare Plakat-Arbeit blockiert den Leerlauf nicht mehr
+// endlos (Lex, 29.12.2026): Einzelne sichtbare Abrufe koennen
+// lange haengen, die Leerlauf-Aufgaben laufen trotzdem nur
+// einzeln mit Pausen und stoeren die Bedienung nicht.
 function plakatIdlePausiert(){
  try{return document.hidden||
   !!document.querySelector('dialog[open]')||
@@ -2123,8 +2128,8 @@ function plakatIdlePausiert(){
   ($('settings')&&!$('settings').hidden)||
   ($('importSeite')&&!$('importSeite').hidden)||
   (typeof filmsucheLaeuft!=='undefined'&&filmsucheLaeuft)||
-  (typeof titelSucheLaeuft!=='undefined'&&titelSucheLaeuft)||
-  plakatIdleSichtbareArbeit()}catch(e){return document.hidden}}
+  (typeof titelSucheLaeuft!=='undefined'&&titelSucheLaeuft)}
+ catch(e){return document.hidden}}
 function plakatIdleAufraeumen(){
  // Abgetrennte Kacheln frueherer Listen (tausende Gesehen-Filme,
  // Kategorie-/Sync-Neuaufbau) nicht in der Warteschlange halten:
@@ -2138,11 +2143,16 @@ function plakatIdleAufraeumen(){
 function plakatIdlePlanen(){
  if(plakatIdleAktiv||plakatIdleTimer||
     !plakatIdleWarteschlange.length)return;
- plakatIdleAufraeumen();
- if(!plakatIdleWarteschlange.length)return;
+ // Aufraeumen hoechstens alle 30 Sekunden: Es durchsucht die
+ // ganze Schlange und darf bei vielen Eintraegen nicht bei
+ // jeder Planung laufen (Lex, 29.12.2026, Gesehen leer).
+ if(Date.now()-plakatIdleAufraeumenZuletzt>30000){
+  plakatIdleAufraeumenZuletzt=Date.now();plakatIdleAufraeumen();
+  if(!plakatIdleWarteschlange.length)return}
  let bereit=Infinity;
- for(const a of plakatIdleWarteschlange)
+ for(const a of plakatIdleWarteschlange){
   if((a.bereit||0)<bereit)bereit=a.bereit||0;
+  if(bereit===0)break}
  const warte=Math.max(0,plakatIdleLetzteAktion+2000-Date.now(),
   plakatIdleNaechste-Date.now(),bereit-Date.now());
  plakatIdleTimer=setTimeout(()=>{
@@ -2208,30 +2218,30 @@ function plakatIdleAbstand(el){
  if(r.bottom>=-300&&r.top<=innerHeight+300)return 0;
  return r.bottom<-300?-300-r.bottom:r.top-innerHeight-300}
 function plakatIdleNaechsteAufgabe(){
- for(let i=plakatIdleWarteschlange.length-1;i>=0;i--){
+ // Keine Kacheln vermessen und keine ganze Schlange
+ // durchsuchen (Lex, 29.12.2026): Sichtbare Plakate stehen
+ // durch plakatIdleVorne vorn, der Rest laeuft in
+ // Registrierungsreihenfolge. Abgetrennte Aufgaben werden
+ // nur im vorderen Bereich entfernt, der Rest beim
+ // gedrosselten Aufraeumen in plakatIdlePlanen.
+ const jetzt=Date.now();let ersteBereit=null;
+ const grenze=Math.min(plakatIdleWarteschlange.length,400);
+ for(let i=0;i<grenze;i++){
   const a=plakatIdleWarteschlange[i];
   if(a.el&&!a.el.isConnected){
-   plakatIdleWarteschlange.splice(i,1);
-   plakatIdleAufgaben.delete(a.schluessel)}}
- const bereit=plakatIdleWarteschlange.filter(
-  a=>(a.bereit||0)<=Date.now());
- if(!bereit.length)return null;
- const vorne=bereit.find(a=>a.vorne);
- if(vorne)return vorne;
- // Naechstes Plakat zum sichtbaren Bereich zuerst, aber nur
- // eine begrenzte Stichprobe vermessen (tausende Gesehen-Filme
- // duerfen den Leerlauf selbst nicht zur Bremse machen).
- let best=bereit[0],bestAbstand=plakatIdleAbstand(best.el);
- const schritt=Math.max(1,Math.floor(bereit.length/120));
- for(let i=schritt;i<bereit.length;i+=schritt){
-  const abstand=plakatIdleAbstand(bereit[i].el);
-  if(abstand<bestAbstand){best=bereit[i];bestAbstand=abstand}}
- const mitte=bereit.indexOf(best);
- for(let i=Math.max(0,mitte-schritt);
-     i<Math.min(bereit.length,mitte+schritt);i++){
-  const abstand=plakatIdleAbstand(bereit[i].el);
-  if(abstand<bestAbstand){best=bereit[i];bestAbstand=abstand}}
- return best}
+   plakatIdleWarteschlange.splice(i,1);i--;
+   if(plakatIdleAufgaben.get(a.schluessel)===a)
+    plakatIdleAufgaben.delete(a.schluessel);
+   if(i<plakatIdleVorneBis)plakatIdleVorneBis--;
+   continue}
+  if((a.bereit||0)<=jetzt){
+   if(a.vorne)return a;
+   if(!ersteBereit)ersteBereit=a}}
+ if(ersteBereit)return ersteBereit;
+ for(let i=grenze;i<plakatIdleWarteschlange.length;i++){
+  const a=plakatIdleWarteschlange[i];
+  if(a.el&&a.el.isConnected&&(a.bereit||0)<=jetzt)return a}
+ return null}
 async function plakatIdleLauf(){
  if(plakatIdleAktiv||!plakatIdleWarteschlange.length)return;
  if(plakatIdlePausiert()||
@@ -2389,7 +2399,7 @@ function plakatStatusBeobachten(wrap,film,klasse){
     if(ziel)plakatStatusSichtbar(e.target,ziel.film,ziel.klasse)})},
    {rootMargin:'300px'});
  plakatStatusBeobachter.observe(wrap)}
-function plakatIdleFilmEinreihen(wrap,film,klasse){
+function plakatIdleFilmEinreihen(wrap,film,klasse,optionen={}){
  if(!wrap||!film||!film.title)return;
  const basis=normTitle(film.title)+'|'+(film.year||'');
  const st=eintragStatusHolen(film);
@@ -2415,20 +2425,32 @@ function plakatIdleFilmEinreihen(wrap,film,klasse){
    ()=>plakatImdbStatusIdle(wrap,film,klasse,true),wrap,
    {art:'imdb',pause:900,
     bereit:plakatIdleQuellenPause.imdb||0});
- plakatStatusBeobachten(wrap,film,klasse);
+ if(!optionen.ohneBeobachter)plakatStatusBeobachten(wrap,film,klasse);
  const benutzer=wrap.querySelector('[data-benutzer-plakat]');
- if(benutzer&&typeof benutzerVorhandenErgebnisse!=='undefined'&&
-    !benutzerVorhandenErgebnisse.has(
-     benutzer.dataset.benutzerSchluessel))
-  plakatIdleEinreihen('benutzer|'+
-   benutzer.dataset.benutzerSchluessel,async()=>{
+ // Hauptliste Gesehen (Lex, 29.12.2026): Kein unsichtbares
+ // Icon-Element fuer tausende Filme im Aufbau (das war die
+ // halbe Listen-Groesse). Geprueft wird trotzdem im
+ // Hintergrund, das Icon wird erst bei einem Fund eingefuegt.
+ const benutzerSchluessel=benutzer?benutzer.dataset.benutzerSchluessel
+  :(optionen.benutzerOhneIcon&&
+    typeof filmSucheEinstellungen!=='undefined'&&
+    filmSucheEinstellungen.benutzerdefiniert
+    ?benutzerVorhandenSchluessel(film.title,film.year):null);
+ if(benutzerSchluessel&&
+    typeof benutzerVorhandenErgebnisse!=='undefined'&&
+    !benutzerVorhandenErgebnisse.has(benutzerSchluessel))
+  plakatIdleEinreihen('benutzer|'+benutzerSchluessel,async()=>{
     const erg=await benutzerVorhandenPruefen(
-     benutzer.dataset.benutzerTitel,
-     +benutzer.dataset.benutzerJahr||null);
+     film.title,film.year||null);
     if(erg&&erg.geprueft)plakatIdleQuelleOk('benutzer');
     else plakatIdleQuelleUnbekannt('benutzer');
-    benutzerPlakatAnwenden(benutzer,erg,true);
-    return erg},benutzer,
+    let icon=wrap.querySelector('[data-benutzer-plakat]');
+    if(!icon&&erg&&erg.exakt&&wrap.isConnected){
+     wrap.insertAdjacentHTML('beforeend',
+      benutzerPlakatIconHtml(film,klasse,true));
+     icon=wrap.querySelector('[data-benutzer-plakat]')}
+    if(icon)benutzerPlakatAnwenden(icon,erg,true);
+    return erg},benutzer||wrap,
    {art:'benutzer',pause:500,
     bereit:plakatIdleQuellenPause.benutzer||0})}
 // Zentrale Such-Links (JustWatch/IMDb/Google, Info und Teilen):
@@ -3228,8 +3250,14 @@ const fehlerText=(e,kontext)=>kontext+' Bitte Internetverbindung prüfen und es 
 // melden ihre Fehler weiterhin an ihrer eigenen Stelle. Ist die
 // Hauptliste durch einen Fehler leer geblieben, wird sie einmal
 // still neu aufgebaut statt den Benutzer zum Neuladen zu zwingen.
-let fehlerRenderZuletzt=0;
-const fehlerMelden=()=>{const jetzt=Date.now();
+let fehlerRenderZuletzt=0,letzterFehler=null;
+const fehlerBeschreibung=e=>{
+ if(!e)return'Unbekannter Fehler';
+ const name=e.name||'Fehler';
+ const text=e.message||String(e);
+ return name+': '+text};
+const fehlerMelden=e=>{const jetzt=Date.now();
+ letzterFehler=e||letzterFehler;
  if(jetzt-fehlerRenderZuletzt<10000)return;
  try{
   if(typeof render!=='function'||typeof db==='undefined'||
@@ -3237,9 +3265,9 @@ const fehlerMelden=()=>{const jetzt=Date.now();
   const liste=$('list');
   if(!liste||liste.querySelector('[data-kachel],table,.empty'))return;
   if(typeof hauptUeberlagert==='function'&&hauptUeberlagert())return;
-  fehlerRenderZuletzt=jetzt;render()}catch(e){}};
-addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))fehlerMelden()});
-addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden()});
+  fehlerRenderZuletzt=jetzt;render()}catch(err){}};
+addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))fehlerMelden(e.error||e)});
+addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden(e.reason)});
 
 
 // Nur echte Spielfilme in jeglichen Suchen (Lex, 21./24.12.2026):
@@ -6575,6 +6603,10 @@ function kachelPlakatLaden(el,idle=false){
 // Gemeinsame Warteschlange der Haupt-Kacheln: Plakat und
 // Stream-Pruefung zusammen hoechstens vier gleichzeitig.
 function kachelArbeitEinreihen(arbeit){
+ // Begrenzt (Lex, 29.12.2026): Beim schnellen Scrollen nicht
+ // tausende sichtbare Aufgaben ansammeln; uebersprungene
+ // Plakate holt der Leerlauf-Hintergrund nach.
+ if(kachelWarteschlange.length>24)return;
  kachelWarteschlange.push(arbeit);kachelPumpe()}
 // Stream-Dienste im Hauptbild (Lex, 24./29.12.2026):
 // Wunschliste/Verfuegbar sichtbare Kacheln sofort, Gesehen
@@ -6609,7 +6641,6 @@ function hauptDienstPruefen(el,idle=false){
   if(dienste&&el.isConnected)ziel.innerHTML=hauptDiensteHtml(dienste);
   return dienste};
  if(idle)return arbeit();
- if(f.status==='gesehen')return; // nur Leerlauf, s. render()
  kachelArbeitEinreihen(arbeit)}
 function kachelPumpe(){
  while(kachelLaeuft<4&&kachelWarteschlange.length){
@@ -6621,14 +6652,136 @@ function kachelnBeobachten(){
  if(kachelObserver)kachelObserver.disconnect();
  kachelWarteschlange=[];
  kachelObserver=new IntersectionObserver(eintraege=>{
-  eintraege.forEach(e=>{if(e.isIntersecting){kachelObserver.unobserve(e.target);
-   kachelPlakatLaden(e.target);hauptDienstPruefen(e.target);
-   const f=db.films.find(x=>x.id===e.target.dataset.kachel);
-   if(f&&f.status==='gesehen')
-    plakatIdleVorne('dienste|'+normTitle(f.title)+'|'+(f.year||''))}});
+  eintraege.forEach(e=>{if(e.isIntersecting){
+   kachelObserver.unobserve(e.target);
+   hauptKachelSichtbar(e.target)}});
  },{rootMargin:'300px'});
  document.querySelectorAll('[data-kachel]').forEach(el=>kachelObserver.observe(el));
 }
+// Hintergrund-Plakatinfos der Hauptliste anders geloest
+// (Lex, 29.12.2026, Gesehen mit tausenden Filmen leer/schwarz):
+// Beim Aufbau werden keine tausenden Aufgaben und keine
+// zusaetzlichen Beobachter registriert. Sichtbare Kacheln
+// laufen sofort ueber den einen Kachel-Beobachter, der Rest
+// wird erst im Leerlauf in kleinen Paketen nachgelegt und
+// nur, solange die Leerlauf-Schlange klein bleibt. So kann
+// der Hintergrund weder den Aufbau noch die Bedienung
+// blockieren; Kategorie-Wechsel/Neuaufbau bricht das
+// Nachlegen des alten Stands ab.
+let hauptHintergrundLauf=0,hauptHintergrundTimer=null,hauptRenderLauf=0;
+const hauptHintergrundRegistriert=new Set();
+function hauptHintergrundStoppen(){
+ hauptHintergrundLauf++;hauptRenderLauf++;
+ if(hauptHintergrundTimer){clearTimeout(hauptHintergrundTimer);
+  hauptHintergrundTimer=null}
+ hauptHintergrundRegistriert.clear()}
+function hauptFilmHintergrundEinreihen(el,f){
+ if(!el||!f||hauptHintergrundRegistriert.has(f.id))return;
+ hauptHintergrundRegistriert.add(f.id);
+ const wrap=el.querySelector('.kachelBild');if(!wrap)return;
+ plakatIdleFilmEinreihen(wrap,f,'',
+  {ohneBeobachter:true,benutzerOhneIcon:true});
+ const basis=normTitle(f.title)+'|'+(f.year||'');
+ if(!(f.title.toLowerCase()+'|'+(f.year||'') in plakatCache))
+  plakatIdleEinreihen('plakat|'+basis,
+   ()=>kachelPlakatLaden(el,true),el,{art:'plakat',pause:500});
+ if(!streamCacheFrisch(streamCacheEintrag(f.title,f.year)))
+  plakatIdleEinreihen('dienste|'+basis,
+   ()=>hauptDienstPruefen(el,true),el,{art:'dienste',pause:500})}
+function hauptKachelSichtbar(el){
+ const f=db.films.find(x=>x.id===el.dataset.kachel);
+ kachelPlakatLaden(el);hauptDienstPruefen(el);
+ if(!f)return;
+ hauptFilmHintergrundEinreihen(el,f);
+ const wrap=el.querySelector('.kachelBild');
+ if(wrap)plakatStatusSichtbar(wrap,f);
+ if(f.status==='gesehen')hauptBenutzerSichtbar(el,f);
+ else{
+  const icon=el.querySelector('[data-benutzer-plakat]');
+  if(icon)benutzerPlakatEinreihen(icon)}}
+// Sichtbares Gesehen-Plakat: Benutzerdefiniert direkt und
+// begrenzt parallel pruefen (wie Wunschliste/Verfuegbar),
+// Icon erst bei Fund einfuegen; unsichtbare bleiben im
+// Leerlauf-Hintergrund (Lex, 29.12.2026).
+function hauptBenutzerSichtbar(el,f){
+ if(!filmSucheEinstellungen.benutzerdefiniert||
+    el.dataset.benutzerSichtbar)return;
+ el.dataset.benutzerSichtbar='1';
+ const wrap=el.querySelector('.kachelBild');if(!wrap)return;
+ let icon=wrap.querySelector('[data-benutzer-plakat]');
+ if(!icon){wrap.insertAdjacentHTML('beforeend',
+   benutzerPlakatIconHtml(f,'',true));
+  icon=wrap.querySelector('[data-benutzer-plakat]')}
+ if(icon)benutzerPlakatEinreihen(icon,true)}
+function hauptBenutzerIconHtml(f){
+ if(f.status!=='gesehen')return benutzerPlakatIconHtml(f);
+ const bekannt=benutzerVorhandenErgebnisse.get(
+  benutzerVorhandenSchluessel(f.title,f.year));
+ return bekannt&&bekannt.exakt
+  ?benutzerPlakatIconHtml(f,'',true):''}
+function hauptKachelHtml(f){
+ return `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
+     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span><span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${hauptBenutzerIconHtml(f)}${eintragFehltIconsHtml(f)}</span>
+     <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
+    </button>`}
+// Kachelliste in Paketen aufbauen (Lex, 29.12.2026, keine
+// Anzeige-/Performance-Beeintraechtigung bei tausenden
+// Gesehen-Filmen): Erste Kacheln sofort sichtbar, Rest in
+// kleinen Paketen ohne Blockade. Die geschaetzte Gesamthoehe
+// haelt die Scrollposition, Kategorie-Wechsel/Neuaufbau
+// bricht alte Pakete ab. Hintergrund-Plakatinfos starten
+// erst nach dem vollstaendigen Aufbau (hauptHintergrundPlanen).
+function hauptKachelnAufbauen(list){
+ const lauf=++hauptRenderLauf;
+ const container=$('list').querySelector('.kacheln');
+ if(!container)return;
+ let i=0;
+ const paket=erste=>{
+  if(lauf!==hauptRenderLauf||!container.isConnected)return;
+  try{
+  const ende=Math.min(list.length,i+(erste?240:480));
+  if(ende>i){
+   container.insertAdjacentHTML('beforeend',
+    list.slice(i,ende).map(hauptKachelHtml).join(''));
+   if(kachelObserver)
+    [...container.children].slice(i,ende)
+     .forEach(el=>kachelObserver.observe(el));
+   i=ende}
+  if(erste&&i<list.length){
+   const tile=container.firstElementChild;
+   if(tile&&tile.offsetWidth&&tile.offsetHeight){
+    const cols=Math.max(1,Math.round(
+     container.clientWidth/tile.offsetWidth));
+    const rows=Math.ceil(list.length/cols);
+    container.style.minHeight=
+     (rows*tile.offsetHeight+(rows-1)*10)+'px'}}
+  if(i<list.length)setTimeout(()=>paket(false),0);
+  else{container.style.minHeight='';
+   hauptHintergrundPlanen(list)}
+  }catch(e){renderErsatz(e)}};
+ paket(true)}
+function hauptHintergrundPlanen(list){
+ const lauf=++hauptHintergrundLauf;
+ const els=[...document.querySelectorAll('[data-kachel]')];
+ let i=0;
+ const schritt=()=>{
+  if(lauf!==hauptHintergrundLauf)return;
+  hauptHintergrundTimer=null;
+  if(document.hidden||hauptUeberlagert()||
+     document.querySelector('dialog[open]')||
+     Date.now()-plakatIdleLetzteAktion<2000||
+     plakatIdleWarteschlange.length>48){
+   hauptHintergrundTimer=setTimeout(schritt,500);return}
+  let n=0;
+  try{
+  while(i<els.length&&n<12){
+   const el=els[i],f=list[i];i++;
+   if(!el.isConnected||!f||f.id!==el.dataset.kachel)continue;
+   if(hauptHintergrundRegistriert.has(f.id))continue;
+   hauptFilmHintergrundEinreihen(el,f);n++}
+  }catch(e){letzterFehler=e;return}
+  if(i<els.length)hauptHintergrundTimer=setTimeout(schritt,250)};
+ hauptHintergrundTimer=setTimeout(schritt,250)}
 // Hauptliste nur aufbauen, wenn sie sichtbar ist (Lex,
 // 27.12.2026, Leistung): Hinter Suchliste/Detail/Person baute
 // jeder Kategorie-Klick und jedes Zurueck die komplette
@@ -6644,8 +6797,50 @@ function hauptRenderNachholen(){
   hauptRenderAusstehend=false;render()}}
 
 function render(){
- if(hauptUeberlagert()){hauptRenderAusstehend=true;return}
+ try{renderInnen()}catch(e){renderErsatz(e)}}
+// Ersatz-Aufbau bei einem echten Render-Fehler (Lex,
+// 29.12.2026): Die Liste bleibt nie leer/schwarz, sondern
+// wird ohne Cache-/Icon-/Hintergrundpfade vereinfacht
+// angezeigt, und das Popup nennt den echten Fehler statt
+// einer allgemeinen Meldung.
+let renderFehlerPopupZuletzt=0;
+function renderErsatz(fehler){
+ hauptHintergrundStoppen();
+ let anzahl=0,ersatzFehler=null;
+ try{
+  const list=db.films.filter(f=>f.status===tab);
+  anzahl=list.length;
+  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{
+   const gesamt=db.films.filter(f=>f.status===k).length;
+   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${gesamt} ${gesamt===1?'Film':'Filme'}</small></button>`}).join('');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>kategorieWechseln(b.dataset.tab));
+  if(darstellung==='kachel'){
+   $('list').innerHTML='<div class="kacheln">'+list.map(f=>
+    `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}"><span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}</span><span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span></button>`).join('')+'</div>'+
+    (list.length?'':'<div class="empty">Keine Filme hier.</div>');
+  }else{
+   $('list').innerHTML=list.length?'<table>'+list.map(f=>
+    `<tr><td class="titel${!f.year?' fehlend':''}" data-info="${esc(f.id)}">${esc(f.title)}</td><td class="jahr" data-info="${esc(f.id)}">${esc(f.year||'–')}</td><td class="aktion"></td></tr>`).join('')+'</table>'
+    :'<div class="empty">Keine Filme hier.</div>';
+   document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>infoSeiteOeffnen(db.films.find(f=>f.id===b.dataset.info)));
+  }
+ }catch(e2){ersatzFehler=e2;
+  try{$('list').innerHTML='<div class="empty">Keine Filme hier.</div>'}catch(e3){}}
+ const jetzt=Date.now();
+ if(jetzt-renderFehlerPopupZuletzt<60000)return;
+ renderFehlerPopupZuletzt=jetzt;
+ const version=($('versionBtn')||{}).textContent||'';
+ meldung('Die Filmliste konnte nicht normal aufgebaut werden und wird vereinfacht angezeigt.\n\nFehler: '+
+  fehlerBeschreibung(fehler)+
+  (letzterFehler&&letzterFehler!==fehler?'\nVorheriger Fehler: '+fehlerBeschreibung(letzterFehler):'')+
+  (ersatzFehler?'\nErsatz-Aufbau: '+fehlerBeschreibung(ersatzFehler):'')+
+  '\nKategorie: '+(KAT[tab]||tab)+', Filme: '+anzahl+
+  (version?'\n'+version:'')).catch(()=>{})}
+function renderInnen(){
+ if(hauptUeberlagert()){hauptHintergrundStoppen();
+  hauptRenderAusstehend=true;return}
  hauptRenderAusstehend=false;
+ hauptHintergrundStoppen();
  // Neuaufbau (Start, Dropbox-Abgleich, Jahr-Wahl) darf eine
  // offene Leiste nicht per Ausgleichs-Scroll schliessen.
  if(offeneLeiste)leisteScrollSperreBis=Date.now()+600;
@@ -6674,29 +6869,10 @@ function render(){
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>kategorieWechseln(b.dataset.tab));
  if(darstellung==='kachel'){
-  $('list').innerHTML='<div class="kacheln">'+list.map(f=>
-   `<button class="kachel" data-kachel="${esc(f.id)}" title="${esc(f.title)}${f.year?' ('+esc(f.year)+')':''}" aria-label="${esc(f.title)}">
-     <span class="kachelBild"><span class="kachelLeer">${FILMPLAKAT_ICON}</span><span class="hauptDienste" data-haupt-dienste>${hauptDiensteHtml(streamCacheAnzeige(f.title,f.year))}</span>${f.year?`<span class="kachelJahr">${esc(f.year)}</span>`:''}${benutzerPlakatIconHtml(f,'',f.status==='gesehen')}${eintragFehltIconsHtml(f)}</span>
-     <span class="kachelTitel${!f.year?' fehlend':''}">${esc(f.title)}</span>
-    </button>`).join('')+'</div>'+
+  $('list').innerHTML='<div class="kacheln"></div>'+
    (list.length?'':'<div class="empty">'+(gefiltert?'Keine Treffer.':'Keine Filme hier.')+'</div>');
-
-  kachelnBeobachten();benutzerPlakateBeobachten($('list'));
-  // Leerlauf: unsichtbare Haupt-Plakate nach und nach
-  // ergaenzen, auch Gesehen inkl. Streaming/Benutzerdefiniert
-  // (Lex, 29.12.2026) - einzeln, erst nach 2 s Ruhe, Pause
-  // bei jeder Benutzeraktion (plakatIdle*).
-  document.querySelectorAll('[data-kachel]').forEach((el,i)=>{
-   const f=list[i];if(!f||f.id!==el.dataset.kachel)return;
-   const wrap=el.querySelector('.kachelBild');
-   plakatIdleFilmEinreihen(wrap,f);
-   const basis=normTitle(f.title)+'|'+(f.year||'');
-   if(!(f.title.toLowerCase()+'|'+(f.year||'') in plakatCache))
-    plakatIdleEinreihen('plakat|'+basis,
-     ()=>kachelPlakatLaden(el,true),el,{art:'plakat',pause:500});
-   if(!streamCacheFrisch(streamCacheEintrag(f.title,f.year)))
-    plakatIdleEinreihen('dienste|'+basis,
-     ()=>hauptDienstPruefen(el,true),el,{art:'dienste',pause:500})});
+  kachelnBeobachten();
+  hauptKachelnAufbauen(list);
   if(scrollY!==fensterY)scrollTo(0,fensterY);
   return;
  }
@@ -12591,6 +12767,7 @@ function benutzerPlakateBeobachten(wurzel){
   benutzerPlakatBeobachter.observe(el)})}
 function benutzerPlakatEinreihen(el,vorne){
  if(!el||!el.isConnected||el.dataset.benutzerWartend)return;
+ if(benutzerPlakatWarteschlange.length>48&&!vorne)return;
  // Abgetrennte Elemente frueherer Kategorie-Renderings nicht
  // vor den aktuell sichtbaren Plakaten in der Schlange lassen.
  for(let i=benutzerPlakatWarteschlange.length-1;i>=0;i--)
