@@ -1645,7 +1645,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 16:31</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 29.12.2026 – 16:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3407,6 +3407,17 @@ const genreAngabeVon=x=>!!x&&(
  (Array.isArray(x.genreNamen)&&x.genreNamen.length)||
  (Array.isArray(x.genreKuerzel)&&x.genreKuerzel.length)||
  !!String(x.primaryGenreName||x.genre||'').trim());
+// Produktionslaender eines TMDB-Eintrags zentral (Lex,
+// 29.12.2026, "Weightless" 2018 in Film suchen nicht gefunden):
+// TMDB fuehrt das Land bei duennen Eintraegen oft nur in
+// origin_country, production_countries bleibt leer. Beide
+// Angaben zaehlen, sonst faellt ein echter Film aus den
+// ausgewaehlten Laendern (USA) durch den Land-Filter.
+const tmdbFilmLaender=d=>[...new Set([
+ ...(d&&Array.isArray(d.production_countries)
+  ?d.production_countries.map(c=>c&&c.iso_3166_1):[]),
+ ...(d&&Array.isArray(d.origin_country)?d.origin_country:[])]
+ .filter(c=>/^[A-Z]{2}$/.test(c||'')))];
 // Mindestens drei weitere Angaben neben Titel und Jahr (Lex,
 // 25.12.2026, "Udo Juergens - Ist er wieder da?" 1973: kein
 // Plakat, keine Laufzeit, kein Genre, kein Inhalt, kein
@@ -3750,6 +3761,10 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false,
    // anderen Quelle, fehlende Angaben werden ergaenzt.
    if(k.tmdbId&&!vorhanden.tmdbId){
     vorhanden.title=k.title;vorhanden.tmdbId=k.tmdbId;
+    // TMDB-Jahr gewinnt (Lex, 29.12.2026, "Weightless": IMDb
+    // 2017, TMDB 2018): Gespeichert wird mit dem TMDB-Jahr,
+    // damit der Film bei TMDB wieder gefunden wird.
+    if(k.year)vorhanden.year=+k.year;
     if(k.original)vorhanden.original=k.original;
     if(k.altTitles&&k.altTitles.length)vorhanden.altTitles=
      [...new Set([...(vorhanden.altTitles||[]),...k.altTitles])];
@@ -3824,6 +3839,16 @@ async function kandidatenAnzeigePruefen(liste,reihenfolgeBehalten=false){
         titelGleich(x.original_title,k.title))});
      if(treffer){
       k.tmdbId=treffer.id;
+      // TMDB-Jahr/-Titel uebernehmen (Weightless: IMDb 2017,
+      // TMDB 2018), sonst bliebe der Kandidat auf dem
+      // IMDb-Jahr stehen und wuerde falsch gespeichert.
+      const trefferJahr=+(String(treffer.release_date||'')
+       .slice(0,4))||0;
+      if(trefferJahr){k.year=trefferJahr;
+       k.release_date=treffer.release_date||k.release_date}
+      if(treffer.title)k.title=treffer.title;
+      if(!(k.laender&&k.laender.length))
+       k.laender=tmdbFilmLaender(treffer);
       k.genre_ids=treffer.genre_ids||[];
       if(treffer.overview&&!k.overview)k.overview=treffer.overview;
       if(treffer.video!==undefined)k.video=treffer.video===true;
@@ -5808,7 +5833,9 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
  const darsteller=((d.credits&&d.credits.cast)||[])
   .filter(x=>x&&(x.profile_url||x.profile_path)).slice(0,20);
  infoDarstellerListe=darsteller;
- const laender=(d.production_countries||[]).map(infoLand).join(', ');
+ const laender=[...new Map([...(d.production_countries||[]),
+  ...tmdbFilmLaender(d).map(c=>({iso_3166_1:c}))]
+  .map(c=>[c.iso_3166_1,c])).values()].map(infoLand).join(', ');
  const imdbId=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null;
  if(poster)plakatMerken(f,poster);
  $('infoInnen').innerHTML=`
@@ -7658,7 +7685,7 @@ async function tmdbSpielfilmDetails(id){
      .filter(c=>c.job==='Director').map(c=>c.name),
     cast:((d.credits&&d.credits.cast)||[]).slice(0,5)
      .map(c=>({name:c.name,character:c.character||''})),
-    laender:(d.production_countries||[]).map(c=>c.iso_3166_1),
+    laender:tmdbFilmLaender(d),
     poster:(d.poster_path||d.backdrop_path)?'https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path):null};
   }catch(e){return null}},v=>!v)}
 async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
@@ -8299,6 +8326,7 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
       const k={title:x.title||x.original_title,original:x.original_title||null,
       year:+(String(x.release_date||'').slice(0,4))||null,release_date:x.release_date||null,tmdbId:x.id||null,
       genre_ids:x.genre_ids||[],overview:x.overview||'',video:x.video===true,
+      laender:tmdbFilmLaender(x),
       runtime:x.runtime||null,keywords:x.keywords||[],
       poster:(x.poster_path||x.backdrop_path)?'https://image.tmdb.org/t/p/w185'+(x.poster_path||x.backdrop_path):null,
       rang:-(x.popularity||0)};
@@ -8317,8 +8345,12 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
   const [deRoh,enRoh]=await Promise.all(
    [tmdbSeiteRoh('de-DE'),tmdbSeiteRoh('en-US')]);
   let ersteSeite=tmdbSeiteVerarbeiten('de-DE',{},deRoh);
-  if(liste.filter(gueltig).length<5)
-   tmdbSeiteVerarbeiten('en-US',{},enRoh);
+  // Englische Seite immer mit auswerten (bereits geladen,
+  // gleiche Kennung wird zentral uebersprungen): Ein nur
+  // englisch gefuehrter, wenig bekannter Film ("Weightless"
+  // 2018) darf nicht fehlen, nur weil Deutsch schon fuenf
+  // andere Treffer liefert.
+  tmdbSeiteVerarbeiten('en-US',{},enRoh);
   // Haeufiger Titel (Life 2015, Lex 22.12.2026): Erste Seite ohne
   // den gesuchten Film -> mit Jahr gezielt nachsuchen (Jahr, dann
   // +-1), ohne Jahr bei voller Seite die zweite Seite dazu.
@@ -8465,8 +8497,12 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
      dokumentationen.push({...k,title:k.original})});
    liste=liste.filter(k=>!exaktKandidaten.includes(k)||
     okIds.has(k.tmdbId))}}
- const reihenTitel=k=>normTitle(k.title).startsWith(normTitle(title))||
-  (k.original&&normTitle(k.original).startsWith(normTitle(title)))?0:1;
+ // Exakter Titel vor blossem Anfang (Weightless 2018 vor
+ // laengeren Weightless-Titeln), danach Popularitaet.
+ const reihenTitel=k=>(titelGleich(k.title,title)||
+   (k.original&&titelGleich(k.original,title)))?0:
+  (normTitle(k.title).startsWith(normTitle(title))||
+   (k.original&&normTitle(k.original).startsWith(normTitle(title))))?1:2;
  const kandidatSchluessel=k=>k.tmdbId?'t'+k.tmdbId:k.imdbId?'i'+k.imdbId:
   normTitle(k.title||'')+'|'+k.year;
  const gezeigtListe=[];let warteschlange=[];
@@ -9043,11 +9079,17 @@ const FILMSUCHE_LAENDER_CODES=PREMIUM_LAENDER_CODES;
 // zu den ausgewaehlten Laendern gehoert. Ohne Schluessel kann
 // das Land nicht geprueft werden (Kino), bekannte fremde
 // Laender fallen aber trotzdem weg.
-const filmsucheLandPasst=(f,auswahl,mitSchluessel)=>{
+const filmsucheLandPasst=(f,auswahl,mitSchluessel,unbekanntOk=false)=>{
  const erlaubt=auswahl&&auswahl.length?auswahl:ausgewaehlteLaender();
  if(Array.isArray(f.laender)&&f.laender.length)
   return f.laender.some(c=>erlaubt.includes(c));
- return !mitSchluessel};
+ // Unbekanntes Land: In den Neu-Listen mit Schluessel weg
+ // (nicht bewiesen), in der gezielten Film-Suche bei
+ // Land "Alle" aber zeigen (Weightless 2018 ohne
+ // Produktionsland bei TMDB) - bekanntes fremdes Land
+ // faellt dort weiterhin weg, ausdrueckliche Land-Auswahl
+ // verlangt ein bekanntes passendes Land.
+ return !mitSchluessel||unbekanntOk};
 // Genres der Genre-Auswahl (Lex, 27.12.2026): Werte und Namen
 // wie in der Detailseite (TMDB deutsch), ohne Dokumentation;
 // TV-Film ist seit 29.12.2026 zugelassen und waehlbar. Reihenfolge
@@ -9529,7 +9571,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // 29.12.2026) - alte Listen koennten solche Filme fehlen
  // lassen, frisch laden.
  // |20: TMDB-Haupttitel statt Alternativtitel (29.12.2026).
- const laenderTeil='|20|'+laenderAuswahlSignatur();
+ const laenderTeil='|21|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -9539,7 +9581,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|20|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|21|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -10386,7 +10428,7 @@ function filmsucheDetailsUebernehmen(f,d){
  f.keywords=(d.keywords&&d.keywords.keywords)||[];
  f.video=d.video===true;f.runtime=d.runtime||null;
  f.overview=d.overview||f.overview||'';
- f.laender=(d.production_countries||[]).map(c=>c.iso_3166_1);
+ f.laender=tmdbFilmLaender(d);
  f.regie=((d.credits&&d.credits.crew)||[])
   .filter(c=>c.job==='Director').map(c=>c.name);
  f.cast=((d.credits&&d.credits.cast)||[]).slice(0,5)
@@ -10414,7 +10456,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=13; // 13: TMDB-Haupttitel statt Alternativtitel (29.12.2026)
+const SUCH_PRUEF_CACHE_VERSION=14; // 14: origin_country als Produktionsland (29.12.2026)
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -11861,9 +11903,11 @@ filmsucheKriterienAufbauen();filmsucheStartAuswahlAktualisieren();
 // Einstellungen ausgewaehlten Laender (Lex, 29.12.2026);
 // eine Land-Auswahl ist eine Teilmenge davon. Koproduktion
 // mit einem ausgewaehlten Land bleibt, rein anderes Land
-// faellt weg, unbekanntes Land mit TMDB-Schluessel ebenfalls
-// (zentral filmsucheLandPasst, Produktionslaender laedt
-// kandidatenAnzeigePruefen).
+// faellt weg; unbekanntes Land bleibt bei "Alle" sichtbar
+// (TMDB-Datenluecke, Weightless 2018), ausdrueckliche
+// Land-Auswahl verlangt ein bekanntes passendes Land
+// (zentral filmsucheLandPasst, Produktionslaender inkl.
+// origin_country laedt kandidatenAnzeigePruefen).
 let titelSucheDaten=[],titelSucheLauf=0,titelSucheTimer=null,
  titelSucheMehrLaden=null,titelSucheHatWeitere=false,
  titelSucheLaeuft=false,titelSucheGesucht='',
@@ -11882,7 +11926,7 @@ function titelSucheSichtbare(){
   jahrFilterPasst(f.year,filmsucheJahre('titel'),
    filmsucheZeitraum('titel'))&&
   filmsucheLandPasst(f,laender,
-   !!(tmdbSchluessel||'').trim())&&
+   !!(tmdbSchluessel||'').trim(),!laender.length)&&
   filmsucheGenrePasst(f,filmsucheGenres('titel')))}
 function titelSucheStatusSetzen(text){
  $('titelSucheStatus').textContent=text}
