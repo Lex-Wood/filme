@@ -230,7 +230,11 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
    (TMDB/Version/Dropbox) bleiben fix oben bzw. unten stehen,
    analog Film-/Import-Seite; vorher wanderte die sticky
    Fusszeile beim Scrollen mit in die Bildmitte. */
-#settingsBody{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none}
+/* Scrollbalken-Abstand Einstellungen (Lex, 30.12.2026): Balken
+   darf die Bloecke rechts nicht ueberlagern/fast beruehren.
+   Stabile Scrollbar-Rinne plus kleiner Innenabstand zentral
+   fuer den ganzen Einstellungs-Scrollbereich (Handy + PC). */
+#settingsBody{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding-right:10px;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none}
 /* App-Bild mittig nach dem Import/Export-Block (Lex,
    23.12.2026): fuellt den jeweils freien Platz (auch am PC bei
    grossem Fenster, keine feste 340px-Grenze mehr) und schrumpft
@@ -394,6 +398,7 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .laenderAlleBtn{grid-column:1/-1;width:100%}
 .landOptionen .filterTrenner{grid-column:1/-1;height:14px}
 @media(max-width:520px){.laenderAuswahlListe{grid-template-columns:1fr 1fr;gap:2px 8px}.laenderAuswahlListe label{min-height:36px;padding:3px 4px;font-size:14px}#externeFilmseitenSettings .filmSucheOption{gap:5px;padding:6px}#externeFilmseitenSettings .filmSucheOption .tmdbLogo,#externeFilmseitenSettings .filmSucheOption .infoImdbLogo,#externeFilmseitenSettings .filmSucheOption .infoJwLogo{width:72px}#externeFilmseitenSettings .filmSucheBenutzerText{font-size:11.5px;white-space:nowrap}}
+@media(max-width:400px){#externeFilmseitenSettings .filmSucheBenutzerText{font-size:9px;letter-spacing:-.2px}}
 @media(max-width:520px){.filmSucheAuswahl{grid-template-columns:1fr 1fr}.filmSucheOption{gap:7px;padding:6px 8px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:82px}}
 @media(orientation:landscape) and (max-height:500px){.filmSucheAuswahl{gap:6px;margin-top:7px}.filmSucheOption{min-height:46px;padding:4px 7px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{height:34px}}
 .dialogAbschnitt{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}
@@ -1743,7 +1748,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:04</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
