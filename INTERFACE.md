@@ -30,14 +30,18 @@ Beispiele:
 Verhalten:
 
 - Eindeutig identifizierbarer Film (bereits gespeichert oder
-  zentrale Filmprüfung bestanden): direkt die Detailseite,
+  zentrale TMDB-Filmprüfung bestanden; TMDB ist die einzige
+  Prüfquelle): direkt die Detailseite,
   mit dem Kategorie-Vorschlag umrandet, sofern angegeben.
   Speichern bzw. Verschieben per Kategorie-Klick in der App.
 - Nicht eindeutig, nicht gefunden oder abweichend: Das
   übergebene Jahr wird intern verworfen und die Seite
   „Film suchen“ öffnet nur mit dem Titel vorausgefüllt
   (kein Jahr-Filter); der Benutzer wählt dort selbst.
-  Es gibt keine leere Detailseite. Beispiel:
+  Es gibt keine leere Detailseite. Ohne TMDB-Schlüssel oder
+  ohne bestandene TMDB-Prüfung wird kein neuer Film direkt
+  geöffnet oder gespeichert; gespeicherte Filme bleiben
+  sichtbar und verschiebbar. Beispiel:
   `?titel=es+war+einmal&jahr=2017` sucht nur nach
   „es war einmal“, ohne das Jahr 2017 als Filter.
 

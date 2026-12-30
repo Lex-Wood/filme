@@ -1213,13 +1213,10 @@ summary{cursor:pointer;font-weight:600}
    ueber ihre grauen Verlaeufe ausgegraut. */
 .eintragFehltIcon::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent calc(50% - 1px),#dc2626 calc(50% - 1px),#dc2626 calc(50% + 1px),transparent calc(50% + 1px));pointer-events:none}
 .eintragFehltIcon.tmdbFehlt{left:4px;background:linear-gradient(90deg,#9aa3ad,#6b7280);color:#111827}
-.eintragFehltIcon.imdbFehlt{right:4px;background:linear-gradient(180deg,#d1d5db,#9ca3af);color:#111827}
 .eintragFehltIcon.person{height:19px;top:3px;font-size:10px;padding:2px 5px}
 .eintragFehltIcon.person.tmdbFehlt{left:3px}
-.eintragFehltIcon.person.imdbFehlt{right:3px}
 .eintragFehltIcon.gross,.eintragFehltIcon.dialog{height:26px;top:5px;font-size:13px;padding:3px 8px;border-radius:6px}
 .eintragFehltIcon.gross.tmdbFehlt,.eintragFehltIcon.dialog.tmdbFehlt{left:5px}
-.eintragFehltIcon.gross.imdbFehlt,.eintragFehltIcon.dialog.imdbFehlt{right:5px}
 .kachelLeer .filmplakatIcon{width:54px;height:54px}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1770,7 +1767,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 13:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 14:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2184,7 +2181,7 @@ const titelSuchePasst=(titel,worte)=>{if(!worte.length)return true;
 // nicht fehlend und bekommt kein Zeichen. 30 Tage gueltig
 // (ein Eintrag kann spaeter entstehen), hoechstens 1000.
 const eintragStatusCache=(()=>{try{
- const c=JSON.parse(localStorage.getItem('filme-eintrag-status-cache-v3'))||{};
+ const c=JSON.parse(localStorage.getItem('filme-eintrag-status-cache-v4'))||{};
  return c&&typeof c==='object'?c:{}}catch(e){return{}}})();
 const eintragStatusSchluessel=(titel,jahr)=>normTitle(titel)+'|'+(jahr||'');
 function eintragStatusSpeichern(){
@@ -2196,14 +2193,13 @@ function eintragStatusSpeichern(){
   (eintragStatusCache[a].zeit||0)-(eintragStatusCache[b].zeit||0))
   .slice(0,keys.length-1000)
   .forEach(k=>delete eintragStatusCache[k]);
- try{localStorage.setItem('filme-eintrag-status-cache-v3',
+ try{localStorage.setItem('filme-eintrag-status-cache-v4',
   JSON.stringify(eintragStatusCache))}catch(e){}}
 function eintragStatusMerken(film,status,force){
  if(!film||!film.title||!status)return;
  // Gespeicherten Bestand und alle Titelvarianten zentral
  // angleichen (Lex, 29.12.2026): Das Detail loeschte bisher
  // nur den Cache, die Gesehen-Kachel las aber weiter das alte
- // _imdbFehlt am Datenbank-Film und zeigte die falsche Marke
  // nach der Rueckkehr weiter. Ebenso muss ein Fund unter
  // Detail-/Original-/Alternativtitel die Marke unter dem
  // gespeicherten Titel loeschen.
@@ -2211,10 +2207,6 @@ function eintragStatusMerken(film,status,force){
   ?db.films.find(x=>x.id===film.id):null;
  for(const ziel of[film,bestand]){
   if(!ziel)continue;
-  if(typeof status.imdbFehlt==='boolean'){
-   ziel._imdbFehlt=status.imdbFehlt;
-   ziel._imdbVorhanden=!status.imdbFehlt;
-   ziel._imdbGefunden=!status.imdbFehlt}
   if(typeof status.tmdbFehlt==='boolean'){
    ziel._tmdbFehlt=status.tmdbFehlt;
    ziel._tmdbVorhanden=!status.tmdbFehlt;
@@ -2235,7 +2227,6 @@ function eintragStatusHolen(film){
  if(!film||!film.title)return{};
  const erg={};
  if(film.tmdbId||film._tmdbVorhanden)erg.tmdbFehlt=false;
- if(film.imdbId||film.imdb_id||film._imdbVorhanden)erg.imdbFehlt=false;
  const bestand=(typeof db!=='undefined'&&film.id&&db.films)
   ?db.films.find(x=>x.id===film.id):null;
  const titel=[...new Set([film.title,film.name,film.original_title,
@@ -2245,7 +2236,7 @@ function eintragStatusHolen(film){
    eintragStatusSchluessel(t,film.year)])
   .filter(e=>e&&Date.now()-(+e.zeit||0)<=30*864e5)
   .sort((a,b)=>(+b.zeit||0)-(+a.zeit||0));
- for(const feld of['imdbFehlt','tmdbFehlt']){
+ for(const feld of['tmdbFehlt']){
   if(erg[feld]!==undefined)continue;
   const werte=staende.filter(e=>typeof e[feld]==='boolean');
   if(!werte.length)continue;
@@ -2259,7 +2250,6 @@ function eintragStatusHolen(film){
  // Cache-Stand (z. B. Fund im Detail) schlaegt eine alte
  // Marke am Listenobjekt.
  if(erg.tmdbFehlt===undefined&&film._tmdbFehlt)erg.tmdbFehlt=true;
- if(erg.imdbFehlt===undefined&&film._imdbFehlt)erg.imdbFehlt=true;
  return erg}
 function eintragFehltIconsHtml(film,klasse){
  const st=eintragStatusHolen(film);let html='';
@@ -2267,7 +2257,6 @@ function eintragFehltIconsHtml(film,klasse){
   (klasse?' '+klasse:'')+'" title="TMDB-Eintrag fehlt"'+
   ' aria-label="TMDB-Eintrag fehlt" role="img">'+
   'TMDB</span>';
- if(st.imdbFehlt)html+='<span class="eintragFehltIcon imdbFehlt'+
   (klasse?' '+klasse:'')+'" title="IMDb-Eintrag fehlt"'+
   ' aria-label="IMDb-Eintrag fehlt" role="img">'+
   'IMDb</span>';
@@ -2530,134 +2519,40 @@ async function plakatTmdbStatusIdle(wrap,film,klasse,erneut){
   return true}
  if(erneut)plakatTmdbErneutSitzung.delete(basis);
  plakatIdleQuelleUnbekannt('tmdb');return undefined}
-const plakatImdbErneutSitzung=new Set();
-async function plakatImdbStatusIdle(wrap,film,klasse,erneut){
- const st=eintragStatusHolen(film);
- if(st.imdbFehlt===false)return false;
- if(st.imdbFehlt===true&&!erneut)return true;
- const basis=normTitle(film.title)+'|'+(film.year||'');
- // Fehlmeldung aus dem Cache in Listen zur Sicherheit im
- // Hintergrund erneut pruefen (Lex, 29.12.2026), einmal je
- // Sitzung und Film; unbekannt darf spaeter erneut versucht
- // werden, bestaetigt fehlend bleibt gekennzeichnet.
- if(erneut){
-  if(plakatImdbErneutSitzung.has(basis))return true;
-  plakatImdbErneutSitzung.add(basis)}
- if(film.imdbId||film.imdb_id){
-  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false});
-  return false}
- const imdb=await imdbEintragHolen(film,true).catch(()=>null);
- if(imdb&&(imdb.gefunden||imdb.mehrdeutig)){
-  plakatIdleQuelleOk('imdb');
-  if(imdb.imdbId){film.imdbId=imdb.imdbId;
-   film.imdb_id=imdb.imdbId}
-  if(imdb.poster){try{plakatMerken(film,imdb.poster)}
-   catch(e){}}
-  film._imdbFehlt=false;
-  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false},erneut);
-  return false}
- if(imdb&&imdb.geprueft){plakatIdleQuelleOk('imdb');
-  film._imdbFehlt=true;film._imdbFehltSicher=true;
-  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:true},erneut);
-  // Ungespeicherten Kandidaten sofort aus der angezeigten
-  // Liste entfernen (Lex, 30.12.2026); Gespeicherte bleiben.
-  kandidatenImdbFehltEntfernen(film);
-  return true}
- if(erneut)plakatImdbErneutSitzung.delete(basis);
- plakatIdleQuelleUnbekannt('imdb');return undefined}
-// Ungespeicherte Suchkandidaten ohne IMDb-Eintrag nicht anzeigen
-// (Lex, 30.12.2026): zentral fuer "Film suchen", Neue Filme
-// Stream/Kino/Benutzerdefiniert und die (inaktive) Filmauswahl.
-// Gespeicherte Filme bleiben immer sichtbar (Haken wie bisher).
-// Eine vorhandene IMDb-Nummer aus den TMDB-Details ist bereits
-// der Nachweis - kein Zusatzabruf. Nur Kandidaten ohne Nummer
-// laufen ueber die zentrale imdbEintragHolen-Pruefung (Titel-/
-// Original-/Alternativtitel, Bestaetigungsrunde), hoechstens
-// vier gleichzeitig (Proxy-Warteschlange begrenzt zusaetzlich).
-// Entfernt wird nur bei echt bestaetigt fehlendem Eintrag;
-// unbekannt/Netzfehler/Mehrdeutigkeit bleibt sichtbar und wird
-// ueber die Leerlauf-Pruefung erneut versucht (dann Entfernung
-// ueber kandidatenImdbFehltEntfernen). Ein altes Cache-"fehlt"
-// allein entfernt nichts: Die Direktpruefung laeuft frisch,
-// weil ein falsches Cache-Negativ keinen echten Film loeschen
-// darf (Lex, 29.12.2026). Die ganze filmPruefung je Kandidat
-// liefe dagegen Identitaet/TMDB-Suche+Detail erneut, obwohl
-// TMDB-Kennung, qualifizierte Details, Spielfilm-/Laufzeit-/
-// Genre-/Mindestangaben- und Laenderpruefung schon direkt
-// integriert sind - nur die gezielte IMDb-Pruefung fehlte.
-let kandidatenImdbAktiv=0;const kandidatenImdbSchlange=[];
-function kandidatenImdbBegrenzt(arbeit){
- return new Promise((res,rej)=>{
-  const lauf=async()=>{kandidatenImdbAktiv++;
-   try{res(await arbeit())}catch(e){rej(e)}
-   finally{kandidatenImdbAktiv--;
-    const naechster=kandidatenImdbSchlange.shift();
-    if(naechster)naechster()}};
-  if(kandidatenImdbAktiv<4)lauf();
-  else kandidatenImdbSchlange.push(lauf)})}
-const kandidatenGespeichert=k=>!!k&&
- !!filmBestand(filmTitelVarianten(k),k.year);
-// Ausstehenden IMDb-Genre-/Laufzeit-Abgleich im Leerlauf
-// nachholen (Lex, 30.12.2026): Kandidaten, die bei toter
-// IMDb-Detail-Schnittstelle nur ueber TMDB-Qualifikation und
-// bewiesene IMDb-Existenz angezeigt wurden, werden nach der
-// Quellen-Pause erneut voll geprueft. Besteht er mit Genres,
-// wird er regulaer gecacht; faellt er sicher durch
-// (Dokumentation/Kurzfilm/fehlender Eintrag), verschwindet er
-// nachtraeglich aus den Suchlisten wie beim bestaetigt
-// fehlenden IMDb-Eintrag. Weiter unbekannt = spaeter erneut,
-// nie entfernen und nie die Anzeige stoeren.
+// Kandidaten-Nachpruefung im Leerlauf (TMDB-only, Lex,
+// 30.12.2026): Nur Kandidaten, deren TMDB-Detailabruf
+// unbekannt blieb (Ausfall/Blockade), werden spaeter erneut
+// streng geprueft. Bestaetigt unzulaessig = nachtraeglich aus
+// den Suchlisten entfernen; unbekannt entfernt nie etwas und
+// wird nie als Negativstand gespeichert.
 function kandidatenNachpruefungEinreihen(k){
  if(!k||!k.tmdbId||typeof plakatIdleEinreihen!=='function')return;
  plakatIdleEinreihen('kandidat-pruefung|'+k.tmdbId,async()=>{
-  if(!k._anzeigeUnbekannt&&!k._imdbGenreUnbekannt)return;
+  if(!k._anzeigeUnbekannt)return;
   const p=await filmPruefung(k.title,k.year||null,false,false,
-   true,true,null,{tmdbId:k.tmdbId,
-    imdbId:k.imdbId||k.imdb_id||null,streng:true})
-   .catch(()=>null);
-  if(p&&p.ok&&Array.isArray(p.imdbGenres)&&
-     !p.imdbGenreUnbekannt){
-   k._imdbGenres=p.imdbGenres;k._imdbGenreUnbekannt=false;
+   true,false,null,{tmdbId:k.tmdbId,streng:true}).catch(()=>null);
+  if(p&&p.ok&&p.tmdbId&&+p.tmdbId===+k.tmdbId){
+   k.title=p.name||k.title;k.year=p.year;
    k._anzeigeUnbekannt=false;k._vollGeprueft=true;
-   if(p.genres&&p.genres.length)k.genres=p.genres;
-   if(p.runtime)k.runtime=p.runtime;
-   try{suchPruefCacheMerken(k);suchPruefCacheSpeichern()}
-   catch(e){}
+   k._tmdbQualifiziert=true;k._detailGeprueft=true;
+   try{suchPruefCacheMerken(k);suchPruefCacheSpeichern()}catch(e){}
    return}
-  if(p&&!p.ok&&p.definitiv!==false&&
-     ['nichtgefunden','imdbNichtGefunden',
-     'falscheZuordnung','tmdbNichtGefunden',
-     'tmdbImdbNichtGefunden','abweichung'].includes(p.grund)){
-   k._imdbGenreUnbekannt=false;k._anzeigeUnbekannt=false;
-   kandidatenImdbFehltEntfernen(k);return}
-  // Laufende Aufgabe erst austragen, sonst schluckt die
-  // zentrale Leerlauf-Schlange das erneute Einreihen.
+  if(p&&!p.ok&&p.definitiv!==false&&p.grund!=='unbekannt'){
+   k._anzeigeUnbekannt=false;kandidatenEntfernen(k);return}
   try{plakatIdleAufgaben.delete('kandidat-pruefung|'+k.tmdbId)}catch(e){}
   kandidatenNachpruefungEinreihen(k)},null,
-  {art:'imdb',bereit:Date.now()+5*60000,pause:1000})}
-const imdbGenreNachpruefungEinreihen=kandidatenNachpruefungEinreihen;
-// Vollständige zentrale Filmprüfung für jeden Suchkandidaten
-// (Lex, 30.12.2026): „Film suchen“ und Neu-Suche zeigen nur
-// Filme, die filmPruefung inkl. IMDb-Abgleich bestehen - auch
-// bereits gespeicherte unzulässige Filme fallen dort weg
-// (Ausnahme ist nur das Hauptbild). Bekannte TMDB-Kennung,
-// Details, IMDb-Nummer und Prüf-Cache werden über die Vorgabe
-// an filmPruefung wiederverwendet statt neu gesucht; Identität
-// (TMDB-Kennung), TMDB-Detail-Qualifikation, Spielfilm-Regeln
-// und IMDb-Eintrag werden trotzdem vollständig geprüft.
-// Unbekannt (Netz/Blockade/Mehrdeutigkeit) ist nicht bestanden:
-// begrenzt wiederholen, dann nicht anzeigen und keinen
-// falschen Negativstand speichern.
+  {art:'tmdb',bereit:Date.now()+5*60000,pause:1000})}
+// Vollstaendige zentrale TMDB-only-Filmpruefung fuer jeden
+// Suchkandidaten (Lex, 30.12.2026): "Film suchen" und Neue
+// Filme zeigen nur Filme, die die strenge TMDB-Qualifikation
+// bestehen - auch gespeicherte unzulaessige fallen dort weg
+// (Ausnahme ist nur das Hauptbild/Gesehen). Ohne TMDB-
+// Schluessel gibt es keine geprueften Kandidaten. TMDB-Ausfall
+// ist unbekannt/neutral: Kandidat bleibt sichtbar, wird aber
+// nicht als geprueft gecacht und im Leerlauf nachgeprueft;
+// Speichern scheitert dann mit einfacher Meldung.
 async function kandidatenVollPruefen(liste,aktiv=null){
- // Ohne TMDB-Schluessel gilt der Rueckfall ueber die anderen
- // Quellen wie vor dem 30.12.2026: Die Kandidaten sind dann
- // bereits durch kandidatenAnzeigePruefen qualifiziert und
- // duerfen nicht alle wegfallen, nur weil die strenge
- // TMDB-Vorgabe-Pruefung ohne Schluessel nicht laufen kann.
- if(!(tmdbSchluessel||'').trim()){
-  (liste||[]).forEach(k=>{if(k){k._vollGeprueft=false;
-   k._anzeigeUnbekannt=true}});
-  return liste||[]}
+ if(!(tmdbSchluessel||'').trim())return[];
  const erg=new Array((liste||[]).length);let index=0;
  const arbeiter=async()=>{
   while(index<(liste||[]).length&&(!aktiv||aktiv())){
@@ -2665,31 +2560,25 @@ async function kandidatenVollPruefen(liste,aktiv=null){
    if(!k||!k.title)continue;
    if(!k.tmdbId){k._anzeigeUnbekannt=true;erg[i]=k;continue}
    try{const c=suchPruefCacheHolen({...k});
-    if(c&&c._vollGeprueft===true&&(c._imdbNoetig===false||(c.imdbId&&Array.isArray(c._imdbGenres)))&&
+    if(c&&c._vollGeprueft===true&&
        normTitle(c.title||'')===normTitle(k.title||'')&&
-       +c.year===+k.year){Object.assign(k,c);erg[i]=k;continue}}
+       +c.year===+k.year){Object.assign(k,c);
+     k._tmdbQualifiziert=true;k._detailGeprueft=true;
+     k._anzeigeUnbekannt=false;erg[i]=k;continue}}
    catch(e){}
-   // 5-Sekunden-Budget je Kandidat (Lex, 30.12.2026): Frueher
-   // erschien der Rest danach als unbekannt; das ist mit
-   // „nur gepruefte erscheinen“ nicht vereinbar. Jetzt wird
-   // ein unbekannter Kandidat zurueckgehalten/nicht angezeigt,
-   // blockiert aber weder Arbeiter noch uebrige Liste und wird
-   // nicht als sicher fehlend gespeichert.
    let p=null;const frist=Date.now()+5000;
    for(let versuch=0;versuch<3&&(!aktiv||aktiv());versuch++){
     const rest=frist-Date.now();if(rest<=0){p=null;break}
     p=await Promise.race([
-     filmPruefung(k.title,k.year||null,false,false,true,true,
-      null,{tmdbId:k.tmdbId,imdbId:k.imdbId||k.imdb_id||null,
-       streng:true}).catch(()=>null),
+     filmPruefung(k.title,k.year||null,false,false,true,false,
+      null,{tmdbId:k.tmdbId,streng:true}).catch(()=>null),
      new Promise(r=>setTimeout(()=>r(
       {ok:false,grund:'unbekannt'}),rest))]);
     if(!p||p.grund!=='unbekannt')break;
     if(versuch<2&&Date.now()<frist)await new Promise(r=>
      setTimeout(r,Math.min(versuch?1500:600,
       Math.max(0,frist-Date.now()))))}
-   if(p&&p.ok&&p.tmdbId&&+p.tmdbId===+k.tmdbId&&
-      (p.imdbId||p._imdbNoetig===false)&&p.imdbGefunden!==false){
+   if(p&&p.ok&&p.tmdbId&&+p.tmdbId===+k.tmdbId){
     k.title=p.name||k.title;k.year=p.year;
     if(p.poster)k.poster=p.poster;
     k.original_title=p.original_title||k.original_title||null;
@@ -2703,47 +2592,21 @@ async function kandidatenVollPruefen(liste,aktiv=null){
     if(p.regie&&p.regie.length)k.regie=p.regie;
     if(p.cast&&p.cast.length)k.cast=p.cast;
     if(p.laender&&p.laender.length)k.laender=p.laender;
-    k.imdbId=p.imdbId;k.imdb_id=p.imdbId;
-    // Unbekannte IMDb-Genres bleiben null, nie []: [] wuerde
-    // im Pruef-Cache wie "geprueft, keine Genres" aussehen.
-    k._imdbGenres=Array.isArray(p.imdbGenres)?p.imdbGenres:null;
-    k._imdbNoetig=p._imdbNoetig!==false;
-    k._imdbGenreUnbekannt=!!p.imdbGenreUnbekannt;
+    if(p.imdbId){k.imdbId=p.imdbId;k.imdb_id=p.imdbId}
     k._detailGeprueft=true;k._tmdbQualifiziert=true;
-    k._vollGeprueft=!k._imdbGenreUnbekannt;
-    k._anzeigeUnbekannt=!!k._imdbGenreUnbekannt;
-    k._imdbFehlt=false;
-    k._imdbFehltSicher=false;k._imdbVorhanden=true;
-    k._imdbUnbekannt=false;
-    if(k._imdbGenreUnbekannt){
-     // Genre-/Laufzeit-Abgleich steht aus (IMDb-Detail-Quelle
-     // antwortete nicht): nicht als voll geprueft cachen,
-     // sondern im Leerlauf nachholen, sobald die Quelle
-     // wieder antwortet. Zeigt sie dann sicher Dokumentation/
-     // Kurzfilm/fehlenden Eintrag, fliegt der Film nachtraeglich
-     // aus den Suchlisten; unbekannt entfernt nie etwas.
-     imdbGenreNachpruefungEinreihen(k)}
-    else try{suchPruefCacheMerken(k);suchPruefCacheSpeichern()}
+    k._vollGeprueft=true;k._anzeigeUnbekannt=false;
+    try{suchPruefCacheMerken(k);suchPruefCacheSpeichern()}
     catch(e){}
     erg[i]=k}
-   else if(p&&p.imdbGefunden===false&&p.definitiv!==false){
-    k._imdbFehlt=true;k._imdbFehltSicher=true}
    else if(p&&!p.ok&&p.definitiv!==false&&
       p.grund&&p.grund!=='unbekannt'){
-    // Bestaetigt unzulaessig: nicht anzeigen.
+    // Bestaetigt unzulaessig/duenn: nicht anzeigen.
    }else{
-    // Unbekannt ist neutral (Lex, 30.12.2026): Kandidat bleibt
-    // nach den bereits bestaetigten Quellenkriterien sichtbar,
-    // wird aber nicht als voll geprueft gecacht und im Leerlauf
-    // erneut geprueft. Erst eine bestaetigte Unzulaessigkeit
-    // entfernt ihn nachtraeglich.
     k._vollGeprueft=false;k._anzeigeUnbekannt=true;
     kandidatenNachpruefungEinreihen(k);erg[i]=k}}};
  await Promise.all(Array.from(
   {length:Math.min(6,(liste||[]).length)},arbeiter));
  return erg.filter(Boolean)}
-async function kandidatenImdbPruefen(liste){
- return kandidatenVollPruefen(liste)}
 // Derselbe Film in einer anderen Liste (TMDB-/IMDb-Kennung oder
 // Titelvariante + gleiches Jahr); verschiedene TMDB-Kennungen
 // sind verschiedene Filme, auch bei gleichem Titel+Jahr.
@@ -2757,21 +2620,13 @@ function kandidatGleicherFilm(a,b){
  const va=filmTitelVarianten(a).map(normTitle);
  return filmTitelVarianten(b).some(
   t=>va.includes(normTitle(t)))}
-// Bestaetigt fehlenden IMDb-Eintrag nachtraeglich aus allen
-// angezeigten Kandidatenlisten entfernen (Lex, 30.12.2026),
-// ohne Scroll-/Filter-/Sortierstand zu zerstoeren: Die Render-
-// Funktionen erhalten die Scrollposition, Filter stehen in
-// eigenen Zustandsvariablen. In Suchlisten fallen auch
-// gespeicherte unzulaessige weg; auf der Personenseite
-// bleiben gespeicherte (keine Direktpruefung der ganzen
-// Filmografie, nur Leerlauf-Entfernung). Person:
-// Kachel direkt entfernen (Indizes der uebrigen bleiben
-// gueltig), Anzahl nachziehen; erneutes Rendern filtert ueber
-// _imdbFehltSicher. Auswahl (inaktiv): Kachel ebenso, eine
-// Auswahl des Films wird vorher aufgehoben.
-function kandidatenImdbFehltEntfernen(film){
+// Bestaetigt unzulaessigen Kandidaten nachtraeglich aus allen
+// angezeigten Kandidatenlisten entfernen (TMDB-only, Lex,
+// 30.12.2026), ohne Scroll-/Filter-/Sortierstand zu zerstoeren.
+// In Suchlisten fallen auch gespeicherte unzulaessige weg; auf
+// der Personenseite bleiben gespeicherte.
+function kandidatenEntfernen(film){
  if(!film||!film.title)return false;
- film._imdbFehlt=true;film._imdbFehltSicher=true;
  let geaendert=false;
  const raus=liste=>{
   if(!Array.isArray(liste))return false;
@@ -2780,7 +2635,6 @@ function kandidatenImdbFehltEntfernen(film){
    const x=liste[i];
    if(kandidatGleicherFilm(x,film)&&
       true){
-    x._imdbFehlt=true;x._imdbFehltSicher=true;
     liste.splice(i,1);g=true}}
   return g};
  if(raus(titelSucheDaten)){geaendert=true;
@@ -2798,7 +2652,6 @@ function kandidatenImdbFehltEntfernen(film){
   const x=personFilmeListe[+b.dataset.personFilm];
   if(x&&kandidatGleicherFilm(x,film)&&
      !kandidatenGespeichert(x)){
-   x._imdbFehlt=true;x._imdbFehltSicher=true;
    b.remove();geaendert=true}});
  if(geaendert){
   const kopf=document.querySelector(
@@ -2861,20 +2714,10 @@ function plakatStatusSichtbar(wrap,film,klasse,ohneHintergrund=false){
     !plakatTmdbErneutSitzung.has(basis)){
   plakatStatusSchlange.push({wrap,arbeit:()=>
    plakatTmdbStatusIdle(wrap,film,klasse,true)});
-  plakatStatusPumpe()}
- if(st.imdbFehlt===undefined)
-  einreihen('imdb',plakatImdbStatusIdle);
- else if(st.imdbFehlt===true&&
-    !plakatImdbErneutSitzung.has(basis)){
-  // Sichtbares Plakat mit Cache-Fehlmeldung (auch Gesehen,
-  // Lex 29.12.2026): einmal je Sitzung begrenzt parallel
-  // nachpruefen, keine unsichtbare Hintergrundsuche.
-  plakatStatusSchlange.push({wrap,arbeit:()=>
-   plakatImdbStatusIdle(wrap,film,klasse,true)});
   plakatStatusPumpe()}}
 function plakatStatusBeobachten(wrap,film,klasse){
  const st=eintragStatusHolen(film);
- if(st.tmdbFehlt===false&&st.imdbFehlt===false)return;
+ if(st.tmdbFehlt===false)return;
  if(plakatStatusZiele.size>3000)
   for(const el of [...plakatStatusZiele.keys()])
    if(!el.isConnected){plakatStatusZiele.delete(el);
@@ -2911,19 +2754,6 @@ function plakatIdleFilmEinreihen(wrap,film,klasse,optionen={}){
    ()=>plakatTmdbStatusIdle(wrap,film,klasse,true),wrap,
    {art:'tmdb',pause:900,
     bereit:plakatIdleQuellenPause.tmdb||0});
- if(st.imdbFehlt===undefined&&(film.imdbId||film.imdb_id))
-  plakatStatusAnwenden(wrap,film,klasse,{imdbFehlt:false});
- else if(st.imdbFehlt===undefined)
-  plakatIdleEinreihen('status-imdb|'+basis,
-   ()=>plakatImdbStatusIdle(wrap,film,klasse),wrap,
-   {art:'imdb',pause:900,
-    bereit:plakatIdleQuellenPause.imdb||0});
- else if(st.imdbFehlt===true&&
-    !plakatImdbErneutSitzung.has(basis))
-  plakatIdleEinreihen('status-imdb-erneut|'+basis,
-   ()=>plakatImdbStatusIdle(wrap,film,klasse,true),wrap,
-   {art:'imdb',pause:900,
-    bereit:plakatIdleQuellenPause.imdb||0});
  if(!optionen.ohneBeobachter)plakatStatusBeobachten(wrap,film,klasse);
  const benutzer=wrap.querySelector('[data-benutzer-plakat]');
  // Hauptliste Gesehen (Lex, 29.12.2026): Kein unsichtbares
@@ -3709,7 +3539,7 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null,neinText='Abbre
   $('frageJa').className=jaText==='Löschen'?'abbrechen':'primary';
   $('frageNein').textContent=neinText;
   aktionsPlatz($('frageExtra'),!!extraText);
-  $('frageExtra').className=(extraText==='Trotzdem speichern'?'gruen':'')+(extraText?'':' aktionsPlatz');
+  $('frageExtra').className=extraText?'':'aktionsPlatz';
   $('frageExtra').textContent=extraText||'';
   const dlg=$('frageDlg');
   // Antwort nur einmal zaehlen: Schliessen loest zusaetzlich onclose aus.
@@ -3748,59 +3578,17 @@ const speicherFehlerMelden=()=>{
  if(Date.now()-speicherFehlerZuletzt<60000)return;
  speicherFehlerZuletzt=Date.now();
  meldung('Die Einstellung konnte lokal nicht gespeichert werden. Der lokale Speicher ist voll oder nicht verfügbar.').catch(()=>{})};
-// Zentraler Speicher-Stopp (Lex, 30.12.2026): Neuer Film wird
-// grundsaetzlich nur nach bestaetigter vollstaendiger Pruefung
-// gespeichert. Antwortet ein Datendienst nicht, bleibt der Film
-// sichtbar und nichts wird vorgemerkt. Nur bei Unbekannt darf der
-// Benutzer in eigener Verantwortung trotzdem speichern; bei
-// bestaetigter Unzulaessigkeit gibt es diese Option nie.
-// Erneut versuchen links, Trotzdem speichern Mitte, Abbrechen rechts.
+// TMDB-only (Lex, 30.12.2026): Kein Speicher-Stopp und kein
+// Trotzdem-Speichern mehr. Neuer Film wird nur mit TMDB-
+// Schluessel und bestandener strenger TMDB-Qualifikation
+// gespeichert; sonst einfache Meldung, nichts vorgemerkt.
 const tmdbSchluesselVorhanden=()=>!!(tmdbSchluessel||'').trim();
 const TMDB_SPEICHER_HINWEIS='Speichern neuer Filme ist nur mit TMDB-Schlüssel möglich. Bitte in den Einstellungen einen TMDB-Schlüssel eingeben.';
 const speicherOhneTmdbMelden=()=>meldung(TMDB_SPEICHER_HINWEIS+'\n\nDer Film wurde nicht gespeichert.');
-async function speicherStopp(erneut,trotzdem=null,tmdbId=null){
- if(!tmdbSchluesselVorhanden()){
-  await speicherOhneTmdbMelden();return null}
- const trotzdemErlaubt=!!trotzdem&&!!tmdbId;
- while(true){
-  const wahl=await frage(
-   'Ein Datendienst antwortet gerade nicht.\n\n'+
-   'Der Film wurde nicht gespeichert.\n'+
-   'Bitte später erneut versuchen.\n\n'+
-   (trotzdemErlaubt
-    ?'ACHTUNG: Speichern nur, wenn Filmtitel und Jahr bei IMDb geprüft wurden!'
-    :'„Trotzdem speichern“ ist nur mit bestätigtem TMDB-Eintrag möglich.'),
-   true,'Erneut versuchen',trotzdemErlaubt?'Trotzdem speichern':null);
-  if(!wahl)return null;
-  if(wahl==='extra'){
-   const erg=typeof trotzdem==='function'?trotzdem():trotzdem;
-   if(erg)return erg;
-   continue}
-  cacheFehlerLoeschen();
-  const erg=await erneut();
-  if(erg!==undefined)return erg}}
-// Trotzdem-Ergebnis zentral: Nur ein unbekannter Pruefstand wird
-// auf Benutzerverantwortung uebernommen. Bestaetigt fehlende
-// Eintraege und bestaetigte Negativgruende bleiben gesperrt;
-// Genre/Laufzeit/Typ sind damit nicht garantiert.
-function trotzdemPruefung(p,fallback={}){
- if(!tmdbSchluesselVorhanden()||!(p&&(p.tmdbId||fallback.tmdbId))||
-    !p||!pruefungUnbekannt(p)||p.tmdbGefunden===false||p.imdbGefunden===false||
-    ['imdbNichtGefunden','tmdbNichtGefunden','tmdbImdbNichtGefunden',
-     'falscheZuordnung','mehrdeutig','auswahl'].includes(p.grund))
-  return null;
- const name=p.name||fallback.name||fallback.title||null;
- const year=p.year||fallback.year||null;
- if(!name||!year)return null;
- return{...fallback,...p,ok:true,status:'gruen',name,year,
-  tmdbId:p.tmdbId||fallback.tmdbId||null,
-  imdbId:p.imdbId||fallback.imdbId||null,
-  original_title:p.original_title||fallback.original_title||null,
-  altTitles:p.altTitles||fallback.altTitles||[],
-  imdbGenreUnbekannt:false,unbekannt:false,definitiv:false,
-  _trotzdemGespeichert:true}}
+const speicherNichtGespeichertMelden=()=>meldung(
+ 'Der Film wurde nicht gespeichert.\n\nBitte später erneut versuchen.');
 const pruefungUnbekannt=p=>!!p&&(p.grund==='unbekannt'||
- p.unbekannt||p.definitiv===false||p.imdbGenreUnbekannt);
+ p.grund==='ohneTmdbSchluessel'||p.unbekannt===true);
 // Technische Fehlermeldungen (z. B. englische Programmfehler) nie
 // anzeigen: zentral in verstaendliches Deutsch uebersetzen, egal
 // aus welchem Fehlerpfad sie kommen (Lex, 17.12.2026).
@@ -4252,26 +4040,16 @@ const tmdbDetailHatInhalt=x=>!!x&&!!(
  ((x.credits&&Array.isArray(x.credits.crew))&&
   x.credits.crew.some(c=>c&&c.job==='Director'&&c.name))||
  ((x.credits&&Array.isArray(x.credits.cast))&&
-  x.credits.cast.some(c=>c&&c.name)));
-function tmdbDetailQualifiziert(det,tmdbId){
- if(!det||!tmdbId)return false;
- const x={...det,tmdbId,_detailGeprueft:true};
- return istSpielfilm(x)&&genugFilmInfos(x)&&
-  zusatzPruefungBestanden(x)&&tmdbDetailHatInhalt(det)}
-// Gezielte IMDb-Regel (Lex, 30.12.2026): IMDb ist nur noch
-// zwingend, wenn TMDB Genre oder Laufzeit nicht belastbar
-// liefert oder Angaben grenzwertig/uneindeutig sind. Normale
-// qualifizierte TMDB-Filme (belastbares Genre, Laufzeit
-// mindestens 75 Minuten, inhaltlicher Beleg) brauchen keinen
-// IMDb-Abruf und haengen nicht an der inoffiziellen IMDb-
-// Schnittstelle. Duenne Eintraege wie "Marc Bolan" (kein
-// TMDB-Genre) laufen weiter ueber IMDb; bestaetigte
-// Negativantworten wirken unveraendert, unbekannt neutral.
-function imdbAbgleichNoetig(x){
- if(!x||!(x.tmdbId||x.tmdb_id))return true;
- if(!tmdbDetailHatInhalt(x))return true;
- const laufzeit=laufzeitVon(x);
- if(!laufzeit||(laufzeit>=MINDESTLAUFZEIT&&laufzeit<75))return true;
+  x.credits.cast.some(c=>c&&c.name))||
+ (Array.isArray(x.laender)&&x.laender.length)||
+ (Array.isArray(x.production_countries)&&x.production_countries.length));
+// Belastbares Genre (TMDB-only, Lex, 30.12.2026): Mindestens
+// ein Genre, das die Form wirklich belegt. Nur Musik (Konzert/
+// Musikdoku, "Marc Bolan: The Final Word") oder nur TV-Film
+// ("The Marc") reicht nicht; Dokumentation/Reality/News/Talk/
+// Soap/Konzert/Stand-up schliesst istSpielfilm aus.
+function tmdbGenreBelastbar(x){
+ if(!x)return false;
  const ids=[...(Array.isArray(x.genre_ids)?x.genre_ids:[]),
   ...(Array.isArray(x.genreIds)?x.genreIds:[]),
   ...(Array.isArray(x.genres)?x.genres.map(g=>g&&g.id):[])]
@@ -4279,13 +4057,24 @@ function imdbAbgleichNoetig(x){
  const namen=[...(Array.isArray(x.genres)?x.genres.map(
    g=>String((g&&g.name)||g||'')):[]),
   String(x.genre||'')].map(v=>v.trim().toLowerCase()).filter(Boolean);
- if(!ids.length&&!namen.length)return true;
- // Nur Musik/TV-Film ist keine belastbare Formangabe:
- // Konzert/Dokumentation bleibt ohne IMDb nicht ausgeschlossen.
- const nurVage=(ids.length||namen.length)&&
-  ids.every(id=>[10402,10770].includes(id))&&
-  namen.every(n=>/^(music|musik|tv movie|tv-film|fernsehfilm)$/.test(n));
- return nurVage}
+ if(ids.some(id=>![10402,10770,99,10763,10764,10766,10767].includes(id)))
+  return true;
+ return namen.some(n=>!/^(music|musik|tv movie|tv-film|fernsehfilm|documentary|dokumentation|reality|news|nachrichten|talk|soap)$/.test(n))}
+// Strenge TMDB-only-Qualifikation (Lex, 30.12.2026), zentral
+// fuer Zulässigkeit/Speichern/Suche/Neue Filme/Detail/
+// Vergleich/Import/Konsistenz: bestaetigter TMDB-Eintrag mit
+// Jahr, belastbarem Genre, Laufzeit mindestens 60 Minuten und
+// inhaltlichem Beleg (Plakat/Inhalt/Regie/Darsteller/Land) aus
+// den TMDB-Details selbst. Duenne Eintraege fallen weg, andere
+// Quellen retten sie nicht. Gespeicherte Alt-Eintraege bleiben
+// im Hauptbild/Gesehen sichtbar (Ausnahme der Aufrufer).
+function tmdbDetailQualifiziert(det,tmdbId){
+ if(!det||!tmdbId)return false;
+ const laufzeit=laufzeitVon(det);
+ if(!det.year||!laufzeit||laufzeit<MINDESTLAUFZEIT)return false;
+ if(!tmdbGenreBelastbar(det))return false;
+ if(!tmdbDetailHatInhalt(det))return false;
+ return istSpielfilm({...det,tmdbId})}
 
 
 // Personen-Filmografie und Dialog-Filmauswahl (Lex, 23.12.2026):
@@ -4446,6 +4235,7 @@ async function kandidatenAnzeigePruefen(liste,reihenfolgeBehalten=false){
  // qualifiziert sind, siehe tmdbDetailQualifiziert).
  // Detail-Abrufe sind sitzungs-gecacht, hoechstens acht parallel.
  const key=(tmdbSchluessel||'').trim();
+ if(!key)return[];
  let erg=[...(liste||[])];
  if(key){
   const fremd=erg.filter(k=>!k.tmdbId&&k.title&&k.year);
@@ -4502,52 +4292,15 @@ async function kandidatenAnzeigePruefen(liste,reihenfolgeBehalten=false){
   if(offen.length){
    const ok=new Set(await tmdbKandidatenSpielfilmPruefen(offen));
    erg=erg.filter(k=>!offen.includes(k)||ok.has(k))}}
- // Kandidaten ohne TMDB-Eintrag mit weniger als drei weiteren
- // Angaben (z. B. IMDb-Vorschlag nur mit Plakat) zentral per
- // Wikidata anreichern, bevor sie wegfallen (Lex, 25.12.2026):
- // Ein echter Film hat dort Genre/Laufzeit/Inhalt/Regie/
- // Darsteller/Land, ein duenner Eintrag wie "Udo Juergens -
- // Ist er wieder da?" 1973 nicht.
- // Mit TMDB-Schluessel keine Wikidata-Rettung mehr (siehe
- // oben): Nur die TMDB-Details selbst zaehlen.
- const duenn=key?[]:erg.filter(k=>!genugFilmInfos(k)||
-  !zusatzPruefungBestanden(k));
- if(duenn.length){
-  let index=0;
-  const arbeiter=async()=>{
-   while(index<duenn.length){
-    const k=duenn[index++];
-    try{
-     const w=await wikidataDetails({title:k.title,year:k.year},
-      k.title);
-     if(w&&w._unbekannt)k._anzeigeUnbekannt=true;
-     else if(w&&(!k.year||!w.year||Math.abs(w.year-k.year)<=1)){
-      if(!k.poster&&w.poster_url)k.poster=w.poster_url;
-      if(!k.runtime&&w.runtime)k.runtime=w.runtime;
-      if(!genreAngabeVon(k)&&w.genres&&w.genres.length)
-       k.genres=w.genres;
-      if(!k.overview&&w.overview)k.overview=w.overview;
-      if(!(k.regie&&k.regie.length)&&w.regie&&w.regie.length)
-       k.regie=w.regie;
-      if(!(k.cast&&k.cast.length)&&w.cast&&w.cast.length)
-       k.cast=w.cast;
-      if(!(k.laender&&k.laender.length)&&
-         w.laender&&w.laender.length)k.laender=w.laender}
-    }catch(e){}}};
-  await Promise.all(Array.from(
-   {length:Math.min(8,duenn.length)},arbeiter))}
- // Nach der Gegenpruefung kann ein IMDb-/Apple-Kandidat erst
- // seine TMDB-Kennung bekommen haben (englischer Titel) und
- // dann derselbe Film sein wie der deutsche TMDB-Kandidat:
- // zentral erneut zusammenfassen, gleiche Kennung nur einmal.
+ // TMDB-only: keine Wikidata-/IMDb-/Apple-Rettung duenner
+ // Kandidaten. Nur bestaetigt qualifizierte TMDB-Eintraege;
+ // TMDB-Ausfall (unbekannt) bleibt neutral sichtbar.
  const qualifiziert=kandidatenZusammenfassen(
   erg.filter(k=>istSpielfilm(k)&&
-  genugFilmInfos(k)&&zusatzPruefungBestanden(k)&&
-  (!key||(k.tmdbId&&k._tmdbQualifiziert===true)||
-   k._anzeigeUnbekannt)),
+  ((k.tmdbId&&k._tmdbQualifiziert===true)||k._anzeigeUnbekannt)),
   false,reihenfolgeBehalten);
- // Vollständige Filmprüfung inkl. IMDb vor der Anzeige
- // (Lex, 30.12.2026), auch für gespeicherte Kandidaten.
+ // Vollstaendige TMDB-only-Filmpruefung vor der Anzeige
+ // (Lex, 30.12.2026), auch fuer gespeicherte Kandidaten.
  return kandidatenVollPruefen(qualifiziert)}
 // Detail-Exkurs aus der Filmauswahl (Lex, 26.12.2026): Klick auf
 // Film/Plakat in der Auswahlseite oeffnet die Detailseite ohne
@@ -5487,86 +5240,12 @@ async function showPoster(f){
 // (Details+Credits+Videos, Deutsch), nichts wird gespeichert.
 let infoFilmId=null,infoFilm=null,infoDaten=null,infoTrailerUrl=null,infoLauf=0,personLauf=0;
 let infoDarstellerListe=[],infoRegieListe=[];
-// Kein IMDb-Eintrag im Detail (Lex, 28.12.2026): Sobald der
-// Hintergrund-Abgleich das sicher erkennt, werden die
-// Kategorie-Knoepfe fuer einen noch nicht gespeicherten Film
-// gesperrt und unten ein Hinweis gezeigt, statt erst beim
-// Speichern ein Popup zu zeigen. Bereits gespeicherte Filme
-// bleiben verschiebbar/loeschbar (Alt-Eintrag-Ausnahme).
-let infoImdbFehltFilmId=null,infoImdbBereitFilmId=null,infoVergleichStand=null;
-let infoVergleichBestaetigtStand=null,infoVergleichPruefungStand=null;
+let infoVergleichStand=null;
 let infoVergleichUnterdrueckenId=null;
-// Kategorie-Klick waehrend laufendem IMDb-Abgleich (Lex,
-// 29.12.2026): Knoepfe nicht mehr bis zum Abgleich-Ende
-// sperren (wirkte wie Nicht-Reagieren, mehrfaches Tippen).
-// Der Klick gibt sofort Rueckmeldung und wartet auf
-// denselben laufenden Abgleich, statt ihn neu zu starten;
-// nur sicher fehlende Eintraege bleiben gesperrt.
-let infoImdbLaufFilmId=null,infoImdbLaufPromise=null;
-let infoImdbEntschiedenFilmId=null;
 let infoFrischFehlt={};
 let infoDetailFertigFilmId=null,infoKatWunsch=null;
-function infoImdbPromiseMerken(f,promise){
- if(f&&promise){infoImdbLaufFilmId=f.id;infoImdbLaufPromise=promise}
- return promise}
-// Meldung unten zentral aus demselben Stand wie das Plakat-
-// Zeichen (Lex, 28.12.2026, Screenshot "Short Cuts: Mad Max"):
-// Das ausgegraute IMDb-Logo kam aus dem Status-Cache, die rote
-// Meldung hing aber nur am laufenden Detail-Abgleich und blieb
-// bei Titelwechsel/unbekanntem Ergebnis versteckt. Jetzt gilt
-// fuer Meldung, Sperre und Zeichen derselbe bekannte Stand,
-// analog fuer einen fehlenden TMDB-Eintrag.
-const infoImdbFehlt=f=>!!f&&infoFrischFehlt.imdb===true&&
- infoImdbFehltFilmId===f.id;
 const infoTmdbFehlt=f=>!!f&&infoFrischFehlt.tmdb===true;
-const infoImdbHinweisHtml=f=>`<div class="infoRubrik" id="infoImdbHinweis"${infoImdbFehlt(f)?'':' hidden'}><div class="infoWert infoHinweisRot">Kein IMDb-Eintrag gefunden.</div></div>`;
 const infoTmdbHinweisHtml=f=>`<div class="infoRubrik" id="infoTmdbHinweis"${infoTmdbFehlt(f)?'':' hidden'}><div class="infoWert infoHinweisRot">Kein TMDB-Eintrag gefunden.</div></div>`;
-function infoImdbNoetig(f){
- const d=(typeof infoDaten!=='undefined'&&infoFilmId===(f&&f.id))?infoDaten:null;
- if(!d||!d.id)return true;
- return imdbAbgleichNoetig({...tmdbDetailDaten(d),tmdbId:d.id})}
-function infoImdbStatusSetzen(f,imdb){
- if(!f||!imdb)return;
- // Gezielte IMDb-Regel: Normaler qualifizierter TMDB-Film wird
- // durch fehlende/unbekannte IMDb weder gesperrt noch Vergleich.
- if(!infoImdbNoetig(f)&&!imdb.gefunden){
-  if(infoFilmId===f.id){infoImdbBereitFilmId=f.id;
-   if(infoImdbFehltFilmId===f.id)infoImdbFehltFilmId=null;
-   infoFrischFehlt.imdb=false;infoImdbEntschiedenFilmId=f.id}
-  return}
- const aktuell=infoFilmId===f.id&&!$('infoSeite').hidden;
- if(aktuell&&(imdb.gefunden||imdb.geprueft)){
-  infoImdbEntschiedenFilmId=f.id;
-  infoFrischFehlt.imdb=!!imdb.geprueft&&!imdb.gefunden}
- // Gleichzeitig mit der Sperre im Cache kennzeichnen (Lex,
- // 28.12.2026), damit das Plakat beim Aufrufer das Einfahrt-
- // IMDb-Logo zeigt; gefunden loescht die Kennzeichnung.
- // Nur ein sicher geprueftes Ergebnis zaehlt: gefunden gibt
- // die Kategorie-Knoepfe frei, sicher fehlend sperrt sie.
- // Unbekannt (Netz/Mehrdeutigkeit) bleibt gesperrt, wird aber
- // nicht als fehlender Eintrag gekennzeichnet (Lex, 28.12.2026).
- if(imdb.gefunden){
-  if(imdb.imdbId){f.imdbId=imdb.imdbId;f.imdb_id=imdb.imdbId}
-  plakatStatusAnwenden(null,f,'',{imdbFehlt:false},true);
-  if(aktuell){infoImdbBereitFilmId=f.id;
-   if(infoImdbFehltFilmId===f.id)infoImdbFehltFilmId=null}}
- else if(imdb.geprueft){
-  plakatStatusAnwenden(null,f,'',{imdbFehlt:true},true);
-  if(aktuell){infoImdbFehltFilmId=f.id;
-   if(infoImdbBereitFilmId===f.id)infoImdbBereitFilmId=null}}
- else if(aktuell){
-  if(infoImdbBereitFilmId===f.id)infoImdbBereitFilmId=null;
-  if(infoImdbFehltFilmId===f.id)infoImdbFehltFilmId=null}
- if(!aktuell)return;
- const hinweis=$('infoImdbHinweis');if(hinweis)hinweis.hidden=!infoImdbFehlt(f);
- const tmdbHinweis=$('infoTmdbHinweis');
- if(tmdbHinweis)tmdbHinweis.hidden=!infoTmdbFehlt(f);
- eintragFehltIconsAktualisieren(
-  document.querySelector('.infoPlakatWrap'),f,'gross');
- infoAktionenAktualisieren(f);
- // IMDb entschieden (gefunden oder sicher fehlend): Abfrage
- // auch dann, wenn der TMDB-Stand noch unbekannt ist.
- infoVergleichAusloesen(f,!!(imdb.gefunden||imdb.geprueft))}
 // Gespeicherter Film ohne IMDb-/TMDB-Eintrag oder sonst sicher
 // unzulässig (Lex, 30.12.2026): Kein altes Entscheidungs-Popup
 // mehr. Stattdessen öffnet sich einmal je Detailaufruf die
@@ -5601,104 +5280,60 @@ function infoUnzulaessigGrund(f,bestand){
  if(!tmdbDetailQualifiziert(det,d.id))
   return 'Der gespeicherte Eintrag besteht die vollständige Filmprüfung nicht (kein qualifizierter Spielfilm oder zu wenige Angaben).';
  return null}
-function infoVergleichAusloesen(f,endgueltig=false){
+function infoVergleichAusloesen(f){
+ // TMDB-only (Lex, 30.12.2026): Vergleich nur bei bestaetigtem
+ // TMDB-Problem (sicher fehlender TMDB-Eintrag, Kurzfilm/Doku/
+ // duenn/falsche Zuordnung laut TMDB-Details). Unbekannt,
+ // Ausfall und ohne Schluessel loesen nie aus; gespeicherte
+ // Filme bleiben sichtbar, Kategorie/Loeschen aktiv.
  if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.exkursAktiv)return;
  if(!f||infoFilmId!==f.id||$('infoSeite').hidden||
     dialogRueckkehr||auswahlRueckkehr)return;
  if(infoVergleichUnterdrueckenId&&
     infoVergleichUnterdrueckenId===f.id){
   infoVergleichUnterdrueckenId=null;return}
- const bestandFrueh=infoBestand(f);
- const unzulaessig=bestandFrueh&&
-  infoDetailFertigFilmId===f.id
-  ?infoUnzulaessigGrund(f,bestandFrueh):null;
- if(infoImdbEntschiedenFilmId!==f.id&&!unzulaessig)return;
- const imdbFehlt=infoFrischFehlt.imdb===true&&infoImdbNoetig(f),
-  tmdbFehlt=infoFrischFehlt.tmdb===true;
- if(!imdbFehlt&&!tmdbFehlt&&!unzulaessig){
-  // Kein TMDB-Detail geladen (Fallback/leer), aber auch kein
-  // sicher fehlender Eintrag: einmal vollständig prüfen.
-  // Nur ein definitives Ergebnis löst den Vergleich aus,
-  // unbekannt/Netzfehler nicht (Lex, 30.12.2026).
-  if(!bestandFrueh||infoDetailFertigFilmId!==f.id||
-     !(tmdbSchluessel||'').trim()||
-     (infoDaten&&infoDaten.id))return;
-  const stand2=infoLauf+'|'+f.id;
-  if(infoVergleichStand===stand2||
-     infoVollPruefungStand===stand2)return;
-  infoVollPruefungStand=stand2;
-  const lauf2=infoLauf;
-  filmPruefung(bestandFrueh.title,bestandFrueh.year||null,
-   false,false,false,true).then(p=>{
-   if(lauf2!==infoLauf||infoFilmId!==f.id||
+ const bestand=infoBestand(f);
+ if(!bestand||infoDetailFertigFilmId!==f.id||
+    !(tmdbSchluessel||'').trim())return;
+ const stand=infoLauf+'|'+f.id;
+ if(infoVergleichStand===stand)return;
+ const unzulaessig=(infoDaten&&infoDaten.id)
+  ?infoUnzulaessigGrund(f,bestand):null;
+ const tmdbFehlt=infoFrischFehlt.tmdb===true;
+ if(!unzulaessig&&!tmdbFehlt){
+  if(infoDaten&&infoDaten.id)return;
+  if(infoVollPruefungStand===stand)return;
+  infoVollPruefungStand=stand;
+  const lauf=infoLauf;
+  filmPruefung(bestand.title,bestand.year||null,
+   false,false,true,false).then(p=>{
+   if(lauf!==infoLauf||infoFilmId!==f.id||
       $('infoSeite').hidden)return;
-   if(p&&p.ok&&p.tmdbId&&p.imdbId){
+   if(!p||pruefungUnbekannt(p))return;
+   if(p.ok&&p.tmdbId){
     const varianten=[p.name,p.original_title,
      ...(p.altTitles||[])].filter(Boolean);
-    if((!bestandFrueh.year||Math.abs(p.year-bestandFrueh.year)<=1)&&
-       varianten.some(t=>titelGleich(t,bestandFrueh.title)||
-        titelPasst(t,bestandFrueh.title)))return;
-    if(infoVergleichStand===stand2)return;
-    infoVergleichStand=stand2;
-    vergleichOeffnen(bestandFrueh,
-     {typ:'detail',film:{...f},scroll:$('infoSeite').scrollTop},
-     {grundText:'Der gespeicherte Eintrag ist vermutlich falsch zugeordnet: Die Filmprüfung findet „'+
-       (p.name||bestandFrueh.title)+'“ ('+p.year+').',
-      neuTitel:p.name,neuJahr:p.year});return}
-   if(!p||p.grund==='unbekannt'||!p.definitiv)return;
-   if(infoVergleichStand===stand2)return;
-   infoVergleichStand=stand2;
-   vergleichOeffnen(bestandFrueh,
+    if((!bestand.year||Math.abs(p.year-bestand.year)<=1)&&
+       varianten.some(t=>titelGleich(t,bestand.title)||
+        titelPasst(t,bestand.title)))return}
+   if(infoVergleichStand===stand)return;
+   infoVergleichStand=stand;
+   vergleichOeffnen(bestand,
     {typ:'detail',film:{...f},scroll:$('infoSeite').scrollTop},
-    {imdbFehlt:p.imdbGefunden===false,
-     tmdbFehlt:p.tmdbGefunden===false,
-     grundText:p.tmdbGefunden===false&&p.imdbGefunden===false
-      ?'Für den vorhandenen Eintrag wurde kein TMDB- und kein IMDb-Eintrag gefunden.'
-      :p.tmdbGefunden===false
-       ?'Für den vorhandenen Eintrag wurde kein TMDB-Eintrag gefunden.'
-       :p.imdbGefunden===false
-        ?'Für den vorhandenen Eintrag wurde kein IMDb-Eintrag gefunden.'
-        :'Der gespeicherte Eintrag besteht die vollständige Filmprüfung nicht.',
+    {tmdbFehlt:p.tmdbGefunden===false,
+     grundText:p.tmdbGefunden===false
+      ?'Für den vorhandenen Eintrag wurde kein TMDB-Eintrag gefunden.'
+      :p.ok?'Der gespeicherte Eintrag ist vermutlich falsch zugeordnet: Die Filmprüfung findet „'+
+        (p.name||bestand.title)+'“ ('+p.year+').'
+      :'Der gespeicherte Eintrag besteht die TMDB-Filmprüfung nicht.',
      neuTitel:p.name,neuJahr:p.year});
   }).catch(()=>{});
   return}
- const st=eintragStatusHolen(f);
- const imdbBekannt=imdbFehlt||st.imdbFehlt===false||
-  infoImdbBereitFilmId===f.id;
- const tmdbBekannt=tmdbFehlt||st.tmdbFehlt===false;
- if(!unzulaessig&&!endgueltig&&!(imdbBekannt&&tmdbBekannt))return;
- const bestand=infoBestand(f);if(!bestand)return;
- const stand=infoLauf+'|'+f.id;
- if(infoVergleichStand===stand)return;
- if(imdbFehlt&&infoVergleichBestaetigtStand!==stand){
-  if(infoVergleichPruefungStand===stand)return;
-  infoVergleichPruefungStand=stand;
-  const lauf=infoLauf;
-  const pruefen=async versuch=>{
-   const imdb=await imdbEintragHolen({title:f.title,
-    year:f.year||bestand.year||null,
-    original_title:f.original_title||null,
-    altTitles:[bestand.title,...(f.altTitles||[])]})
-    .catch(()=>null);
-   if(lauf!==infoLauf||infoFilmId!==f.id||
-      $('infoSeite').hidden)return;
-   if(imdb&&imdb.gefunden){
-    infoVergleichPruefungStand=null;
-    infoImdbStatusSetzen(f,imdb);return}
-   if(imdb&&imdb.geprueft){
-    infoVergleichPruefungStand=null;
-    infoVergleichBestaetigtStand=stand;
-    infoVergleichAusloesen(f,true);return}
-   if(versuch<2){
-    setTimeout(()=>{if(lauf===infoLauf)pruefen(versuch+1)},
-     versuch?8000:3000);return}
-   infoVergleichPruefungStand=null};
-  pruefen(0);return}
  infoVergleichStand=stand;
  const details=infoDaten||null;
  vergleichOeffnen(bestand,
   {typ:'detail',film:{...f},scroll:$('infoSeite').scrollTop},
-  {imdbFehlt,tmdbFehlt,grundText:unzulaessig||undefined,
+  {tmdbFehlt,grundText:unzulaessig||undefined,
    altDetails:tmdbFehlt?details:null,
    neuDetails:!tmdbFehlt?details:null,
    ersatzDetails:details,
@@ -5775,26 +5410,13 @@ function infoKatButtons(f){
  // ausgefuellt, Dialog-Wahl/Vorschlag nur umrandet.
  if(dialogRueckkehr||auswahlRueckkehr)return Object.keys(KAT).map(k=>
   `<button class="move ${k}${bestand&&k===bestand.status?' active':''}${!(bestand&&k===bestand.status)?' nichtInDb':''}${vorschlag===k&&!(bestand&&k===bestand.status)?' vorschlag':''}" disabled title="${KAT[k]}${vorschlag===k&&!(bestand&&k===bestand.status)?' (Vorschlag)':''}" aria-label="${KAT[k]}">${KAT[k]}</button>`).join('');
- const imdbFehlt=!bestand&&infoImdbFehlt(f);
- // Auch ein fehlender TMDB-Eintrag sperrt (Lex, 28.12.2026,
- // Udo-Juergens-Import: IMDb vorhanden, TMDB fehlt - Knoepfe
- // waren frei und erst der Klick brachte das Popup).
- const tmdbFehlt=!bestand&&infoTmdbFehlt(f);
- // Ungespeicherter Film (Lex, 28.12.2026): Kategorie-Knoepfe
- // erst freigeben, wenn der IMDb-Eintrag sicher gefunden ist.
- // So ist ein ungueltiger Import-Eintrag im Detail gar nicht
- // erst anklickbar und es kommt kein Popup erst nach dem Klick.
- // Gespeicherte Alt-Eintraege bleiben verschiebbar/loeschbar.
- // Nur solange die Detaildaten selbst noch laden, bleibt ein
- // ungespeicherter Film gesperrt; danach ist der Klick sofort
- // moeglich und wartet ggf. auf den laufenden IMDb-Abgleich.
  const laedt=!bestand&&infoDetailFertigFilmId!==f.id;
- const gesperrt=imdbFehlt||tmdbFehlt||laedt;
+ const gesperrt=laedt;
  return Object.keys(KAT).map(k=>{
   const gespeichert=!!bestand&&k===bestand.status||
    !!(infoKatWunsch&&infoKatWunsch.filmId===f.id&&infoKatWunsch.kat===k);
   const istVorschlag=vorschlag===k&&!gespeichert;
-  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert||gesperrt?'':` data-info-move="${k}"`}${gesperrt?' disabled':''} title="${imdbFehlt?'Kein IMDb-Eintrag gefunden':tmdbFehlt?'Kein TMDB-Eintrag gefunden':laedt?'Detailinformationen werden geladen':gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag&&!gesperrt?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
+  return `<button class="move ${k}${gespeichert?' active':''}${gespeichert?'':' nichtInDb'}${istVorschlag?' vorschlag':''}"${gespeichert||gesperrt?'':` data-info-move="${k}"`}${gesperrt?' disabled':''} title="${laedt?'Detailinformationen werden geladen':gespeichert?KAT[k]:(bestand?'In '+KAT[k]+' verschieben':'In '+KAT[k]+' speichern')}${istVorschlag&&!gesperrt?' (Vorschlag)':''}" aria-label="${KAT[k]}${istVorschlag?' (Vorschlag)':''}" aria-pressed="${gespeichert}">${KAT[k]}</button>`}).join('')}
 function infoAktionenAktualisieren(f){
  infoFilm=f;infoFilmId=f.id;
  const oben=seitenStapel[seitenStapel.length-1];
@@ -5814,69 +5436,26 @@ async function filmAusInfoSpeichern(f,kat){
   if(!infoBestand(f)&&!tmdbSchluesselVorhanden()){
    await speicherOhneTmdbMelden();return}
   cacheFehlerLoeschen();
-  // Laufenden Hintergrund-Abgleich abwarten statt neu zu
-  // suchen (Lex, 29.12.2026); Rueckmeldung steht schon.
-  if(!infoBestand(f)&&infoImdbBereitFilmId!==f.id&&
-     infoImdbLaufFilmId===f.id&&infoImdbLaufPromise){
-   const imdb=await infoImdbLaufPromise.catch(()=>null);
-   if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);
-    if(infoDaten&&infoFilmId===f.id)imdbDatenErgaenzen(infoDaten,imdb)}
-   else if(imdb&&imdb.geprueft&&!imdb.mehrdeutig){infoImdbStatusSetzen(f,imdb);
-    if(infoImdbNoetig(f)){
-     await meldung('Filmprüfung: Kein IMDb-Eintrag gefunden – der Film wird nicht gespeichert.');
-     return}}}
-  // Detailseite bereits geladen und qualifiziert (Lex,
-  // 27.12.2026, Leistung): keine zweite Online-Filmpruefung
-  // fuer denselben, schon identifizierten Film - sie dauerte
-  // sekundenlang, bevor Gesehen gruen wurde. Nur ohne
-  // geladene Detaildaten (nicht gefunden/noch ladend) laeuft
-  // die zentrale Filmpruefung wie bisher.
   const tmdbId=f.tmdbId||(infoDaten&&infoFilmId===f.id&&infoDaten.id)||null;
-  const pruefen=()=>filmPruefung(f.title,f.year||null,false,false,false,true,
-   null,tmdbId?{tmdbId,imdbId:(infoDaten&&(infoDaten.imdb_id||
-    (infoDaten.external_ids&&infoDaten.external_ids.imdb_id)))||null,
-    streng:true}:null);
-  let p=await pruefen();
+  const pruefen=(titel,jahr)=>filmPruefung(titel,jahr,false,false,
+   true,false,null,tmdbId?{tmdbId,streng:true}:null);
+  let p=await pruefen(f.title,f.year||null);
   if(pruefungUnbekannt(p)){
-   p=await speicherStopp(async()=>{
-    const q=await pruefen();
-    return pruefungUnbekannt(q)?undefined:q},
-    ()=>trotzdemPruefung(p,{name:(infoDaten&&infoFilmId===f.id&&infoDaten.title)||f.title,
-     year:f.year||null,tmdbId,
-     imdbId:(infoDaten&&(infoDaten.imdb_id||
-      (infoDaten.external_ids&&infoDaten.external_ids.imdb_id)))||null,
-     original_title:(infoDaten&&infoDaten.original_title)||f.original_title||null,
-     altTitles:f.altTitles||[]}),p.tmdbId||tmdbId);
-   if(!p)return}
+   await speicherNichtGespeichertMelden();return}
   if(!p.ok&&p.grund==='abweichung'){
    if(!await frage('Filmprüfung: Gefundenes Jahr '+p.year+' weicht vom angegebenen Jahr '+(f.year||'–')+' ab. Mit gefundenem Jahr in „'+KAT[kat]+'“ speichern?'))return;
-   p=await filmPruefung(p.name||f.title,p.year,false,false,false,true);
+   p=await filmPruefung(p.name||f.title,p.year,false,false,true,false);
    if(pruefungUnbekannt(p)){
-    const abweichung=p;
-    p=await speicherStopp(async()=>{
-     const q=await filmPruefung(abweichung.name||f.title,abweichung.year,false,false,false,true);
-     return pruefungUnbekannt(q)?undefined:q},
-     ()=>trotzdemPruefung(p,{name:abweichung.name||f.title,
-      year:abweichung.year||f.year||null,
-      tmdbId:abweichung.tmdbId||tmdbId,
-      imdbId:abweichung.imdbId||null,
-      original_title:abweichung.original_title||null,
-      altTitles:abweichung.altTitles||[]}),p.tmdbId||abweichung.tmdbId||tmdbId);
-    if(!p)return}
-  }
-  if(!p.ok||(!p._trotzdemGespeichert&&(!p.tmdbId||(!p.imdbId&&p._imdbNoetig!==false)))||p.imdbGenreUnbekannt){await meldung(p.grund==='mehrdeutig'||p.grund==='auswahl'
+    await speicherNichtGespeichertMelden();return}}
+  if(!p.ok||!p.tmdbId){await meldung(p.grund==='mehrdeutig'||p.grund==='auswahl'
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte über „Film suchen“ den richtigen Film wählen und dort speichern.'
-   :p.grund==='tmdbImdbNichtGefunden'
-   ?'Filmprüfung: Kein TMDB- und kein IMDb-Eintrag gefunden – der Film wird nicht gespeichert.'
    :p.grund==='tmdbNichtGefunden'
-   ?'Filmprüfung: Kein TMDB-Eintrag gefunden – der Film wird nicht gespeichert.'
-   :p.grund==='imdbNichtGefunden'
-   ?'Filmprüfung: Kein IMDb-Eintrag gefunden – der Film wird nicht gespeichert.'
-   :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.');return}
+   ?'Filmprüfung: Kein TMDB-Eintrag gefunden – der Film wurde nicht gespeichert.'
+   :'Filmprüfung nicht bestanden – der Film wurde nicht gespeichert.');return}
   const pruef=duplikatPruefung([p.name||f.title,p.original_title,...(p.altTitles||[])],p.year,null);
   if(pruef.sicher){
    await meldung('„'+(p.name||f.title)+'“ ('+p.year+') existiert bereits in der Kategorie '+KAT[pruef.sicher.status]+'.');
-       if(ergebnisInfoRueckkehr){ergebnisInfoRueckkehr.gespeichertId=pruef.sicher.id;ergebnisInfoRueckkehr.bereitsVorhanden=true}
+   if(ergebnisInfoRueckkehr){ergebnisInfoRueckkehr.gespeichertId=pruef.sicher.id;ergebnisInfoRueckkehr.bereitsVorhanden=true}
    infoAktionenAktualisieren(pruef.sicher);
    if(sucheWurzelDetail())infoSeiteSchliessen();return}
   if(pruef.moeglich.length){
@@ -5885,11 +5464,8 @@ async function filmAusInfoSpeichern(f,kat){
   const neu={id:'f'+Date.now()+Math.random().toString(36).slice(2,9),
    title:p.name||f.title,year:p.year,status:kat};
   db.films.push(neu);save();render();
-     if(ergebnisInfoRueckkehr)ergebnisInfoRueckkehr.gespeichertId=neu.id;
+  if(ergebnisInfoRueckkehr)ergebnisInfoRueckkehr.gespeichertId=neu.id;
   infoAktionenAktualisieren(neu);
-  // Direkt aus der Filmsuche gespeichert: zurueck in die Liste,
-  // dort ist der Film dann nicht mehr zu sehen (Lex, 22.12.2026).
-  // Verschachtelt ueber eine Person bleibt die Detailseite offen.
   if(sucheWurzelDetail())infoSeiteSchliessen();
  }catch(e){await meldung(fehlerText(e,'Speichern fehlgeschlagen.'))}
  finally{infoSpeichernLaeuft=false;infoKatWunsch=null;
@@ -5941,19 +5517,9 @@ function seitenSchliessen(){
   if(i>=0){seitenStapel.length=i+1;vergleichExkursZurueck(seitenStapel[i]);return}}
  if(auswahlRueckkehr){auswahlDetailZurueck(true);return}
  if(dialogRueckkehr){dialogDetailZurueck(true);return}
- // Blieb die Detail-Klaerung unbekannt, darf das sichtbare
- // Plakat nach der Rueckkehr einmal erneut nachpruefen statt
- // durch die Sitzungs-Sperre der ersten Listenpruefung
- // blockiert zu sein (Lex, 29.12.2026). Gefunden braucht
- // keine Pruefung mehr, bestaetigt fehlend bleibt Marke.
- if(infoFilm&&eintragStatusHolen(infoFilm).imdbFehlt===true){
-  const bestand=db.films.find(x=>x.id===infoFilm.id);
-  for(const t of[infoFilm.title,bestand&&bestand.title])
-   if(t)plakatImdbErneutSitzung.delete(
-    normTitle(t)+'|'+(infoFilm.year||''))}
  infoLauf++;personLauf++;
  $('infoSeite').hidden=true;$('personSeite').hidden=true;
- infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;infoImdbFehltFilmId=null;infoImdbBereitFilmId=null;
+ infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;
  seitenStapel=[];
  if(!$('sucheSeite').hidden){document.body.style.overflow='hidden';
   render();sucheListeRendern();
@@ -6035,237 +5601,6 @@ document.addEventListener('touchend',e=>{
  if(dauer>1000||Math.abs(dx)<60||Math.abs(dx)<=2*Math.abs(dy))return;
  infoSeiteSchliessen();
 },{passive:true});
-async function imdbWertungHolen(imdbId){
- if(!imdbId)return null;
- const zahl=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0&&n<=10?n.toFixed(1).replace('.',','):null};
- // 1) Agregarr (echte IMDb-Wertung, CORS offen, live geprueft
- // 19.12.2026: tt1190080 -> 5.9). api.imdbapi.dev war nicht
- // erreichbar, deshalb nur noch Rueckfall.
- try{const r=await fetchMitFrist('https://api.agregarr.org/api/ratings?id='+encodeURIComponent(imdbId),{},7000);
-  if(r.ok){const j=await r.json();const e=Array.isArray(j)?j.find(x=>x&&x.imdbId===imdbId):j;
-   const w=zahl(e&&e.rating);if(w)return w}}catch(e){}
- // 2) IMDb-Daten ueber api.imdbapi.dev (echte IMDb-Wertung, direkt).
- try{const r=await fetchMitFrist('https://api.imdbapi.dev/titles/'+imdbId,{},7000);
-  if(r.ok){const j=await r.json();const w=zahl(j&&j.rating&&j.rating.aggregateRating);if(w)return w}}catch(e){}
- // 3) Dieselbe Quelle ueber den Proxy (falls direkte Abfrage blockiert).
- try{const r=await proxyFetch('https://proxy.cors.dev/https://api.imdbapi.dev/titles/'+imdbId);
-  if(r.ok){const j=await r.json();const w=zahl(j&&j.rating&&j.rating.aggregateRating);if(w)return w}}catch(e){}
- // 4) IMDb-Seite selbst ueber den Proxy auslesen.
- try{
-  const r=await Promise.race([proxyFetch('https://proxy.cors.dev/https://www.imdb.com/title/'+imdbId+'/'),
-   new Promise((_,rej)=>setTimeout(()=>rej(new Error('frist')),7000))]);
-  const t=await r.text();
-  const m=t.match(/"aggregateRating"\s*:\s*\{[^}]*"ratingValue"\s*:\s*"?([0-9]+(?:[.,][0-9]+)?)/)||
-          t.match(/"ratingsSummary"\s*:\s*\{[^}]*"aggregateRating"\s*:\s*"?([0-9]+(?:[.,][0-9]+)?)/)||
-          t.match(/"ratingValue"\s*:\s*"?([0-9]+(?:[.,][0-9]+)?)/);
-  return m?zahl(m[1]):null;
- }catch(e){return null}}
-// Zentraler IMDb-Abgleich (Lex, 28./29.12.2026): Parameter
-// imdbAbgleich der zentralen filmPruefung. Mit Abgleich nur
-// noch: Speichern im Detail und externer Aufruf (plus der
-// inaktive Hinzufuegen-Dialog). Ohne Abgleich: Import,
-// Konsistenzpruefung und grosse Listen (Neue Filme Stream/
-// Kino/Benutzerdefiniert) - Laufzeit und Falsch-negativ-Risiko
-// bei vielen Eintraegen (Lex, 29.12.2026).
-// Gefundene IMDb-Angaben ergaenzen nur fehlende TMDB-/Rueckfall-
-// Daten, sie verdraengen keine vorhandenen Angaben.
-const imdbDetailsCache=new Map();
-const IMDB_GENRE_DE={Action:'Action',Adventure:'Abenteuer',Animation:'Animation',
- Biography:'Biografie',Comedy:'Komödie',Crime:'Krimi',Documentary:'Dokumentation',
- Drama:'Drama',Family:'Familie',Fantasy:'Fantasy','Film-Noir':'Film Noir',
- History:'Historie',Horror:'Horror',Music:'Musik',Musical:'Musical',
- Mystery:'Mystery',News:'Nachrichten',Romance:'Liebesfilm','Sci-Fi':'Science Fiction',
- Sport:'Sport',Thriller:'Thriller',War:'Kriegsfilm',Western:'Western',
- 'Reality-TV':'Reality','Talk-Show':'Talk',Short:'Kurzfilm'};
-// Ausfall-Sicherung fuer die IMDb-Detail-Schnittstelle
-// (Lex, 30.12.2026): api.imdbapi.dev war komplett unerreichbar
-// (direkt Verbindungsfehler, Proxy "upstream_unreachable",
-// Ersatz-Proxy Timeout). Ohne Sicherung wartete jeder der bis
-// zu 50 Suchkandidaten sekundenlang auf dieselbe tote Quelle.
-// Nach drei Fehlschlaegen in Folge wird sie fuenf Minuten gar
-// nicht mehr gefragt (sofort "keine Antwort"), danach erneut
-// versucht; ein Erfolg setzt die Serie zurueck.
-let imdbDetailsBlockiertBis=0,imdbDetailsSonde=null;
-// Nur EINE Sonde gleichzeitig (Lex, 30.12.2026, Neu-Suche langsam):
-// Vorher liefen sechs Kandidaten parallel in dieselbe tote Quelle,
-// jeder direkt + Proxy + Wiederholung/Ersatzweg (gemessen 28
-// Versuche fuer 60 Filme, erste Anzeige nach 2,1 s). Jetzt fragt
-// ein Kandidat, alle anderen warten auf diese eine Antwort: Erfolg
-// = jeder holt danach seine eigenen Details, Misserfolg = Quelle
-// fuenf Minuten pausiert und alle Kandidaten sofort neutral
-// weiter (Anzeige nach bestaetigten Kriterien, Leerlauf holt den
-// Abgleich nach, Speichern bleibt Speicher-Stopp). Ein einzelner
-// kompletter Misserfolg (direkt UND Proxy) genuegt fuer die Pause,
-// weil Unbekannt nichts ausschliesst und nichts falsch meldet.
-async function imdbDetailsHolen(imdbId){
- if(!/^tt\d+$/.test(imdbId||''))return null;
- if(Date.now()<imdbDetailsBlockiertBis)return null;
- if(imdbDetailsSonde){
-  await imdbDetailsSonde.catch(()=>null);
-  if(Date.now()<imdbDetailsBlockiertBis)return null}
- const holen=()=>cacheEintrag(imdbDetailsCache,imdbId,async()=>{
-  const url='https://api.imdbapi.dev/titles/'+imdbId;
-  for(const weg of [()=>fetchMitFrist(url,{},1500),
-     ()=>proxyFetch('https://proxy.cors.dev/'+url,
-      {frist:1500,keinErsatz:true,keinRetry:true})]){
-   try{const r=await weg();if(!r||!r.ok)continue;
-    const j=await r.json();const d=j&&(j.title||j);
-    if(d&&(!d.id||d.id===imdbId)&&(d.primaryTitle||d.originalTitle))
-     return d;
-   }catch(e){}}
-  imdbDetailsBlockiertBis=Date.now()+5*60000;
-  return null},v=>!v);
- if(!imdbDetailsSonde){
-  const sonde=holen();imdbDetailsSonde=sonde;
-  try{return await sonde}
-  finally{if(imdbDetailsSonde===sonde)imdbDetailsSonde=null}}
- return holen()}
-const imdbNamen=liste=>(Array.isArray(liste)?liste:[])
- .map(x=>typeof x==='string'?x:x&&x.name).filter(Boolean);
-const imdbEintragSitzungsCache=new Map();
-async function imdbEintragHolen(f,prioritaet=false){
- const schluessel=(f.imdbId||f.imdb_id||'')+'|'+
-  normTitle(f.title||f.name||'')+'|'+(f.year||'');
- const gecacht=imdbEintragSitzungsCache.get(schluessel);
- if(gecacht)return{...gecacht};
- const erg=await imdbEintragHolenIntern(f,prioritaet);
- // "Gefunden, aber Detail-Schnittstelle antwortet nicht"
- // (genres null) nicht fuer die Sitzung festhalten, sonst
- // koennte die Leerlauf-Nachpruefung den Genre-Abgleich nie
- // nachholen, sobald die Quelle wieder antwortet.
- if(erg&&(erg.gefunden?Array.isArray(erg.genres):erg.geprueft))
-  imdbEintragSitzungsCache.set(schluessel,{...erg});
- return erg}
-async function imdbEintragHolenIntern(f,prioritaet=false){
- const varianten=[...new Set([f.title,f.name,f.original_title,
-  f.original,...(f.altTitles||[])].filter(Boolean))].slice(0,6);
- let imdbId=f.imdbId||f.imdb_id||null,treffer=null;
- let geprueft=true,mehrdeutig=false;
- if(!imdbId){
-  // Titelvarianten parallel statt nacheinander (Lex, 28.12.2026,
-  // Import-Performance): Reihenfolge bleibt die Prioritaet, der
-  // erste Treffer in Varianten-Reihenfolge gewinnt wie bisher.
-  const runde=async frisch=>{
-   const laeufe=await Promise.all(varianten.map(async(titel,i)=>{
-    const signal=i===0?{aka:true,prioritaet}:{};
-    const t=await lookupImdb({title:titel,year:f.year||null},
-     signal,true,frisch).catch(()=>null);
-    return{t,signal}}));
-   let g=true,md=false,id=null,tr=null;
-   for(const{t,signal}of laeufe){
-    if(signal.ambiguous)md=true;
-    if(!signal.geprueft)g=false;
-    const m=t&&t.url&&t.url.match(/\/(tt\d+)\//);
-    if(m&&!id){id=m[1];tr=t}}
-   return{geprueft:g,mehrdeutig:md,imdbId:id,treffer:tr}};
-  let erg=await runde(false);
-  // Negativ-Ergebnis erst nach Bestaetigungsrunde sicher
-  // (Lex, 29.12.2026): Eine einzelne leere IMDb-Antwort kann
-  // voruebergehend sein (Drosselung/Proxy) und markierte einen
-  // vorhandenen Eintrag faelschlich als fehlend, inkl.
-  // Vergleichsprüfung. Zweite Runde frisch ohne Cache;
-  // nur wenn beide Runden geprueft leer sind, fehlt der
-  // Eintrag sicher. Unbekannt in Runde 2 = unbekannt, die
-  // Wiederholungen der Aufrufer greifen dann wie bisher.
-  if(!erg.imdbId&&erg.geprueft&&!erg.mehrdeutig){
-   await new Promise(r=>setTimeout(r,1000));
-   const erg2=await runde(true);
-   if(erg2.imdbId)erg=erg2;
-   else erg={geprueft:erg2.geprueft,
-    mehrdeutig:erg2.mehrdeutig,imdbId:null,treffer:null}}
-  geprueft=erg.geprueft;mehrdeutig=erg.mehrdeutig;
-  imdbId=erg.imdbId;treffer=erg.treffer}
- if(!imdbId)return{gefunden:false,geprueft:geprueft&&!mehrdeutig,
-  mehrdeutig,imdbId:null,details:null};
- const d=await imdbDetailsHolen(imdbId);
- // Die IMDb-Nummer aus TMDB/Wikidata oder ein passender IMDb-
- // Suchtreffer beweist den Eintrag auch dann, wenn die Detail-
- // Schnittstelle gerade nicht antwortet; Ergaenzungen fehlen
- // dann ehrlich, statt den Film faelschlich zu verwerfen.
- if(!d)return{gefunden:true,geprueft:true,imdbId,details:null,
-  genres:null,
-  title:treffer&&treffer.title||null,year:treffer&&treffer.year||f.year||null};
- const typ=String(d.type||d.titleType||'').toUpperCase();
- // tvMovie ist ein vorhandener IMDb-Eintrag und seit
- // 29.12.2026 ausdruecklich kein Ausschluss mehr.
- if(typ&&typ!=='MOVIE'&&typ!=='TVMOVIE')return{gefunden:false,existiert:true,geprueft:true,imdbId:null,details:null};
- const jahr=d.startYear||d.year||null;
- if(f.year&&jahr&&Math.abs(+jahr-+f.year)>1)
-  return{gefunden:false,geprueft:false,mehrdeutig:true,imdbId:null,details:null};
- const titel=[d.primaryTitle,d.originalTitle,d.title].filter(Boolean);
- if(!f.imdbId&&!f.imdb_id&&titel.length&&
-    !titel.some(t=>varianten.some(v=>titelGleich(t,v)||titelPasst(t,v))))
-  return{gefunden:false,geprueft:false,mehrdeutig:true,imdbId:null,details:null};
- const genres=(d.genres||[]).map(g=>IMDB_GENRE_DE[g]||g);
- const laender=[...new Set((d.originCountries||d.countries||[])
-  .map(c=>String(typeof c==='string'?c:(c&&c.code)||'')
-   .trim().toUpperCase()).map(c=>c==='UK'?'GB':c)
-  .filter(c=>/^[A-Z]{2}$/.test(c)))];
- return{gefunden:true,geprueft:true,imdbId,details:d,
-  title:d.primaryTitle||d.title||null,
-  original_title:d.originalTitle||null,year:jahr?+jahr:null,
-  runtime:d.runtimeSeconds?Math.round(d.runtimeSeconds/60):null,
-  genres:genres.map(name=>({name})),overview:d.plot||'',
-  regie:imdbNamen(d.directors),
-  cast:imdbNamen(d.stars||d.cast).map(name=>({name,character:'',profile_path:null})),
-  laender,poster:(d.primaryImage&&d.primaryImage.url)||null}}
-function imdbDatenErgaenzen(ziel,imdb){
- if(!ziel||!imdb||!imdb.gefunden)return ziel;
- ziel.imdb_id=imdb.imdbId;ziel.imdbId=imdb.imdbId;
- ziel._imdbGefunden=true;
- if(!ziel.original_title&&imdb.original_title)
-  ziel.original_title=imdb.original_title;
- // Laufzeit-Abgleich (Lex, 30.12.2026): IMDb-Detailantwort
- // enthaelt runtimeSeconds bereits, kein Zusatzabruf ueber
- // den Genre-Abgleich hinaus, Cache wie dort. Fehlt die
- // TMDB-Laufzeit, ergaenzt IMDb sie. Melden beide eine
- // Laufzeit, entscheidet die kuerzere belastbare an der
- // 60-Minuten-Grenze (TMDB 90 + IMDb 45 = Kurzfilm, sonst
- // rutschte er durch eine falsche TMDB-Angabe). Unplausibel
- // kurze IMDb-Werte unter 10 Minuten sind Trailer-/Versions-
- // artefakte und schliessen einen TMDB-Spielfilm nicht aus;
- // Unterschiede oberhalb von 60 Minuten sind versionsbedingt
- // und aendern nichts an der Zulässigkeit.
- if(imdb.runtime){
-  ziel._imdbRuntime=imdb.runtime;
-  if(!ziel.runtime)ziel.runtime=imdb.runtime;
-  else if(imdb.runtime>=10&&imdb.runtime<ziel.runtime)
-   ziel.runtime=imdb.runtime}
- // Genre-Abgleich (Lex, 30.12.2026, „Marc Bolan: The Final
- // Word“): IMDb-Genres immer ergänzen, nicht nur bei leerem
- // TMDB-Genre - Dokumentation nur bei IMDb muss ausschließen.
- if(Array.isArray(imdb.genres)){
-  ziel._imdbGenres=imdb.genres.map(g=>g.name||g).filter(Boolean);
-  const vorhanden=new Set((ziel.genres||[]).map(g=>
-   String((g&&g.name)||g||'').toLowerCase()));
-  ziel.genres=[...(ziel.genres||[]),
-   ...imdb.genres.filter(g=>!vorhanden.has(
-    String((g&&g.name)||g||'').toLowerCase()))]}
- if(!ziel.overview&&imdb.overview)ziel.overview=imdb.overview;
- const regie=imdb.regie||[];
- if(regie.length&&ziel.credits){
-  const vorhanden=(ziel.credits.crew||[])
-   .some(c=>c.job==='Director'&&c.name);
-  if(!vorhanden)ziel.credits.crew=[...(ziel.credits.crew||[]),
-   ...regie.map(name=>({job:'Director',name}))]}
- if(regie.length&&!(ziel.regie&&ziel.regie.length))ziel.regie=regie;
- if(imdb.cast&&imdb.cast.length){
-  if(ziel.credits&&!(ziel.credits.cast&&ziel.credits.cast.length))
-   ziel.credits.cast=imdb.cast;
-  if(!(ziel.cast&&ziel.cast.length))ziel.cast=imdb.cast}
- if(imdb.laender&&imdb.laender.length){
-  // Produktionslaender beider Quellen vereinigen (Lex,
-  // 30.12.2026): Fehlt das Land bei TMDB, beweist IMDb es
-  // fuer die Laenderauswahl; Zusatzlaender von IMDb zaehlen
-  // ebenfalls, fehlende IMDb-Angabe schliesst nichts aus.
-  ziel.laender=[...new Set([...(ziel.laender||[]),
-   ...imdb.laender.filter(c=>/^[A-Z]{2}$/.test(c))])];
-  if(!(ziel.production_countries&&ziel.production_countries.length))
-   ziel.production_countries=imdb.laender.map(c=>
-    ({iso_3166_1:c,name:c}))}
- if(!ziel.poster&&imdb.poster)ziel.poster=imdb.poster;
- if(!ziel.poster_url&&imdb.poster)ziel.poster_url=imdb.poster;
- return ziel}
 // Info-Rueckfall ohne TMDB-Schluessel (Lex, 20.12.2026): zentrale
 // Identifikation wie Filmpruefung, dazu Wikidata/Wikipedia (Genre,
 // Regie, Besetzung, Land, Laufzeit, Inhalt), Apple (Genre, Inhalt,
@@ -6674,7 +6009,7 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
   <div class="infoPlakatWrap">${plakatBild?`<img class="infoPlakat" src="${esc(plakatBild)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat vorhanden.</div>'}${eintragFehltIconsHtml(f,'gross')}
 </div>
   <div class="infoAktionen">
-   <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span><div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoWertung" id="infoJwWert">…</div></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom '+benutzerDetailKlasse(f)+'" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
+   <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">--</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span><div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoWertung" id="infoJwWert">…</div></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom '+benutzerDetailKlasse(f)+'" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
    <div class="infoStreamDienste" id="infoStreamDienste"></div>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
@@ -6690,7 +6025,6 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
  <div class="infoRubrik"><h3>Land:</h3><div class="infoWert">${esc(laender||'–')}</div></div>
  ${d.hinweis?`<div class="infoRubrik"><div class="infoWert infoHinweisRot">${esc(d.hinweis)}</div></div>`:''}
  ${infoTmdbHinweisHtml(f)}
- ${infoImdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
@@ -6736,12 +6070,9 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
   if(dialogRueckkehr||auswahlRueckkehr)return;
   const x=infoRegieListe[+b.dataset.regie];
   if(x)personSeiteOeffnen({id:x.id||null,name:x.name,profile_path:x.profile_path||null,profile_url:x.profile_url||null})});
- // Echte IMDb-Wertung nachladen (nie TMDB-Wertung als IMDb zeigen);
- // ohne Treffer bleibt ehrlich -- wie im Screenshot.
- if($('infoImdbWert')){
-  if(imdbId)imdbWertungHolen(imdbId).then(w=>{
-   const el=$('infoImdbWert');if(el&&infoFilmId===f.id)el.textContent=w||'--'}).catch(()=>{});
-  else $('infoImdbWert').textContent='--'}
+ // Keine IMDb-Wertung mehr (Lex, 30.12.2026): Die inoffizielle
+ // IMDb-Schnittstelle ist komplett entfernt; ehrlich -- statt
+ // Wertung, TMDB-Wertung steht unter dem TMDB-Knopf.
  if($('infoJwWert'))justwatchWertungHolen(f,d).then(w=>{
   const el=$('infoJwWert');
   if(el&&infoFilmId===f.id)el.textContent=wertungText(w,true)}).catch(()=>{});
@@ -6770,65 +6101,11 @@ function infoNichtGefundenRendern(f,unbekannt=false){infoDetailFertigFilmId=f.id
  <div class="infoLaden">${unbekannt?'Detailinformationen konnten gerade nicht geladen werden.':'Detailinformationen nicht gefunden.'}</div>
  <div class="infoKat">${infoKatButtons(f)}</div>
  ${infoTmdbHinweisHtml(f)}
- ${infoImdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(db.films.find(x=>x.id===f.id)||f);
  infoAktionenVerdrahten(f);
  infoVergleichAusloesen(f)}
-// Detail-Leistung (Lex, 28.12.2026): Die Detailseite wartet
-// nicht mehr auf den IMDb-Abgleich (gemessen 1-3 Sekunden,
-// obwohl TMDB laengst alles Sichtbare geliefert hatte). Sie
-// erscheint sofort; IMDb laeuft parallel/im Hintergrund und
-// ergaenzt nur fehlende Angaben, danach wird bei sichtbarer
-// Aenderung einmal neu gezeichnet (Scrollstand bleibt).
-// Speichern vor Abschluss laeuft wie bisher ueber die
-// zentrale Filmpruefung mit IMDb-Abgleich, kein Film wird
-// ungeprueft gespeichert. Nur ein duenner Film, der ohne
-// IMDb-Egaenzung die Qualifikation verfehlen wuerde, wartet
-// weiter auf das Ergebnis (Aufrufer).
-function infoImdbImHintergrund(f,d,lauf,imdbPromise,versuch=0,markeKlaeren=false){
- infoImdbPromiseMerken(f,imdbPromise);
- const stand=()=>JSON.stringify([d&&d.runtime,d&&d.genres,
-  d&&d.overview,d&&d.production_countries,d&&d.poster_url,
-  d&&d.poster_path,d&&d.original_title,
-  (d&&d.credits&&d.credits.cast||[]).length,
-  (d&&d.credits&&d.credits.crew||[]).length]);
- // Falsche Cache-Marke auch dann klaeren, wenn Lex vor dem
- // Pruefungsende zurueckgeht (Lex, 29.12.2026): Vorher wurde
- // das spaete Ergebnis wegen des neuen infoLauf verworfen
- // und die Marke blieb in Gesehen stehen. Nur diese eine
- // Klaerung laeuft weiter, keine Hintergrundsuche fuer die
- // Liste; Anzeige-Aenderungen im Detail bleiben laufgebunden.
- if(eintragStatusHolen(f).imdbFehlt===true)markeKlaeren=true;
- imdbPromise.then(imdb=>{
-  if(lauf!==infoLauf&&!markeKlaeren)return;
-  // Unbekannt (Proxy/Netz) ist nicht "vorhanden" (Lex,
-  // 28.12.2026, Guenter Gruenwald): begrenzt wiederholen,
-  // damit Meldung/Kennzeichen nicht einfach ausbleiben.
-  if((!imdb||(!imdb.gefunden&&!imdb.geprueft))&&versuch<2){
-   setTimeout(()=>{if(lauf===infoLauf||markeKlaeren)
-    infoImdbImHintergrund(f,d,lauf,
-     imdbEintragHolen(f).catch(()=>null),versuch+1,markeKlaeren)},
-    versuch?8000:3000);return}
-  if(imdb&&imdb.gefunden){
-   infoImdbStatusSetzen(f,imdb);
-   if(lauf===infoLauf&&d&&infoDaten===d){
-    const vorher=stand();imdbDatenErgaenzen(d,imdb);
-    if(vorher!==stand()&&!$('infoSeite').hidden){
-     const scroll=$('infoSeite').scrollTop;
-     infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
-     $('infoSeite').scrollTop=scroll}}}
-  else if(imdb){if(d)d._imdbGefunden=false;
-   infoImdbStatusSetzen(f,imdb);
-   // Wiederholungen erschoepft, IMDb weiter unbekannt: ein
-   // sicher fehlender TMDB-Eintrag fragt trotzdem ab.
-   if(lauf===infoLauf&&!imdb.geprueft){
-    infoImdbEntschiedenFilmId=f.id;
-    infoVergleichAusloesen(f,true)}}
-  else if(lauf===infoLauf){infoImdbEntschiedenFilmId=f.id;
-   infoVergleichAusloesen(f,true)}
- }).catch(()=>{})}
 async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(!f)return;
  const key=(tmdbSchluessel||'').trim();
@@ -6839,8 +6116,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(uebergeben.anbieterIds)f={...f,anbieterIds:uebergeben.anbieterIds};
  if(uebergeben.tmdbId&&!f.tmdbId)f={...f,tmdbId:uebergeben.tmdbId};
  if(uebergeben._grund!==undefined)f={...f,_grund:uebergeben._grund,
-  _tmdbGefunden:uebergeben._tmdbGefunden,
-  _imdbGefunden:uebergeben._imdbGefunden};
+  _tmdbGefunden:uebergeben._tmdbGefunden};
  if(uebergeben._vergleichExkurs)f={...f,_vergleichExkurs:true};
  // Benutzerdefiniert zentral (Lex, 28.12.2026): Plakat und
  // Detail pruefen denselben Eintragstitel/-jahr, nicht den
@@ -6854,21 +6130,9 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  const ausnahme=!!infoBestand(f);
  const lauf=++infoLauf;
  infoFilm=f;infoFilmId=f.id;infoDaten=null;infoTrailerUrl=null;
- infoImdbFehltFilmId=null;infoImdbBereitFilmId=null;
  infoDetailFertigFilmId=null;infoKatWunsch=null;
- infoImdbLaufFilmId=null;infoImdbLaufPromise=null;
- infoImdbEntschiedenFilmId=null;infoFrischFehlt={};
- infoVergleichBestaetigtStand=null;infoVergleichPruefungStand=null;
+ infoFrischFehlt={};infoVollPruefungStand=null;
  if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche)vergleichStand.suche.letzterFilmId=f.id;
- // Bekannter Stand aus Import/Cache sofort anwenden, damit ein
- // ungueltiger Eintrag nicht erst nach der Hintergrundpruefung
- // gesperrt wird und ein gueltiger nicht unnoetig wartet.
- const statusBekannt=eintragStatusHolen(f);
- if(f._imdbGefunden===false||statusBekannt.imdbFehlt===true)
-  infoImdbFehltFilmId=f.id;
- else if(f._imdbGefunden===true||f.imdbId||f.imdb_id||
-    statusBekannt.imdbFehlt===false)
-  infoImdbBereitFilmId=f.id;
  if(!ausStapel){
   // Herkunfts-Stand sichern: Person/Detail im Seiten-Stapel,
   // sonst Wurzel (Hauptliste, Suchliste, Import, Einstellungen,
@@ -6888,7 +6152,6 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span></div><div class="infoLaden">Detailinformationen werden geladen …</div>
   <div class="infoKat">${infoKatButtons(f)}</div>
   ${infoTmdbHinweisHtml(f)}
- ${infoImdbHinweisHtml(f)}
   <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
  $('infoTeilen').onclick=()=>shareFilm(f);
@@ -6909,7 +6172,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   const tmdbSignal={};
   let treffer=f.tmdbId?{found:true,tmdbId:f.tmdbId,year:f.year}
    :await tmdbSuche(f.title,f.year||null,ausnahme,tmdbSignal);
-  let d=null,imdbPromise=null;
+  let d=null;
   for(let versuch=0;versuch<2;versuch++){
    if(lauf!==infoLauf)return;
    if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year)){
@@ -6922,11 +6185,6 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
     if(treffer&&treffer.nichtSpielfilm)
      eintragStatusMerken(f,{tmdbFehlt:false});
     throw new Error('nicht gefunden')}
-   // IMDb parallel zum TMDB-Detail holen, wenn die Nummer
-   // schon aus der Suche bekannt ist.
-   if(treffer.imdbId&&!imdbPromise)
-    imdbPromise=infoImdbPromiseMerken(f,imdbEintragHolen({title:f.title,year:f.year,
-     imdbId:treffer.imdbId}).catch(()=>null));
    const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
     {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations,watch/providers',
      include_video_language:'de,en,null'});
@@ -6967,34 +6225,10 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    const nimm=lang=>(ue.find(x=>x.iso_639_1===lang)||{}).data?.overview||'';
    d.overview=nimm('de')||nimm('en')||''}
   if(lauf!==infoLauf)return;
-  // IMDb-Eintrag einlesen und fehlende Angaben ergaenzen
-  // (Lex, 28.12.2026), aber nicht mehr vor dem Anzeigen
-  // darauf warten (Detail-Leistung): Qualifizierte TMDB-
-  // Daten erscheinen sofort, IMDb ergaenzt im Hintergrund.
-  if(!imdbPromise)imdbPromise=infoImdbPromiseMerken(f,imdbEintragHolen({title:f.title,
-   year:f.year,original_title:d.original_title,
-   altTitles:f.altTitles||[],
-   imdbId:d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null})
-   .catch(()=>null));
-  // Mindestens drei weitere Angaben (Lex, 25.12.2026): Ein
-  // nicht gespeicherter Film mit weniger gilt als nicht
-  // gefunden, statt eine leere Detailseite zu zeigen.
-  // Gespeicherte Alt-Eintraege bleiben die Ausnahme. Nur
-  // wenn TMDB allein zu duenn ist, darf IMDb noch retten -
-  // dann wird ausnahmsweise auf das Ergebnis gewartet.
-  const qualifiziert=ausnahme||
-   tmdbDetailQualifiziert(tmdbDetailDaten(d),treffer.tmdbId);
-  if(!qualifiziert){
-   const imdb=await imdbPromise;
-   if(lauf!==infoLauf)return;
-   if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);imdbDatenErgaenzen(d,imdb)}
-   else if(imdb){d._imdbGefunden=false;infoImdbStatusSetzen(f,imdb)}
-   if(!genugFilmInfos({...d,tmdbId:treffer.tmdbId})||
-      !zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId})||
-      !tmdbDetailHatInhalt(d))
-    throw new Error('zu wenige Angaben')}
+  // Detailanzeige ist keine Zulässigkeit (TMDB-only):
+  // Auch ein duenner TMDB-Eintrag wird angezeigt; Speichern
+  // entscheidet allein die strenge zentrale Filmpruefung.
   infoDaten=d;
-  if(qualifiziert)infoImdbImHintergrund(f,d,lauf,imdbPromise);
   // Erst die Suche (nie tot), Direktlink erst nach Lebend-Pruefung
   // des TMDB-Videos einsetzen, sonst bleibt es bei der Suche.
   infoTrailerUrl=trailerSucheUrl(f.title,f.year);
@@ -7015,38 +6249,17 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    const d=await infoOhneTmdb(db.films.find(x=>x.id===f.id)||f,ausnahme);
    if(lauf!==infoLauf)return;
    if(!d||d._unbekannt)throw new Error(d?'unbekannt':'nicht gefunden');
-   const imdbPromise=infoImdbPromiseMerken(f,imdbEintragHolen({title:f.title,year:f.year,
-    original_title:d.original_title,imdbId:d.imdb_id||null})
-    .catch(()=>null));
-   const qualifiziert=ausnahme||
-    (genugFilmInfos({...d,tmdbId:f.tmdbId||null})&&
-     zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null})&&
-     tmdbDetailHatInhalt(d));
-   if(!qualifiziert){
-    const imdb=await imdbPromise;
-    if(lauf!==infoLauf)return;
-    if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);imdbDatenErgaenzen(d,imdb)}
-    else if(imdb){d._imdbGefunden=false;infoImdbStatusSetzen(f,imdb)}
-    if(!genugFilmInfos({...d,tmdbId:f.tmdbId||null})||
-       !zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null})||
-       !tmdbDetailHatInhalt(d))
-     throw new Error('nicht gefunden')}
+   // Ohne-Schluessel-/Ersatz-Detail nur Anzeige, nie
+   // Zulässigkeit oder Speichern (TMDB-only).
    infoDaten=d;infoTrailerUrl=d.trailer_url||null;
-   if(qualifiziert)infoImdbImHintergrund(f,d,lauf,imdbPromise);
-   infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
+    infoSeiteRendern({...db.films.find(x=>x.id===f.id),...f},d);
    if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
   }catch(e2){
    if(lauf!==infoLauf)return;
    infoNichtGefundenRendern({...db.films.find(x=>x.id===f.id),...f},
     e2&&e2.message==='unbekannt'||!tmdbFehltKandidat&&
-    infoFrischFehlt.tmdb!==true&&infoFrischFehlt.imdb!==true);
+    infoFrischFehlt.tmdb!==true);
    if(scrollZiel)scrollStandAnwenden(scrollZiel,['info','darsteller']);
-   // Auch ohne Detaildaten den IMDb-Stand klaeren (Lex,
-   // 28.12.2026): Sonst fehlten Meldung, Kennzeichen und
-   // Vergleichsprüfung genau bei den Alt-Eintraegen,
-   // fuer die sie gedacht sind.
-   infoImdbImHintergrund(f,null,lauf,
-    imdbEintragHolen(f).catch(()=>null));
   }
  }
 }
@@ -7124,8 +6337,7 @@ function personSeiteRendern(p,d){
  const foto=d.profile_url||(d.profile_path?'https://image.tmdb.org/t/p/w500'+d.profile_path:null);
  const geb=personDatum(d.birthday),tod=personDatum(d.deathday);
  const filme=(d.filme||[]).filter(x=>istSpielfilm(x)&&
-  genugFilmInfos(x)&&filmExistiert(x)&&
-  !(x._imdbFehltSicher&&!kandidatenGespeichert(x)))
+  genugFilmInfos(x)&&filmExistiert(x))
   .sort((a,b)=>((b.year||0)-(a.year||0))||
    String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
  personFilmeListe=filme;
@@ -7274,9 +6486,9 @@ async function personSeiteOeffnen(p){
   const gesehen=new Set();
   d.filme=[...((d.combined_credits&&d.combined_credits.cast)||[]),
    ...(((d.combined_credits&&d.combined_credits.crew)||[]).filter(x=>x.job==='Director'))]
-   .filter(x=>istSpielfilm(x)&&(genreAngabeVon(x)||
-     genugFilmInfos({...x,tmdbId:x.id}))&&!kurzIds.has(+x.id)&&
-    (x.poster_path||x.backdrop_path||!laufzeitOk||laufzeitIds.has(+x.id))&&
+   .filter(x=>istSpielfilm(x)&&tmdbGenreBelastbar(x)&&
+     !kurzIds.has(+x.id)&&
+    (laufzeitIds.has(+x.id)||(!laufzeitOk&&(x.poster_path||x.backdrop_path)))&&
     x.title&&!gesehen.has(x.id)&&gesehen.add(x.id))
    .map(x=>({tmdbId:x.id,title:x.title,
     // Originaltitel mitnehmen (Lex, 26.12.2026): Der zentrale
@@ -8594,8 +7806,7 @@ async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
    // Scheitert der Detail-Abruf (det leer), bleibt der
    // Kandidat wie bisher statt durch Ladefehler zu fallen.
    if(!det)k._anzeigeUnbekannt=true;
-   erg[i]=(istSpielfilm(k)&&(!det||genreAngabeVon(k)||
-     (genugFilmInfos(k)&&zusatzPruefungBestanden(k))))?k:null}};
+   erg[i]=(!det||k._tmdbQualifiziert===true)?k:null}};
  await Promise.all(Array.from(
   {length:Math.min(8,liste.length)},arbeiter));
  return erg.filter(Boolean)}
@@ -9508,11 +8719,16 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
  return await blockLaden(true);
 }
 async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurTmdb=false,imdbAbgleich=false,statusOut=null,ohneApple=null,vorgabe=null){
- // Apple-Taktung (3 s) bei Massenlaeufen getrennt abschaltbar:
- // Import/Konsistenz ohne IMDb-Abgleich, aber weiter ohne
- // Apple-Stufe (Lex, 29.12.2026, Laufzeit). Standard wie bisher:
- // mit IMDb-Abgleich auch ohne Apple.
- if(ohneApple===null)ohneApple=imdbAbgleich;
+ // TMDB-only (Lex, 30.12.2026): TMDB ist die einzige
+ // Pruefquelle. Parameter nurTmdb/imdbAbgleich/ohneApple
+ // bleiben nur als Aufrufer-Kompatibilitaet, entscheiden aber
+ // nichts mehr. Ohne TMDB-Schluessel keine bestandene Pruefung
+ // (unbekannt/neutral, kein Speichern).
+ if(!(tmdbSchluessel||'').trim())
+  return{ok:false,status:'rot',grund:'ohneTmdbSchluessel',
+   unbekannt:true,definitiv:false,name:title,year:year||null,
+   poster:null,tmdbId:null,original_title:null,genreIds:[]};
+ nurTmdb=true;imdbAbgleich=false;ohneApple=true;
  // INAKTIV (Lex, 27.12.2026): Filmauswahl ist deaktiviert, die
  // Filmpruefung laeuft daher immer ohne Auswahl - auch wenn ein
  // (inaktiver) Aufrufer noch mitAuswahl=true uebergibt. Mehrdeutig
@@ -9530,8 +8746,7 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
    const wahl=await auswahl(kandidaten,'Film auswählen'); // INAKTIV: mitAuswahl oben zentral false, nie erreicht
    if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
    if(wahl.tmdbId)await tmdbKandidatenSpielfilmPruefen([wahl]);
-   if(!istSpielfilm(wahl)||!genugFilmInfos(wahl)||
-    !zusatzPruefungBestanden(wahl))
+   if(!tmdbDetailQualifiziert(wahl,wahl.tmdbId))
     return{ok:false,status:'rot',grund:'nichtgefunden',name:wahl.title||title,year:wahl.year||null,poster:null,tmdbId:null,genreIds:[]};
    if(year&&+wahl.year!==+year)
     return{ok:false,status:'gelb',grund:'abweichung',name:wahl.title,year:wahl.year,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,genreIds:wahl.genre_ids||wahl.genreIds||[]};
@@ -9638,37 +8853,12 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
   const wahl=await auswahl(angereichert); // INAKTIV: mitAuswahl oben zentral false, nie erreicht
   if(!wahl)return{ok:false,status:'gelb',grund:'auswahl',name:title,year:null};
   if(wahl.tmdbId)await tmdbKandidatenSpielfilmPruefen([wahl]);
-  if(!istSpielfilm(wahl)||!genugFilmInfos(wahl)||
-    !zusatzPruefungBestanden(wahl))
+  if(!tmdbDetailQualifiziert(wahl,wahl.tmdbId))
    return{ok:false,status:'rot',grund:'nichtgefunden',name:wahl.title||title,year:wahl.year||null,poster:null,tmdbId:null,genreIds:[]};
   m={found:true,name:wahl.title||title,year:wahl.year,ambiguous:false,auswahl:true,poster:wahl.poster||null,tmdbId:wahl.tmdbId||null,original_title:wahl.original||wahl.original_title||null,altTitles:wahl.altTitles||[],genre_ids:wahl.genre_ids||wahl.genreIds||[],runtime:wahl.runtime||null,keywords:wahl.keywords||[],overview:wahl.overview||'',regie:wahl.regie||[],cast:wahl.cast||[],laender:wahl.laender||[]};
  }
  if(m.ambiguous&&!year)
   return{ok:false,status:'gelb',grund:'mehrdeutig',name:m.name||title,tmdbName:m.tmdbName||null,year:m.year||null,poster:m.poster||null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
- if(imdbAbgleich&&(!m.found||!m.year)&&!m.ambiguous){
-  // Ohne TMDB-Schluessel/-Eintrag entscheidet IMDb allein:
-  // vorhanden = weiter pruefen, sonst faellt der Film weg
-  // (Lex, 28.12.2026).
-  const imdb=await imdbEintragHolen({title,year:year||null})
-   .catch(()=>null);
-  if(statusOut&&imdb){
-   if(imdb.gefunden||imdb.existiert)statusOut.imdbGefunden=true;
-   else if(imdb.geprueft)statusOut.imdbGefunden=false;
-   if(imdb.imdbId)statusOut.imdbId=imdb.imdbId}
-  if(imdb&&imdb.gefunden&&imdb.year)
-   m={found:true,name:title,year:imdb.year,ambiguous:false,
-    poster:imdb.poster||null,tmdbId:null,imdbId:imdb.imdbId,
-    original_title:imdb.original_title||null,altTitles:[],
-    genre_ids:[],genres:imdb.genres||[],overview:imdb.overview||'',
-    runtime:imdb.runtime||null,regie:imdb.regie||[],
-    cast:imdb.cast||[],laender:imdb.laender||[],_imdb:imdb};
-  else return{ok:false,status:'rot',
-   grund:(!imdb||(!imdb.geprueft&&!imdb.existiert)||imdb.mehrdeutig)
-    ?'unbekannt':'imdbNichtGefunden',
-   unbekannt:!imdb||(!imdb.geprueft&&!imdb.existiert)||!!imdb.mehrdeutig,
-   definitiv:!!(imdb&&imdb.geprueft&&!imdb.mehrdeutig),
-   name:title,year:year||null,poster:null,tmdbId:null,
-   original_title:null,genreIds:[]}}
  // Korrekter TMDB-Haupttitel gewinnt zentral vor Eingabe-/
  // Alternativtitel (Lex, 29.12.2026): Import und Speichern
  // uebernehmen p.name, also muss hier der Haupttitel stehen.
@@ -9699,46 +8889,37 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
  // gruen). Mehrdeutig (m.ambiguous, inkl. gleichnamigem Film auf
  // der anderen Seite des angegebenen Jahres) oder Abweichung
  // ab 2 Jahren bleibt gelb wie bisher.
- m._imdbNoetig=imdbAbgleichNoetig(m);
- if(imdbAbgleich&&m._imdbNoetig){
-  // IMDb-Nummer aus den TMDB-Details ist Nachweis des
-  // Eintrags ohne Titel-Lookup (Lex, 30.12.2026, Version
-  // 04:52); fuer den Genre-Abgleich (Marc Bolan) wird die
-  // vorhandene IMDb-Detailantwort mit Genres wiederverwendet
-  // bzw. einmal je Kandidat geholt und gecacht. Nur
-  // Kandidaten ohne Nummer laufen ueber den Titel-Lookup mit
-  // Bestaetigungsrunde bei Negativ.
-  const imdb=m._imdb||await imdbEintragHolen({title:m.name||title,
-   name:m.name||title,year:m.year,original_title:m.original_title,
-   altTitles:m.altTitles||[],imdbId:m.imdbId||m.imdb_id||null})
-   .catch(()=>null);
-  if(statusOut&&imdb){
-   if(imdb.gefunden||imdb.existiert)statusOut.imdbGefunden=true;
-   else if(imdb.geprueft)statusOut.imdbGefunden=false;
-   if(imdb.imdbId)statusOut.imdbId=imdb.imdbId}
-  // Antwortet die IMDb-Detail-Schnittstelle nicht, ist das
-  // kein "unbekannt" fuer den ganzen Film (Lex, 30.12.2026):
-  // api.imdbapi.dev war komplett tot, und diese Stelle hielt
-  // jeden Kandidaten zurueck - "Film suchen" war insgesamt
-  // leer (marc/The March/Der Marsch/Matrix). Die Existenz ist
-  // durch die IMDb-Nummer bzw. den passenden IMDb-Treffer
-  // bewiesen, die TMDB-Details sind streng qualifiziert; nur
-  // der Genre-/Laufzeit-Abgleich steht noch aus und wird im
-  // Leerlauf nachgeholt (kandidatenVollPruefen), sobald die
-  // Quelle wieder antwortet. Antwortet sie, gilt der Abgleich
-  // unveraendert (Dokumentation/Kurzfilm faellt dann weg).
-  if(imdb&&imdb.gefunden&&!Array.isArray(imdb.genres))
-   m._imdbGenreUnbekannt=true;
-  if(!imdb||!imdb.gefunden)
-   return{ok:false,status:'rot',
-    grund:(!imdb||(!imdb.geprueft&&!imdb.existiert)||imdb.mehrdeutig)
-     ?'unbekannt':'imdbNichtGefunden',
-    unbekannt:!imdb||(!imdb.geprueft&&!imdb.existiert)||!!imdb.mehrdeutig,
-    definitiv:!!(imdb&&imdb.geprueft&&!imdb.mehrdeutig),
-    name:m.name||title,year:m.year||null,poster:null,
-    tmdbId:m.tmdbId||null,original_title:m.original_title||null,_imdbNoetig:true,
-    genreIds:m.genre_ids||m.genreIds||[]};
-  m._imdb=imdb;imdbDatenErgaenzen(m,imdb)}
+ // Strenge TMDB-Qualifikation zentral (Lex, 30.12.2026):
+ // bestaetigter TMDB-Eintrag, belastbares Genre, Laufzeit
+ // ab 60 Minuten, inhaltlicher Beleg - alles aus TMDB selbst.
+ if(!m.tmdbId){
+  const unbekannt=!tmdbSignal.geprueft;
+  return{ok:false,status:'rot',
+   grund:unbekannt?'unbekannt':'tmdbNichtGefunden',
+   unbekannt,definitiv:!unbekannt,name:m.name||title,
+   year:m.year||null,poster:null,tmdbId:null,
+   original_title:m.original_title||null,genreIds:[]}}
+ if(!tmdbDetailQualifiziert(m,m.tmdbId)){
+  const det=await tmdbSpielfilmDetails(m.tmdbId).catch(()=>null);
+  if(!det)return{ok:false,status:'rot',grund:'unbekannt',
+   unbekannt:true,definitiv:false,name:m.name||title,
+   year:m.year||null,poster:null,tmdbId:m.tmdbId,
+   original_title:m.original_title||null,genreIds:[]};
+  m={...m,name:det.title||m.name,tmdbName:det.title||m.tmdbName||null,
+   year:det.year||m.year,original_title:det.original_title||m.original_title||null,
+   altTitles:det.altTitles||m.altTitles||[],
+   genre_ids:det.genre_ids||[],genres:det.genres||[],
+   overview:det.overview||m.overview||'',runtime:det.runtime||null,
+   keywords:det.keywords||[],regie:det.regie||[],cast:det.cast||[],
+   laender:det.laender||[],poster:det.poster||m.poster||null,
+   imdbId:det.imdb_id||m.imdbId||null,video:det.video===true,
+   _detailGeprueft:true};
+  if(!tmdbDetailQualifiziert(m,m.tmdbId))
+   return{ok:false,status:'rot',grund:'nichtgefunden',
+    definitiv:true,name:m.name||title,year:m.year||null,
+    poster:null,tmdbId:m.tmdbId,
+    original_title:m.original_title||null,
+    genreIds:m.genre_ids||[]}}
  if(year&&+m.year!==+year&&
     (m.ambiguous||Math.abs(+m.year-+year)!==1))
   return{ok:false,status:'gelb',grund:'abweichung',name:m.name||title,tmdbName:m.tmdbName||null,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,imdbId:m.imdbId||null,original_title:m.original_title||null,genreIds:m.genre_ids||m.genreIds||[]};
@@ -9749,50 +8930,7 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
  // im Dialog/Import nicht gespeichert.
  if(istPlatzhalterTitel(m.name||title))
   return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]};
- // Nur echte Spielfilme bestehen (Lex, 24.12.2026): Konzert-/
- // Live-Auftritt, Doku, Reality, Stand-up, Serie usw. gelten als
- // nicht gefunden und werden nirgends angezeigt/gespeichert.
- if(!istSpielfilm({title:m.name||title,genre_ids:m.genre_ids||m.genreIds||[],
-    genres:m.genres||[],overview:m.overview||'',video:m.video===true,
-    runtime:m.runtime||null,keywords:m.keywords||[],
-    tmdbId:m.tmdbId||null,regie:m.regie||[],cast:m.cast||[],
-    laender:m.laender||[],
-    poster:m.poster||null,_detailGeprueft:!!m._detailGeprueft}))
-  return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[],_imdbNoetig:m._imdbNoetig!==false};
- // Mindestens drei weitere Angaben neben Titel und Jahr (Lex,
- // 25.12.2026): Die Rueckfall-Kette liefert oft nur Jahr und
- // Plakat; dann erst die Detaildaten (Wikidata/Wikipedia/Apple/
- // IMDb) holen und mitzaehlen, bevor der Film als nicht
- // gefunden gilt ("Udo Juergens - Ist er wieder da?" 1973 hat
- // gar keine der acht Angaben und faellt hier weg).
- if(!genugFilmInfos(m)||!zusatzPruefungBestanden(m)){
-  if(vorgabe&&vorgabe.streng)
-   return{ok:false,status:'rot',grund:'nichtgefunden',name:m.name||title,year:m.year||null,poster:null,tmdbId:m.tmdbId||null,original_title:m.original_title||null,genreIds:[]};
-  let infoUnbekannt=false;
-  try{
-   const d=await infoOhneTmdb({title:m.name||title,year:m.year},false,ohneApple);
-   if(d&&d._unbekannt)infoUnbekannt=true;
-   else if(d){
-    if(!m.poster&&d.poster_url)m.poster=d.poster_url;
-    if(!m.runtime&&d.runtime)m.runtime=d.runtime;
-    if(!(m.genre_ids||m.genreIds||[]).length&&
-       d.genres&&d.genres.length)m.genres=d.genres;
-    if(!m.overview&&d.overview)m.overview=d.overview;
-    const regie=((d.credits&&d.credits.crew)||[])
-     .filter(c=>c.job==='Director').map(c=>c.name);
-    if(!(m.regie&&m.regie.length)&&regie.length)m.regie=regie;
-    const cast=(d.credits&&d.credits.cast)||[];
-    if(!(m.cast&&m.cast.length)&&cast.length)m.cast=cast;
-    if(!(m.laender&&m.laender.length)&&
-       d.production_countries&&d.production_countries.length)
-     m.laender=d.production_countries}
-  }catch(e){}
-  if(!genugFilmInfos(m)||!zusatzPruefungBestanden(m))
-   return{ok:false,status:'rot',
-    grund:infoUnbekannt?'unbekannt':'nichtgefunden',
-    unbekannt:infoUnbekannt,definitiv:!infoUnbekannt,
-    name:m.name||title,year:m.year||null,poster:null,tmdbId:null,original_title:m.original_title||null,genreIds:[]}}
- return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,tmdbName:m.tmdbName||null,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,imdbId:m.imdbId||null,imdbGenres:m._imdbGenres||null,imdbGenreUnbekannt:!!m._imdbGenreUnbekannt,_imdbNoetig:m._imdbNoetig!==false,original_title:m.original_title||null,altTitles:m.altTitles||[],genreIds:m.genre_ids||m.genreIds||[],genres:m.genres||[],overview:m.overview||'',video:m.video===true,runtime:m.runtime||null,keywords:m.keywords||[],regie:m.regie||[],cast:m.cast||[],laender:m.laender||[]};
+ return{ok:true,status:'gruen',auswahl:!!m.auswahl,name:m.name||title,tmdbName:m.tmdbName||null,year:m.year,poster:m.poster||null,tmdbId:m.tmdbId||null,imdbId:m.imdbId||null,original_title:m.original_title||null,altTitles:m.altTitles||[],genreIds:m.genre_ids||m.genreIds||[],genres:m.genres||[],overview:m.overview||'',video:m.video===true,runtime:m.runtime||null,keywords:m.keywords||[],regie:m.regie||[],cast:m.cast||[],laender:m.laender||[]};
 }
 
 // Zentrale Filmpruefung mit Eintrag-Status (Lex, 28.12.2026):
@@ -9803,60 +8941,30 @@ async function filmPruefungIntern(title,year,mitAuswahl=true,teilname=false,nurT
 // So bekommt der Import drei verschiedene Meldungen statt
 // dreimal "Kein IMDb-Eintrag gefunden".
 async function filmPruefung(title,year,mitAuswahl=true,teilname=false,nurTmdb=false,imdbAbgleich=false,ohneApple=null,vorgabe=null){
- // Bekannten TMDB-/IMDb-Stand aus der Pruefung selbst
- // wiederverwenden statt erneut zu suchen (Lex, 28.12.2026,
- // Import-Performance: Die Zusatzsuche lief sonst bei jedem
- // nicht gefundenen Film ein zweites Mal ueber alle Varianten).
+ // TMDB-only (Lex, 30.12.2026): nur TMDB-Stand melden/cachen.
+ // Unbekannt (Ausfall/ohne Schluessel) ist nie ein Negativstand.
  const statusOut={};
- const p=await filmPruefungIntern(title,year,mitAuswahl,teilname,nurTmdb,imdbAbgleich,statusOut,ohneApple,vorgabe);
- if(p&&p.grund==='unbekannt'){p.unbekannt=true;p.definitiv=false}
- else if(p&&p.definitiv===undefined)p.definitiv=true;
- if(!imdbAbgleich||!p||p.status==='abbruch')return p;
+ const p=await filmPruefungIntern(title,year,mitAuswahl,teilname,true,false,statusOut,true,vorgabe);
+ if(!p||p.status==='abbruch')return p;
+ if(p.grund==='unbekannt'||p.grund==='ohneTmdbSchluessel'){
+  p.unbekannt=true;p.definitiv=false}
+ else if(p.definitiv===undefined)p.definitiv=true;
  let tmdbGefunden=p.tmdbId?true:statusOut.tmdbGefunden;
- if(p.grund==='unbekannt'){
-  p.tmdbGefunden=tmdbGefunden;
-  p.imdbGefunden=statusOut.imdbGefunden;
-  p.definitiv=false;return p}
- if(tmdbGefunden===undefined&&!(vorgabe&&vorgabe.streng)&&
+ if(tmdbGefunden===undefined&&!p.unbekannt&&
     (tmdbSchluessel||'').trim()){
   const signal={};
   const t=await tmdbSuche(title,year||null,false,signal).catch(()=>null);
   if(t&&(t.found||t.ambiguous||t.nichtSpielfilm||
      (t.kandidaten&&t.kandidaten.length)))tmdbGefunden=true;
   else if(signal.geprueft)tmdbGefunden=false}
- let imdbGefunden=p.imdbId?true:statusOut.imdbGefunden;
- if(imdbGefunden===undefined&&p._imdbNoetig!==false&&!(vorgabe&&vorgabe.streng)){
-  const imdb=await imdbEintragHolen({title:p.name||title,
-   name:p.name||title,year:p.year||year||null,
-   original_title:p.original_title,altTitles:p.altTitles||[],
-   imdbId:p.imdbId||null}).catch(()=>null);
-  if(imdb&&(imdb.gefunden||imdb.existiert)){imdbGefunden=true;
-   if(imdb.imdbId&&!p.imdbId)p.imdbId=imdb.imdbId}
-  else if(imdb&&imdb.geprueft&&!imdb.mehrdeutig)imdbGefunden=false}
- p.tmdbGefunden=tmdbGefunden;p.imdbGefunden=imdbGefunden;
- p._vollGeprueft=!!(p.ok&&p.tmdbId&&(p.imdbId||p._imdbNoetig===false)&&
-  imdbGefunden!==false&&!p.imdbGenreUnbekannt);
- if(p.imdbGenreUnbekannt){p.unbekannt=true;p.definitiv=false}
- // Definitiv = beide Quellen haben geantwortet; ein
- // Wiederholungslauf (Import) wuerde dasselbe liefern und
- // entfaellt dann. Bei Drosselung/Netzfehler bleibt der Stand
- // unbekannt und der Film wird wie bisher wiederholt.
- if(!p.imdbGenreUnbekannt&&p.grund!=='unbekannt')
-  p.definitiv=(p._imdbNoetig===false||imdbGefunden!==undefined)&&
-   (tmdbGefunden!==undefined||!(tmdbSchluessel||'').trim());
- const status={};
- if(p.grund!=='unbekannt'&&typeof tmdbGefunden==='boolean')status.tmdbFehlt=!tmdbGefunden;
- if(p.grund!=='unbekannt'&&typeof imdbGefunden==='boolean')status.imdbFehlt=!imdbGefunden;
- if(Object.keys(status).length)
+ p.tmdbGefunden=tmdbGefunden;
+ p._vollGeprueft=!!(p.ok&&p.tmdbId);
+ if(!p.unbekannt&&typeof tmdbGefunden==='boolean')
   eintragStatusMerken({title:p.name||title,year:p.year||year,
-   original_title:p.original_title},status);
- if(!p.ok&&p.status==='rot'){
-  if(tmdbGefunden===false&&imdbGefunden===false)
-   p.grund='tmdbImdbNichtGefunden';
-  else if(tmdbGefunden===false&&imdbGefunden===true)
-   p.grund='tmdbNichtGefunden';
-  else if(imdbGefunden===false&&tmdbGefunden===true)
-   p.grund='imdbNichtGefunden'}
+   original_title:p.original_title},{tmdbFehlt:!tmdbGefunden});
+ if(!p.ok&&p.status==='rot'&&tmdbGefunden===false&&
+    p.grund==='nichtgefunden')
+  p.grund='tmdbNichtGefunden';
  return p}
 
 // Alle Suchknoepfe im Dialog gleich: ohne Filmtitel nur die Meldung,
@@ -10780,9 +9888,6 @@ function sucheSichtbareFilme(){
   // Nur gespeicherte/entfernte Filme werden gefiltert, alle
   // anderen immer angezeigt (Lex, 23.12.2026).
   const gespeichert=filmInDb(f.title,f.year),weg=istEntfernt(f,sucheTyp);
-  // Bestaetigt ohne IMDb und ungespeichert: nie anzeigen,
-  // auch nicht aus einer gecachten Liste (Lex, 30.12.2026).
-  if(f._imdbFehltSicher)return false;
   // Sowohl als auch (Lex, 23.12.2026): Ein gespeicherter UND
   // entfernter Film erscheint nur, wenn beide Kriterien
   // gewaehlt sind; weder gespeichert noch entfernt immer.
@@ -11545,7 +10650,7 @@ function filmsucheDetailsUebernehmen(f,d){
  // bereits der Nachweis, kein Zusatzabruf noetig.
  const imdbId=d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)||null;
  if(imdbId&&/^tt\d+$/.test(imdbId)){f.imdbId=imdbId;f.imdb_id=imdbId;
-  f._imdbFehlt=false;f._imdbVorhanden=true}
+}
  f.regie=((d.credits&&d.credits.crew)||[])
   .filter(c=>c.job==='Director').map(c=>c.name);
  f.cast=((d.credits&&d.credits.cast)||[]).slice(0,5)
@@ -11573,7 +10678,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=22; // 22: gezielte IMDb-Regel, normale TMDB-Filme ohne IMDb-Abruf (Lex, 30.12.2026)
+const SUCH_PRUEF_CACHE_VERSION=23; // 23: TMDB-only strenge Qualifikation (Lex, 30.12.2026)
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -11606,9 +10711,7 @@ function suchPruefCacheSpeichern(){
  try{localStorage.setItem('filme-such-pruef-cache',JSON.stringify(
   {version:SUCH_PRUEF_CACHE_VERSION,eintraege:suchPruefCache}))}catch(e){}}
 function suchPruefCacheMerken(f){
- if(!f||!f.tmdbId||f._vollGeprueft!==true||
-    !(f._imdbNoetig===false||((f.imdbId||f.imdb_id)&&
-     Array.isArray(f._imdbGenres))))return;
+ if(!f||!f.tmdbId||f._vollGeprueft!==true)return;
  eintragStatusMerken(f,{tmdbFehlt:false});
  suchPruefCache[f.tmdbId]={title:f.title,year:f.year,
   original_title:f.original_title||null,altTitles:f.altTitles||[],
@@ -11618,8 +10721,6 @@ function suchPruefCacheMerken(f){
   imdbId:f.imdbId||f.imdb_id||null,
   release_date:f.release_date||null,
   vollGeprueft:f._vollGeprueft===true,
-  imdbGenres:Array.isArray(f._imdbGenres)?f._imdbGenres:null,
-  imdbNoetig:f._imdbNoetig!==false,
   video:f.video===true,
   poster:f._tmdbPoster||null,zeit:Date.now(),zuletzt:Date.now()}}
 function suchPruefCacheHolen(f,laender){
@@ -11630,14 +10731,8 @@ function suchPruefCacheHolen(f,laender){
   (!f.year||Math.abs(e.year-f.year)<=1)&&
   (platzhalter?!istPlatzhalterTitel(e.title)
    :filmTrefferPasst(f.title,f.year,e.title,e.original_title,e.year))&&
-  e.vollGeprueft===true&&(e.imdbNoetig===false||(e.imdbId&&Array.isArray(e.imdbGenres)))&&
-  genugFilmInfos({...e,tmdbId:f.tmdbId})&&
-  zusatzPruefungBestanden({...e,tmdbId:f.tmdbId})&&
-  tmdbDetailHatInhalt(e)&&
-  istSpielfilm({title:e.title,genreIds:e.genreIds||[],
-   runtime:e.runtime||null,keywords:e.keywords||[],
-   overview:e.overview||'',poster:e.poster||f.poster||null,
-   tmdbId:f.tmdbId,_detailGeprueft:true})&&
+  e.vollGeprueft===true&&
+  tmdbDetailQualifiziert({...e,genre_ids:e.genreIds||[]},f.tmdbId)&&
   filmsucheLandPasst({laender:e.laender||[]},laender,true);
  if(!passt){delete suchPruefCache[f.tmdbId];return null}
  e.zuletzt=Date.now();
@@ -11649,7 +10744,7 @@ function suchPruefCacheHolen(f,laender){
   genreIds:e.genreIds||[],laender:e.laender||[],
   overview:e.overview||'',regie:e.regie||[],cast:e.cast||[],
   _detailGeprueft:true,_tmdbQualifiziert:true,
-  _vollGeprueft:true,_imdbVorhanden:!!e.imdbId,_imdbNoetig:e.imdbNoetig!==false,_imdbGenres:e.imdbGenres,
+  _vollGeprueft:true,
   imdbId:e.imdbId||f.imdbId||f.imdb_id||null,
   imdb_id:e.imdbId||f.imdbId||f.imdb_id||null,
   _tmdbPoster:e.poster||null,video:e.video===true,
@@ -11914,7 +11009,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
        f.altTitles=det.altTitles||f.altTitles||[];
        if(det.imdb_id&&/^tt\d+$/.test(det.imdb_id)){
         f.imdbId=det.imdb_id;f.imdb_id=det.imdb_id;
-        f._imdbFehlt=false;f._imdbVorhanden=true}
+      }
        if(!f.poster&&det.poster)f.poster=det.poster;
        f._tmdbQualifiziert=tmdbDetailQualifiziert(det,f.tmdbId);
        f._detailGeprueft=true;
@@ -15698,7 +14793,7 @@ async function filmPruefungAlle(filme,onProgress){
    if(p.status==='abbruch'){status.set(f.id,'abbruch');grund.set(f.id,'abbruch');return}
    if(pruefungUnbekannt(p)){await setzen('unbekannt');return}
   f._pruefJahr=p.year||null;f._grund=p.grund||null;
-   f._tmdbGefunden=p.tmdbGefunden;f._imdbGefunden=p.imdbGefunden;
+   f._tmdbGefunden=p.tmdbGefunden;
    f._definitiv=!!p.definitiv;
    grund.set(f.id,p.grund||null);
    // Import-Fehlalarm (Lex, 29.12.2026): Rot/Gelb noch einmal
@@ -15784,6 +14879,7 @@ async function filmPruefungAlle(filme,onProgress){
   }
  }finally{
   if(fortschrittTimer)clearTimeout(fortschrittTimer);
+  const blockade=!!tmdbBlockadeStatus;
   filme.forEach(f=>{if(!status.has(f.id))status.set(f.id,blockade?'unbekannt':'abbruch');
    else if(blockade&&['rot','auffaellig','gelb','unklar'].includes(status.get(f.id))){
     f._hinweis='TMDB hat den Zugriff vorübergehend blockiert, Prüfung gestoppt';
@@ -15866,7 +14962,7 @@ function ergebnisInfoAktualisieren(r){
   if(r.modus==='konsistenz'&&treffer.id===alt.id&&
      treffer.title===alt.title&&+treffer.year===+alt.year&&
      treffer.status===alt.status)return alt.id;
-  const neuFilm={...treffer,_pruefJahr:alt._pruefJahr,_hinweis:alt._hinweis,_grund:alt._grund,_tmdbTitel:alt._tmdbTitel,_tmdbGefunden:alt._tmdbGefunden,_imdbGefunden:alt._imdbGefunden};
+  const neuFilm={...treffer,_pruefJahr:alt._pruefJahr,_hinweis:alt._hinweis,_grund:alt._grund,_tmdbTitel:alt._tmdbTitel,_tmdbGefunden:alt._tmdbGefunden};
   r.neu[i]=neuFilm;
   if(treffer.id!==alt.id){r.status.delete(alt.id);if(r.duplikatInfo)r.duplikatInfo.delete(alt.id)}
   if(r.bereitsVorhanden||(r.vorhandenId&&treffer.id===r.vorhandenId&&!r.warInDb)){
@@ -15905,9 +15001,9 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    :'<div class="note">Gefunden: <strong>'+esc(info.year)+'</strong>. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht übernommen.':'Bereits vorhanden – deshalb nicht übernommen.')+'</div>'):'';
   const st=status.get(f.id);
   const grundText=f._grund==='ohneTmdbSchluessel'?'Speichern nur mit TMDB-Schlüssel möglich'
-   :f._grund==='tmdbImdbNichtGefunden'?'Kein TMDB- und kein IMDb-Eintrag gefunden'
+   :f._grund==='tmdbNichtGefunden'?'Kein TMDB- und kein IMDb-Eintrag gefunden'
     :f._grund==='tmdbNichtGefunden'?'Kein TMDB-Eintrag gefunden'
-    :f._grund==='imdbNichtGefunden'?'Kein IMDb-Eintrag gefunden'
+    :f._grund==='tmdbNichtGefunden'?'Kein IMDb-Eintrag gefunden'
     :'Film nicht gefunden';
   // Allgemeine Zweig-Info steht einmal unter der
   // Zweig-Ueberschrift (Lex, 29.12.2026 20:02); unter dem
@@ -16049,8 +15145,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
 // TMDB-Version oder ein über „Anderen Film suchen“ gewählter Film.
 // Eingerahmt mit grünem Haken ist nur, was wirklich gespeichert
 // ist. Speichern läuft immer über die reguläre zentrale
-// filmPruefung mit IMDb-Abgleich und verlangt zusätzlich einen
-// TMDB-Eintrag; Kurzfilm/Doku/ohne TMDB/ohne IMDb wird nie
+// strengen TMDB-only-filmPruefung; Kurzfilm/Doku/duenn/ohne TMDB wird nie
 // geschrieben. Nahezu gleiche Einträge dürfen nicht beide
 // gespeichert werden. Ein gespeicherter Film mit sicher fehlendem
 // TMDB-Eintrag sperrt das Verlassen, bis er gelöscht oder durch
@@ -16090,7 +15185,7 @@ const vergleichDetailJahr=d=>+(String(d&&d.release_date||'').slice(0,4))||null;
 // Vergleichsfaelle. Schreibweise bleibt ebenfalls Vergleich.
 function vergleichIdentischInOrdnung(st){
  if(!st||st.laden||!st.originalId||st.tmdbFehltSicher||
-    st.imdbFehlt||st.altFehltSicher||st.neuFehltSicher)return false;
+    st.altFehltSicher||st.neuFehltSicher)return false;
  const d=st.neuDetails||st.altDetails;
  if(!d||!d.id||!vergleichIdentisch())return false;
  const det=tmdbDetailDaten(d);
@@ -16185,9 +15280,8 @@ function vergleichWerte(art){
   genre:d?(d.genres||[]).map(g=>g.name).join(', '):'',
   inhalt:d?d.overview||'':'',regie,darsteller,land:laender}}
 function vergleichPruefungOk(p,d){
- return !!(p&&p.ok&&p.imdbGefunden!==false&&
-  (p._trotzdemGespeichert||(p.tmdbId&&(p.imdbId||p._imdbNoetig===false)))&&
-  (!d||!d.id||!p.tmdbId||+p.tmdbId===+d.id))}
+ return !!(p&&p.ok&&p.tmdbId&&
+  (!d||!d.id||+p.tmdbId===+d.id))}
 function vergleichBewertung(art){
  const st=vergleichStand,w=vergleichWerte(art),p=st.pruefung[art];
  const gruende=[];let punkte=0;
@@ -16203,13 +15297,12 @@ function vergleichBewertung(art){
   if(w.d){punkte+=25;gruende.push('TMDB-Detailinfos vorhanden')}
   return{punkte,ok:null,gruende}}
  if(vergleichPruefungOk(p,w.d)){punkte+=100;
-  gruende.push('Filmprüfung mit TMDB- und IMDb-Eintrag bestanden')}
+  gruende.push('TMDB-Filmprüfung bestanden')}
  else if(p){
-  if(p.tmdbGefunden===false||p.grund==='tmdbNichtGefunden'||p.grund==='tmdbImdbNichtGefunden')
+  if(p.tmdbGefunden===false||p.grund==='tmdbNichtGefunden')
    gruende.push('Kein passender TMDB-Eintrag');
-  if(p.imdbGefunden===false)gruende.push('Kein IMDb-Eintrag');
   if(p.grund==='abweichung')gruende.push('Jahr weicht ab');
-  else if(p.tmdbId&&p.imdbGefunden!==false)
+  else if(p.tmdbId)
    gruende.push('Kein qualifizierter Spielfilm oder zu wenige Angaben');
   if(w.d&&w.d.id&&p.tmdbId&&+p.tmdbId!==+w.d.id)
    gruende.push('Filmprüfung findet einen anderen TMDB-Eintrag')}
@@ -16241,7 +15334,7 @@ function vergleichEmpfehlung(){
  if(vergleichIdentisch()){
   const unbekannt=pruefungUnbekannt(st.pruefung.alt)||
    pruefungUnbekannt(st.pruefung.neu)||st.altUnbekannt||st.neuUnbekannt;
-  const problem=st.tmdbFehltSicher||st.imdbFehlt||
+  const problem=st.tmdbFehltSicher||
    (!unbekannt&&(a.ok===false||n.ok===false));
   return{titel:'Derselbe Film – keine Entscheidung nötig',
    text:'Links und rechts zeigen denselben Film, nicht zwei gespeicherte Versionen. '+
@@ -16256,7 +15349,7 @@ function vergleichEmpfehlung(){
   return{titel:'Prüfung gerade nicht möglich',
    text:'Ein Datendienst antwortet gerade nicht. Es wurde nichts geändert. Bitte später erneut prüfen; Löschen bleibt möglich.'}}
  if(!a.ok&&!n.ok)return{titel:'Keine der beiden Versionen speichern',
-  text:'Keine besteht die Filmprüfung mit TMDB- und IMDb-Eintrag. '+
+  text:'Keine besteht die TMDB-Filmprüfung. '+
    'Bitte einen anderen Film suchen oder den vorhandenen Eintrag löschen.'};
  if(a.ok&&!n.ok)return{titel:'Empfohlen: vorhandener Eintrag',
   text:a.gruende.join(' · ')};
@@ -16278,10 +15371,9 @@ function vergleichEmpfehlung(){
 // und kein Ruecktausch der ersetzten Seite (Lex, 30.12.2026):
 // Die nicht gespeicherte, praktisch gleiche Seite bekommt nur
 // „Rückgängig“. Erlaubt ist das nur mit bestaetigtem TMDB-Eintrag
-// und bestandener regulaerer Filmpruefung; bei Dienstausfall
-// entscheidet der Speicher-Stopp (Trotzdem nur mit bestaetigtem
-// TMDB-Eintrag). Nicht gefunden, kein TMDB-Eintrag und bestaetigt
-// unzulaessig (Doku/Kurzfilm/kein IMDb) bleiben gesperrt, mit
+// und bestandener regulaerer TMDB-Filmpruefung. Nicht gefunden,
+// kein TMDB-Eintrag und bestaetigt unzulaessig (Doku/Kurzfilm/
+// duenn) bleiben gesperrt, mit
 // sichtbarem Grund. Gilt in beiden Richtungen und fuer alle
 // Einstiege (Detail/Konsistenz/Import), weil alle diese eine
 // zentrale Vergleichsseite nutzen.
@@ -16333,8 +15425,6 @@ function vergleichNachricht(art){
  if(gleich)return 'Praktisch derselbe Film – Speichern ersetzt die andere Version.';
  if(art==='alt'&&st.tmdbFehltSicher&&w.gespeichert)
   return 'Dieser Eintrag hat keinen TMDB-Eintrag und muss ersetzt oder gelöscht werden.';
- if(art==='alt'&&st.imdbFehlt&&w.gespeichert)
-  return 'Für diesen Eintrag wurde kein IMDb-Eintrag gefunden.';
  return ''}
 function vergleichVerlassenBlockiert(){
  const st=vergleichStand;
@@ -16566,10 +15656,9 @@ async function vergleichDetailsLaden(st){
  await vergleichPruefungenLaden(st);
  if(vergleichStand===st){
   const pa=st.pruefung.alt;
-  if(pa&&pa.ok){st.tmdbFehltSicher=false;st.imdbFehlt=false}
+  if(pa&&pa.ok){st.tmdbFehltSicher=false}
   else if(pa&&!pruefungUnbekannt(pa)){
-   if(pa.tmdbGefunden===false||pa.grund==='tmdbNichtGefunden'||pa.grund==='tmdbImdbNichtGefunden')st.tmdbFehltSicher=true;
-   if(pa.imdbGefunden===false||pa.grund==='imdbNichtGefunden'||pa.grund==='tmdbImdbNichtGefunden')st.imdbFehlt=true}
+   if(pa.tmdbGefunden===false||pa.grund==='tmdbNichtGefunden')st.tmdbFehltSicher=true}
   if(vergleichIdentischInOrdnung(st)){
    await vergleichSchliessen();return true}
   vergleichRendern()}
@@ -16583,13 +15672,9 @@ async function vergleichOeffnen(f,kontext,optionen={}){
  const altFilm=bestand||f;
  const grund=optionen.grund||f._grund||'';
  const tmdbFehltSicher=!!(optionen.tmdbFehlt||f._tmdbGefunden===false||
-  grund==='tmdbNichtGefunden'||grund==='tmdbImdbNichtGefunden');
- const imdbFehlt=!!(optionen.imdbFehlt||f._imdbGefunden===false||
-  grund==='imdbNichtGefunden'||grund==='tmdbImdbNichtGefunden');
+  grund==='tmdbNichtGefunden');
  const grundText=optionen.grundText||
-  (tmdbFehltSicher&&imdbFehlt?'Für den vorhandenen Eintrag wurde kein TMDB- und kein IMDb-Eintrag gefunden.':
-   tmdbFehltSicher?'Für den vorhandenen Eintrag wurde kein TMDB-Eintrag gefunden.':
-   imdbFehlt?'Für den vorhandenen Eintrag wurde kein IMDb-Eintrag gefunden.':
+  (tmdbFehltSicher?'Für den vorhandenen Eintrag wurde kein TMDB-Eintrag gefunden.':
    kontext&&kontext.modus==='konsistenz'?'Der gespeicherte Eintrag ist auffällig und wird mit der TMDB-Version verglichen.':
    'Der Eintrag wird mit der TMDB-Version verglichen.');
  vergleichStand={
@@ -16605,7 +15690,7 @@ async function vergleichOeffnen(f,kontext,optionen={}){
   ersatzDetails:optionen.ersatzDetails||null,
   neuGefunden:!!optionen.neuDetails,neuAusSuche:false,
   altUnbekannt:false,neuUnbekannt:false,altFehltSicher:false,neuFehltSicher:false,
-  grundText,tmdbFehltSicher,imdbFehlt,laden:true,
+  grundText,tmdbFehltSicher,laden:true,
   pruefung:{alt:null,neu:null},pruefungLaeuft:false,
   speichernLaeuft:false,suche:null,exkursAktiv:false,exkursScroll:0,
   entscheidung:false};
@@ -16629,10 +15714,8 @@ function vergleichPruefFehlerText(p,d){
   return 'Ein Datendienst antwortet gerade nicht. Der Film wurde nicht gespeichert. Bitte später erneut versuchen.';
  if(p&&p.grund==='abweichung')
   return 'Filmprüfung: Gefundenes Jahr '+p.year+' weicht ab – nichts gespeichert.';
- if(p&&(p.tmdbGefunden===false||p.grund==='tmdbNichtGefunden'||p.grund==='tmdbImdbNichtGefunden'))
+ if(p&&(p.tmdbGefunden===false||p.grund==='tmdbNichtGefunden'))
   return 'Filmprüfung: Kein passender TMDB-Eintrag gefunden – nichts gespeichert.';
- if(p&&p.imdbGefunden===false)
-  return 'Filmprüfung: Kein IMDb-Eintrag gefunden – nichts gespeichert.';
  if(d&&d.id&&p&&p.tmdbId&&+p.tmdbId!==+d.id)
   return 'Filmprüfung: Sie findet einen anderen TMDB-Eintrag als angezeigt – nichts gespeichert.';
  return 'Filmprüfung nicht bestanden: kein qualifizierter Spielfilm oder zu wenige Angaben – nichts gespeichert.'}
@@ -16670,19 +15753,9 @@ async function vergleichSpeichern(art){
     imdbId:details.imdb_id||
      (details.external_ids&&details.external_ids.imdb_id)||null,
     streng:true}:null);
-  let p=await pruefen();
+  const p=await pruefen();
   if(pruefungUnbekannt(p)){
-   p=await speicherStopp(async()=>{
-    const q=await pruefen();
-    return pruefungUnbekannt(q)?undefined:q},
-    ()=>trotzdemPruefung(p,{name:(details&&details.title)||ziel.title,
-     year:ziel.year||(details&&details.year)||null,
-     tmdbId:(details&&details.id)||null,
-     imdbId:(details&&(details.imdb_id||
-      (details.external_ids&&details.external_ids.imdb_id)))||null,
-     original_title:(details&&details.original_title)||null,
-     altTitles:(details&&details.altTitles)||[]}),p.tmdbId||(details&&details.id)||null);
-   if(!p)return}
+   await speicherNichtGespeichertMelden();return}
   if(vergleichStand!==st)return;
   st.pruefung[art]=p;
   if(!vergleichPruefungOk(p,details)||
@@ -17907,7 +16980,7 @@ async function externerFilmOeffnen(){
  let erg=null;
  try{erg=await filmPruefung(title,year,false,false,false,true)}catch(e){}
  if(!anzeige.fertig())return;
- if(erg&&erg.ok&&erg.tmdbId&&erg.imdbId){
+ if(erg&&erg.ok&&erg.tmdbId){
   const dup=duplikatPruefung([erg.name||title,erg.original_title,
    ...(erg.altTitles||[])],erg.year,null);
   if(dup.sicher){infoSeiteOeffnen({...dup.sicher,vorschlag});return}
