@@ -581,7 +581,18 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .vergleichPerson img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#222}
 .vergleichAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vergleichAktionen button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
-@media(max-width:560px){.vergleichRaster{column-gap:6px}.vergleichZelle{padding:4px 7px;border-left-width:2px;border-right-width:2px}.vergleichZelle h3{font-size:15px}.vergleichTitel{font-size:16px}.vergleichFeld,.vergleichNachricht{font-size:14px}.vergleichAktionen{gap:5px}.vergleichAktionen button{padding:7px 1px;font-size:13px;letter-spacing:-.2px}.vergleichPlakat,.vergleichPlakatLeer{height:min(42vh,360px)}}
+.vergleichExtern{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;min-height:44px}
+.vergleichExtern button{width:100%;min-width:0;height:44px;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;container-type:inline-size}
+.vergleichExtern .infoImdbLogo,.vergleichExtern .infoJwLogo,.vergleichExtern .tmdbLogo,.vergleichExtern .benutzerLogo{width:100%;height:100%;box-sizing:border-box}
+.vergleichExtern .tmdbLogo{display:flex;align-items:center;justify-content:center;padding:2px;font-size:clamp(9px,24cqw,20px)}
+.vergleichExtern .infoImdbLogo{font-size:clamp(9px,26cqw,21px);padding:2px}
+.vergleichExtern .infoJwLogo{padding:2px;gap:1px}
+.vergleichExtern .infoJwLogo svg{width:min(30px,58cqw);height:auto;max-height:68%}
+.vergleichExtern .infoJwLogo span{font-size:clamp(6px,17cqw,11px);white-space:nowrap}
+.vergleichExtern .infoCustom .benutzerLogo[data-laenge]{font-size:clamp(8px,15cqw,18px);word-break:normal;overflow-wrap:anywhere}
+.vergleichDetailKnopf{display:block;width:100%;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;text-align:left;color:inherit}
+.vergleichTitelKnopf{font:inherit;font-style:italic;font-weight:700}
+@media(max-width:560px){.vergleichExtern{gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}.vergleichRaster{column-gap:6px}.vergleichZelle{padding:4px 7px;border-left-width:2px;border-right-width:2px}.vergleichZelle h3{font-size:15px}.vergleichTitel{font-size:16px}.vergleichFeld,.vergleichNachricht{font-size:14px}.vergleichAktionen{gap:5px}.vergleichAktionen button{padding:7px 1px;font-size:13px;letter-spacing:-.2px}.vergleichPlakat,.vergleichPlakatLeer{height:min(42vh,360px)}}
 /* Aktionszeile (Loeschen) in der Ergebnis-Tabelle */
 /* Plakat-Popup gross zentral (Lex, 20.12.2026): dasselbe Popup fuer
    Filmplakat in der Liste und Plakat-Klick im Dialog, nahezu volle
@@ -1643,7 +1654,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
    Gilt zentral fuer Filmsuche-Knoepfe in Detail, Hinzufuegen/
    Uebernehmen, Teilen und Einstellungen; neue Knoepfe
    mit Bild/Text nutzen dieselben Klassen/Regeln. */
-.infoLogos>*,.dialogLogoBtn,.teilenLogoBtn,.personImdb,.personTmdb,.filmSucheOption{container-type:inline-size;min-width:0}
+.infoLogos>*,.dialogLogoBtn,.teilenLogoBtn,.personImdb,.personTmdb,.filmSucheOption,.vergleichExtern button{container-type:inline-size;min-width:0}
 .tmdbLogo,.infoImdbLogo,.infoJwLogo{max-width:100%;max-height:100%;overflow:hidden;white-space:nowrap}
 .benutzerLogo{max-width:100%;max-height:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:.95}
 .infoLogos .tmdbLogo,.dialogLogoBtn .tmdbLogo,.teilenLogoBtn .tmdbLogo,.personTmdb .tmdbLogo,.filmSucheOption .tmdbLogo{font-size:clamp(9px,24cqw,24px);letter-spacing:0;padding:2px}
@@ -1760,7 +1771,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 11:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 12:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5552,6 +5563,7 @@ function infoUnzulaessigGrund(f,bestand){
   return 'Der gespeicherte Eintrag besteht die vollständige Filmprüfung nicht (kein qualifizierter Spielfilm oder zu wenige Angaben).';
  return null}
 function infoVergleichAusloesen(f,endgueltig=false){
+ if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.exkursAktiv)return;
  if(!f||infoFilmId!==f.id||$('infoSeite').hidden||
     dialogRueckkehr||auswahlRueckkehr)return;
  if(infoVergleichUnterdrueckenId&&
@@ -5884,6 +5896,9 @@ function infoAktionenVerdrahten(f){
    if(ergebnisInfoRueckkehr&&(ergebnisInfoRueckkehr.editId===f.id||ergebnisInfoRueckkehr.editId===bestand.id||ergebnisInfoRueckkehr.gespeichertId===bestand.id))ergebnisInfoRueckkehr.geloescht=true;
    save();render();infoSeiteSchliessen()}}}
 function seitenSchliessen(){
+ if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.exkursAktiv){
+  const i=seitenStapel.findIndex(x=>x.typ==='vergleich'&&x.stand===vergleichStand);
+  if(i>=0){seitenStapel.length=i+1;vergleichExkursZurueck(seitenStapel[i]);return}}
  if(auswahlRueckkehr){auswahlDetailZurueck(true);return}
  if(dialogRueckkehr){dialogDetailZurueck(true);return}
  // Blieb die Detail-Klaerung unbekannt, darf das sichtbare
@@ -5932,7 +5947,7 @@ addEventListener('popstate',()=>{
  if(importVerlaufIgnorieren){importVerlaufIgnorieren=false;return}
  if(sucheVerlaufIgnorieren){sucheVerlaufIgnorieren=false;return}
  if(titelSucheVerlaufIgnorieren){titelSucheVerlaufIgnorieren=false;return}
- if(typeof vergleichStand!=='undefined'&&vergleichStand&&!$('vergleichSeite').hidden&&$('titelSucheSeite').hidden&&!document.querySelector('dialog[open]')){vergleichVerlaufAktiv=false;vergleichSchliessen(true).then(ok=>{if(!ok){try{history.pushState({vergleichSeite:true},'');vergleichVerlaufAktiv=true}catch(e){}}});return}
+ if(typeof vergleichStand!=='undefined'&&vergleichStand&&!$('vergleichSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&$('titelSucheSeite').hidden&&!document.querySelector('dialog[open]')){vergleichVerlaufAktiv=false;vergleichSchliessen(true).then(ok=>{if(!ok){try{history.pushState({vergleichSeite:true},'');vergleichVerlaufAktiv=true}catch(e){}}});return}
  if(typeof vergleichVerlaufIgnorieren!=='undefined'&&vergleichVerlaufIgnorieren){vergleichVerlaufIgnorieren=false;return}
  // Browser-/Android-Zurueck bei offenem Popup (Lex, 23.12.2026,
  // Auswahl-Dialog): Nur das oberste Popup schliessen (wie
@@ -5955,6 +5970,7 @@ addEventListener('popstate',()=>{
   seitenStapel.pop();
   const ziel=seitenStapel[seitenStapel.length-1];
   if(!ziel){seitenSchliessen();return}
+  if(ziel.typ==='vergleich'){vergleichExkursZurueck(ziel);return}
   if(ziel.typ==='person'){$('personSeite').hidden=false;$('infoSeite').hidden=false;
    kategorieHakenAktualisieren();
    scrollStandAnwenden(ziel.scroll,['person','personFilme']);return}
@@ -6785,6 +6801,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  if(uebergeben._grund!==undefined)f={...f,_grund:uebergeben._grund,
   _tmdbGefunden:uebergeben._tmdbGefunden,
   _imdbGefunden:uebergeben._imdbGefunden};
+ if(uebergeben._vergleichExkurs)f={...f,_vergleichExkurs:true};
  // Benutzerdefiniert zentral (Lex, 28.12.2026): Plakat und
  // Detail pruefen denselben Eintragstitel/-jahr, nicht den
  // spaeter angezeigten (ggf. deutschen) Detailtitel.
@@ -6817,7 +6834,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // sonst Wurzel (Hauptliste, Suchliste, Import, Einstellungen,
   // Dialog) fuer die Rueckkehr dorthin.
   const oben=seitenStapel[seitenStapel.length-1];
-  if(oben&&(!$('personSeite').hidden||!$('infoSeite').hidden))
+  if(oben&&(oben.typ==='film'||oben.typ==='person')&&(!$('personSeite').hidden||!$('infoSeite').hidden))
    oben.scroll=scrollStandLesen();
   else if(!seitenStapel.length)scrollSichern('wurzel');
   seitenStapel.push({typ:'film',film:{...f}});
@@ -7168,7 +7185,7 @@ async function personSeiteOeffnen(p){
  if(!p||!p.name||dialogRueckkehr)return;
  const lauf=++personLauf;
  const oben=seitenStapel[seitenStapel.length-1];
- if(oben)oben.scroll=scrollStandLesen();
+ if(oben&&(oben.typ==='film'||oben.typ==='person'))oben.scroll=scrollStandLesen();
  seitenStapel.push({typ:'person',person:{...p}});
  try{history.pushState({personSeite:p.name},'')}catch(e){}
  $('personSeite').hidden=false;$('personSeite').scrollTop=0;
@@ -16094,7 +16111,11 @@ function vergleichWerte(art){
  const laender=d?[...new Map([...(d.production_countries||[]),
   ...tmdbFilmLaender(d).map(c=>({iso_3166_1:c}))]
   .map(c=>[c.iso_3166_1,c])).values()].map(infoLand).join(', '):'';
+ const pruefung=st.pruefung[art];
  return{f,d,poster,gespeichert:!!vergleichSeiteEintrag(art),
+  tmdbId:(d&&d.id)||f.tmdbId||(pruefung&&pruefung.tmdbId)||null,
+  imdbId:(d&&(d.imdb_id||(d.external_ids&&d.external_ids.imdb_id)))||
+   f.imdbId||f.imdb_id||(pruefung&&pruefung.imdbId)||null,
   titel:f.title+(f.year?' ('+f.year+')':' (ohne Jahr)'),
   original:d&&d.original_title&&!titelGleich(d.original_title,d.title||f.title)
    ?'('+d.original_title+')':'',
@@ -16225,6 +16246,92 @@ function vergleichVerlassenBlockiert(){
  const st=vergleichStand;
  return !!(st&&st.tmdbFehltSicher&&st.originalId&&
   db.films.some(x=>x.id===st.originalId))}
+function vergleichExternHtml(art){
+ const w=vergleichWerte(art),f=w.f;
+ const knopf=(ziel,klasse,inhalt,name)=>
+  '<button type="button" class="'+klasse+'" data-vergleich-extern="'+ziel+
+  '" data-vergleich-seite="'+art+'" title="'+esc(name)+' öffnen" aria-label="'+
+  esc(name)+' öffnen">'+inhalt+'</button>';
+ let html='<div class="vergleichExtern">';
+ if(filmSucheEinstellungen.imdb)html+=knopf('imdb','infoImdb',
+  '<span class="infoImdbLogo">IMDb</span>','IMDb');
+ if(filmSucheEinstellungen.tmdb)html+=knopf('tmdb','infoTmdb',
+  '<span class="tmdbLogo">TMDB</span>','TMDB');
+ if(filmSucheEinstellungen.justwatch)html+=knopf('justwatch','infoJw',
+  '<span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span>',
+  'JustWatch');
+ if(filmSucheEinstellungen.benutzerdefiniert){
+  const film={...f,benutzerTitel:f.title,benutzerJahr:f.year??null};
+  html+='<button type="button" class="infoCustom '+benutzerDetailKlasse(film)+
+   '" data-vergleich-extern="benutzerdefiniert" data-vergleich-seite="'+art+
+   '" data-benutzer-schluessel="'+esc(benutzerVorhandenSchluessel(f.title,f.year))+
+   '" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+
+   esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>'}
+ return html+'</div>'}
+async function vergleichExternOeffnen(art,ziel,btn){
+ const st=vergleichStand;if(!st)return;
+ const w=vergleichWerte(art),f=w.f,d=w.d;
+ if(ziel==='imdb'){window.open(w.imdbId?
+  'https://www.imdb.com/title/'+w.imdbId+'/':
+  suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),
+  '_blank','noopener');return}
+ if(ziel==='tmdb'){window.open(w.tmdbId?
+  'https://www.themoviedb.org/movie/'+w.tmdbId+'?language=de':
+  suchLink('https://www.themoviedb.org/search?language=de&query=',
+   f.title+' '+(f.year||'')),'_blank','noopener');return}
+ if(ziel==='benutzerdefiniert'){
+  const exakt=btn&&btn.dataset.exaktUrl;
+  if(exakt)window.open(exakt,'_blank','noopener');
+  else benutzerSucheOeffnen(f.title,f.year);
+  return}
+ if(ziel==='justwatch'){
+  const fenster=window.open('about:blank','_blank');
+  try{const slugs=await justwatchSlugs(f.title,
+    (d&&d.original_title)||(d&&d.title)||f.title,f.year,true);
+   const cand=await jwKandidaten(slugs,f.title,
+    (d&&d.original_title)||(d&&d.title)||f.title,f.year);
+   const url=cand.length?'https://www.justwatch.com/at/Film/'+cand[0].slug:
+    suchLink('https://www.justwatch.com/at/Suche?q=',f.title+' '+(f.year||''));
+   if(fenster)fenster.location=url;else window.open(url,'_blank','noopener');
+  }catch(e){const url=suchLink('https://www.justwatch.com/at/Suche?q=',
+    f.title+' '+(f.year||''));
+   if(fenster)fenster.location=url;else window.open(url,'_blank','noopener')}}}
+function vergleichDetailFilm(art){
+ const st=vergleichStand,w=vergleichWerte(art),f=w.f,d=w.d;
+ const bestand=vergleichSeiteEintrag(art);
+ return{...(bestand||{}),id:bestand?bestand.id:
+   (f.id||'tmp-vergleich-'+art+'-'+normTitle(f.title)+'-'+(f.year||'')),
+  title:f.title,year:f.year||null,status:f.status||(bestand&&bestand.status)||null,
+  tmdbId:w.tmdbId,imdbId:w.imdbId,
+  original_title:(d&&d.original_title)||f.original_title||null,
+  altTitles:(d&&tmdbTitelVarianten(d))||f.altTitles||[],
+  benutzerTitel:f.title,benutzerJahr:f.year??null,
+  _vergleichExkurs:true}}
+function vergleichDetailOeffnen(art){
+ const st=vergleichStand;
+ if(!st||st.laden||st.speichernLaeuft||st.exkursAktiv)return;
+ st.exkursAktiv=true;st.exkursScroll=$('vergleichSeite').scrollTop;
+ const oben=seitenStapel[seitenStapel.length-1];
+ if(!oben||oben.typ!=='vergleich'||oben.stand!==st)
+  seitenStapel.push({typ:'vergleich',stand:st,scroll:st.exkursScroll});
+ else oben.scroll=st.exkursScroll;
+ $('vergleichSeite').hidden=true;
+ infoSeiteOeffnen(vergleichDetailFilm(art))}
+function vergleichExkursZurueck(ziel){
+ const st=vergleichStand;if(!st)return;
+ infoLauf++;personLauf++;
+ $('infoSeite').hidden=true;$('personSeite').hidden=true;
+ infoFilmId=null;infoFilm=null;infoDaten=null;infoTrailerUrl=null;
+ st.exkursAktiv=false;
+ $('vergleichSeite').hidden=false;document.body.style.overflow='hidden';
+ vergleichRendern();
+ const scroll=ziel&&ziel.scroll!==undefined?ziel.scroll:st.exkursScroll||0;
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ $('vergleichSeite').scrollTop=scroll;
+ requestAnimationFrame(()=>{if(!$('vergleichSeite').hidden)
+  $('vergleichSeite').scrollTop=scroll});
+ setTimeout(()=>{if(!$('vergleichSeite').hidden&&vergleichStand===st&&!st.exkursAktiv)
+  $('vergleichSeite').scrollTop=scroll},60)}
 function vergleichRendern(){
  const st=vergleichStand;if(!st)return;
  const a=vergleichWerte('alt'),n=vergleichWerte('neu');
@@ -16274,14 +16381,15 @@ function vergleichRendern(){
   zelle('alt','vergleichErste','<h3>'+esc(st.altUeberschrift)+'</h3>')+
   zelle('neu','vergleichErste','<h3>TMDB-Version</h3>')+
   zelle('alt','',aktionen('alt'))+zelle('neu','',aktionen('neu'))+
+  zelle('alt','',vergleichExternHtml('alt'))+zelle('neu','',vergleichExternHtml('neu'))+
   zelle('alt','vergleichNachrichtZelle','<div class="vergleichNachricht">'+esc(vergleichNachricht('alt'))+'</div>')+
   zelle('neu','vergleichNachrichtZelle','<div class="vergleichNachricht">'+esc(vergleichNachricht('neu'))+'</div>')+
-  zelle('alt','',a.poster?'<img class="vergleichPlakat" src="'+esc(a.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.altUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+
-  zelle('neu','',n.poster?'<img class="vergleichPlakat" src="'+esc(n.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.neuUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+
+  zelle('alt','','<button type="button" class="vergleichDetailKnopf" data-vergleich-detail="alt" title="Detail öffnen" aria-label="Detail öffnen">'+(a.poster?'<img class="vergleichPlakat" src="'+esc(a.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.altUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+'</button>')+
+  zelle('neu','','<button type="button" class="vergleichDetailKnopf" data-vergleich-detail="neu" title="Detail öffnen" aria-label="Detail öffnen">'+(n.poster?'<img class="vergleichPlakat" src="'+esc(n.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.neuUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+'</button>')+
   zelle('alt','vergleichHakenZelle',a.gespeichert?'<span class="vergleichHaken">✓ Gespeichert</span>':'<span class="vergleichHakenPlatz"></span>')+
   zelle('neu','vergleichHakenZelle',n.gespeichert?'<span class="vergleichHaken">✓ Gespeichert</span>':'<span class="vergleichHakenPlatz"></span>')+
-  zelle('alt','', '<div class="vergleichTitel">'+esc(a.f.title)+'</div>',a.f.title!==n.f.title)+
-  zelle('neu','', '<div class="vergleichTitel">'+esc(n.f.title)+'</div>',a.f.title!==n.f.title)+
+  zelle('alt','', '<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="alt" title="Detail öffnen">'+esc(a.f.title)+'</button>',a.f.title!==n.f.title)+
+  zelle('neu','', '<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="neu" title="Detail öffnen">'+esc(n.f.title)+'</button>',a.f.title!==n.f.title)+
   zelle('alt','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(a.original||' ')+'</div>')+
   zelle('neu','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(n.original||' ')+'</div>')+
   feld('Titel / Jahr','titel')+feld('Kategorie','kategorie')+
@@ -16297,6 +16405,15 @@ function vergleichRendern(){
   b.onclick=()=>vergleichSpeichern(b.dataset.vergleichSpeichern));
  document.querySelectorAll('[data-vergleich-loeschen]').forEach(b=>
   b.onclick=()=>vergleichLoeschen(b.dataset.vergleichLoeschen));
+ document.querySelectorAll('[data-vergleich-detail]').forEach(b=>
+  b.onclick=()=>vergleichDetailOeffnen(b.dataset.vergleichDetail));
+ document.querySelectorAll('[data-vergleich-extern]').forEach(b=>{
+  b.onclick=()=>vergleichExternOeffnen(b.dataset.vergleichSeite,
+   b.dataset.vergleichExtern,b);
+  if(b.dataset.vergleichExtern==='benutzerdefiniert'){
+   const w=vergleichWerte(b.dataset.vergleichSeite);
+   benutzerVorhandenPruefen(w.f.title,w.f.year).then(erg=>{
+    if(b.isConnected&&vergleichStand===st)infoCustomAnwenden(b,erg)}).catch(()=>{})}});
  const suchen=document.querySelector('[data-vergleich-suchen]');
  if(suchen)suchen.onclick=()=>vergleichAnderenSuchen();
  const erneut=document.querySelector('[data-vergleich-erneut]');
@@ -16395,7 +16512,7 @@ async function vergleichOeffnen(f,kontext,optionen={}){
   altUnbekannt:false,neuUnbekannt:false,altFehltSicher:false,neuFehltSicher:false,
   grundText,tmdbFehltSicher,imdbFehlt,laden:true,
   pruefung:{alt:null,neu:null},pruefungLaeuft:false,
-  speichernLaeuft:false,suche:null};
+  speichernLaeuft:false,suche:null,exkursAktiv:false,exkursScroll:0};
  const st=vergleichStand;
  if(st.kontext.typ==='ergebnis')ergebnisSeiteVerbergen();
  $('vergleichSeite').hidden=false;document.body.style.overflow='hidden';
@@ -16541,6 +16658,9 @@ async function vergleichSchliessen(ohneVerlauf=false){
  if(vergleichVerlassenBlockiert()){
   await meldung('Der linke Eintrag hat keinen TMDB-Eintrag. Bitte ihn löschen oder durch die TMDB-Version bzw. einen anderen geprüften Film ersetzen.');
   return false}
+ const stapelIndex=seitenStapel.findIndex(x=>x.typ==='vergleich'&&x.stand===st);
+ const exkursWarAktiv=stapelIndex>=0;
+ if(exkursWarAktiv)seitenStapel.length=stapelIndex;
  $('vergleichSeite').hidden=true;vergleichStand=null;
  if(vergleichVerlaufAktiv&&!ohneVerlauf){
   vergleichVerlaufAktiv=false;vergleichVerlaufIgnorieren=true;
@@ -16554,11 +16674,22 @@ async function vergleichSchliessen(ohneVerlauf=false){
  if(k.typ==='detail'){
   if(neuEintrag&&!altEintrag){
    infoVergleichUnterdrueckenId=neuEintrag.id;
-   infoSeiteOeffnen(neuEintrag);return true}
+   const oben=seitenStapel[seitenStapel.length-1];
+   if(oben&&oben.typ==='film')oben.film={...neuEintrag};
+   infoSeiteOeffnen(neuEintrag,exkursWarAktiv,k.scroll);return true}
   if(altEintrag){
+   if(exkursWarAktiv){
+    infoVergleichUnterdrueckenId=altEintrag.id;
+    const oben=seitenStapel[seitenStapel.length-1];
+    if(oben&&oben.typ==='film')oben.film={...altEintrag};
+    infoSeiteOeffnen(altEintrag,true,k.scroll);return true}
    $('infoSeite').hidden=false;document.body.style.overflow='hidden';
    if(k.scroll!==undefined)$('infoSeite').scrollTop=k.scroll;
    render();return true}
+  if(exkursWarAktiv){
+   const oben=seitenStapel[seitenStapel.length-1];
+   if(oben&&oben.typ==='film')seitenStapel.pop();
+   seitenSchliessen();return true}
   infoSeiteSchliessen();return true}
  const f=st.zeile,infoMap=k.duplikatInfo||new Map();
  if(!altEintrag&&!neuEintrag){
