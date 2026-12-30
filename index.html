@@ -516,6 +516,9 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .vergleichZelle.vergleichLetzte.gespeichert{border-bottom-color:#38bdf8}
 .vergleichZelle.gleich{background:#143322}.vergleichZelle.verschieden{background:#3a171d}.vergleichLeer{line-height:1.45;color:#e5e5e5}.vergleichLeer strong{display:block;font-size:18px;margin-bottom:8px}.vergleichWaehlen{width:100%;margin-top:6px;min-height:42px;white-space:normal}.vergleichDetailWaehlen{margin:8px 6px 0;min-height:44px;white-space:normal}
 .vergleichZelle h3{margin:0;font-size:18px;min-height:2.4em;overflow-wrap:anywhere}
+.vergleichKopfZeile{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.vergleichKopfZeile>span:first-child{min-width:0;overflow-wrap:anywhere}
+.vergleichStern{flex:0 0 auto;font-size:22px;line-height:1.15;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .vergleichPlakat{width:100%;height:min(52vh,480px);object-fit:contain;border-radius:10px;background:#222;display:block}
 .vergleichPlakatLeer{width:100%;height:min(52vh,480px);border-radius:10px;background:#222;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;box-sizing:border-box;color:#ccc}
 .vergleichNachricht{min-height:4.1em;line-height:1.35;color:#fde68a}
@@ -1539,7 +1542,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 15:17</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 15:28</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3803,6 +3806,72 @@ function tmdbDetailQualifiziert(det,tmdbId){
  if(!tmdbGenreBelastbar(det))return false;
  if(!tmdbDetailHatInhalt(det))return false;
  return istSpielfilm({...det,tmdbId})}
+// Konkreter Einstufungsgrund zentral (Lex, 30.12.2026,
+// "The Punisher: One Last Kill"): Warum ein TMDB-Eintrag nicht
+// qualifiziert ist, wird immer konkret benannt (Laufzeit fehlt,
+// Kurzfilm, Genre fehlt/nur TV-Film, Dokumentation, zukuenftig,
+// zu duenn) statt pauschal "kein qualifizierter Spielfilm".
+// Dieselbe Funktion fuer Detail, Konsistenz, Import und
+// Filmvergleich. Leere Liste = kein bestaetigter Fehler
+// (qualifiziert), dann gehoert der Film nicht in eine
+// Fehlerliste/einen Vergleich, sondern ist in Ordnung.
+// Akzeptiert normalisierte Details (tmdbDetailDaten), rohe
+// TMDB-Details und Pruefungsobjekte mit denselben Feldern.
+function tmdbQualifikationGruende(det,tmdbId){
+ if(!det||!tmdbId)return['kein TMDB-Eintrag gefunden'];
+ const x=(det.credits||det.production_countries)?
+  tmdbDetailDaten(det):det;
+ const jahr=+x.year||+(String(x.release_date||'').slice(0,4))||null;
+ const zukuenftig=jahr&&jahr>new Date().getFullYear();
+ if(tmdbDetailQualifiziert({...x,year:jahr},tmdbId))
+  return zukuenftig?
+   ['Erscheinungsjahr '+jahr+' liegt in der Zukunft']:[];
+ const gruende=[];
+ if(!jahr)gruende.push('Erscheinungsjahr fehlt bei TMDB');
+ else if(zukuenftig)
+  gruende.push('Erscheinungsjahr '+jahr+' liegt in der Zukunft');
+ const laufzeit=laufzeitVon(x);
+ if(!laufzeit)
+  gruende.push('Laufzeit fehlt bei TMDB (mindestens '+
+   MINDESTLAUFZEIT+' Minuten nötig)');
+ else if(laufzeit<MINDESTLAUFZEIT)
+  gruende.push('Kurzfilm: Laufzeit nur '+laufzeit+
+   ' Minuten (unter '+MINDESTLAUFZEIT+' Minuten)');
+ const genreIds=[...(Array.isArray(x.genre_ids)?x.genre_ids:[]),
+  ...(Array.isArray(x.genreIds)?x.genreIds:[]),
+  ...(Array.isArray(x.genres)?x.genres.map(g=>g&&g.id):[])]
+  .map(Number).filter(Boolean);
+ const genreNamen=[...new Set((Array.isArray(x.genres)?x.genres:[])
+  .map(g=>String((g&&g.name)||g||'').trim()).filter(Boolean))];
+ const formNamen={99:'Dokumentation',10763:'News',
+  10764:'Reality',10766:'Soap',10767:'Talk'};
+ genreIds.forEach(id=>{if(formNamen[id]&&
+   !genreNamen.some(n=>n.toLowerCase()===
+    formNamen[id].toLowerCase()))
+  gruende.push(formNamen[id]+' laut TMDB-Genre')});
+ if(!tmdbGenreBelastbar(x)){
+  if(!genreIds.length&&!genreNamen.length)
+   gruende.push('Genre fehlt bei TMDB');
+  else gruende.push('kein belastbares Spielfilm-Genre bei TMDB'+
+   (genreNamen.length?' (nur '+genreNamen.join(', ')+')':''))}
+ if(x.video===true)
+  gruende.push('bei TMDB als Video markiert, kein Spielfilm');
+ const kw=Array.isArray(x.keywords)?x.keywords:
+  (x.keywords&&Array.isArray(x.keywords.keywords)?
+   x.keywords.keywords:[]);
+ const kwIds=kw.map(k=>+(k&&k.id)).filter(Boolean);
+ const kwNamen=kw.map(k=>String((k&&k.name)||k||'')
+  .trim().toLowerCase()).filter(Boolean);
+ if(kwIds.includes(263548)||kwNamen.includes('short film'))
+  gruende.push('Kurzfilm laut TMDB-Schlüsselwort');
+ if(kwIds.some(id=>[156205,318730,246377,217042,247049]
+     .includes(id))||kwNamen.some(n=>/^(concert film|live concert|music documentary|benefit concert|theatre concert|sports show)$/.test(n)))
+  gruende.push('Konzert-/Bühnenaufzeichnung laut TMDB-Schlüsselwort');
+ if(!tmdbDetailHatInhalt(x))
+  gruende.push('zu dünn: Plakat, Inhalt, Regie, Darsteller und Land fehlen bei TMDB');
+ if(!gruende.length)
+  gruende.push('kein Spielfilm nach den TMDB-Angaben (Form/Genre/Schlüsselwörter)');
+ return[...new Set(gruende)]}
 
 
 // Personen-Filmografie und Dialog-Filmauswahl (Lex, 23.12.2026):
@@ -4636,14 +4705,10 @@ function infoUnzulaessigGrund(f,bestand){
      titelPasst(t,bestand.title)))
   return 'Der gespeicherte Eintrag ist vermutlich falsch zugeordnet: TMDB findet „'+
    (det.title||'einen anderen Film')+'“'+(jahr?' ('+jahr+')':'')+'.';
- if(det.runtime&&det.runtime<60)
-  return 'Der gespeicherte Eintrag ist ein Kurzfilm ('+
-   infoLaufzeit(det.runtime)+') und besteht die Filmprüfung nicht.';
- if((det.genres||[]).some(g=>/dokumentation|documentary/i.test(g.name||g))&&
-    !tmdbDetailQualifiziert(det,d.id))
-  return 'Der gespeicherte Eintrag ist eine Dokumentation und besteht die Filmprüfung nicht.';
- if(!tmdbDetailQualifiziert(det,d.id))
-  return 'Der gespeicherte Eintrag besteht die vollständige Filmprüfung nicht (kein qualifizierter Spielfilm oder zu wenige Angaben).';
+ const gruende=tmdbQualifikationGruende(det,d.id);
+ if(gruende.length)
+  return 'Der gespeicherte Eintrag besteht die Filmprüfung nicht. Grund: '+
+   gruende.join('; ')+'.';
  return null}
 function infoVergleichAusloesen(f){
  // TMDB-only (Lex, 30.12.2026): Vergleich nur bei bestaetigtem
@@ -13408,7 +13473,34 @@ async function filmPruefungAlle(filme,onProgress){
      grund.set(f.id,'abbruch');return}
     if(nach){ok=true;okJahr=nach.year;f.title=nach.title;
      f._pruefJahr=nach.year;f._tmdbTitel=nach.title;
-     f._grund=null;grund.set(f.id,null)}}
+     f._grund=null;grund.set(f.id,null)}
+    // Konkreter Einstufungsgrund / kein bestaetigter Fehler
+    // (Lex, 30.12.2026): Ueber die bekannte TMDB-Kennung die
+    // vollen Details direkt pruefen. Qualifiziert mit
+    // passendem Titel/Jahr (+-1 wie Import sonst) = uebernommen,
+    // sonst steht der konkrete Grund (Laufzeit fehlt, Genre
+    // fehlt, Kurzfilm, zu duenn ...) in der Ergebnisliste
+    // statt pauschal "Film nicht gefunden".
+    if(!ok&&p.tmdbId){
+     let det=await tmdbSpielfilmDetails(p.tmdbId).catch(()=>null);
+     if(!det&&!tmdbBlockadeStatus)
+      det=await tmdbSpielfilmDetails(p.tmdbId).catch(()=>null);
+     if(gen!==sucheGeneration)return;
+     if(sucheAbbrechen){status.set(f.id,'abbruch');
+      grund.set(f.id,'abbruch');return}
+     if(det){
+      const varianten=[det.title,det.original_title,
+       ...(det.altTitles||[])].filter(Boolean);
+      const selberFilm=varianten.some(t=>
+       titelGleich(t,eingabeTitel)||titelPasst(t,eingabeTitel));
+      const gruende=tmdbQualifikationGruende(det,p.tmdbId);
+      if(selberFilm&&!gruende.length&&det.year&&
+         (!eingabeJahr||Math.abs(det.year-eingabeJahr)<=1)){
+       ok=true;okJahr=det.year;f.title=det.title;
+       f._pruefJahr=det.year;f._tmdbTitel=det.title;
+       f._hinweis=null;f._grund=null;grund.set(f.id,null)}
+      else if(selberFilm&&gruende.length)
+       f._hinweis='Nicht übernommen: '+gruende.join('; ')+'.'}}}
    // Gefundene Schreibweise zentral uebernehmen wie im Dialog,
    // damit Duplikatpruefung und Bestand denselben Titel nutzen.
    if(!ok&&!unbekannt&&p.name&&p.definitiv!==false)f.title=p.name;
@@ -13646,7 +13738,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
     :st==='gelb'?jahrInfo('Gefunden','Gespeichert')
     :st==='unbekannt'?'<div class="note">Ein Datendienst hat nicht geantwortet. Später erneut prüfen.</div>'
     :'')
-   :st==='rot'?'<div class="note">'+grundText+'.</div>'
+   :st==='rot'?(f._hinweis?'<div class="note">'+esc(f._hinweis)+'</div>':'<div class="note">'+grundText+'.</div>')
    :st==='abbruch'?''
    :st==='unbekannt'?'<div class="note">Ein Datendienst hat nicht geantwortet. Nicht übernommen; später erneut prüfen.</div>'
    :st==='gelb'&&f._grund==='fehler'?'<div class="note">Prüfung nicht abgeschlossen. Später erneut prüfen.</div>'
@@ -13932,28 +14024,63 @@ function vergleichWerte(art){
 function vergleichPruefungOk(p,d){
  return !!(p&&p.ok&&p.tmdbId&&
   (!d||!d.id||+p.tmdbId===+d.id))}
+// Bewertung je Vergleichsseite zentral (Lex, 30.12.2026,
+// "High Ground" 2024 gespeichert / 2025 TMDB): Entscheidend
+// sind korrekter TMDB-Haupttitel, korrektes Jahr,
+// Qualifikation und Vollstaendigkeit - gemessen an den
+// TMDB-Details der jeweiligen Seite, NICHT an Uebereinstimmung
+// mit dem vorhandenen Eintrag. Frueher bekam der gespeicherte
+// Eintrag Punkte dafuer, mit sich selbst uebereinzustimmen
+// (Titel+Jahr), und wurde trotz falschen Jahres empfohlen.
+// Falsches Jahr bzw. blosser Alternativtitel wird deshalb nie
+// empfohlen, wenn die andere Seite korrekt ist; die
+// Punktabstaende (40 je Titel/Jahr) sind groesser als jeder
+// Vollstaendigkeits-Vorsprung.
 function vergleichBewertung(art){
  const st=vergleichStand,w=vergleichWerte(art),p=st.pruefung[art];
  const gruende=[];let punkte=0;
+ const haupttitel=(w.d&&(tmdbHaupttitel(w.d)||w.d.title))||
+  (p&&(p.tmdbName||p.name))||null;
+ const detailJahr=vergleichDetailJahr(w.d)||(p&&p.year)||null;
+ const titelKorrekt=!!(haupttitel&&
+  normTitle(w.f.title)===normTitle(haupttitel));
+ const istAlternativtitel=!!(!titelKorrekt&&haupttitel&&
+  vergleichTitelListe(w.f,w.d,p)
+   .some(t=>normTitle(t)===normTitle(w.f.title)));
+ const jahrKorrekt=!!(w.f.year&&detailJahr&&
+  +w.f.year===+detailJahr);
+ const qualGruende=w.d?tmdbQualifikationGruende(
+  tmdbDetailDaten(w.d),w.d.id):[];
+ const basis={haupttitel,detailJahr,titelKorrekt,
+  istAlternativtitel,jahrKorrekt,qualGruende,
+  titel:w.f.title,jahr:w.f.year||null};
  if(!(tmdbSchluessel||'').trim()){
   gruende.push('Ohne TMDB-Schlüssel ist hier kein Speichern möglich');
-  return{punkte:-100,ok:false,gruende}}
+  return{...basis,punkte:-100,ok:false,gruende}}
  if(st.pruefungLaeuft&&!p){
   gruende.push('Filmprüfung läuft');
-  return{punkte:0,ok:null,gruende}}
+  return{...basis,punkte:0,ok:null,gruende}}
  const detailUnbekannt=art==='alt'?st.altUnbekannt:st.neuUnbekannt;
  if(pruefungUnbekannt(p)||(!p&&detailUnbekannt)){
   gruende.push('Ein Datendienst antwortet gerade nicht; Prüfung unbekannt');
   if(w.d){punkte+=25;gruende.push('TMDB-Detailinfos vorhanden')}
-  return{punkte,ok:null,gruende}}
+  return{...basis,punkte,ok:null,gruende}}
  if(vergleichPruefungOk(p,w.d)){punkte+=100;
   gruende.push('TMDB-Filmprüfung bestanden')}
  else if(p){
   if(p.tmdbGefunden===false||p.grund==='tmdbNichtGefunden')
    gruende.push('Kein passender TMDB-Eintrag');
-  if(p.grund==='abweichung')gruende.push('Jahr weicht ab');
+  else if(p.grund==='abweichung')
+   gruende.push('Gefundenes Jahr '+(p.year||detailJahr||'–')+
+    ' weicht ab');
+  else if(p.grund==='mehrdeutig')
+   gruende.push('Mehrere gleichnamige Filme, nicht eindeutig');
+  else if(p.grund==='falscheZuordnung')
+   gruende.push('TMDB findet einen anderen Film'+
+    (p.name?' („'+p.name+'“'+(p.year?', '+p.year:'')+')':''));
+  else if(qualGruende.length)gruende.push(...qualGruende);
   else if(p.tmdbId)
-   gruende.push('Kein qualifizierter Spielfilm oder zu wenige Angaben');
+   gruende.push('Filmprüfung nicht bestanden');
   if(w.d&&w.d.id&&p.tmdbId&&+p.tmdbId!==+w.d.id)
    gruende.push('Filmprüfung findet einen anderen TMDB-Eintrag')}
  if(w.d){punkte+=25;gruende.push('TMDB-Detailinfos vorhanden')}
@@ -13962,57 +14089,136 @@ function vergleichBewertung(art){
  if(w.d&&w.d.runtime){if(w.d.runtime>=60){punkte+=10;
    gruende.push('Laufzeit '+infoLaufzeit(w.d.runtime))}
   else{punkte-=60;gruende.push('Kurzfilm: nur '+infoLaufzeit(w.d.runtime))}}
- const alt=st.alt;
- if(vergleichTitelListe(w.f,w.d,p).some(t=>titelIdentisch(t,alt.title))){
-  punkte+=10;gruende.push('Titel passt zum vorhandenen Eintrag')}
- if(w.f.year&&alt.year&&+w.f.year===+alt.year){punkte+=10;
-  gruende.push('Jahr passt')}
+ // Korrekter Haupttitel / korrektes Jahr schlagen alles andere
+ // ausser der Qualifikation selbst.
+ if(haupttitel){
+  if(titelKorrekt){punkte+=40;
+   gruende.push('Korrekter TMDB-Haupttitel „'+haupttitel+'“')}
+  else{punkte-=40;
+   gruende.push(istAlternativtitel?
+    'Nur Alternativtitel „'+w.f.title+
+     '“ statt TMDB-Haupttitel „'+haupttitel+'“':
+    'Titel „'+w.f.title+'“ weicht vom TMDB-Haupttitel „'+
+     haupttitel+'“ ab')}}
+ if(detailJahr){
+  if(jahrKorrekt){punkte+=40;
+   gruende.push('Korrektes Jahr '+detailJahr)}
+  else if(w.f.year){punkte-=40;
+   gruende.push('Falsches Jahr '+w.f.year+
+    ' (TMDB: '+detailJahr+')')}
+  else{punkte-=20;
+   gruende.push('Jahr fehlt (TMDB: '+detailJahr+')')}}
  const voll=[w.poster,w.laufzeit!=='–',w.genre,w.inhalt,w.regie,
   w.darsteller.length,w.land].filter(Boolean).length;
  punkte+=voll;
  if(voll>=5)gruende.push('Detailinfos weitgehend vollständig');
- return{punkte,ok:vergleichPruefungOk(p,w.d),gruende}}
+ return{...basis,voll,punkte,
+  ok:vergleichPruefungOk(p,w.d),gruende}}
+// Entscheidende Unterschiede als ausdruecklicher Empfehlungs-
+// grund (Lex, 30.12.2026): "Jahr stimmt / gespeichertes Jahr
+// falsch" bzw. Haupttitel statt Alternativtitel stehen oben,
+// nicht nur eine Punktzahl.
+function vergleichEntscheidungsGruende(empArt,a,n){
+ const emp=empArt==='alt'?a:n,andere=empArt==='alt'?n:a;
+ const empName=empArt==='alt'?'Der vorhandene Eintrag':
+  'Die TMDB-Version';
+ const andereName=empArt==='alt'?'die TMDB-Version':
+  'der gespeicherte Eintrag';
+ const saetze=[];
+ if(emp.jahrKorrekt&&!andere.jahrKorrekt&&emp.detailJahr)
+  saetze.push('Jahr stimmt: '+empName+' hat das korrekte Jahr '+
+   emp.detailJahr+'; '+(andere.jahr?
+    'das '+(empArt==='neu'?'gespeicherte':'andere')+' Jahr '+
+     andere.jahr+' ist falsch.':
+    'bei '+andereName+' fehlt das Jahr.'));
+ if(emp.titelKorrekt&&!andere.titelKorrekt&&emp.haupttitel)
+  saetze.push('Haupttitel stimmt: '+empName+
+   ' hat den korrekten TMDB-Haupttitel „'+emp.haupttitel+'“; '+
+   (andere.istAlternativtitel?
+    (empArt==='neu'?'gespeichert ist':'die TMDB-Version ist')+
+     ' nur der Alternativtitel „'+andere.titel+'“.':
+    'der andere Titel „'+andere.titel+'“ weicht davon ab.'));
+ if(emp.ok&&!andere.ok&&andere.ok!==null)
+  saetze.push('Nur diese Version besteht die Filmprüfung'+
+   (andere.qualGruende.length?
+    '; die andere nicht: '+andere.qualGruende.join('; ')+'.':
+    '.'));
+ if(!saetze.length&&emp.ok&&andere.ok&&
+    (emp.voll||0)>(andere.voll||0))
+  saetze.push('Die Detailinfos dieser Version sind vollständiger.');
+ return saetze}
 function vergleichEmpfehlung(){
  const st=vergleichStand,a=vergleichBewertung('alt'),
   n=vergleichBewertung('neu');
  if(!(tmdbSchluessel||'').trim())
-  return{titel:'Ohne TMDB-Schlüssel kein Speichern möglich',
+  return{seite:null,
+   titel:'Ohne TMDB-Schlüssel kein Speichern möglich',
    text:'Die Ersatz-Detailinfos werden angezeigt, aber eine Version kann erst mit TMDB-Schlüssel und bestandener Filmprüfung gespeichert werden.'};
  if(st.laden||st.pruefungLaeuft)
-  return{titel:'Empfehlung wird ermittelt …',
+  return{seite:null,titel:'Empfehlung wird ermittelt …',
    text:'Beide Versionen werden mit der regulären Filmprüfung bewertet.'};
  if(vergleichIdentisch()){
   const unbekannt=pruefungUnbekannt(st.pruefung.alt)||
    pruefungUnbekannt(st.pruefung.neu)||st.altUnbekannt||st.neuUnbekannt;
-  if(unbekannt)return{titel:'Prüfung gerade nicht möglich',
+  if(unbekannt)return{seite:null,
+   titel:'Prüfung gerade nicht möglich',
    text:'Ein Datendienst antwortet gerade nicht. Es wurde nichts geändert. Bitte später erneut prüfen oder einen anderen Film suchen.'};
-  return{titel:'Gespeicherter Eintrag ist nicht qualifiziert',
-   text:'Für diesen Eintrag gibt es keine abweichende qualifizierte TMDB-Version. Rechts bleibt deshalb leer: Mit „Anderen Film suchen“ einen qualifizierten Ersatzfilm wählen oder den linken Eintrag löschen. '+
-    [...a.gruende,...n.gruende].filter((x,i,arr)=>arr.indexOf(x)===i).join(' · ')}}
+  // Konkreter Einstufungsgrund immer oben sichtbar (Lex,
+  // 30.12.2026, "The Punisher: One Last Kill" identisch ohne
+  // sichtbaren Unterschied/Grund): kein pauschaler Text, kein
+  // "Derselbe Film - keine Entscheidung noetig", rechts leer.
+  const gruende=[...new Set([...a.qualGruende,...n.qualGruende,
+   ...[...a.gruende,...n.gruende].filter(g=>
+    !/^(TMDB-Detailinfos vorhanden|Detailinfos weitgehend|Korrekter TMDB-Haupttitel|Korrektes Jahr|Laufzeit \d)/.test(g))])];
+  const grund=gruende.length?gruende.join('; '):
+   'Filmprüfung nicht bestanden';
+  return{seite:null,grund,
+   titel:'Gespeicherter Eintrag ist nicht qualifiziert – '+grund,
+   text:'Grund: '+grund+'. Für diesen Eintrag gibt es keine abweichende qualifizierte TMDB-Version. Rechts bleibt deshalb leer: Mit „Anderen Film suchen“ einen qualifizierten Ersatzfilm wählen oder den linken Eintrag löschen.'}}
+ const empfohlen=(seite,extra='')=>{
+  const gruende=vergleichEntscheidungsGruende(seite,a,n);
+  const bew=seite==='alt'?a:n;
+  return{seite,
+   titel:seite==='alt'?'Empfohlen: vorhandener Eintrag':
+    'Empfohlen: TMDB-Version',
+   text:[...gruende,extra,
+    gruende.length?'':bew.gruende.join(' · ')]
+    .filter(Boolean).join(' ')}};
  if(a.ok===null||n.ok===null){
-  if(a.ok&&n.ok===null)return{titel:'Empfohlen: vorhandener Eintrag',
-   text:a.gruende.join(' · ')+' Die TMDB-Version ist wegen eines nicht antwortenden Datendienstes noch unbekannt.'};
-  if(n.ok&&a.ok===null)return{titel:'Empfohlen: TMDB-Version',
-   text:n.gruende.join(' · ')+' Der vorhandene Eintrag ist wegen eines nicht antwortenden Datendienstes noch unbekannt.'};
-  return{titel:'Prüfung gerade nicht möglich',
+  if(a.ok&&n.ok===null)return empfohlen('alt',
+   'Die TMDB-Version ist wegen eines nicht antwortenden Datendienstes noch unbekannt.');
+  if(n.ok&&a.ok===null)return empfohlen('neu',
+   'Der vorhandene Eintrag ist wegen eines nicht antwortenden Datendienstes noch unbekannt.');
+  return{seite:null,titel:'Prüfung gerade nicht möglich',
    text:'Ein Datendienst antwortet gerade nicht. Es wurde nichts geändert. Bitte später erneut prüfen; Löschen bleibt möglich.'}}
- if(!a.ok&&!n.ok)return{titel:'Keine der beiden Versionen speichern',
-  text:'Keine besteht die TMDB-Filmprüfung. '+
-   'Bitte einen anderen Film suchen oder den vorhandenen Eintrag löschen.'};
- if(a.ok&&!n.ok)return{titel:'Empfohlen: vorhandener Eintrag',
-  text:a.gruende.join(' · ')};
- if(n.ok&&!a.ok)return{titel:'Empfohlen: TMDB-Version',
-  text:n.gruende.join(' · ')};
+ if(!a.ok&&!n.ok)return{seite:null,
+  titel:'Keine der beiden Versionen speichern',
+  text:'Keine besteht die TMDB-Filmprüfung. Grund links: '+
+   ([...a.qualGruende].join('; ')||a.gruende.join(' · '))+
+   '. Grund rechts: '+
+   ([...n.qualGruende].join('; ')||n.gruende.join(' · '))+
+   '. Bitte einen anderen Film suchen oder den vorhandenen Eintrag löschen.'};
  const nahe=vergleichNaheDuplikat(st.alt,st.altDetails,st.neu,
   st.neuDetails,st.pruefung.alt,st.pruefung.neu);
- if(nahe)return n.punkte>=a.punkte
-  ?{titel:'Empfohlen: TMDB-Version',
-    text:'Beide bestehen die Prüfung, sind derselbe Film. '+
-     'Nur eine Version behalten; die TMDB-Version hat den korrekten Haupttitel.'}
-  :{titel:'Empfohlen: vorhandener Eintrag',
-    text:'Beide bestehen die Prüfung, sind derselbe Film. '+
-     'Nur eine Version behalten.'};
- return{titel:'Verschiedene Filme – beide bestehen die Filmprüfung',
+ if(a.ok&&!n.ok)return empfohlen('alt',nahe?
+  'Beide sind derselbe Film; nur eine Version behalten.':
+  'Verschiedene Filme: Die TMDB-Version ist ein anderer, nicht qualifizierter Film und ersetzt den vorhandenen Eintrag nicht.');
+ if(n.ok&&!a.ok)return empfohlen('neu',st.neuAusSuche?
+  'Der Ersatzfilm ist bereits gespeichert; links den unqualifizierten Eintrag löschen.':
+  nahe?'Beide sind derselbe Film; nur eine Version behalten.':
+  'Verschiedene Filme: Der vorhandene Eintrag ist ein anderer, nicht qualifizierter Film; die TMDB-Version ersetzt ihn nicht automatisch.');
+ if(nahe){
+  // Gleichstand bei beiden korrekten Versionen: vorhandener
+  // Eintrag bleibt (keine Aenderung noetig), sonst entscheidet
+  // die Bewertung - falsches Jahr/Alternativtitel verliert
+  // immer gegen die korrekte Seite.
+  const seite=n.punkte>a.punkte?'neu':'alt';
+  return empfohlen(seite,
+   'Beide bestehen die Prüfung, sind derselbe Film. Nur eine Version behalten.'+
+   (seite==='alt'&&n.punkte===a.punkte?
+    ' Der vorhandene Eintrag ist bereits korrekt.':''))}
+ return{seite:null,
+  titel:'Verschiedene Filme – beide bestehen die Filmprüfung',
   text:'Plakat, Genre, Regie, Darsteller oder Jahr sprechen für verschiedene Filme. Beide können gespeichert werden; Speichern ersetzt den anderen Film nicht.'}}
 
 // Nach einer Entscheidung im Vergleich kein normales Speichern
@@ -14067,9 +14273,12 @@ function vergleichNachricht(art){
   return 'Keine abweichende TMDB-Version gefunden.';
  if(art==='neu'&&st.neuAusSuche)
   return 'Über „Anderen Film suchen“ gewählt. Zum Ersetzen links löschen.';
- if(vergleichIdentisch())return art==='neu'?
-  'Keine abweichende qualifizierte TMDB-Version. Mit „Anderen Film suchen“ einen Ersatzfilm wählen.':
-  'Dieser Eintrag ist nicht qualifiziert.';
+ if(vergleichIdentisch()){
+  const gruende=vergleichBewertung('alt').qualGruende;
+  return art==='neu'?
+   'Keine abweichende qualifizierte TMDB-Version. Mit „Anderen Film suchen“ einen Ersatzfilm wählen.':
+   'Dieser Eintrag ist nicht qualifiziert'+
+    (gruende.length?': '+gruende.join('; ')+'.':'.')}
  if(gleich)return 'Derselbe Film – Speichern ersetzt die andere Version.';
  return 'Verschiedener Film – Speichern ersetzt den anderen Film nicht.';
  if(art==='alt'&&st.tmdbFehltSicher&&w.gespeichert)
@@ -14165,6 +14374,16 @@ function vergleichExkursZurueck(ziel){
   $('vergleichSeite').scrollTop=scroll});
  setTimeout(()=>{if(!$('vergleichSeite').hidden&&vergleichStand===st&&!st.exkursAktiv)
   $('vergleichSeite').scrollTop=scroll},60)}
+// Goldener Stern rechts oben in der Zeile "Gespeicherter Film"
+// bzw. "TMDB-Version" nur auf der empfohlenen Seite (Lex,
+// 30.12.2026). Keine Empfehlung (identisch-unqualifiziert mit
+// leerer rechter Seite, verschiedene qualifizierte Filme,
+// unbekannt, keine Seite qualifiziert) = kein Stern.
+function vergleichKopfZeile(art,text,emp){
+ return '<h3 class="vergleichKopfZeile"><span>'+esc(text)+'</span>'+
+  (emp&&emp.seite===art?
+   '<span class="vergleichStern" title="Empfohlen" '+
+   'aria-label="Empfohlen">⭐</span>':'')+'</h3>'}
 function vergleichRendern(){
  const st=vergleichStand;if(!st)return;
  const a=vergleichWerte('alt'),n=vergleichWerte('neu');
@@ -14212,8 +14431,8 @@ function vergleichRendern(){
   '<div class="vergleichSucheZeile">'+((st.altUnbekannt||st.neuUnbekannt||pruefungUnbekannt(st.pruefung.alt)||pruefungUnbekannt(st.pruefung.neu))&&!st.laden&&!st.pruefungLaeuft?'<button type="button" data-vergleich-erneut>Erneut prüfen</button> ':'')+'<button type="button" data-vergleich-suchen>Anderen Film suchen</button></div></div>'+
   (st.laden?'<p>Detailinformationen werden geladen …</p>':'')+
   '<div class="vergleichRaster">'+
-  zelle('alt','vergleichErste','<h3>'+esc(st.altUeberschrift)+'</h3>')+
-  zelle('neu','vergleichErste','<h3>'+(neuLeer?'Kein Ersatzfilm':'TMDB-Version')+'</h3>')+
+  zelle('alt','vergleichErste',vergleichKopfZeile('alt',st.altUeberschrift,emp))+
+  zelle('neu','vergleichErste',vergleichKopfZeile('neu',neuLeer?'Kein Ersatzfilm':'TMDB-Version',emp))+
   zelle('alt','',aktionen('alt'))+zelle('neu','',neuLeer?'<div class="vergleichLeer"><strong>Kein qualifizierter Ersatzfilm</strong>Mit „Anderen Film suchen“ einen anderen Film statt dieses unqualifizierten Eintrags suchen und dort „Für Vergleich wählen“ antippen.</div>':aktionen('neu'))+
   zelle('alt','',vergleichExternHtml('alt'))+zelle('neu','',neuLeer?'':vergleichExternHtml('neu'))+
   zelle('alt','vergleichNachrichtZelle','<div class="vergleichNachricht">'+esc(vergleichNachricht('alt'))+'</div>')+
@@ -14356,10 +14575,10 @@ async function vergleichOeffnen(f,kontext,optionen={}){
 function vergleichPruefFehlerText(p,d){
  if(!(tmdbSchluessel||'').trim())
   return 'Filmprüfung: Ohne TMDB-Schlüssel kann hier nichts gespeichert werden.';
- if(d&&d.runtime&&d.runtime<60)
-  return 'Filmprüfung: Kurzfilm ('+infoLaufzeit(d.runtime)+') – nichts gespeichert.';
- if(d&&Array.isArray(d.genres)&&d.genres.some(g=>g&&(+g.id===99||/dokumentation|documentary/i.test(g.name||''))))
-  return 'Filmprüfung: Dokumentation – nichts gespeichert.';
+ if(d&&d.id){const gruende=tmdbQualifikationGruende(
+   tmdbDetailDaten(d),d.id);
+  if(gruende.length)return 'Filmprüfung nicht bestanden: '+
+   gruende.join('; ')+' – nichts gespeichert.'}
  if(pruefungUnbekannt(p))
   return 'Ein Datendienst antwortet gerade nicht. Der Film wurde nicht gespeichert. Bitte später erneut versuchen.';
  if(p&&p.grund==='abweichung')
@@ -14368,7 +14587,7 @@ function vergleichPruefFehlerText(p,d){
   return 'Filmprüfung: Kein passender TMDB-Eintrag gefunden – nichts gespeichert.';
  if(d&&d.id&&p&&p.tmdbId&&+p.tmdbId!==+d.id)
   return 'Filmprüfung: Sie findet einen anderen TMDB-Eintrag als angezeigt – nichts gespeichert.';
- return 'Filmprüfung nicht bestanden: kein qualifizierter Spielfilm oder zu wenige Angaben – nichts gespeichert.'}
+ return 'Filmprüfung nicht bestanden – nichts gespeichert.'}
 async function vergleichSpeichern(art){
  const st=vergleichStand;if(!st||st.speichernLaeuft)return;
  if(art==='neu'&&vergleichIdentisch())return;
@@ -14707,8 +14926,39 @@ async function konsistenzPruefung(){
    status.set(f.id,'unbekannt');return}
   if(ausnahme&&ausnahme.found){
    f._tmdbTitel=ausnahme.tmdbName||null;
-   f._hinweis='Auffällig: kein Spielfilm nach unseren Regeln (z. B. Kurzfilm, Konzert oder Dokumentation).';
    if(ausnahme.year)f._pruefJahr=ausnahme.year;
+   // Konkreter Einstufungsgrund statt Pauschale (Lex,
+   // 30.12.2026, "The Punisher: One Last Kill"): volle
+   // TMDB-Details ueber die Kennung pruefen. Kein
+   // bestaetigter Fehler (qualifiziert, Haupttitel und Jahr
+   // identisch) = in Ordnung, nicht Fehlerliste/Vergleich.
+   let det=ausnahme.tmdbId?
+    await tmdbSpielfilmDetails(ausnahme.tmdbId).catch(()=>null):null;
+   if(!det&&ausnahme.tmdbId&&!tmdbBlockadeStatus)
+    det=await tmdbSpielfilmDetails(ausnahme.tmdbId).catch(()=>null);
+   if(gen!==sucheGeneration||sucheAbbrechen){
+    status.set(f.id,'abbruch');return}
+   if(det){
+    const gruende=tmdbQualifikationGruende(det,ausnahme.tmdbId);
+    if(!gruende.length&&det.title&&
+       normTitle(det.title)===normTitle(f.title)&&
+       f.year&&det.year&&+det.year===+f.year){
+     f._hinweis=null;f._tmdbTitel=det.title;
+     f._pruefJahr=det.year;status.set(f.id,'gruen');return}
+    if(!gruende.length&&det.title&&
+       normTitle(det.title)!==normTitle(f.title)&&
+       f.year&&det.year&&+det.year===+f.year){
+     f._hinweis='Auffällig: Schreibweise bei TMDB „'+det.title+'“.';
+     f._tmdbTitel=det.title;f._pruefJahr=det.year;
+     status.set(f.id,'auffaellig');return}
+    if(!gruende.length&&det.year&&f.year&&
+       +det.year!==+f.year){
+     f._pruefJahr=det.year;f._tmdbTitel=det.title||f._tmdbTitel;
+     status.set(f.id,'gelb');return}
+    if(gruende.length)
+     f._hinweis='Auffällig: '+gruende.join('; ')+'.'}
+   if(!f._hinweis)
+    f._hinweis='Auffällig: Filmprüfung nicht bestanden.';
    await setzen('auffaellig')}
   else if(ausnahme&&ausnahme.ambiguous){
    f._hinweis='mehrere gleichnamige Filme';await setzen('unklar')}
