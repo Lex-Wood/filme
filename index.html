@@ -514,7 +514,7 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .vergleichZelle.vergleichErste.gespeichert{border-top-color:#38bdf8}
 .vergleichZelle.vergleichLetzte{border-bottom:3px solid #444;border-radius:0 0 14px 14px;padding-bottom:10px;min-height:44px}
 .vergleichZelle.vergleichLetzte.gespeichert{border-bottom-color:#38bdf8}
-.vergleichZelle.abweichend{background:#2a2110;box-shadow:inset 0 0 0 2px #f59e0b}
+.vergleichZelle.gleich{background:#143322}.vergleichZelle.verschieden{background:#3a171d}.vergleichLeer{line-height:1.45;color:#e5e5e5}.vergleichLeer strong{display:block;font-size:18px;margin-bottom:8px}.vergleichWaehlen{width:100%;margin-top:6px;min-height:42px;white-space:normal}.vergleichDetailWaehlen{margin:8px 6px 0;min-height:44px;white-space:normal}
 .vergleichZelle h3{margin:0;font-size:18px;min-height:2.4em;overflow-wrap:anywhere}
 .vergleichPlakat{width:100%;height:min(52vh,480px);object-fit:contain;border-radius:10px;background:#222;display:block}
 .vergleichPlakatLeer{width:100%;height:min(52vh,480px);border-radius:10px;background:#222;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;box-sizing:border-box;color:#ccc}
@@ -1539,7 +1539,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 14:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 15:17</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4763,6 +4763,9 @@ function infoVorschlag(f,bestand){
  else if(f&&KAT[f.vorschlag])v=f.vorschlag;
  else if(f&&!(bestand&&f.id===bestand.id)&&KAT[f.status])v=f.status;
  return KAT[v]?v:null}
+const vergleichDetailWaehlenHtml=()=>
+ (typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche)
+ ?'<button type="button" class="primary vergleichDetailWaehlen" data-vergleich-detail-waehlen>Für Vergleich wählen</button>':'';
 function infoKatButtons(f){
  const bestand=infoBestand(f);
  const vorschlag=infoVorschlag(f,bestand);
@@ -4820,6 +4823,7 @@ async function filmAusInfoSpeichern(f,kat){
    title:p.name||f.title,year:p.year,status:kat};
   db.films.push(neu);save();render();
   if(ergebnisInfoRueckkehr)ergebnisInfoRueckkehr.gespeichertId=neu.id;
+  if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche)vergleichStand.suche.ausgewaehltId=neu.id;
   infoAktionenAktualisieren(neu);
   if(sucheWurzelDetail())infoSeiteSchliessen();
  }catch(e){await meldung(fehlerText(e,'Speichern fehlgeschlagen.'))}
@@ -4827,6 +4831,9 @@ async function filmAusInfoSpeichern(f,kat){
   if(!infoBestand(f))infoAktionenAktualisieren(f)}
 }
 function infoAktionenVerdrahten(f){
+ const vw=document.querySelector('[data-vergleich-detail-waehlen]');
+ if(vw)vw.onclick=()=>vergleichFilmAusSucheWaehlen({...f,
+  tmdbId:f.tmdbId||(infoDaten&&infoFilmId===f.id&&infoDaten.id)||null});
  document.querySelectorAll('[data-info-move]').forEach(b=>b.onclick=async()=>{
   if(infoSpeichernLaeuft)return;
   // Sofortige Rueckmeldung (Lex, 27.12.2026): gewaehlte
@@ -4844,6 +4851,7 @@ function infoAktionenVerdrahten(f){
   if(!bestand){await filmAusInfoSpeichern(f,b.dataset.infoMove);return}
   if(bestand.status===b.dataset.infoMove)return;
   await filmVerschieben(bestand.id,b.dataset.infoMove);
+  if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche)vergleichStand.suche.ausgewaehltId=bestand.id;
   infoKatWunsch=null;
   const neu=db.films.find(x=>x.id===bestand.id);if(neu)infoAktionenAktualisieren({...neu,vorschlag:infoVorschlag(f,bestand)});
   // Direkt aus der Filmsuche auch beim Verschieben eines bereits
@@ -5335,6 +5343,7 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
    <div class="infoWertStream">${filmSucheEinstellungen.tmdb?'<div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div>':''}<div class="infoStreamDienste" id="infoStreamDienste"></div></div>
    <div class="infoLogos">${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span></button>':''}${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom '+benutzerDetailKlasse(f)+'" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
    <div class="infoKat">${infoKatButtons(f)}</div>
+   ${vergleichDetailWaehlenHtml()}
   </div></div>
  <div class="infoTitel"><span class="infoTitelText">${esc(d.title||f.title)}</span>${d.original_title&&!titelGleich(d.original_title,d.title||f.title)?`<div class="infoOriginalTitel">(${esc(d.original_title)})</div>`:''}</div>
  <div class="infoDoppel"><div><h3>Erscheinungstermin:</h3><div class="infoWert">${esc(infoDatum(d.release_date))}</div></div>
@@ -5418,6 +5427,7 @@ function infoNichtGefundenRendern(f,unbekannt=false){infoDetailFertigFilmId=f.id
  <div class="infoTitel"><span class="infoTitelText">${esc(f.title)}</span>${f.year?`<div class="infoOriginalTitel">(${esc(f.year)})</div>`:''}</div>
  <div class="infoLaden">${unbekannt?'Detailinformationen konnten gerade nicht geladen werden.':'Detailinformationen nicht gefunden.'}</div>
  <div class="infoKat">${infoKatButtons(f)}</div>
+ ${vergleichDetailWaehlenHtml()}
  ${infoTmdbHinweisHtml(f)}
  <div class="infoLoeschenZeile"><button class="loeschenBtn" data-info-delete title="Film löschen" aria-label="Film löschen">Löschen</button></div>`;
  $('infoZurueck').onclick=()=>infoSeiteSchliessen();
@@ -5450,7 +5460,6 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
  infoFilm=f;infoFilmId=f.id;infoDaten=null;infoTrailerUrl=null;
  infoDetailFertigFilmId=null;infoKatWunsch=null;
  infoFrischFehlt={};infoVollPruefungStand=null;
- if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche)vergleichStand.suche.letzterFilmId=f.id;
  if(!ausStapel){
   // Herkunfts-Stand sichern: Person/Detail im Seiten-Stapel,
   // sonst Wurzel (Hauptliste, Suchliste, Import, Einstellungen,
@@ -10872,7 +10881,10 @@ function titelSucheRendern(){
    (f.year?'<span class="kachelJahr">'+esc(f.year)+'</span>':'')+
    dienstLogo+kategorieHakenHtml(f)+benutzerPlakatIconHtml(f)+eintragFehltIconsHtml(f)+'</span>'+
    '<span class="kachelTitel"><span class="kachelTitelText">'+
-   esc(f.title)+'</span></span></button></div>'}).join('')+'</div>';
+   esc(f.title)+'</span></span></button>'+
+   (typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche?
+    '<button type="button" class="primary vergleichWaehlen" data-vergleich-waehlen="'+i+'">Für Vergleich wählen</button>':'')+
+   '</div>'}).join('')+'</div>';
  if(titelSucheDienstBeobachter)titelSucheDienstBeobachter.disconnect();
  titelSucheDienstBeobachter=new IntersectionObserver(eintraege=>{
   eintraege.forEach(e=>{
@@ -10896,7 +10908,10 @@ function titelSucheRendern(){
    if(!f.poster)suchePlakatNachladen(f,
     ()=>suchePlakatAnwenden(k,f.poster),false,k)}
   k.querySelector('.auswahlFilmBtn').onclick=()=>
-   titelSucheDetailOeffnen(titelSucheDaten[+k.dataset.titelFilm])});
+   titelSucheDetailOeffnen(titelSucheDaten[+k.dataset.titelFilm]);
+  const w=k.querySelector('[data-vergleich-waehlen]');
+  if(w)w.onclick=()=>vergleichFilmAusSucheWaehlen(
+   titelSucheDaten[+k.dataset.titelFilm])});
  body.querySelectorAll('.kachelPlakat').forEach(img=>{
   img.onerror=()=>{const leer=document.createElement('span');
    leer.className='kachelLeer';leer.innerHTML=FILMPLAKAT_ICON;
@@ -11114,7 +11129,10 @@ function titelSucheSchliessen(ohneVerlauf){
   document.body.style.overflow='';
  if(titelSucheVerlaufAktiv&&!ohneVerlauf){
   titelSucheVerlaufAktiv=false;
-  titelSucheVerlaufIgnorieren=true;history.back()}
+  titelSucheVerlaufIgnorieren=true;
+  if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche)
+   vergleichVerlaufIgnorieren=true;
+  history.back()}
  else titelSucheVerlaufAktiv=false;
  hauptRenderNachholen();
  if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche){vergleichSucheRueckkehr();return}
@@ -13808,16 +13826,38 @@ function vergleichTitelListe(f,d,p){
  return [...new Set([f&&f.title,d&&d.title,d&&d.original_title,
   ...(d?tmdbTitelVarianten(d):[]),p&&p.name,p&&p.original_title,
   ...((p&&p.altTitles)||[])].filter(Boolean))]}
-function vergleichNaheDuplikat(a,ad,b,bd,ap=null,bp=null){
- if(!a||!b)return false;
- if(a.year&&b.year&&Math.abs(+a.year-+b.year)>1)return false;
+function vergleichDetailMerkmale(d){
+ if(!d)return null;
+ const namen=x=>[...new Set((x||[]).map(v=>normTitle(v&&v.name||v)).filter(Boolean))];
+ return{id:d.id?+d.id:null,poster:d.poster_path||d.poster_url||'',
+  genre:namen(d.genres),regie:namen(((d.credits&&d.credits.crew)||[]).filter(x=>x.job==='Director')),
+  darsteller:namen(((d.credits&&d.credits.cast)||[]).slice(0,10)),
+  laufzeit:+d.runtime||null,jahr:vergleichDetailJahr(d)}}
+const vergleichMengenGleich=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const vergleichSchnitt=(a,b)=>a.some(x=>b.includes(x));
+// Strenge Identitaet (Lex, 30.12.2026): Gleicher Titelkern allein
+// ist niemals derselbe Film. Gleich nur bei gleicher TMDB-Kennung
+// oder gleichem Titel+Jahr ohne widersprechende Detailmerkmale.
+// Flashback 2020 (Horror, andere Besetzung) und Flashback 2021
+// (Thriller/Mystery) sind damit klar verschiedene Filme.
+function vergleichIdentitaet(a,ad,b,bd,ap=null,bp=null){
+ if(!a||!b)return'verschieden';
+ const ma=vergleichDetailMerkmale(ad),mb=vergleichDetailMerkmale(bd);
+ const ida=(ma&&ma.id)||(ap&&ap.tmdbId)||a.tmdbId||null;
+ const idb=(mb&&mb.id)||(bp&&bp.tmdbId)||b.tmdbId||null;
+ if(ida&&idb)return +ida===+idb?'gleich':'verschieden';
+ if(!a.year||!b.year||+a.year!==+b.year)return'verschieden';
  const la=vergleichTitelListe(a,ad,ap),lb=vergleichTitelListe(b,bd,bp);
- return la.some(x=>lb.some(y=>{
-  const ex=titelErsteIdentitaet(x),ey=titelErsteIdentitaet(y);
-  return titelIdentitaet(x)===titelIdentitaet(y)||
-   (!!ex&&ex===ey)||
-   (titelKernIdentitaet(x).length>=3&&
-    titelKernIdentitaet(x)===titelKernIdentitaet(y))}))}
+ if(!la.some(x=>lb.some(y=>titelIdentisch(x,y))))return'verschieden';
+ if(ma&&mb){
+  if(ma.poster&&mb.poster&&ma.poster!==mb.poster)return'verschieden';
+  if(ma.genre.length&&mb.genre.length&&!vergleichSchnitt(ma.genre,mb.genre))return'verschieden';
+  if(ma.regie.length&&mb.regie.length&&!vergleichSchnitt(ma.regie,mb.regie))return'verschieden';
+  if(ma.darsteller.length&&mb.darsteller.length&&!vergleichSchnitt(ma.darsteller,mb.darsteller))return'verschieden';
+  if(ma.laufzeit&&mb.laufzeit&&Math.abs(ma.laufzeit-mb.laufzeit)>10)return'verschieden'}
+ return'gleich'}
+const vergleichNaheDuplikat=(a,ad,b,bd,ap=null,bp=null)=>
+ vergleichIdentitaet(a,ad,b,bd,ap,bp)==='gleich';
 async function vergleichDetails(f){
  const key=(tmdbSchluessel||'').trim();
  if(!key||!f)return{_unbekannt:true};
@@ -13944,13 +13984,11 @@ function vergleichEmpfehlung(){
  if(vergleichIdentisch()){
   const unbekannt=pruefungUnbekannt(st.pruefung.alt)||
    pruefungUnbekannt(st.pruefung.neu)||st.altUnbekannt||st.neuUnbekannt;
-  const problem=st.tmdbFehltSicher||
-   (!unbekannt&&(a.ok===false||n.ok===false));
-  return{titel:'Derselbe Film – keine Entscheidung nötig',
-   text:'Links und rechts zeigen denselben Film, nicht zwei gespeicherte Versionen. '+
-    (unbekannt&&!problem?'Ein Datendienst antwortet gerade nicht; die Prüfung ist nur unbekannt, es wurde nichts geändert und später kann erneut geprüft werden.':
-     problem?'Es gibt keine Auswahl zwischen zwei Versionen; nur der gemeldete Eintrag-Fehler ist zu entscheiden.':
-     'Es muss keine Version ausgewählt werden.')}}
+  if(unbekannt)return{titel:'Prüfung gerade nicht möglich',
+   text:'Ein Datendienst antwortet gerade nicht. Es wurde nichts geändert. Bitte später erneut prüfen oder einen anderen Film suchen.'};
+  return{titel:'Gespeicherter Eintrag ist nicht qualifiziert',
+   text:'Für diesen Eintrag gibt es keine abweichende qualifizierte TMDB-Version. Rechts bleibt deshalb leer: Mit „Anderen Film suchen“ einen qualifizierten Ersatzfilm wählen oder den linken Eintrag löschen. '+
+    [...a.gruende,...n.gruende].filter((x,i,arr)=>arr.indexOf(x)===i).join(' · ')}}
  if(a.ok===null||n.ok===null){
   if(a.ok&&n.ok===null)return{titel:'Empfohlen: vorhandener Eintrag',
    text:a.gruende.join(' · ')+' Die TMDB-Version ist wegen eines nicht antwortenden Datendienstes noch unbekannt.'};
@@ -13969,13 +14007,13 @@ function vergleichEmpfehlung(){
   st.neuDetails,st.pruefung.alt,st.pruefung.neu);
  if(nahe)return n.punkte>=a.punkte
   ?{titel:'Empfohlen: TMDB-Version',
-    text:'Beide bestehen die Prüfung, sind aber praktisch derselbe Film. '+
+    text:'Beide bestehen die Prüfung, sind derselbe Film. '+
      'Nur eine Version behalten; die TMDB-Version hat den korrekten Haupttitel.'}
   :{titel:'Empfohlen: vorhandener Eintrag',
-    text:'Beide bestehen die Prüfung, sind aber praktisch derselbe Film. '+
+    text:'Beide bestehen die Prüfung, sind derselbe Film. '+
      'Nur eine Version behalten.'};
- return{titel:'Beide Versionen bestehen die Filmprüfung',
-  text:'Beide nur behalten, wenn es wirklich zwei verschiedene Filme sind.'}}
+ return{titel:'Verschiedene Filme – beide bestehen die Filmprüfung',
+  text:'Plakat, Genre, Regie, Darsteller oder Jahr sprechen für verschiedene Filme. Beide können gespeichert werden; Speichern ersetzt den anderen Film nicht.'}}
 
 // Nach einer Entscheidung im Vergleich kein normales Speichern
 // und kein Ruecktausch der ersetzten Seite (Lex, 30.12.2026):
@@ -14029,10 +14067,11 @@ function vergleichNachricht(art){
   return 'Keine abweichende TMDB-Version gefunden.';
  if(art==='neu'&&st.neuAusSuche)
   return 'Über „Anderen Film suchen“ gewählt. Zum Ersetzen links löschen.';
- if(vergleichIdentisch())return w.gespeichert?
-  'Derselbe Film wie auf der anderen Seite – nur dieser Eintrag ist gespeichert.':
-  'Derselbe Film wie auf der anderen Seite – kein zweiter gespeicherter Eintrag.';
- if(gleich)return 'Praktisch derselbe Film – Speichern ersetzt die andere Version.';
+ if(vergleichIdentisch())return art==='neu'?
+  'Keine abweichende qualifizierte TMDB-Version. Mit „Anderen Film suchen“ einen Ersatzfilm wählen.':
+  'Dieser Eintrag ist nicht qualifiziert.';
+ if(gleich)return 'Derselbe Film – Speichern ersetzt die andere Version.';
+ return 'Verschiedener Film – Speichern ersetzt den anderen Film nicht.';
  if(art==='alt'&&st.tmdbFehltSicher&&w.gespeichert)
   return 'Dieser Eintrag hat keinen TMDB-Eintrag und muss ersetzt oder gelöscht werden.';
  return ''}
@@ -14131,23 +14170,25 @@ function vergleichRendern(){
  const a=vergleichWerte('alt'),n=vergleichWerte('neu');
  const emp=vergleichEmpfehlung();
  const blockiert=vergleichVerlassenBlockiert();
- const gleich=vergleichNaheDuplikat(st.alt,st.altDetails,st.neu,
-  st.neuDetails,st.pruefung.alt,st.pruefung.neu);
- const zelle=(art,klasse,inhalt,abweichend=false)=>{
+ const identisch=vergleichIdentisch();
+ const neuLeer=identisch&&!st.laden;
+ const zelle=(art,klasse,inhalt,gleichWert=null)=>{
   const w=art==='alt'?a:n;
+  const farbe=gleichWert===null?'':gleichWert?' gleich':' verschieden';
   return '<div class="vergleichZelle '+klasse+
-   (w.gespeichert?' gespeichert':'')+
-   (abweichend?' abweichend':'')+'" data-vergleich-karte="'+art+'">'+
-   inhalt+'</div>'};
+   (w.gespeichert?' gespeichert':'')+farbe+
+   '" data-vergleich-karte="'+art+'">'+inhalt+'</div>'};
  const feld=(name,schluessel)=>{
-  const x=a[schluessel],y=n[schluessel],ab=String(x||'')!==String(y||'');
+  const x=String(a[schluessel]||'–'),y=String(n[schluessel]||'–');
+  const gleichWert=normTitle(x)===normTitle(y);
   const html=w=>'<div class="vergleichFeld"><b>'+name+':</b>'+
    esc(w[schluessel]||'–')+'</div>';
-  return zelle('alt','',html(a),ab)+zelle('neu','',html(n),ab)};
+  if(neuLeer)return zelle('alt','',html(a))+zelle('neu','','<div class="vergleichFeld"><b>'+name+':</b>–</div>');
+  return zelle('alt','',html(a),gleichWert)+zelle('neu','',html(n),gleichWert)};
  const aktionen=art=>{
   const w=art==='alt'?a:n;
   const rueck=vergleichRueckgaengigStatus(art);
-  const speichernAus=vergleichIdentisch()||w.gespeichert||st.laden||st.speichernLaeuft||
+  const speichernAus=(art==='neu'&&neuLeer)||w.gespeichert||st.laden||st.speichernLaeuft||
    (art==='neu'&&st.neuFehltSicher)||(rueck&&!rueck.erlaubt);
   return '<div class="vergleichAktionen">'+
    '<button type="button" class="primary" data-vergleich-speichern="'+art+'"'+
@@ -14162,8 +14203,8 @@ function vergleichRendern(){
     '" alt="">'+esc(x.name)+(x.character?'<br><span>'+esc(x.character)+
     '</span>':'')+'</div>').join('')+'</div>':'–')+'</div>';
  $('vergleichHinweis').textContent=st.grundText+
-  (vergleichIdentisch()?' Links und rechts ist derselbe Film; eingerahmt ist nur der tatsächlich gespeicherte Eintrag.':
-   ' Eingerahmt ist der Film, der in der Datenbank gespeichert ist.');
+  (neuLeer?' Rechts bleibt leer, weil es keine abweichende qualifizierte TMDB-Version gibt.':
+   ' Eingerahmt ist der Film, der in der Datenbank gespeichert ist. Gleiche Werte sind hellgrün, unterschiedliche hellrot hinterlegt.');
  $('vergleichBody').innerHTML=
   '<div class="vergleichEmpfehlung"><strong>'+esc(emp.titel)+'</strong>'+
   '<div>'+esc(emp.text)+'</div>'+
@@ -14172,24 +14213,24 @@ function vergleichRendern(){
   (st.laden?'<p>Detailinformationen werden geladen …</p>':'')+
   '<div class="vergleichRaster">'+
   zelle('alt','vergleichErste','<h3>'+esc(st.altUeberschrift)+'</h3>')+
-  zelle('neu','vergleichErste','<h3>TMDB-Version</h3>')+
-  zelle('alt','',aktionen('alt'))+zelle('neu','',aktionen('neu'))+
-  zelle('alt','',vergleichExternHtml('alt'))+zelle('neu','',vergleichExternHtml('neu'))+
+  zelle('neu','vergleichErste','<h3>'+(neuLeer?'Kein Ersatzfilm':'TMDB-Version')+'</h3>')+
+  zelle('alt','',aktionen('alt'))+zelle('neu','',neuLeer?'<div class="vergleichLeer"><strong>Kein qualifizierter Ersatzfilm</strong>Mit „Anderen Film suchen“ einen anderen Film statt dieses unqualifizierten Eintrags suchen und dort „Für Vergleich wählen“ antippen.</div>':aktionen('neu'))+
+  zelle('alt','',vergleichExternHtml('alt'))+zelle('neu','',neuLeer?'':vergleichExternHtml('neu'))+
   zelle('alt','vergleichNachrichtZelle','<div class="vergleichNachricht">'+esc(vergleichNachricht('alt'))+'</div>')+
   zelle('neu','vergleichNachrichtZelle','<div class="vergleichNachricht">'+esc(vergleichNachricht('neu'))+'</div>')+
-  zelle('alt','','<button type="button" class="vergleichDetailKnopf" data-vergleich-detail="alt" title="Detail öffnen" aria-label="Detail öffnen">'+(a.poster?'<img class="vergleichPlakat" src="'+esc(a.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.altUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+'</button>')+
-  zelle('neu','','<button type="button" class="vergleichDetailKnopf" data-vergleich-detail="neu" title="Detail öffnen" aria-label="Detail öffnen">'+(n.poster?'<img class="vergleichPlakat" src="'+esc(n.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.neuUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+'</button>')+
+  zelle('alt','', '<button type="button" class="vergleichDetailKnopf" data-vergleich-detail="alt" title="Detail öffnen" aria-label="Detail öffnen">'+(a.poster?'<img class="vergleichPlakat" src="'+esc(a.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.altUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+'</button>',neuLeer?null:a.poster===n.poster)+
+  zelle('neu','',neuLeer?'<div class="vergleichPlakatLeer">Kein Ersatzfilm gewählt.</div>':'<button type="button" class="vergleichDetailKnopf" data-vergleich-detail="neu" title="Detail öffnen" aria-label="Detail öffnen">'+(n.poster?'<img class="vergleichPlakat" src="'+esc(n.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.neuUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+'</button>',neuLeer?null:a.poster===n.poster)+
   zelle('alt','vergleichHakenZelle',a.gespeichert?'<span class="vergleichHaken">✓ Gespeichert</span>':'<span class="vergleichHakenPlatz"></span>')+
-  zelle('neu','vergleichHakenZelle',n.gespeichert?'<span class="vergleichHaken">✓ Gespeichert</span>':'<span class="vergleichHakenPlatz"></span>')+
-  zelle('alt','', '<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="alt" title="Detail öffnen">'+esc(a.f.title)+'</button>',a.f.title!==n.f.title)+
-  zelle('neu','', '<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="neu" title="Detail öffnen">'+esc(n.f.title)+'</button>',a.f.title!==n.f.title)+
-  zelle('alt','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(a.original||' ')+'</div>')+
-  zelle('neu','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(n.original||' ')+'</div>')+
+  zelle('neu','vergleichHakenZelle',neuLeer?'<span class="vergleichHakenPlatz"></span>':n.gespeichert?'<span class="vergleichHaken">✓ Gespeichert</span>':'<span class="vergleichHakenPlatz"></span>')+
+  zelle('alt','', '<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="alt" title="Detail öffnen">'+esc(a.f.title)+'</button>',neuLeer?null:normTitle(a.f.title)===normTitle(n.f.title))+
+  zelle('neu','',neuLeer?'':'<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="neu" title="Detail öffnen">'+esc(n.f.title)+'</button>',neuLeer?null:normTitle(a.f.title)===normTitle(n.f.title))+
+  zelle('alt','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(a.original||' ')+'</div>',neuLeer?null:(a.original||'')===(n.original||''))+
+  zelle('neu','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(neuLeer?' ':n.original||' ')+'</div>',neuLeer?null:(a.original||'')===(n.original||''))+
   feld('Titel / Jahr','titel')+feld('Kategorie','kategorie')+
   feld('Erscheinungstermin','termin')+feld('Laufzeit','laufzeit')+
   feld('Genre','genre')+feld('Inhalt','inhalt')+feld('Regisseur','regie')+
-  zelle('alt','',darsteller(a),a.darsteller.map(x=>x.name).join()!==n.darsteller.map(x=>x.name).join())+
-  zelle('neu','',darsteller(n),a.darsteller.map(x=>x.name).join()!==n.darsteller.map(x=>x.name).join())+
+  zelle('alt','',darsteller(a),neuLeer?null:a.darsteller.map(x=>x.name+'|'+(x.character||'')).join()===n.darsteller.map(x=>x.name+'|'+(x.character||'')).join())+
+  zelle('neu','',neuLeer?'<div class="vergleichFeld"><b>Darsteller:</b>–</div>':darsteller(n),neuLeer?null:a.darsteller.map(x=>x.name+'|'+(x.character||'')).join()===n.darsteller.map(x=>x.name+'|'+(x.character||'')).join())+
   feld('Land','land')+
   zelle('alt','vergleichLetzte',a.d?'':'<div class="vergleichFeld">'+(st.altUnbekannt?'Detailinformationen konnten gerade nicht geladen werden.':'Detailinformationen nicht gefunden.')+'</div>')+
   zelle('neu','vergleichLetzte',n.d?'':'<div class="vergleichFeld">'+(st.neuUnbekannt?'Detailinformationen konnten gerade nicht geladen werden.':'Detailinformationen nicht gefunden.')+'</div>')+
@@ -14329,7 +14370,8 @@ function vergleichPruefFehlerText(p,d){
   return 'Filmprüfung: Sie findet einen anderen TMDB-Eintrag als angezeigt – nichts gespeichert.';
  return 'Filmprüfung nicht bestanden: kein qualifizierter Spielfilm oder zu wenige Angaben – nichts gespeichert.'}
 async function vergleichSpeichern(art){
- const st=vergleichStand;if(!st||st.speichernLaeuft||vergleichIdentisch())return;
+ const st=vergleichStand;if(!st||st.speichernLaeuft)return;
+ if(art==='neu'&&vergleichIdentisch())return;
  if(vergleichSeiteEintrag(art))return;
  const rueck=vergleichRueckgaengigStatus(art);
  if(rueck&&!rueck.erlaubt){await meldung(rueck.grund);return}
@@ -14349,7 +14391,7 @@ async function vergleichSpeichern(art){
    'Ersetzen rückgängig machen?\n\nDie gespeicherte Version „'+
    ersatzEintrag.title+'“'+(ersatzEintrag.year?' ('+ersatzEintrag.year+')':'')+
    ' wird wieder durch diese Version ersetzt. Erst nach bestandener Filmprüfung wird ersetzt.':
-   'Praktisch derselbe Film.\n\nDie andere gespeicherte Version „'+
+   'Derselbe Film.\n\nDie andere gespeicherte Version „'+
    ersatzEintrag.title+'“'+(ersatzEintrag.year?' ('+ersatzEintrag.year+')':'')+
    ' durch diese Version ersetzen? Erst nach bestandener Filmprüfung wird ersetzt.',
    true,rueck?'Rückgängig':'Ersetzen'))return;
@@ -14382,7 +14424,7 @@ async function vergleichSpeichern(art){
   if(dup){
    await meldung('Nicht gespeichert: „'+dup.title+'“'+
     (dup.year?' ('+dup.year+')':'')+' ist bereits in „'+
-    KAT[dup.status]+'“ vorhanden und praktisch derselbe Film.');
+    KAT[dup.status]+'“ vorhanden und derselbe Film.');
    return}
   const eintrag={id:'f'+Date.now()+
    Math.random().toString(36).slice(2,9),...neuFilm};
@@ -14405,11 +14447,33 @@ async function vergleichLoeschen(art){
  const ziel=art==='alt'?st.alt:st.neu;
  if(ziel.id===eintrag.id)ziel.id=null;
  vergleichRendern()}
+async function vergleichFilmAusSucheWaehlen(f){
+ const st=vergleichStand;if(!st||!st.suche||!f)return;
+ const bestand=filmBestand(filmTitelVarianten(f),f.year);
+ let ersatz=bestand&&bestand.id!==st.originalId?bestand:null;
+ if(!ersatz){
+  if(!tmdbSchluesselVorhanden()){await speicherOhneTmdbMelden();return}
+  cacheFehlerLoeschen();
+  const p=await filmPruefung(f.title,f.year||null,f.tmdbId?{tmdbId:f.tmdbId,streng:true}:null);
+  if(pruefungUnbekannt(p)){await speicherNichtGespeichertMelden();return}
+  if(!p.ok||!p.tmdbId||(f.tmdbId&&+p.tmdbId!==+f.tmdbId)){
+   await meldung('Dieser Film besteht die Filmprüfung nicht und wurde nicht für den Vergleich übernommen.');return}
+  const dup=duplikatPruefung([p.name||f.title,p.original_title,...(p.altTitles||[])],p.year,null);
+  ersatz=[dup.sicher,...dup.moeglich].find(x=>x&&x.id!==st.originalId)||null;
+  if(!ersatz){
+   ersatz={id:'f'+Date.now()+Math.random().toString(36).slice(2,9),
+    title:p.name||f.title,year:p.year,status:st.alt.status};
+   db.films.push(ersatz);save();render()}}
+ st.suche.ausgewaehltId=ersatz.id;
+ seitenStapel.length=st.suche.stapelLaenge||0;
+ $('infoSeite').hidden=true;$('personSeite').hidden=true;
+ if(!$('titelSucheSeite').hidden)titelSucheSchliessen();
+ else vergleichSucheRueckkehr()}
 function vergleichAnderenSuchen(){
  const st=vergleichStand;if(!st||st.speichernLaeuft)return;
  st.suche={snapshot:new Map(db.films.map(x=>
    [x.id,x.title+'|'+(x.year||'')+'|'+x.status])),
-  letzterFilmId:null,stapelLaenge:seitenStapel.length};
+  letzterFilmId:null,ausgewaehltId:null,stapelLaenge:seitenStapel.length};
  $('vergleichSeite').hidden=true;
  $('infoSeite').hidden=true;$('personSeite').hidden=true;
  titelSucheFilterZuruecksetzen();
@@ -14428,10 +14492,9 @@ async function vergleichSucheRueckkehr(){
  const suche=st.suche;st.suche=null;
  const geaendert=db.films.filter(x=>
   suche.snapshot.get(x.id)!==x.title+'|'+(x.year||'')+'|'+x.status);
- let ersatz=geaendert.find(x=>x.id!==st.originalId)||null;
- if(!ersatz&&suche.letzterFilmId)
-  ersatz=db.films.find(x=>x.id===suche.letzterFilmId&&
-   x.id!==st.originalId)||null;
+ let ersatz=(suche.ausgewaehltId&&db.films.find(x=>
+   x.id===suche.ausgewaehltId&&x.id!==st.originalId))||null;
+ if(!ersatz)ersatz=[...geaendert].reverse().find(x=>x.id!==st.originalId)||null;
  $('vergleichSeite').hidden=false;document.body.style.overflow='hidden';
  if(st.kontext&&st.kontext.typ==='detail')$('infoSeite').hidden=false;
  if(ersatz){
