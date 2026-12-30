@@ -484,6 +484,12 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
    Suche/Hauptseite als Rueckfall. */
 .infoCustom.nichtGefunden .benutzerLogo{opacity:.45;color:var(--muted);filter:grayscale(1)}
 .infoCustom.nichtGefunden .benutzerLogo img{filter:grayscale(1)}
+/* Unbekannt ist neutral, nicht gefunden (Lex, 30.12.2026):
+   Waehrend der Pruefung und bei keiner/unklarer Antwort bleibt
+   der Knopf sichtbar klickbar, aber deutlich abgeschwaecht -
+   erst ein exakter Treffer macht ihn voll aktiv, erst eine
+   beantwortete massgebliche Suche ohne Treffer graut ihn aus. */
+.infoCustom.unbekannt .benutzerLogo,.infoCustom[aria-busy="true"] .benutzerLogo{opacity:.65}
 /* Filmplakat im Hinzufuegen-/Aendern-/Uebernahme-Dialog mittig im
    freien Bereich unter der Kategorie (Lex, 21.12.2026): erscheint
    sobald verfuegbar und wechselt mit eingetragenem bzw. von der
@@ -1754,7 +1760,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 09:19</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 11:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -6604,7 +6610,7 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
   <div class="infoPlakatWrap">${plakatBild?`<img class="infoPlakat" src="${esc(plakatBild)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat vorhanden.</div>'}${eintragFehltIconsHtml(f,'gross')}
 </div>
   <div class="infoAktionen">
-   <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span><div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoWertung" id="infoJwWert">…</div></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
+   <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">…</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span><div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoWertung" id="infoJwWert">…</div></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom '+benutzerDetailKlasse(f)+'" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
    <div class="infoStreamDienste" id="infoStreamDienste"></div>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
@@ -13661,6 +13667,11 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
  // (z. B. leere JSON-Antwort, nie oeffnen).
  const suchUrl=typeof kandidat==='string'?kandidat:kandidat.url;
  const formular=typeof kandidat==='object'?kandidat.formular:null;
+ // Massgeblich ist nur eine erkannte/eingetragene Suche (echtes
+ // Formular, Suchparameter oder Platzhalter-Adresse). Eine bloss
+ // geratene Adresse, die den Begriff nur ins Feld fuellt, beweist
+ // keine Abwesenheit; eine erkennbare Ergebnisliste dagegen schon.
+ const autoritativ=!!(formular||(kandidat&&kandidat.autoritativ));
  // Antwort auswerten: {url} exakter Treffer, {seite} Suchseite
  // mit angekommenem Begriff oder null.
  const auswerten=async(r)=>{
@@ -13670,12 +13681,14 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
   const typ=(r.headers.get('content-type')||'').toLowerCase();
   if(typ.includes('json')||/^\s*[\[{]/.test(text)){
    let daten;try{daten=JSON.parse(text)}catch(e){return null}
-   const treffer=benutzerTrefferWahl(benutzerJsonTreffer(daten),titel,jahr);
+   const jsonTreffer=benutzerJsonTreffer(daten);
+   const treffer=benutzerTrefferWahl(jsonTreffer,titel,jahr);
    if(treffer)return{url:new URL(treffer.url,basis).href};
-   // Nur eine autoritativ leere Ergebnisliste beweist
-   // Abwesenheit; Fehlerobjekte/unerwartete JSON-Formen sind
-   // unbekannt und grauen nichts aus.
-   return benutzerJsonLeer(daten)?{keinTreffer:true}:null}
+   // Eine beantwortete massgebliche Suche ohne exakten Treffer
+   // beweist Abwesenheit (leere Liste oder nur andere Treffer).
+   // Fehlerobjekte/unerwartete JSON-Formen bleiben unbekannt.
+   return benutzerJsonLeer(daten)||(autoritativ&&jsonTreffer.length)
+    ?{keinTreffer:true}:null}
   // HTML: exakten Filmlink suchen, sonst Suchseite anzeigen.
   try{
    const doc=new DOMParser().parseFromString(text,'text/html');
@@ -13702,11 +13715,26 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
    const zielBegriff=normTitle(begriff||titel);
    const feldWerte=[...doc.querySelectorAll('input')].map(i=>
     normTitle(i.getAttribute('value')||''));
+   const bodyText=normTitle(doc.body?doc.body.textContent:'');
    var begriffAngekommen=!!zielBegriff&&
-    (normTitle(doc.body?doc.body.textContent:'').includes(zielBegriff)||
+    (bodyText.includes(zielBegriff)||
      feldWerte.some(v=>v===zielBegriff||v.includes(zielBegriff)));
+   // Anmelde-/Captcha-Seite ist keine ausgefuehrte Suche, auch
+   // wenn der Begriff irgendwo im Formular steht: unbekannt.
+   var blockiert=!!doc.querySelector('input[type="password"]')||
+    /captcha|bot.?check|sicherheitspruefung|security check/.test(bodyText);
+   // Erkennbare Ergebnisliste: ausdrueckliche Keine-Treffer-
+   // Meldung oder Begriff im sichtbaren Text plus Treffer-/
+   // Listenstruktur. Nur Begriff im Suchfeld = Suchmaske.
+   var ergebnisSeite=/(keine|0) (treffer|ergebnisse|filme)|nichts gefunden|keine filme gefunden|no results|not found/.test(bodyText)||
+    (zielBegriff&&bodyText.includes(zielBegriff)&&
+     (liste.length>=2||!!doc.querySelector(
+      'article,li,tr,[class*="result" i],[class*="treffer" i],[class*="search" i]')));
   }catch(e){}
-  if(!formular&&begriffAngekommen)return{seite:suchUrl,geprueft:false};
+  if(blockiert)return null;
+  if(begriffAngekommen||ergebnisSeite)
+   return{seite:suchUrl,keinTreffer:!!(autoritativ||ergebnisSeite),
+    geprueft:!!(autoritativ||ergebnisSeite)};
   return null};
  let antwortErhalten=false;
  try{
@@ -13726,7 +13754,13 @@ async function benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff){
     try{const r=await fetchMitFrist(weg,
       {method:'POST',headers:kopf,body:daten},7000);
      const ergebnis=await auswerten(r);
-     if(ergebnis&&ergebnis.url)return ergebnis}catch(e){}}
+     if(ergebnis&&ergebnis.url)return ergebnis;
+     // Beantwortete Formularsuche ohne exakten Treffer ist
+     // bestaetigt nicht gefunden; das Formular bleibt trotzdem
+     // der Klick-Rueckfall. Keine/unklare Antwort = unbekannt.
+     if(ergebnis&&ergebnis.keinTreffer)
+      return{formular:{...formular,titel:begriff||titel},
+       keinTreffer:true,geprueft:true}}catch(e){}}
    // Kein Weg fand die Detailseite: Das Formular selbst ist die
    // Suchseite, Titel wird beim Oeffnen als echtes Formular
    // abgeschickt (nie nur die Aktionsadresse).
@@ -13859,20 +13893,25 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
    .replace(/\{suche\}/gi,encodeURIComponent(suche).replace(/%20/g,'+'));
   // Platzhalter kann Suche oder direkte Filmseite sein: exakten
   // Treffer uebernehmen, sonst unbekannt (nicht ausgrauen).
-  const probe=await benutzerSuchSeitePruefen(url,titel,jahr,url,suche);
+  const probe=await benutzerSuchSeitePruefen(
+   {url,autoritativ:true},titel,jahr,url,suche);
   if(probe&&probe.url&&!benutzerHostGesperrt(new URL(probe.url).hostname))
    return{found:true,exakt:true,geprueft:true,url:probe.url};
-  return{found:true,exakt:false,geprueft:false,url}}
+  return{found:true,exakt:false,geprueft:!!(probe&&probe.keinTreffer),url}}
  const basis=w.url.href;
  const kandidaten=[];const gesehen=new Set();
- const dazu=(kandidat)=>{const schluessel=typeof kandidat==='string'?kandidat:
-   'post:'+kandidat.formular.aktion+'|'+kandidat.formular.feld;
+ const dazu=(kandidat,autoritativ=false)=>{
+  if(typeof kandidat==='string'&&autoritativ)
+   kandidat={url:kandidat,autoritativ:true};
+  const schluessel=typeof kandidat==='string'?kandidat:
+   kandidat.formular?'post:'+kandidat.formular.aktion+'|'+kandidat.formular.feld
+   :kandidat.url;
   if(kandidat&&!gesehen.has(schluessel)){gesehen.add(schluessel);
    kandidaten.push(kandidat)}};
  // 1) Eingetragene Adresse enthaelt schon einen Suchparameter.
  const params=['q','query','search','suche','suchbegriff','keywords','sSearch','s','term'];
  const vorhanden=params.find(k=>w.url.searchParams.has(k));
- if(vorhanden){const u=new URL(basis);u.searchParams.set(vorhanden,suche);dazu(u.href)}
+ if(vorhanden){const u=new URL(basis);u.searchParams.set(vorhanden,suche);dazu(u.href,true)}
  // 2) Suchformular erkennen: zuerst eingetragene Seite, sonst
  // uebliche Suchseiten derselben Webseite. GET: Suchadresse
  // mit Titel. POST: echtes Formular mit Titel abschicken.
@@ -13897,7 +13936,7 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   else{const u=new URL(formular.aktion);
    for(const[k,v]of benutzerFormularDaten(formular,suche))
     u.searchParams.set(k,v);
-   dazu(u.href)}};
+   dazu(u.href,true)}};
  const formularVonSeite=async(adresse)=>{
   // Direkt zuerst (manche Seiten erlauben das), sonst Proxy.
   // Scheitert der Proxy (Drosselung), darf das nicht zur
@@ -13975,12 +14014,16 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
  // Alle Kandidaten parallel pruefen: exakter Treffer gewinnt
  // in Kandidatenreihenfolge, sonst erste anzeigbare Suchseite.
  const pruefen=async(begriff)=>{
+  // Alle Suchfelder ersetzen, nicht nur das erste: Die Adresse
+  // enthaelt den Titel unter jedem ueblichen Feldnamen.
+  const ersetze=adresse=>begriff===suche?adresse:
+   adresse.split(encodeURIComponent(suche).replace(/%20/g,'+'))
+    .join(encodeURIComponent(begriff).replace(/%20/g,'+'))
+    .split(encodeURIComponent(suche)).join(encodeURIComponent(begriff));
   const liste=kandidaten.map(kandidat=>{
-   if(typeof kandidat!=='string')return kandidat;
-   if(begriff===suche)return kandidat;
-   return kandidat.replace(encodeURIComponent(suche).replace(/%20/g,'+'),
-     encodeURIComponent(begriff).replace(/%20/g,'+'))
-    .replace(encodeURIComponent(suche),encodeURIComponent(begriff))});
+   if(typeof kandidat==='string')return ersetze(kandidat);
+   if(kandidat.formular)return kandidat;
+   return{...kandidat,url:ersetze(kandidat.url)}});
   const ergebnisse=await Promise.all(liste.map(kandidat=>
    benutzerSuchSeitePruefen(kandidat,titel,jahr,basis,begriff)));
   const exakt=ergebnisse.find(e=>e&&e.url&&
@@ -13991,34 +14034,37 @@ async function benutzerLinkHolen(titel,jahr,nurAdresse){
   // Suche auszufuehren (Liste erst nach Button-Klick).
   const seite=ergebnisse.find(e=>e&&e.formular)||
    ergebnisse.find(e=>e&&e.seite);
-  if(seite)return seite;
-  // Antwort erhalten, aber kein exakter Treffer: nachweislich
-  // nicht gefunden (Detail-Knopf/Icon wird ausgegraut). Keine
-  // Antwort (Proxy/Netz) bleibt unbekannt und streicht nichts.
-  return ergebnisse.length&&ergebnisse.every(e=>e&&e.keinTreffer)
-   ?{keinTreffer:true}:null};
- let ergebnis=await pruefen(suche);
- if(ergebnis&&ergebnis.url)return{found:true,exakt:true,geprueft:true,url:ergebnis.url};
- const varianten=benutzerTitelVarianten(titel).slice(1);
- for(const variante of varianten){
-  const vErgebnis=await pruefen(variante);
-  if(vErgebnis&&vErgebnis.url)return{found:true,exakt:true,geprueft:true,url:vErgebnis.url};
-  if(vErgebnis&&(vErgebnis.seite||vErgebnis.formular||vErgebnis.keinTreffer)&&
-   !(ergebnis&&(ergebnis.seite||ergebnis.formular)))
-   ergebnis=vErgebnis}
- if(ergebnis&&ergebnis.seite)return{found:true,exakt:false,geprueft:false,url:ergebnis.seite};
+  // Eine beantwortete massgebliche Suche ohne exakten Treffer
+  // beweist Abwesenheit; zusaetzliche geratene/unbeantwortete
+  // Wege aendern daran nichts. Keine solche Antwort (Proxy/
+  // Netz/Anmeldung/Suchmaske) bleibt unbekannt.
+  const keinTreffer=ergebnisse.some(e=>e&&e.keinTreffer);
+  if(seite)return{...seite,keinTreffer};
+  return keinTreffer?{keinTreffer:true}:null};
+ // Alle Titelvarianten muessen bestaetigt leer sein, sonst
+ // koennte der Film unter einer Variante vorhanden sein und
+ // das Ergebnis bleibt unbekannt (neutral, nie aktiv).
+ let ergebnis=null,alleKeinTreffer=true;
+ for(const begriff of[suche,...benutzerTitelVarianten(titel).slice(1)]){
+  const teil=await pruefen(begriff);
+  if(teil&&teil.url)return{found:true,exakt:true,geprueft:true,url:teil.url};
+  if(!(teil&&teil.keinTreffer))alleKeinTreffer=false;
+  if(!ergebnis&&(teil&&(teil.seite||teil.formular)))ergebnis=teil;
+  else if(!ergebnis&&teil)ergebnis=teil}
+ if(ergebnis&&ergebnis.seite)
+  return{found:true,exakt:false,geprueft:alleKeinTreffer,url:ergebnis.seite};
  if(ergebnis&&ergebnis.formular){
   // Teilen braucht eine Adresse: Ein POST-Formular laesst sich
   // nicht als Link teilen, dann Hauptseite statt leerer Suche.
-  if(nurAdresse)return{found:true,exakt:false,geprueft:false,url:new URL('/',w.url.origin).href};
-  return{found:true,exakt:false,geprueft:false,formular:ergebnis.formular}}
+  if(nurAdresse)return{found:true,exakt:false,geprueft:alleKeinTreffer,url:new URL('/',w.url.origin).href};
+  return{found:true,exakt:false,geprueft:alleKeinTreffer,formular:ergebnis.formular}}
  // Unbekannt: Sitzungs-Formular verwerfen, damit die
  // Wiederholung frisch erkennt statt denselben Fehler zu teilen.
- if(nurAdresse&&!(ergebnis&&ergebnis.keinTreffer))
+ if(nurAdresse&&!alleKeinTreffer)
   benutzerFormularSitzung.delete(w.host);
  // Keine Suchseite ermittelbar: Hauptseite der Webseite.
  const hauptseite=new URL('/',w.url.origin).href;
- if(hauptseite)return{found:true,exakt:false,geprueft:!!(ergebnis&&ergebnis.keinTreffer),url:hauptseite};
+ if(hauptseite)return{found:true,exakt:false,geprueft:alleKeinTreffer,url:hauptseite};
  return{found:false,fehler:'Der Film wurde auf der eingetragenen Webseite nicht gefunden.'}}
 // Zentrale Vorhanden-Pruefung Benutzerdefiniert (Lex,
 // 28.12.2026): Plakat-Icon und Detail-Knopf nutzen exakt
@@ -14211,12 +14257,21 @@ function benutzerPlakatPumpe(){
    +el.dataset.benutzerJahr||null)
    .then(erg=>benutzerPlakatAnwenden(el,erg)).catch(()=>{})
   .finally(()=>{benutzerPlakatAktiv--;benutzerPlakatPumpe()})}}
+function benutzerDetailKlasse(f){
+ const bekannt=benutzerVorhandenErgebnisse.get(
+  benutzerVorhandenSchluessel(f.benutzerTitel||f.title,
+   f.benutzerJahr??f.year));
+ return bekannt?(bekannt.exakt?'gefunden':'nichtGefunden'):'unbekannt'}
 function infoCustomAnwenden(btn,erg){
  btn.removeAttribute('aria-busy');
+ const gefunden=!!(erg&&erg.exakt);
  const nicht=!!(erg&&erg.geprueft&&!erg.exakt);
+ btn.classList.toggle('gefunden',gefunden);
  btn.classList.toggle('nichtGefunden',nicht);
+ btn.classList.toggle('unbekannt',!gefunden&&!nicht);
  const name=benutzerKurztext();
- btn.title=name+(nicht?' – Film nicht gefunden':' öffnen');
+ btn.title=name+(nicht?' – Film nicht gefunden':
+  gefunden?' öffnen':' – Prüfung gerade nicht möglich');
  btn.setAttribute('aria-label',btn.title);
  if(erg&&erg.exakt&&erg.url)btn.dataset.exaktUrl=erg.url;
  else delete btn.dataset.exaktUrl}
@@ -14227,7 +14282,11 @@ async function infoCustomPruefen(f){
  const jahr=f.benutzerJahr??f.year;
  btn.dataset.benutzerSchluessel=
   benutzerVorhandenSchluessel(titel,jahr);
- btn.setAttribute('aria-busy','true');
+ const bekannt=benutzerVorhandenErgebnisse.get(
+  btn.dataset.benutzerSchluessel);
+ if(bekannt)infoCustomAnwenden(btn,bekannt);
+ else{btn.classList.remove('gefunden','nichtGefunden');
+  btn.classList.add('unbekannt');btn.setAttribute('aria-busy','true')}
  const erg=await benutzerVorhandenPruefen(titel,jahr);
  if($('infoCustomBtn')!==btn||infoFilmId!==f.id)return;
  infoCustomAnwenden(btn,erg)}
@@ -15815,20 +15874,22 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    ?'<button class="loeschenBtn" data-imp-loeschen="'+esc(f.id)+'" title="Import-Eintrag entfernen" aria-label="Import-Eintrag entfernen">Entfernen</button>':'';
   const aktionen=(jahrBtn||vergleichBtn||loeschBtn)?'<div class="impAktionen">'+jahrBtn+vergleichBtn+loeschBtn+'</div>':'';
   const pruefBtn=(!konsistenz&&!inDb)?'<button class="pruefenTextBtn" data-imp-pruefen="'+f.id+'" title="Film prüfen" aria-label="Film prüfen">Prüfen</button>':'';
- // Roter Eintrag (Import Lex, 28.12.2026; Konsistenz
- // "Nicht gefunden" Lex, 29.12.2026 20:16): kein Sprung ins
- // Detail. Dort kaeme sonst das Vergleichsprüfung und
- // wuerde von der Entscheidung ueber "Vergleichen" ablenken;
- // im Import nur "Pruefen" und "Entfernen", in der
- // Konsistenz nur "Vergleichen". Alle anderen Zweige bleiben
- // ins Detail klickbar.
- const detailKlick=st!=='rot';
+ // Roter Import-Eintrag (Lex, 28.12.2026): kein Sprung ins
+ // Detail, dort nur "Pruefen" und "Entfernen". In der
+ // Konsistenzpruefung darf auch "Nicht gefunden" wieder ins
+ // Detail springen (Lex, 30.12.2026): Dort kommt jetzt die
+ // zentrale Vergleichspruefung statt des alten
+ // Loeschen/Behalten-Popups. "Vergleichen" bleibt daneben
+ // bestehen; Rueckkehr ueber ergebnisInfoRueckkehr erhaelt
+ // Ergebnisliste und Scrollstand. Alle Konsistenz-Zweige
+ // sind damit einheitlich ins Detail klickbar.
+ const detailKlick=konsistenz||st!=='rot';
  const infoAttr=detailKlick?' data-imp-info="'+f.id+'" title="Detailinformationen"':'';
  return '<tr'+(f.id===highlightId?' style="background:rgba(56,189,248,.25)"':'')+'><td'+infoAttr+'>'+esc(f.title)+hinweis+hinweis2+hinweis3+aktionen+'</td><td'+infoAttr+'>'+(f.year||'–')+'</td><td>'+pruefBtn+'</td></tr>'
 };
  if(highlightId)ergebnisOffen[status.get(highlightId)]=true;
  const zweigInfo={
-  rot:konsistenz?'Diese Filme wurden nicht gefunden. Über „Vergleichen“ einen ähnlichen Film prüfen und entscheiden, welcher Eintrag gespeichert bleibt.':'Diese Filme wurden nicht übernommen. Über „Vergleichen“ die TMDB-Version prüfen oder über „Prüfen“ einen anderen Film suchen; gespeichert wird nur nach bestandener Filmprüfung.',
+  rot:konsistenz?'Diese Filme wurden nicht gefunden. Klick auf den Film öffnet das Detail mit Filmvergleich; über „Vergleichen“ einen ähnlichen Film prüfen und entscheiden, welcher Eintrag gespeichert bleibt.':'Diese Filme wurden nicht übernommen. Über „Vergleichen“ die TMDB-Version prüfen oder über „Prüfen“ einen anderen Film suchen; gespeichert wird nur nach bestandener Filmprüfung.',
   auffaellig:'Diese Einträge bleiben gespeichert. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.',
   gelb:konsistenz?'Das gefundene Jahr weicht vom gespeicherten Jahr ab oder das Jahr fehlt. Über „Vergleichen“ die TMDB-Version mit dem gefundenen Jahr speichern.':'Das gefundene Jahr weicht vom angegebenen Jahr ab oder das Jahr ist nicht eindeutig. Diese Filme wurden nicht übernommen.',
   duplikat:konsistenz?'Gleiche Filme sind auch noch einmal vorhanden. Über „Vergleichen“ entscheiden, welcher Eintrag gespeichert bleibt.':'Diese Filme sind bereits vorhanden und wurden nicht übernommen.',
