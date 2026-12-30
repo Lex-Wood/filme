@@ -1333,10 +1333,10 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
    bei kleiner Auswahl uebermaessig breit wird. */
 .infoLogos{--info-logo-gap:10px;position:absolute;left:calc(34% + 22px);right:10px;top:-40px;z-index:3;display:flex;gap:var(--info-logo-gap);align-items:stretch}
 .infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoTmdb,.infoLogos .infoGoogle,.infoLogos .infoCustom,.infoLogos .infoYoutube{flex:1 1 0;width:auto;max-width:min(270px,calc((100% - 2*var(--info-logo-gap))/3));height:54px;margin:0;position:relative}
-.infoLogos .infoImdbWert,.infoLogos .infoWertung{position:absolute;top:calc(100% + 3px);left:0;right:0;text-align:center}
+.infoLogos .infoWertung{position:absolute;top:calc(100% + 3px);left:0;right:0;text-align:center}
 .infoLogos .infoImdbLogo,.infoLogos .infoJwLogo,.infoLogos .tmdbLogo{width:100%;height:100%;box-sizing:border-box}
 .infoLogos .tmdbLogo{display:flex;align-items:center;justify-content:center;padding:4px;font-size:20px}
-.infoLogos .infoImdbWert,.infoLogos .infoWertung{margin-top:3px;text-shadow:0 1px 4px #000}
+.infoLogos .infoWertung{margin-top:3px;text-shadow:0 1px 4px #000}
 .infoPlakatWrap{position:relative;align-self:flex-start;flex:0 0 34%;max-width:260px;margin-top:-150px;z-index:2}
 .infoPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border:2px solid #000;background:#333}
 .infoPlakatLeer{width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;background:#333;color:#bbb;border:2px solid #000;text-align:center;padding:12px}
@@ -1380,7 +1380,7 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
 .infoJwLogo svg{width:34px;height:25px}
 .infoJwLogo span{font-size:11px;font-weight:700;color:#f5c518;line-height:1}
 .infoImdbLogo{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffe45c,#f5c518);color:#000;font-weight:900;letter-spacing:-.04em;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:24px;line-height:1;box-shadow:var(--knopf-glanz)}
-.infoImdbWert,.infoWertung{font-size:24px;line-height:1.2;font-weight:700;margin-top:12px;color:#eee}
+.infoWertung{font-size:24px;line-height:1.2;font-weight:700;margin-top:12px;color:#eee}
 /* Kategorie-Auswahl zentral (Lex, 20./21. und 26.12.2026): drei
    farbige Schaltflaechen wie Info/Hauptbild statt Dropdown, aktive
    hervorgehoben, andere gedimmt. Alle drei sind exakt gleich breit
@@ -1458,12 +1458,12 @@ button.personFilm{flex:0 0 clamp(120px,31%,185px);max-width:185px;min-width:120p
 .personFilmTitel{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-style:italic;font-weight:700;font-size:clamp(13px,2.2vw,18px);padding:5px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .personFilmJahr{text-align:center;font-size:clamp(13px,2.2vw,18px);padding:6px 4px 2px;color:#ddd}
 @media(max-width:640px){.personOberteil{gap:10px}.personFoto,.personFotoLeer{flex-basis:42%}.personDaten{padding-top:10px}.personBio{margin-inline:4px}.personFilm{flex-basis:31%}}
-@media(orientation:landscape) and (max-height:500px){.infoKopfBild{height:72vh;min-height:0}.infoLogos{left:calc(24% + 16px);right:8px;--info-logo-gap:8px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoTmdb,.infoLogos .infoGoogle,.infoLogos .infoCustom,.infoLogos .infoYoutube{height:42px}.infoImdbLogo,.infoJwLogo,.infoLogos .tmdbLogo{height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:19px;padding:4px}.infoImdbWert,.infoWertung{font-size:17px}.infoYoutube svg{width:27px;height:27px}.infoPlakatWrap{flex-basis:24%;margin-top:-32vh}.infoKat{gap:6px}.infoKat button{height:40px}}
-@media(max-width:640px){.infoKopfBild{height:56vw;min-height:0}.infoOberteil{gap:6px;padding:0 6px 4px;background:#000}.infoPlakatWrap{margin-top:-23vw;flex-basis:32%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoLogos{left:calc(32% + 12px);right:6px;top:-28px;--info-logo-gap:6px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoTmdb,.infoLogos .infoGoogle,.infoLogos .infoCustom,.infoLogos .infoYoutube{height:40px}.infoYoutube svg{width:26px;height:26px}.infoImdbLogo,.infoJwLogo,.infoLogos .tmdbLogo{height:40px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoImdbWert,.infoWertung{font-size:16px;margin-top:2px}.infoKat,.katWahl{gap:5px}.infoKat button,.katWahl button{height:40px;font-size:11px;letter-spacing:0}.infoTitel{margin-inline:4px;padding:8px 12px;font-size:20px}.infoRubrik,.infoDoppel{margin-inline:4px;margin-top:5px}.infoWert{padding:7px 12px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:13px;padding:5px 8px}.infoRolle{font-size:13px;padding:5px 3px 2px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:13px;padding:5px 10px}.infoWert{font-size:14.5px}}
+@media(orientation:landscape) and (max-height:500px){.infoKopfBild{height:72vh;min-height:0}.infoLogos{left:calc(24% + 16px);right:8px;--info-logo-gap:8px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoTmdb,.infoLogos .infoGoogle,.infoLogos .infoCustom,.infoLogos .infoYoutube{height:42px}.infoImdbLogo,.infoJwLogo,.infoLogos .tmdbLogo{height:42px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:19px;padding:4px}.infoWertung{font-size:17px}.infoYoutube svg{width:27px;height:27px}.infoPlakatWrap{flex-basis:24%;margin-top:-32vh}.infoKat{gap:6px}.infoKat button{height:40px}}
+@media(max-width:640px){.infoKopfBild{height:56vw;min-height:0}.infoOberteil{gap:6px;padding:0 6px 4px;background:#000}.infoPlakatWrap{margin-top:-23vw;flex-basis:32%}.infoAktionen{padding-top:0;gap:4px;flex-wrap:nowrap}.infoLogos{left:calc(32% + 12px);right:6px;top:-28px;--info-logo-gap:6px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoTmdb,.infoLogos .infoGoogle,.infoLogos .infoCustom,.infoLogos .infoYoutube{height:40px}.infoYoutube svg{width:26px;height:26px}.infoImdbLogo,.infoJwLogo,.infoLogos .tmdbLogo{height:40px}.infoJwLogo{padding:4px;border-radius:11px;gap:1px}.infoJwLogo svg{width:26px;height:19px}.infoJwLogo span{font-size:8.5px}.infoImdbLogo{font-size:18px;padding:4px}.infoWertung{font-size:16px;margin-top:2px}.infoKat,.katWahl{gap:5px}.infoKat button,.katWahl button{height:40px;font-size:11px;letter-spacing:0}.infoTitel{margin-inline:4px;padding:8px 12px;font-size:20px}.infoRubrik,.infoDoppel{margin-inline:4px;margin-top:5px}.infoWert{padding:7px 12px}.infoPerson{flex-basis:31%}.infoPersonName{font-size:13px;padding:5px 8px}.infoRolle{font-size:13px;padding:5px 3px 2px}.infoDarsteller{gap:12px}.infoRubrik>h3,.infoDoppel h3{font-size:13px;padding:5px 10px}.infoWert{font-size:14.5px}}
 /* Querformat/PC (Lex, 20.12.2026): IMDb/JustWatch/YouTube unter dem
    Backdrop, Orientierung am Ende des oberen Bildes (nicht ganz unten
    bei den Kategorien, mehr Freiraum dorthin), gleich breit und hoch
-   wie die drei Kategorie-Schaltflaechen, Wertung unter IMDb.
+   wie die drei Kategorie-Schaltflaechen, TMDB-Wertung unter TMDB.
    Hochformat (Handy) unveraendert. */
 @media(orientation:landscape),(min-width:641px){.infoAktionen{flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px}.infoLogos{position:static;left:auto;right:auto;top:auto;width:100%;--info-logo-gap:6px;margin-top:12px;margin-bottom:32px}.infoLogos .infoImdb,.infoLogos .infoJw,.infoLogos .infoTmdb,.infoLogos .infoGoogle,.infoLogos .infoCustom,.infoLogos .infoYoutube{flex:1 1 0;width:auto;height:44px}.infoImdbLogo,.infoJwLogo,.infoLogos .tmdbLogo{height:44px}
 /* Stream-Buttons Querformat/PC (Lex, 27.12.2026): so gross und
@@ -1767,7 +1767,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 14:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 14:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3320,7 +3320,7 @@ async function justwatchSeiteLaden(slug){
   if(!r.ok)return{fehler:true};
   const html=await antwortText(r,h=>/release-year"[^>]*>\s*\(\d{4}\)/.test(h)&&
    /property="og:title"/.test(h)&&(/property="og:image"/.test(h)||h.length>160000)&&
-   (/jwRating/.test(h)||h.length>320000));
+   h.length>320000);
   const ym=html.match(/release-year"[^>]*>\s*\((\d{4})\)/);
   if(!ym)return{fehler:true};
   // og-Angaben stehen je nach Auslieferung in beiden Attribut-
@@ -3335,9 +3335,7 @@ async function justwatchSeiteLaden(slug){
   // "Chase - Nichts haelt ihn auf - Online Stream anschauen". Beide
   // Zusaetze zentral abschneiden, sonst erkennt kein Aufrufer den
   // Seitentitel als den gesuchten Film wieder.
-  const jwM=html.match(/"jwRating"\s*:\s*([0-9]+(?:\.[0-9]+)?)/);
   return{year:+ym[1],poster:ogBild,beschreibung:ogWert('description')||'',
-   wertung:jwM?parseFloat(jwM[1]):null,
    titel:ogTitel?ogTitel.replace(/ - (Film:|Online Stream\b|Jetzt online Stream\b).*$/,''):null}}catch(e){return{fehler:true}}}
 // Zentrale Pruefung, ob eine JustWatch-Seite wirklich der gesuchte Film
 // ist (Adresse ohne Jahres-Anhang oder Seitentitel gleich Titel bzw.
@@ -3393,7 +3391,6 @@ async function jwKandidaten(slugs,title,altTitle,year){
    const exact=jwExact(slug,seite,title,altTitle,year);
    if(exact&&jahrPasst(seite.year,year))
     cand.push({slug,year:seite.year,exact,poster:seite.poster,
-     wertung:seite.wertung!=null?seite.wertung:null,
      beschreibung:seite.beschreibung||''})});
   if(year&&cand.some(c=>c.exact&&c.year===+year))break;
   // Proxy nicht erreichbar: restliche Varianten nicht auch noch
@@ -5232,7 +5229,7 @@ async function showPoster(f){
 // Info-Vollseite (Lex, 19.12.2026): Klick auf Info in der Liste
 // oeffnet eine eigene Seite in der App (kein Popup, keine externe
 // App), Layout absolut wie in den Screenshots: Hintergrundbild oben,
-// Plakat links ueberlappend mit YouTube-Knopf, IMDb-Wertung, daneben
+// Plakat links ueberlappend mit YouTube-Knopf, daneben
 // die beiden Kategorie-Knoepfe und Aendern, dann Titel,
 // Erscheinungstermin (ohne Tag) + Laufzeit HH:MM, Genre, Inhalt,
 // Regisseur, Darsteller horizontal scrollbar, Land. Produzent und
@@ -5951,36 +5948,13 @@ async function streamLogosAnzeigen(f,d){
   (d&&d.id)||f.tmdbId);
  if(dienste)zeigen(merken(null,f.anbieterIds).length?
   streamDiensteVereinigen(basis,dienste):dienste)}
-// Bewertungen unter den Filmsuche-Knoepfen (Lex, 27.12.2026):
-// TMDB und JustWatch wie IMDb, nur wenn der Knopf selbst
-// sichtbar/aktiviert ist. Echte Werte, fehlend ehrlich --.
-// TMDB-Wertung steht in den Detaildaten (vote_average, nur mit
-// Stimmen), JustWatch ist ein Prozentwert. Die Filmseite liefert
-// ihn teils als Promillezahl (467 = 46,7 %), die Abfrage als
-// Anteil (0,467 = 46,7 %); beide Schreibweisen zentral auf
-// 0..100 Prozent, ganzzahlig und ohne Nachkomma, normalisieren.
-// Unplausible/fehlende Werte ehrlich --.
-const wertungText=(v,prozent)=>{
+// TMDB-Wertung unter dem Filmsuche-Knopf (Lex, 27./30.12.2026):
+// nur wenn der Knopf selbst sichtbar/aktiviert ist. Echter Wert aus
+// den Detaildaten (vote_average, nur mit Stimmen), fehlend ehrlich --.
+// Keine IMDb-/JustWatch-Wertung und keine Abfrage dafuer.
+const wertungText=v=>{
  const n=parseFloat(v);if(!(n>0))return'--';
- if(!prozent)return Math.min(n,10).toFixed(1).replace('.',',');
- const p=n<=1?n*100:n<=100?n:n<=1000?n/10:null;
- return p==null?'--':Math.min(100,Math.round(p))+'%'};
-async function justwatchWertungHolen(f,d){
- try{const slugs=await justwatchSlugs(f.title,
-   (d&&d.original_title)||(d&&d.title),f.year,true);
-  const cand=await jwKandidaten(slugs,f.title,
-   (d&&d.original_title)||(d&&d.title),f.year);
-  if(!cand.length)return null;
-  if(cand[0].wertung!=null)return cand[0].wertung;
-  const daten=await justwatchGraphql(
-   'query{urlV2(fullPath:"/at/Film/'+cand[0].slug+'"){node{... on Movie{'+
-   'content(country:"AT",language:"de"){title originalReleaseYear '+
-   'scoring{jwRating}}}}}}',null,
-   x=>x&&x.urlV2&&x.urlV2.node);
-  const c=daten&&daten.urlV2&&daten.urlV2.node&&
-   daten.urlV2.node.content;
-  return c&&c.scoring&&c.scoring.jwRating!=null?
-   c.scoring.jwRating:null}catch(e){return null}}
+ return Math.min(n,10).toFixed(1).replace('.',',')};
 function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
  const poster=d.poster_url||(d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:null);
  const backdrop=d.backdrop_url||(d.backdrop_path?'https://image.tmdb.org/t/p/w1280'+d.backdrop_path:poster);
@@ -6009,7 +5983,7 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
   <div class="infoPlakatWrap">${plakatBild?`<img class="infoPlakat" src="${esc(plakatBild)}" alt="Filmplakat">`:'<div class="infoPlakatLeer">Kein Filmplakat vorhanden.</div>'}${eintragFehltIconsHtml(f,'gross')}
 </div>
   <div class="infoAktionen">
-   <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span><div class="infoImdbWert" id="infoImdbWert">--</div></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span><div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span><div class="infoWertung" id="infoJwWert">…</div></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom '+benutzerDetailKlasse(f)+'" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
+   <div class="infoLogos">${filmSucheEinstellungen.imdb?'<button class="infoImdb" id="infoImdbBtn" title="IMDb öffnen" aria-label="IMDb öffnen"><span class="infoImdbLogo">IMDb</span></button>':''}${filmSucheEinstellungen.tmdb?'<button class="infoTmdb" id="infoTmdbBtn" title="TMDB öffnen" aria-label="TMDB öffnen"><span class="tmdbLogo">TMDB</span><div class="infoWertung" id="infoTmdbWert">'+wertungText(d.vote_count>0?d.vote_average:null)+'</div></button>':''}${filmSucheEinstellungen.justwatch?'<button class="infoJw" id="infoJwBtn" title="JustWatch öffnen" aria-label="JustWatch öffnen"><span class="infoJwLogo"><svg viewBox="0 0 40 30" aria-hidden="true"><g fill="#f5c518"><path d="M2 2l10 6L2 14zM14 2l10 6-10 6zM26 8l12 7-12 7zM2 16l10 6-10 6zM14 16l10 6-10 6z"/></g></svg><span>JustWatch</span></span></button>':''}<button class="infoGoogle" id="infoGoogleBtn" title="Google Suche" aria-label="Google Suche">${GOOGLE_LOGO_SVG}</button>${filmSucheEinstellungen.benutzerdefiniert?'<button class="infoCustom '+benutzerDetailKlasse(f)+'" id="infoCustomBtn" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>':''}<a class="infoYoutube" id="infoTrailer" ${infoTrailerUrl?`href="${infoTrailerUrl}" target="_blank" rel="noopener"`:``} title="Trailer" aria-label="Trailer"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></a></div>
    <div class="infoStreamDienste" id="infoStreamDienste"></div>
    <div class="infoKat">${infoKatButtons(f)}</div>
   </div></div>
@@ -6070,12 +6044,9 @@ function infoSeiteRendern(f,d){infoDetailFertigFilmId=f.id;
   if(dialogRueckkehr||auswahlRueckkehr)return;
   const x=infoRegieListe[+b.dataset.regie];
   if(x)personSeiteOeffnen({id:x.id||null,name:x.name,profile_path:x.profile_path||null,profile_url:x.profile_url||null})});
- // Keine IMDb-Wertung mehr (Lex, 30.12.2026): Die inoffizielle
- // IMDb-Schnittstelle ist komplett entfernt; ehrlich -- statt
- // Wertung, TMDB-Wertung steht unter dem TMDB-Knopf.
- if($('infoJwWert'))justwatchWertungHolen(f,d).then(w=>{
-  const el=$('infoJwWert');
-  if(el&&infoFilmId===f.id)el.textContent=wertungText(w,true)}).catch(()=>{});
+ // Keine IMDb-/JustWatch-Wertung (Lex, 30.12.2026): keine
+ // Wertungsanzeige und keine Abfrage unter diesen Knoepfen;
+ // externe Knoepfe, Stream und Verfuegbarkeit bleiben.
  // Stream-Verfuegbarkeit unbemerkt im Hintergrund pruefen und
  // Dienst-Bilder anzeigen, sobald sie da sind (Lex, 23.12.2026).
  streamLogosAnzeigen(f,d);
