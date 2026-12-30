@@ -1661,7 +1661,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <header><h1 class="kopfTitelBild"><button type="button" id="kopfBildBtn" title="Filme (Klick: Logo, Doppelklick: Teilen)" aria-label="Filme"><img src="filme-kopf.svg" alt="Filme"></button></h1><input type="search" id="q" name="filme-suche-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><button id="sortBtn" class="kopfBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button id="filterBtn" class="kopfBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false"><span class="filterIcon"></span></button><button id="darstellungBtn" class="kopfBtn" title="Darstellung" aria-label="Darstellung" aria-haspopup="true" aria-expanded="false"><svg id="darstellungIconKachel" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><svg id="darstellungIconListe" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 6h16v2.6H4zM4 10.7h16v2.6H4zM4 15.4h16V18H4z"/></svg></button><button id="filmsucheBtn" class="kopfBtn" title="Neue Filme suchen" aria-label="Neue Filme suchen" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button><button id="settingsBtn" class="kopfBtn" title="Einstellungen" aria-label="Einstellungen">⚙</button></header>
 <div id="hauptFilterZeile" hidden><button type="button" id="hauptJahrBtn" class="jahrFilterBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false"><span id="filterJahr">Jahr</span></button></div>
 <div id="dbxWarn" class="kopfWarn" hidden>Keine Dropbox-Verbindung! In den Einstellungen verbinden.</div>
-<div id="tmdbWarn" class="kopfWarn" hidden>Kein TMDB-Schlüssel! In den Einstellungen eingeben.</div>
+<div id="tmdbWarn" class="kopfWarn" hidden>Kein TMDB-Schlüssel! Neue Filme können nur mit TMDB-Schlüssel gespeichert werden. In den Einstellungen eingeben.</div>
 <div id="sortLeiste" class="kopfLeiste" hidden><div class="leisteOptionen">
 <button data-sort="title" data-asc="1">A-Z</button><button data-sort="title" data-asc="0">Z-A</button><button data-sort="year" data-asc="1">Jahr ↑</button><button data-sort="year" data-asc="0">Jahr ↓</button>
 </div></div>
@@ -1751,7 +1751,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:42</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1766,7 +1766,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <label for="tmdbKey" style="display:block;margin:0 0 6px">TMDB-Schlüssel (Dropbox oder lokal)</label>
 <input id="tmdbKey" name="filme-tmdb-kein-autofill" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" style="width:100%" placeholder="Schlüssel einfügen">
 <p class="note" id="tmdbStatus"></p>
-<p class="note">Ohne Schlüssel wird auf andere Quellen zugegriffen. Angaben können dann unvollständiger sein und Trailer nur als YouTube-Suche geöffnet werden.</p>
+<p class="note">Ohne Schlüssel wird auf andere Quellen zugegriffen. Angaben können dann unvollständiger sein und Trailer nur als YouTube-Suche geöffnet werden. Neue Filme können nur mit TMDB-Schlüssel gespeichert werden.</p>
 <label style="display:block;margin:8px 0"><input type="checkbox" id="tmdbPruefen" style="width:auto"> TMDB-Schlüssel prüfen</label>
 <div class="dialogAbschnitt">QUELLEN</div>
 <span class="tmdbLogo">TMDB</span>
@@ -3681,8 +3681,8 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null,neinText='Abbre
   $('frageJa').className=jaText==='Löschen'?'abbrechen':'primary';
   $('frageNein').textContent=neinText;
   aktionsPlatz($('frageExtra'),!!extraText);
-  $('frageExtra').className=extraText==='Trotzdem speichern'?'gruen':'';
-  if(extraText)$('frageExtra').textContent=extraText;
+  $('frageExtra').className=(extraText==='Trotzdem speichern'?'gruen':'')+(extraText?'':' aktionsPlatz');
+  $('frageExtra').textContent=extraText||'';
   const dlg=$('frageDlg');
   // Antwort nur einmal zaehlen: Schliessen loest zusaetzlich onclose aus.
   let beantwortet=false;
@@ -3727,13 +3727,21 @@ const speicherFehlerMelden=()=>{
 // Benutzer in eigener Verantwortung trotzdem speichern; bei
 // bestaetigter Unzulaessigkeit gibt es diese Option nie.
 // Erneut versuchen links, Trotzdem speichern Mitte, Abbrechen rechts.
-async function speicherStopp(erneut,trotzdem=null){
+const tmdbSchluesselVorhanden=()=>!!(tmdbSchluessel||'').trim();
+const TMDB_SPEICHER_HINWEIS='Speichern neuer Filme ist nur mit TMDB-Schlüssel möglich. Bitte in den Einstellungen einen TMDB-Schlüssel eingeben.';
+const speicherOhneTmdbMelden=()=>meldung(TMDB_SPEICHER_HINWEIS+'\n\nDer Film wurde nicht gespeichert.');
+async function speicherStopp(erneut,trotzdem=null,tmdbId=null){
+ if(!tmdbSchluesselVorhanden()){
+  await speicherOhneTmdbMelden();return null}
+ const trotzdemErlaubt=!!trotzdem&&!!tmdbId;
  while(true){
   const wahl=await frage(
    'Der Datendienst antwortet gerade nicht.\n\n'+
-   'Speichern nur, wenn Filmtitel und Jahr bei IMDb geprüft wurden.\n\n'+
+   (trotzdemErlaubt
+    ?'Speichern nur, wenn Filmtitel und Jahr bei IMDb geprüft wurden.\n\n'
+    :'„Trotzdem speichern“ ist nur mit bestätigtem TMDB-Eintrag möglich.\n\n')+
    'Der Film wurde nicht gespeichert. Bitte später erneut versuchen.',
-   true,'Erneut versuchen',trotzdem?'Trotzdem speichern':null);
+   true,'Erneut versuchen',trotzdemErlaubt?'Trotzdem speichern':null);
   if(!wahl)return null;
   if(wahl==='extra'){
    const erg=typeof trotzdem==='function'?trotzdem():trotzdem;
@@ -3747,7 +3755,8 @@ async function speicherStopp(erneut,trotzdem=null){
 // Eintraege und bestaetigte Negativgruende bleiben gesperrt;
 // Genre/Laufzeit/Typ sind damit nicht garantiert.
 function trotzdemPruefung(p,fallback={}){
- if(!p||!pruefungUnbekannt(p)||p.tmdbGefunden===false||p.imdbGefunden===false||
+ if(!tmdbSchluesselVorhanden()||!(p&&(p.tmdbId||fallback.tmdbId))||
+    !p||!pruefungUnbekannt(p)||p.tmdbGefunden===false||p.imdbGefunden===false||
     ['imdbNichtGefunden','tmdbNichtGefunden','tmdbImdbNichtGefunden',
      'falscheZuordnung','mehrdeutig','auswahl'].includes(p.grund))
   return null;
@@ -5733,6 +5742,8 @@ async function filmAusInfoSpeichern(f,kat){
  if(infoSpeichernLaeuft)return;
  infoSpeichernLaeuft=true;
  try{
+  if(!infoBestand(f)&&!tmdbSchluesselVorhanden()){
+   await speicherOhneTmdbMelden();return}
   cacheFehlerLoeschen();
   // Laufenden Hintergrund-Abgleich abwarten statt neu zu
   // suchen (Lex, 29.12.2026); Rueckmeldung steht schon.
@@ -5765,7 +5776,7 @@ async function filmAusInfoSpeichern(f,kat){
      imdbId:(infoDaten&&(infoDaten.imdb_id||
       (infoDaten.external_ids&&infoDaten.external_ids.imdb_id)))||null,
      original_title:(infoDaten&&infoDaten.original_title)||f.original_title||null,
-     altTitles:f.altTitles||[]}));
+     altTitles:f.altTitles||[]}),p.tmdbId||tmdbId);
    if(!p)return}
   if(!p.ok&&p.grund==='abweichung'){
    if(!await frage('Filmprüfung: Gefundenes Jahr '+p.year+' weicht vom angegebenen Jahr '+(f.year||'–')+' ab. Mit gefundenem Jahr in „'+KAT[kat]+'“ speichern?'))return;
@@ -5780,7 +5791,7 @@ async function filmAusInfoSpeichern(f,kat){
       tmdbId:abweichung.tmdbId||tmdbId,
       imdbId:abweichung.imdbId||null,
       original_title:abweichung.original_title||null,
-      altTitles:abweichung.altTitles||[]}));
+      altTitles:abweichung.altTitles||[]}),p.tmdbId||abweichung.tmdbId||tmdbId);
     if(!p)return}
   }
   if(!p.ok||(!p._trotzdemGespeichert&&(!p.tmdbId||!p.imdbId))||p.imdbGenreUnbekannt){await meldung(p.grund==='mehrdeutig'||p.grund==='auswahl'
@@ -6301,7 +6312,7 @@ async function infoOhneTmdb(f,ausnahme=false,ohneApple=false){
    cast:(wiki&&wiki.cast)||[]},
   production_countries:(wiki&&wiki.laender)||[],
   imdb_id:imdbId,trailer_url:trailerSucheUrl(id.name||f.title,id.year||f.year),
-  hinweis:'Ohne TMDB-Schlüssel: Angaben können unvollständig sein.'};
+  hinweis:'Ohne TMDB-Schlüssel: Angaben können unvollständig sein. Neue Filme können nur mit TMDB-Schlüssel gespeichert werden.'};
 }
 
 // Stream-Verfuegbarkeit in der Detailseite (Lex, 23.12.2026,
@@ -7030,7 +7041,7 @@ async function personOhneTmdb(name){
    birthday:String(wert('P569')?.time||'').slice(1,11)||null,
    deathday:String(wert('P570')?.time||'').slice(1,11)||null,
    place_of_birth:ort,biography:bio,imdb_id:/^nm\d+$/.test(imdb||'')?imdb:null,
-   filme,filmeUnbekannt,hinweis:filmeUnbekannt?'Filmografie konnte gerade nicht geladen werden. Später erneut versuchen.':'Ohne TMDB-Schlüssel: Angaben können unvollständig sein.'};
+   filme,filmeUnbekannt,hinweis:filmeUnbekannt?'Filmografie konnte gerade nicht geladen werden. Später erneut versuchen.':'Ohne TMDB-Schlüssel: Angaben können unvollständig sein. Neue Filme können nur mit TMDB-Schlüssel gespeichert werden.'};
  }catch(err){return{_unbekannt:true}}
 }
 let personFilmeListe=[];
@@ -8350,10 +8361,16 @@ $('form').addEventListener('submit',async e=>{
  if(lauf!==dialogLauf||!dialogOffen())return;
  if(!p.ok){
   $('lookupMsg').textContent='';
-  if(p.grund==='abweichung')dialogAbweichungAnzeigen(p,'formErr','. Gespeichert wird erst nach bestandener Filmprüfung.');
+  if(!tmdbSchluesselVorhanden())$('formErr').textContent=TMDB_SPEICHER_HINWEIS;
+  else if(p.grund==='abweichung')dialogAbweichungAnzeigen(p,'formErr','. Gespeichert wird erst nach bestandener Filmprüfung.');
   else $('formErr').innerHTML=p.grund==='mehrdeutig'||p.grund==='auswahl'
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte Jahr eingeben und erneut speichern.'
    :'Filmprüfung: Film nicht gefunden. Bitte Titel und Jahr prüfen – nicht gefundene Filme werden nicht gespeichert.';
+  dialogSperre(false);return}
+ if(!p.tmdbId){$('lookupMsg').textContent='';
+  $('formErr').textContent=tmdbSchluesselVorhanden()
+   ?'Filmprüfung: Kein TMDB-Eintrag gefunden – der Film wird nicht gespeichert.'
+   :TMDB_SPEICHER_HINWEIS;
   dialogSperre(false);return}
  year=p.year;title=p.name||title;dialogTitelUebernehmen(title);$('fYearIn').value=year;dialogPlakatZeigen(p.poster,{title,year});if(!p.poster)dialogPlakatNachladen(title,year);
  dialogIdentifiziertSetzen({title,year});
@@ -15561,7 +15578,8 @@ async function filmPruefungAlle(filme,onProgress){
    // mit korrektem TMDB-Haupttitel/-Jahr uebernommen; echte
    // Kurzfilme/Dokus und Jahr-Abweichungen ab 2 Jahren
    // bleiben rot/gelb.
-   let ok=p.ok,okJahr=p.year||null;
+   let ok=p.ok&&tmdbSchluesselVorhanden()&&!!p.tmdbId,okJahr=p.year||null;
+   if(p.ok&&!ok){f._grund='ohneTmdbSchluessel';grund.set(f.id,'ohneTmdbSchluessel')}
    const unbekannt=pruefungUnbekannt(p);
    if(!ok&&!unbekannt&&(p.status==='rot'||p.status==='gelb')){
     const nach=await tmdbVergleichNachpruefung(
@@ -15587,7 +15605,7 @@ async function filmPruefungAlle(filme,onProgress){
     ergaenzt++;status.set(f.id,'gruen');
    }else if(unbekannt){status.set(f.id,'unbekannt');
     grund.set(f.id,'unbekannt');f._grund='unbekannt';f._definitiv=false}
-   else status.set(f.id,p.status);
+   else status.set(f.id,f._grund==='ohneTmdbSchluessel'?'rot':p.status);
   }catch(e){status.set(f.id,'unbekannt');grund.set(f.id,'unbekannt');
    f._grund='unbekannt';f._definitiv=false}
   db.updatedAt=Date.now();saveLocal();
@@ -15755,7 +15773,8 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
    ?'<div class="note">Auch vorhanden in „'+(vor?KAT[vor.status]:'')+'“'+(vor&&vor.year?' ('+vor.year+')':'')+'.</div>'
    :'<div class="note">Gefunden: <strong>'+esc(info.year)+'</strong>. '+(vor?'Bereits vorhanden in „'+KAT[vor.status]+'“'+(vor.year?' ('+vor.year+')':'')+' – deshalb nicht übernommen.':'Bereits vorhanden – deshalb nicht übernommen.')+'</div>'):'';
   const st=status.get(f.id);
-  const grundText=f._grund==='tmdbImdbNichtGefunden'?'Kein TMDB- und kein IMDb-Eintrag gefunden'
+  const grundText=f._grund==='ohneTmdbSchluessel'?'Speichern nur mit TMDB-Schlüssel möglich'
+   :f._grund==='tmdbImdbNichtGefunden'?'Kein TMDB- und kein IMDb-Eintrag gefunden'
     :f._grund==='tmdbNichtGefunden'?'Kein TMDB-Eintrag gefunden'
     :f._grund==='imdbNichtGefunden'?'Kein IMDb-Eintrag gefunden'
     :'Film nicht gefunden';
@@ -16304,6 +16323,8 @@ function vergleichPruefFehlerText(p,d){
 async function vergleichSpeichern(art){
  const st=vergleichStand;if(!st||st.speichernLaeuft)return;
  if(vergleichSeiteEintrag(art))return;
+ if(!tmdbSchluesselVorhanden()){
+  await speicherOhneTmdbMelden();return}
  const ziel=art==='alt'?st.alt:st.neu;
  const details=art==='alt'?st.altDetails:st.neuDetails;
  if(art==='neu'&&st.neuFehltSicher){
@@ -16339,7 +16360,7 @@ async function vergleichSpeichern(art){
      imdbId:(details&&(details.imdb_id||
       (details.external_ids&&details.external_ids.imdb_id)))||null,
      original_title:(details&&details.original_title)||null,
-     altTitles:(details&&details.altTitles)||[]}));
+     altTitles:(details&&details.altTitles)||[]}),p.tmdbId||(details&&details.id)||null);
    if(!p)return}
   if(vergleichStand!==st)return;
   st.pruefung[art]=p;
@@ -16649,6 +16670,9 @@ addEventListener('keydown',e=>{
  // Zurueck-Pfeil und Browser-/Android-Zurueck.
  if(e.key==='Escape'&&!$('settings').hidden&&$('importSeite').hidden&&$('sucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!dialogOffen()&&!document.querySelector('dialog[open]')){e.preventDefault();settingsSchliessen()}});
 async function importRows(rows){
+ if(!tmdbSchluesselVorhanden()){
+  $('ioMsg').textContent=TMDB_SPEICHER_HINWEIS+' Import nicht ausgeführt.';
+  await speicherOhneTmdbMelden();return}
  const filme=rows.map(normFilm).filter(Boolean);
  if(!filme.length){$('ioMsg').textContent='Keine Filme in der Datei gefunden. Bitte Spalten Filmtitel, Jahr und Kategorie prüfen.';return}
  // Vorgelagerte Rueckfrage mit Hinweis auf die zwingende Filmpruefung
