@@ -1760,7 +1760,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 11:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 11:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2159,6 +2159,14 @@ const normT=t=>t.trim().toLowerCase().replace(/\s+/g,' ');
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const normTitle=s=>String(s||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// Lokale Titelsuche zentral (Lex, 30.12.2026, "American Animals"):
+// normalisiert und wortweise, damit Mehrwort-Titel unabhaengig von
+// Gross-/Kleinschreibung, Reihenfolge, Umlauten, Satzzeichen und
+// unsichtbaren/mehrfachen Leerzeichen im gespeicherten Titel oder
+// in der Eingabe gefunden werden. Jedes Suchwort darf Teilwort sein.
+const suchWorte=q=>normTitle(q).split(' ').filter(Boolean);
+const titelSuchePasst=(titel,worte)=>{if(!worte.length)return true;
+ const n=normTitle(titel);return worte.every(w=>n.includes(w))};
 // Zentraler Eintrag-Status-Cache (Lex, 28.12.2026): Sicher
 // erkannte fehlende IMDb-/TMDB-Eintraege je Titel+Jahr merken,
 // damit das Plakat bei Rueckkehr zum Aufrufer sofort das
@@ -7801,12 +7809,12 @@ function renderInnen(){
    if(schliessen)leisteSchliessen()});
  kopfAktualisieren();
  ansichtSpeichern();
- const q=$('q').value.toLowerCase(),fy=filterJahre;
+ const q=$('q').value,fy=filterJahre,qWorte=suchWorte(q);
  let list=db.films.filter(f=>f.status===tab)
-  .filter(f=>!q||f.title.toLowerCase().includes(q))
+  .filter(f=>titelSuchePasst(f.title,qWorte))
   .filter(f=>jahrFilterPasst(f.year,fy,filterZeitraum));
  list.sort(sortVergleich(sortierung,asc));
- const gefiltert=q||fy.length||filterZeitraum;
+ const gefiltert=qWorte.length||fy.length||filterZeitraum;
  $('tabs').innerHTML=Object.entries(KAT).map(([k,v])=>{const gesamt=db.films.filter(f=>f.status===k).length;
   const txt=(k===tab&&gefiltert)?`${list.length} von ${gesamt} ${gesamt===1?'Film':'Filmen'}`:`${gesamt} ${gesamt===1?'Film':'Filme'}`;
   return `<button class="tab ${k} ${tab===k?'active':''}" data-tab="${k}">${v}<small>${txt}</small></button>`}).join('');
@@ -14487,9 +14495,9 @@ function laenderAuswahlAnwenden(){
 function laenderAuswahlAnzeigen(){
  const ziel=$('laenderAuswahlListe');if(!ziel)return;
  const suche=($('laenderAuswahlSuche').value||'').trim()
-  .toLowerCase();
+  .toLowerCase(),sucheWorte=suchWorte(suche);
  const{premium,wichtig,weitere}=laenderReihenfolge(null);
- const passt=l=>!suche||l.name.toLowerCase().includes(suche)||
+ const passt=l=>!sucheWorte.length||titelSuchePasst(l.name,sucheWorte)||
   l.code.toLowerCase()===suche||
   landKuerzel(l.code).toLowerCase()===suche||
   (l.code==='GB'&&'großbritannien'.includes(suche));
@@ -15996,7 +16004,21 @@ const vergleichEintrag=f=>f?db.films.find(x=>vergleichGleich(x,f))||null:null;
 function vergleichSeiteEintrag(art){
  const st=vergleichStand;if(!st)return null;
  const f=art==='alt'?st.alt:st.neu;
- return (f.id&&db.films.find(x=>x.id===f.id))||vergleichEintrag(f)}
+ const direkt=f.id&&db.films.find(x=>x.id===f.id);
+ if(direkt)return direkt;
+ // Derselbe Datensatz darf nicht beide Seiten als gespeichert
+ // markieren (Lex, 30.12.2026, "American Animals"): Die TMDB-
+ // Version ist nur dann ein zweiter gespeicherter Eintrag, wenn
+ // ein anderer Datensatz als der der Gegenseite existiert.
+ const andere=art==='alt'?st.neu:st.alt;
+ const andereEintrag=andere.id&&db.films.find(x=>x.id===andere.id);
+ return db.films.find(x=>vergleichGleich(x,f)&&
+  (!andereEintrag||x.id!==andereEintrag.id))||null}
+function vergleichIdentisch(){
+ const st=vergleichStand;
+ return !!(st&&!st.laden&&vergleichGleich(st.alt,st.neu)&&
+  (!st.altDetails||!st.neuDetails||
+   +st.altDetails.id===+st.neuDetails.id))}
 const vergleichDetailJahr=d=>+(String(d&&d.release_date||'').slice(0,4))||null;
 function vergleichTitelListe(f,d,p){
  return [...new Set([f&&f.title,d&&d.title,d&&d.original_title,
@@ -16135,6 +16157,16 @@ function vergleichEmpfehlung(){
  if(st.laden||st.pruefungLaeuft)
   return{titel:'Empfehlung wird ermittelt …',
    text:'Beide Versionen werden mit der regulären Filmprüfung bewertet.'};
+ if(vergleichIdentisch()){
+  const unbekannt=pruefungUnbekannt(st.pruefung.alt)||
+   pruefungUnbekannt(st.pruefung.neu)||st.altUnbekannt||st.neuUnbekannt;
+  const problem=st.tmdbFehltSicher||st.imdbFehlt||
+   (!unbekannt&&(a.ok===false||n.ok===false));
+  return{titel:'Derselbe Film – keine Entscheidung nötig',
+   text:'Links und rechts zeigen denselben Film, nicht zwei gespeicherte Versionen. '+
+    (unbekannt&&!problem?'Ein Datendienst antwortet gerade nicht; die Prüfung ist nur unbekannt, es wurde nichts geändert und später kann erneut geprüft werden.':
+     problem?'Es gibt keine Auswahl zwischen zwei Versionen; nur der gemeldete Eintrag-Fehler ist zu entscheiden.':
+     'Es muss keine Version ausgewählt werden.')}}
  if(a.ok===null||n.ok===null){
   if(a.ok&&n.ok===null)return{titel:'Empfohlen: vorhandener Eintrag',
    text:a.gruende.join(' · ')+' Die TMDB-Version ist wegen eines nicht antwortenden Datendienstes noch unbekannt.'};
@@ -16180,6 +16212,9 @@ function vergleichNachricht(art){
   return 'Keine abweichende TMDB-Version gefunden.';
  if(art==='neu'&&st.neuAusSuche)
   return 'Über „Anderen Film suchen“ gewählt. Zum Ersetzen links löschen.';
+ if(vergleichIdentisch())return w.gespeichert?
+  'Derselbe Film wie auf der anderen Seite – nur dieser Eintrag ist gespeichert.':
+  'Derselbe Film wie auf der anderen Seite – kein zweiter gespeicherter Eintrag.';
  if(gleich)return 'Praktisch derselbe Film – Speichern ersetzt die andere Version.';
  if(art==='alt'&&st.tmdbFehltSicher&&w.gespeichert)
   return 'Dieser Eintrag hat keinen TMDB-Eintrag und muss ersetzt oder gelöscht werden.';
@@ -16210,7 +16245,7 @@ function vergleichRendern(){
   return zelle('alt','',html(a),ab)+zelle('neu','',html(n),ab)};
  const aktionen=art=>{
   const w=art==='alt'?a:n;
-  const speichernAus=w.gespeichert||st.laden||st.speichernLaeuft||
+  const speichernAus=vergleichIdentisch()||w.gespeichert||st.laden||st.speichernLaeuft||
    (art==='neu'&&st.neuFehltSicher);
   return '<div class="vergleichAktionen">'+
    '<button type="button" class="primary" data-vergleich-speichern="'+art+'"'+
@@ -16224,7 +16259,8 @@ function vergleichRendern(){
     '" alt="">'+esc(x.name)+(x.character?'<br><span>'+esc(x.character)+
     '</span>':'')+'</div>').join('')+'</div>':'–')+'</div>';
  $('vergleichHinweis').textContent=st.grundText+
-  ' Eingerahmt ist der Film, der in der Datenbank gespeichert ist.';
+  (vergleichIdentisch()?' Links und rechts ist derselbe Film; eingerahmt ist nur der tatsächlich gespeicherte Eintrag.':
+   ' Eingerahmt ist der Film, der in der Datenbank gespeichert ist.');
  $('vergleichBody').innerHTML=
   '<div class="vergleichEmpfehlung"><strong>'+esc(emp.titel)+'</strong>'+
   '<div>'+esc(emp.text)+'</div>'+
@@ -16386,7 +16422,7 @@ function vergleichPruefFehlerText(p,d){
   return 'Filmprüfung: Kurzfilm ('+infoLaufzeit(d.runtime)+') – nichts gespeichert.';
  return 'Filmprüfung nicht bestanden: kein qualifizierter Spielfilm oder zu wenige Angaben – nichts gespeichert.'}
 async function vergleichSpeichern(art){
- const st=vergleichStand;if(!st||st.speichernLaeuft)return;
+ const st=vergleichStand;if(!st||st.speichernLaeuft||vergleichIdentisch())return;
  if(vergleichSeiteEintrag(art))return;
  if(!tmdbSchluesselVorhanden()){
   await speicherOhneTmdbMelden();return}
