@@ -1770,7 +1770,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 12:16</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 12:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -16036,6 +16036,25 @@ function vergleichIdentisch(){
   (!st.altDetails||!st.neuDetails||
    +st.altDetails.id===+st.neuDetails.id))}
 const vergleichDetailJahr=d=>+(String(d&&d.release_date||'').slice(0,4))||null;
+// Identischer gespeicherter Film ist in Ordnung (Lex,
+// 30.12.2026, "American Animals"): Gleicher gespeicherter und
+// TMDB-Haupttitel, gleiches Jahr und qualifizierte TMDB-Details
+// sind kein Problemfall und oeffnen keinen Filmvergleich.
+// Unbekannt (z. B. IMDb-Dienstausfall) allein aendert daran
+// nichts; bestaetigt fehlende Eintraege, Dokumentation,
+// Kurzfilm und andere bestaetigte Pruefungsfehler bleiben
+// Vergleichsfaelle. Schreibweise bleibt ebenfalls Vergleich.
+function vergleichIdentischInOrdnung(st){
+ if(!st||st.laden||!st.originalId||st.tmdbFehltSicher||
+    st.imdbFehlt||st.altFehltSicher||st.neuFehltSicher)return false;
+ const d=st.neuDetails||st.altDetails;
+ if(!d||!d.id||!vergleichIdentisch())return false;
+ const det=tmdbDetailDaten(d);
+ if(!det||normTitle(st.alt.title)!==normTitle(det.title)||
+    !st.alt.year||+st.alt.year!==+det.year||
+    !tmdbDetailQualifiziert(det,d.id))return false;
+ const pruefungen=[st.pruefung.alt,st.pruefung.neu].filter(Boolean);
+ return pruefungen.every(p=>p.ok||pruefungUnbekannt(p))}
 function vergleichTitelListe(f,d,p){
  return [...new Set([f&&f.title,d&&d.title,d&&d.original_title,
   ...(d?tmdbTitelVarianten(d):[]),p&&p.name,p&&p.original_title,
@@ -16093,9 +16112,7 @@ async function tmdbVergleichNachpruefung(title,year,jahrToleranz=0,signal=null){
  if(!jahr||(year&&Math.abs(jahr-year)>jahrToleranz))return null;
  if(!tmdbTitelVarianten(d).some(t=>normTitle(t)===normTitle(title)))
   return null;
- const x={...d,tmdbId:d.id||null,_detailGeprueft:true};
- if(!istSpielfilm(x)||!genugFilmInfos(x)||
-    !zusatzPruefungBestanden(x))return null;
+ if(!tmdbDetailQualifiziert(tmdbDetailDaten(d),d.id))return null;
  return{details:d,title:d.title,year:jahr}}
 function vergleichWerte(art){
  const st=vergleichStand,f=art==='alt'?st.alt:st.neu,
@@ -16465,6 +16482,8 @@ async function vergleichDetailsLaden(st){
   else if(pa&&!pruefungUnbekannt(pa)){
    if(pa.tmdbGefunden===false||pa.grund==='tmdbNichtGefunden'||pa.grund==='tmdbImdbNichtGefunden')st.tmdbFehltSicher=true;
    if(pa.imdbGefunden===false||pa.grund==='imdbNichtGefunden'||pa.grund==='tmdbImdbNichtGefunden')st.imdbFehlt=true}
+  if(vergleichIdentischInOrdnung(st)){
+   await vergleichSchliessen();return true}
   vergleichRendern()}
  return true}
 async function vergleichErneutPruefen(){
@@ -16611,12 +16630,16 @@ function vergleichAnderenSuchen(){
  $('vergleichSeite').hidden=true;
  $('infoSeite').hidden=true;$('personSeite').hidden=true;
  titelSucheFilterZuruecksetzen();
- if(st.alt.year)filmsucheZeitraumSetzen('titel',
-  {von:+st.alt.year,bis:+st.alt.year});
+ // Kerntitel ohne Jahrfilter (Lex, 30.12.2026,
+ // "Prizefighter - Die Geburt des Boxens"): Der linke Titel
+ // kann falsch/unvollstaendig sein; Untertitel und Jahr duerfen
+ // die Suche nicht auf einen falschen Treffer verengen.
+ const kern=String(st.alt.title||'')
+  .split(/\s[-–—:]\s|:/)[0].trim()||st.alt.title;
  titelSucheOeffnen(st.alt.status);
- $('titelSucheFeld').value=st.alt.title;
+ $('titelSucheFeld').value=kern;
  titelSucheKriterienAktualisieren();
- titelSucheStarten(st.alt.title)}
+ titelSucheStarten(kern)}
 async function vergleichSucheRueckkehr(){
  const st=vergleichStand;if(!st||!st.suche)return false;
  const suche=st.suche;st.suche=null;
