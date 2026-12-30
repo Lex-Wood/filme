@@ -264,15 +264,18 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
    nicht verwendete Farbe (kein Standard-Blau, Abbrechen-Rot,
    keine Kategorie- und keine Neu-Suche-Farben); Unterbloecke
    erben die Farbfamilie und verschieben nur den Farbton
-   leicht. Alle Umrandungen/Auswahlen Standard-Blau. Auch
+   leicht, aber nur als dezente, wenig gesaettigte Toenung
+   mit leichter Helligkeit. Alle aeusseren Rahmen und
+   Auswahlen bleiben leichtes Standard-Blau der App, nie
+   Gruen oder Blockfarbe. Auch
    kuenftige details in #settingsBody erhalten dies zentral.
    Keine sticky Kopfzeile, mehrere Bereiche duerfen
    gleichzeitig offen bleiben. */
 #settingsBody details{--einstellung-aktiv-farbton:var(--einstellung-farbton,32);
- --einstellung-farbe:hsl(var(--einstellung-aktiv-farbton) 48% 64%);
+ --einstellung-farbe:hsl(var(--einstellung-aktiv-farbton) 26% 34%);
  margin:14px 0;padding:0 12px 12px;
  background:var(--card);
- border:1px solid var(--accent);
+ border:1px solid color-mix(in srgb,var(--accent) 68%,transparent);
  border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden}
 #settingsBody>details:nth-of-type(1){--einstellung-farbton:32}   /* Kupfer/Braun */
 #settingsBody>details:nth-of-type(2){--einstellung-farbton:174}  /* Petrol/Tuerkis */
@@ -294,24 +297,24 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 #settingsBody details>summary{list-style:none;display:flex;align-items:center;
  flex-wrap:wrap;gap:6px 10px;margin:0 -12px;padding:11px 12px;
  background:linear-gradient(180deg,
-  hsl(var(--einstellung-aktiv-farbton) 55% 72%),
-  hsl(var(--einstellung-aktiv-farbton) 48% 58%));
- color:#111827;
- border-bottom:1px solid var(--accent);
+  hsl(var(--einstellung-aktiv-farbton) 30% 20%),
+  hsl(var(--einstellung-aktiv-farbton) 24% 15%));
+ color:var(--text);
+ border-bottom:1px solid color-mix(in srgb,var(--accent) 68%,transparent);
  cursor:pointer;font-weight:700;line-height:1.25}
 #settingsBody details>summary::-webkit-details-marker{display:none}
 #settingsBody details>summary::after{content:'›';margin-left:auto;flex:none;
- font-size:1.35em;line-height:1;color:#111827;
+ font-size:1.35em;line-height:1;color:var(--text);
  transition:transform .15s}
 #settingsBody details[open]>summary::after{transform:rotate(90deg)}
 .einstellungSymbol{flex:none;width:30px;height:30px;border-radius:9px;
  display:inline-flex;align-items:center;justify-content:center;
  background:transparent;
- color:#111827;font-size:17px;font-weight:800}
+ color:var(--text);font-size:17px;font-weight:800}
 .einstellungTitel{min-width:0;overflow-wrap:anywhere}
 .einstellungZusammenfassung{flex:none;max-width:100%;padding:2px 9px;
- border-radius:999px;border:1px solid rgba(17,24,39,.55);
- color:#111827;font-size:.82em;font-weight:600;white-space:normal}
+ border-radius:999px;border:1px solid rgba(241,245,249,.38);
+ color:var(--text);font-size:.82em;font-weight:600;white-space:normal}
 .einstellungZusammenfassung:empty{display:none}
 #settingsBody details>summary+*{margin-top:10px}
 #ioMsg:empty{display:none}
@@ -1751,7 +1754,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:42</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:46</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
