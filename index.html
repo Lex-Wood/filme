@@ -252,25 +252,46 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
    Zentral fuer jeden Abschnitt inkl. kuenftige statt
    Einzelwerte je Abschnitt; Querformat kompakt 6px unten. */
 #settingsBody>details>summary+*{margin-top:10px}
-/* Einstellungen-Design zentral (Lex, 30.12.2026): jede Karte
-   (auch kuenftige details in #settingsBody) bekommt automatisch
-   farbigen linken Rand, dezente Kopf-Farbflaeche, staerkere
-   Trennung. Farbe zyklisch aus Palette, Symbol/Zusammenfassung
-   ueber zentrale Klassen. Keine sticky Kopfzeile, mehrere
-   Bereiche duerfen gleichzeitig offen bleiben. */
-#settingsBody details{--einstellung-farbe:#38bdf8;
- margin:14px 0;padding:0 12px 12px;background:var(--card);
- border:1px solid var(--line);border-left:5px solid var(--einstellung-farbe);
+/* Einstellungen-Farbdesign zentral (Lex, 30.12.2026): Jeder
+   Hauptblock bekommt automatisch eine eigene, sonst in der App
+   nicht verwendete Farbe (kein Standard-Blau, Abbrechen-Rot,
+   keine Kategorie- und keine Neu-Suche-Farben). Die Ueberschrift
+   traegt die Farbe kraeftiger, der ganze Block darunter dieselbe
+   Farbe viel heller/dezenter. Unterbloecke erben die Farbfamilie
+   des Hauptblocks und verschieben nur den Farbton leicht, damit
+   Zugehoerigkeit und Unterschied zugleich erkennbar bleiben.
+   Auch kuenftige details in #settingsBody erhalten dies zentral.
+   Keine sticky Kopfzeile, mehrere Bereiche duerfen gleichzeitig
+   offen bleiben. */
+#settingsBody details{--einstellung-aktiv-farbton:var(--einstellung-farbton,32);
+ --einstellung-farbe:hsl(var(--einstellung-aktiv-farbton) 48% 64%);
+ margin:14px 0;padding:0 12px 12px;
+ background:color-mix(in srgb,var(--einstellung-farbe) 8%,var(--card));
+ border:1px solid color-mix(in srgb,var(--einstellung-farbe) 42%,var(--line));
+ border-left:5px solid var(--einstellung-farbe);
  border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden}
-#settingsBody details:nth-of-type(2){--einstellung-farbe:#a78bfa}
-#settingsBody details:nth-of-type(3){--einstellung-farbe:#34d399}
-#settingsBody details:nth-of-type(4){--einstellung-farbe:#fbbf24}
-#settingsBody details:nth-of-type(5){--einstellung-farbe:#f472b6}
-#settingsBody details details{margin:10px 0}
+#settingsBody>details:nth-of-type(1){--einstellung-farbton:32}   /* Kupfer/Braun */
+#settingsBody>details:nth-of-type(2){--einstellung-farbton:174}  /* Petrol/Tuerkis */
+#settingsBody>details:nth-of-type(3){--einstellung-farbton:222}  /* Schiefer */
+#settingsBody>details:nth-of-type(4){--einstellung-farbton:96}   /* Oliv */
+#settingsBody>details:nth-of-type(5){--einstellung-farbton:286}  /* Pflaume */
+#settingsBody>details:nth-of-type(6){--einstellung-farbton:14}   /* Terrakotta */
+#settingsBody>details:nth-of-type(7){--einstellung-farbton:196}  /* Stahlcyan */
+#settingsBody>details:nth-of-type(8){--einstellung-farbton:48}   /* Sand */
+#settingsBody details details{margin:10px 0;
+ background:color-mix(in srgb,var(--einstellung-farbe) 10%,var(--card))}
+#settingsBody details details:nth-of-type(1){
+ --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) - 16)}
+#settingsBody details details:nth-of-type(2){
+ --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) + 18)}
+#settingsBody details details:nth-of-type(3){
+ --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) - 30)}
+#settingsBody details details:nth-of-type(4){
+ --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) + 32)}
 #settingsBody details>summary{list-style:none;display:flex;align-items:center;
  flex-wrap:wrap;gap:6px 10px;margin:0 -12px;padding:11px 12px;
- background:color-mix(in srgb,var(--einstellung-farbe) 16%,transparent);
- border-bottom:1px solid color-mix(in srgb,var(--einstellung-farbe) 35%,transparent);
+ background:color-mix(in srgb,var(--einstellung-farbe) 27%,var(--card));
+ border-bottom:1px solid color-mix(in srgb,var(--einstellung-farbe) 55%,transparent);
  cursor:pointer;font-weight:700;line-height:1.25}
 #settingsBody details>summary::-webkit-details-marker{display:none}
 #settingsBody details>summary::after{content:'›';margin-left:auto;flex:none;
@@ -279,7 +300,7 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 #settingsBody details[open]>summary::after{transform:rotate(90deg)}
 .einstellungSymbol{flex:none;width:30px;height:30px;border-radius:9px;
  display:inline-flex;align-items:center;justify-content:center;
- background:color-mix(in srgb,var(--einstellung-farbe) 28%,transparent);
+ background:color-mix(in srgb,var(--einstellung-farbe) 40%,var(--card));
  color:var(--einstellung-farbe);font-size:17px;font-weight:800}
 .einstellungTitel{min-width:0;overflow-wrap:anywhere}
 .einstellungZusammenfassung{flex:none;max-width:100%;padding:2px 9px;
@@ -332,8 +353,8 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
    auf der eingetragenen Webseite. */
 .filmSucheAuswahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
 .filmSucheOption{display:flex;align-items:center;gap:9px;min-height:54px;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--verlauf-neutral);box-shadow:var(--knopf-glanz);cursor:pointer}
-.filmSucheOption:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,var(--knopf-glanz)}
-.filmSucheOption input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.filmSucheOption:has(input:checked){border-color:var(--einstellung-farbe,var(--accent));box-shadow:0 0 0 2px var(--einstellung-farbe,var(--accent)) inset,var(--knopf-glanz)}
+.filmSucheOption input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--einstellung-farbe,var(--accent))}
 .filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:92px;height:40px;box-sizing:border-box}
 .filmSucheOption .tmdbLogo{display:flex;align-items:center;justify-content:center;padding:4px 8px;font-size:18px}
 .filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo{font-size:18px}
@@ -351,7 +372,7 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .filmSucheDarstellung{border:0;padding:0;margin:12px 0 0}
 .filmSucheDarstellung legend{font-weight:600;padding:0;margin-bottom:6px}
 .filmSucheDarstellung label{display:inline-flex;align-items:center;gap:7px;margin:0 18px 0 0;font-weight:400;cursor:pointer}
-.filmSucheDarstellung input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.filmSucheDarstellung input{width:20px;height:20px;margin:0;accent-color:var(--einstellung-farbe,var(--accent))}
 .filmSucheKurztext{margin-top:10px}
 .filmSucheBild{margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .filmSucheBildVorschau{width:160px;height:64px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -361,14 +382,12 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
    und Laenderauswahl unter dem umbenannten Filmsuche-Abschnitt. */
 #filmSucheSettings>details{margin:10px 0}
 #filmSucheSettings>details>summary{font-size:.95em}
-#settingsBody #externeFilmseitenSettings{--einstellung-farbe:#38bdf8}
-#settingsBody #laenderAuswahlSettings{--einstellung-farbe:#34d399}
 .laenderSuche{width:100%;box-sizing:border-box;margin-top:8px}
 .laenderAuswahlListe{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px;margin-top:8px}
 .laenderAuswahlListe label{display:flex;align-items:center;gap:8px;min-height:34px;min-width:0;padding:3px 6px;border-radius:8px;cursor:pointer}
 .laenderAuswahlListe label span:nth-child(2){min-width:0;overflow-wrap:anywhere}
-.laenderAuswahlListe label:has(input:checked){background:rgba(56,189,248,.16)}
-.laenderAuswahlListe input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.laenderAuswahlListe label:has(input:checked){background:color-mix(in srgb,var(--einstellung-farbe) 20%,transparent)}
+.laenderAuswahlListe input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--einstellung-farbe,var(--accent))}
 .laenderAuswahlListe .landCode{margin-left:auto;color:var(--muted);font-size:12px}
 .laenderTrenner{grid-column:1/-1;height:14px}
 .laenderGruppe{grid-column:1/-1;margin:8px 0 0;font-weight:700}
@@ -1725,7 +1744,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 07:50</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 07:55</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
