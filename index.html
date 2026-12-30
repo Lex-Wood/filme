@@ -1744,7 +1744,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 07:55</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:01</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -10490,7 +10490,9 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |25: Vollständige Filmprüfung inkl. IMDb für jeden
  // Kandidaten, auch gespeicherte unzulässige fallen weg
  // (Lex, 30.12.2026) - alte Listen verwerfen.
- const laenderTeil='|28|'+laenderAuswahlSignatur();
+ // |29: JustWatch-Schema (excludeGenres als Zeichenketten) -
+ // unvollstaendige Tagesliste mit "Nicht geladen" verwerfen.
+ const laenderTeil='|29|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -10500,7 +10502,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|28|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|29|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -10517,7 +10519,8 @@ try{const roh=JSON.parse(
   if(e&&Array.isArray(e.liste)&&Array.isArray(e.fehler)&&
      e.liste.every(f=>f&&typeof f.title==='string'))
    sucheCache[typ]={schluessel:e.schluessel||'',liste:e.liste,
-    fehler:(e.fehler||[]).filter(x=>x!=='Filmprüfung'),zeit:+e.zeit||0,mitSchluessel:!!e.mitSchluessel};
+    fehler:(e.fehler||[]).filter(x=>x!=='Filmprüfung'),zeit:+e.zeit||0,mitSchluessel:!!e.mitSchluessel,
+    nachladeVersuch:+e.nachladeVersuch||0};
   if(sucheCache[typ]&&
      !sucheCacheSchluesselOk(typ,sucheCache[typ].schluessel))
    sucheCache[typ]=null}
@@ -10546,7 +10549,8 @@ const sucheCacheBereit=(async()=>{
       e.liste.every(f=>f&&typeof f.title==='string')&&
       (!sucheCache[typ]||(+e.zeit||0)>(sucheCache[typ].zeit||0)))
     sucheCache[typ]={schluessel:e.schluessel,liste:e.liste,
-     fehler:(e.fehler||[]).filter(x=>x!=='Filmprüfung'),zeit:+e.zeit||0,mitSchluessel:!!e.mitSchluessel}}
+     fehler:(e.fehler||[]).filter(x=>x!=='Filmprüfung'),zeit:+e.zeit||0,mitSchluessel:!!e.mitSchluessel,
+    nachladeVersuch:+e.nachladeVersuch||0}}
  }catch(e){}})();
 // Neue Liste in den Cache; eine vorhandene vollstaendige Liste
 // wird von einem unvollstaendigen Versuch nicht verdraengt.
@@ -10558,7 +10562,9 @@ function sucheCacheSetzen(typ,liste,fehler){
   return{eintrag:alt,behalten:true};
  const eintrag={schluessel:sucheCacheSchluessel(typ),
   liste:filmsucheSortieren(liste,typ),fehler:[...fehler],zeit:Date.now(),
-  mitSchluessel:!!(tmdbSchluessel||'').trim()};
+  mitSchluessel:!!(tmdbSchluessel||'').trim(),
+  nachladeVersuch:alt&&alt.schluessel===sucheCacheSchluessel(typ)?
+   (+alt.nachladeVersuch||0):0};
  sucheCache[typ]=eintrag;sucheCacheLokalSpeichern();
  return{eintrag,behalten:false}}
 // Gecachte Liste sofort anzeigen - keine Netz-Anfrage, keine
@@ -10937,8 +10943,15 @@ async function justwatchGraphql(query,aliasse,pruefen){
  const frist=aliasse&&aliasse.length?25000:15000;
  const opts={method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({query})};
- const lesen=async r=>{if(!r||!r.ok)return null;
-  try{const j=await r.json();
+ const lesen=async r=>{if(!r)return null;
+  try{const j=await r.json().catch(()=>null);
+   // Schema-/Validierungsfehler (Lex, 30.12.2026: JustWatch
+   // verlangt excludeGenres jetzt als Zeichenketten) ist auf
+   // jedem Abrufweg derselbe - nicht alle Wege durchprobieren.
+   if(j&&Array.isArray(j.errors)&&j.errors.some(e=>
+      e&&e.extensions&&e.extensions.code==='GRAPHQL_VALIDATION_FAILED'))
+    return{__validierungsfehler:true};
+   if(!r.ok)return null;
    if(aliasse&&aliasse.length){
     if(!j||!j.data||!aliasse.some(a=>a in j.data))return null;
     // Teilfehler je Tag merken: Alias fehlt/null mit Fehler =
@@ -11004,6 +11017,7 @@ async function justwatchGraphql(query,aliasse,pruefen){
   .filter((v,i,a)=>a.indexOf(v)===i&&Date.now()>=(jwRouteFehlerBis[v]||0));
  for(const i of reihenfolge){
   try{const erg=await lesen(await wege[i]());
+   if(erg&&erg.__validierungsfehler)return null;
    if(erg){jwRoute=i;jwRouteErfolg[i]=true;jwRouteFehlerBis[i]=0;return erg}}catch(e){}
   // Ein Weg, der schon geantwortet hat, wird durch eine
   // einzelne fehlgeschlagene Folgeseite nicht fuer alle
@@ -11022,8 +11036,11 @@ function justwatchNeuFeld(paket,datum,after,laender,variante,alias){
   .filter(c=>/^[A-Z]{2}$/.test(c));
  const filter=['packages:['+JSON.stringify(paket)+']',
   'objectTypes:[MOVIE]','monetizationTypes:[FLATRATE,FREE,ADS]',
-  'productionCountries:['+codes.join(',')+']',
-  'excludeGenres:[doc,rly]'];
+  // JustWatch-Schema 30.12.2026: Laender und Genre-Kuerzel
+  // als Zeichenketten, sonst GRAPHQL_VALIDATION_FAILED und
+  // jeder Anbieter gilt faelschlich als "Nicht geladen".
+  'productionCountries:['+codes.map(c=>JSON.stringify(c)).join(',')+']',
+  'excludeGenres:["doc","rly"]'];
  const cursor=after?','+(variante===2?'cursor':'after')+':'+JSON.stringify(after):'';
  return (alias?alias+':':'')+'newTitles(country:"AT",date:'+JSON.stringify(datum)+
   ',pageType:NEW,first:50'+cursor+',filter:{'+filter.join(',')+'})'+
@@ -12144,7 +12161,12 @@ function filmsucheListeSperren(gesperrt){
 // Knopf) macht ein laufendes Nachlesen ungueltig, damit es das
 // frische Ergebnis nicht ueberschreibt.
 let sucheNachladeVorgang=null,sucheNachladeGeneration=0;
-function sucheFehlendeAnbieterNachladen(eintrag){
+function sucheFehlendeAnbieterNachladen(eintrag,ausdruecklich){
+ // Kein Auto-Reload bei jedem Einstieg (Lex, 30.12.2026):
+ // Fehlgeschlagenes Nachladen hoechstens alle 30 Minuten
+ // automatisch erneut; ausdrueckliches Neuladen darf sofort.
+ if(!ausdruecklich&&eintrag&&
+    Date.now()-(+eintrag.nachladeVersuch||0)<30*60000)return;
  if(!eintrag||!eintrag.fehler.length||sucheLadevorgaenge.stream)return;
  const fehlend=FILMSUCHE_ANBIETER.filter(a=>eintrag.fehler.includes(a.name));
  if(!fehlend.length)return;
@@ -12153,6 +12175,7 @@ function sucheFehlendeAnbieterNachladen(eintrag){
    sucheAnzahlStatusSetzen(' · Nicht geladen: '+
     eintrag.fehler.join(', ')+' wird nachgeladen')};
  if(sucheNachladeVorgang){statusZeigen();return}
+ eintrag.nachladeVersuch=Date.now();sucheCacheLokalSpeichern();
  const generation=sucheNachladeGeneration;
  const schluessel=eintrag.schluessel;
  statusZeigen();
@@ -12160,17 +12183,6 @@ function sucheFehlendeAnbieterNachladen(eintrag){
   try{
    cacheFehlerLoeschen();
    let erg=await streamFilmeSuchen(fehlend,true);
-   // Zweiter Versuch nach kurzer Pause (Lex, 23.12.2026):
-   // Scheitert der fehlende Anbieter einmal an Drosselung/
-   // Abrufweg, darf die Liste nicht den ganzen Tag ohne ihn
-   // bleiben ("65"/"Life" fehlten auch mit Haken).
-   if(erg.fehler.length&&generation===sucheNachladeGeneration){
-    await new Promise(r=>setTimeout(r,2500));
-    if(generation!==sucheNachladeGeneration)return;
-    cacheFehlerLoeschen();
-    const erg2=await streamFilmeSuchen(fehlend,true).catch(()=>null);
-    if(erg2&&(erg2.fehler.length<erg.fehler.length||
-       erg2.liste.length>erg.liste.length))erg=erg2}
    if(generation!==sucheNachladeGeneration)return;
    const geprueft=await filmsuchePruefen(erg.liste,ausgewaehlteLaender(),null,()=>true,null);
    if(generation!==sucheNachladeGeneration)return;
@@ -12346,7 +12358,7 @@ async function sucheStarten(typ,neuLaden){
   // im Hintergrund nachlesen, nicht erst beim naechsten
   // Einstieg (Lex, 23.12.2026: Prime-Filme fehlten trotz Haken).
   if(typ==='stream'&&eintrag.fehler.length)
-   sucheFehlendeAnbieterNachladen(eintrag);
+   sucheFehlendeAnbieterNachladen(eintrag,!!neuLaden);
  }catch(e){
   if(renderTimer)clearTimeout(renderTimer);
   if(lauf!==sucheLauf||sucheTyp!==typ)return;
