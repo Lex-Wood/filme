@@ -124,15 +124,14 @@ body.zieht .tab{opacity:.9}
    sichtbaren Button und ist es kein Abbrechen (z. B. OK bei einer
    Meldung, Schliessen im Plakat-Popup oder Import-Ergebnis), steht
    er immer in der Mitte (aktionsMitte, mittlere Spalte). Ausnahme:
-   Abbrechen allein steht stets rechts (Suche, Filmauswahl ohne
-   Weitere-laden). Zwei Buttons Bestaetigen links/Abbrechen rechts
+   Abbrechen allein steht stets rechts (z. B. Kategorie-Popup). Zwei Buttons Bestaetigen links/Abbrechen rechts
    und drei Buttons Speichern/Loeschen/Abbrechen unveraendert.
    Die Pruefung laeuft zentral in aktionsLeistePruefen(), aufgerufen
    aus aktionsPlatz(), zeigeDialog() und beim Start fuer alle
    Leisten - keine Einzelkopien je Popup. */
 
 .aktionsLeiste{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
-.aktionsLeiste>button{width:100%;min-width:0;padding-left:4px;padding-right:4px;text-align:center}
+.aktionsLeiste>button{width:100%;min-width:0;padding-left:4px;padding-right:4px;text-align:center;white-space:nowrap;overflow-wrap:normal;hyphens:none;font-size:clamp(12px,4vw,15px)}
 .aktionsLeiste>.aktionsPlatz{visibility:hidden;pointer-events:none}
 .aktionsLeiste>.aktionsRechts{grid-column:3}
 .aktionsLeiste>.aktionsMitte{grid-column:2} .dbxAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch} .dbxAktionen>button{width:100%;min-width:0;white-space:normal;line-height:1.15}/* Eingabefelder zentral 16px (Lex, 22.12.2026, iPhone): Unter
@@ -172,7 +171,7 @@ button{background:var(--verlauf-neutral);border:1px solid var(--line);color:var(
 button.primary{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 button.gruen{background:var(--verlauf-gruen);color:#052e16;border-color:#16a34a;font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}/* Loeschen-Knopf zentral (Lex, 21.12.2026): ueberall schwarz mit
-   roter Schrift - Detailseite wie Aendern-Dialog, Import-Ergebnis
+   roter Schrift - Detailseite, Import-Ergebnis
    und TMDB-Dialog gleich, statt rotem Verlauf auf der Info-Seite. */
 
 button.loeschenBtn{background:linear-gradient(180deg,#262626,#000);color:#f87171;border-color:#7f1d1d;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}/* Schliessen-Knopf zentral schwarz (Lex, 23.12.2026): Filme-App-Logo-Popup
@@ -585,29 +584,25 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Kategorie-Popup (Lex, 19.12.2026): zwei Zeilen gesamt, je Zeile
    ein Satz, Umbruch dazwischen. Am PC so breit, dass jeder Satz in
    eine Zeile passt; am Handy fast volle Breite (94vw), dort darf
-   ein Satz notfalls umbrechen. Die Filmauswahl im selben Popup
-   behaelt ihre breitere Form. */
-#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre-line}
-/* Auswahl als Kacheln wie Hauptliste (Lex, 20.12.2026): Plakat,
+   ein Satz notfalls umbrechen. */
+#kategorieDlg #kategorieNote{white-space:pre-line}
+/* Film-Kacheln wie Hauptliste (Lex, 20.12.2026): Plakat,
    darunter Titel und Jahr, Klick auf Kachel waehlt. */
 /* minmax(0,1fr): Lange Titel duerfen die Spalten nicht breiter
    machen als das Popup (Lex, 21.12.2026, Auswahl mit >3 Filmen).
    Im Querformat/PC ist das Popup breiter, damit 5 Kacheln nicht
    in die schmale Hochformat-Breite gequetscht werden. */
-#auswahlDlg{width:min(94vw,560px)}/* "Weitere laden ..." links unten (Lex, 23.12.2026): Am Handy
-   ist die linke der drei gleich breiten Aktions-Spalten zu
-   schmal fuer den Text, er wuerde zweizeilig umbrechen. Nur in
-   diesem Popup linke Spalte breiter, Abbrechen bleibt rechts. */.auswahlKachel{position:relative}/* Kachelraster zentral responsiv (Lex, 25.12.2026): Handy-
+.titelSucheKachel{position:relative}/* Kachelraster zentral responsiv (Lex, 25.12.2026): Handy-
    Hochformat 3, Handy-Querformat 5, darueber so viele Kacheln
    je Reihe, wie bei ca. 165-190px Plakatbreite in die
    Fensterbreite passen; passt sich beim Resize live an.
    Gilt fuer Hauptbild und Suchlisten gleich. */
 
-.kacheln,.auswahlKacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
-@media (orientation:landscape){.kacheln,.auswahlKacheln{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media (min-width:641px) and (min-height:501px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
-@media (min-width:1000px){.kacheln,.auswahlKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
-.auswahlKacheln .kachel{cursor:pointer;width:100%;min-width:0}/* min-height inkl. Innenabstand (border-box), ohne Abstand
+.kacheln,.filmKacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+@media (orientation:landscape){.kacheln,.filmKacheln{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:641px) and (min-height:501px){.kacheln,.filmKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+@media (min-width:1000px){.kacheln,.filmKacheln{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+.filmKacheln .kachel{cursor:pointer;width:100%;min-width:0}/* min-height inkl. Innenabstand (border-box), ohne Abstand
    unten: Sonst ragt die abgeschnittene 3. Titelzeile in den
    unteren Innenabstand und in die Jahreszeile (Lex, 21.12.2026). */
 /* Titel genau zwei Zeilen, keine abgeschnittene dritte Zeile
@@ -617,14 +612,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    die aeussere Leiste traegt nur den Innenabstand. Vorher stand
    die Begrenzung auf der Leiste selbst, und die dritte Zeile
    ragte in deren unteren Innenabstand hinein und war dort
-   angeschnitten sichtbar. Gilt zentral fuer Filmauswahl und
+   angeschnitten sichtbar. Gilt zentral fuer Film suchen und
    Neue-Filme-Liste. */
 
-.auswahlKacheln .kachelTitel{white-space:normal;display:block;overflow:hidden;height:calc(2.5em + 14px);min-height:calc(2.5em + 14px);max-height:calc(2.5em + 14px);flex:none;line-height:1.25;padding:7px 6px;font-size:14px}
+.filmKacheln .kachelTitel{white-space:normal;display:block;overflow:hidden;height:calc(2.5em + 14px);min-height:calc(2.5em + 14px);max-height:calc(2.5em + 14px);flex:none;line-height:1.25;padding:7px 6px;font-size:14px}
 .kachelTitelText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;height:2.5em;max-height:2.5em;line-height:1.25}/* Filmsuche "Neue Filme" (Lex, 22.12.2026): Such-Knopf im
    Hauptbild oeffnet das Suchbild mit Stream/Kino zur Auswahl
    (keine Suche laeuft von selbst los), Ergebnis als Kacheln wie
-   die Filmauswahl (Titel zweizeilig, Jahr im Plakat), nach
+   Film suchen (Titel zweizeilig, Jahr im Plakat), nach
    Stream Jahr absteigend, dann Titel A-Z, Kino Titel A-Z sortiert. Rotes Kreuz links unten im Plakat
    entfernt den Film aus der Liste, das Jahr steht wie ueberall
    rechts unten. */
@@ -909,7 +904,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .infoKat button.vorschlag.wunsch,.katWahl button.vorschlag.wunsch{outline-color:#f87171}
 .infoKat button.vorschlag.verfuegbar,.katWahl button.vorschlag.verfuegbar{outline-color:#facc15}
 .infoKat button.vorschlag.gesehen,.katWahl button.vorschlag.gesehen{outline-color:#4ade80}
-@media(min-width:641px){#auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,600px)}#auswahlDlg.kategorieWahl #auswahlNote{white-space:pre}}/* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
+@media(min-width:641px){#kategorieDlg{width:fit-content;max-width:min(94vw,600px)}#kategorieDlg #kategorieNote{white-space:pre}}/* Bei offenem Popup darf die Filmliste im Hintergrund nicht mitscrollen
    (Lex, 18.12.2026). Die Klasse setzt dialogScrollSperre() zentral fuer
    jeden Dialog; die Scrollposition wird dabei festgehalten und beim
    Schliessen wiederhergestellt. */
@@ -924,7 +919,7 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}/* Erg
    Inhaltsbereich durch. *//* Lange Popups zentral (Lex, 19.12.2026): Ueberschrift oben und
    Buttons unten bleiben fix, nur der Mittelteil (.dialogMitte)
    scrollt. Gilt fuer Einstellungen, Import-/Such-Ergebnis,
-   Auswahl, Filmplakat und Aendern-Dialog. Kurze
+   Kategorie-Popup und Filmplakat. Kurze
    Dialoge (frageDlg, sucheDlg) bleiben unveraendert. Innenabstand
    rundum, damit der Fokus-Rahmen von Eingabefeldern/Auswahlfeldern
    am Rand des scrollenden Mittelteils nicht abgeschnitten wird. */
@@ -932,16 +927,10 @@ body.dialogOffen{position:fixed;left:0;right:0;width:100%;overflow:hidden}/* Erg
 dialog.lang[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh}
 dialog.lang>.dialogKopf,dialog.lang>.dialogFuss{flex:none}
 dialog.lang .dialogMitte{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overflow-anchor:none;padding:3px 5px}
-dialog.lang .dialogMitte:focus{outline:none}/* Anlegen/Aendern/Uebernahme eigene Seite statt Popup (Lex,
-   20.12.2026), analog Einstellungen: Zurueck-Pfeil oben,
-   Android-Zurueck/Esc = Abbrechen, Speichern/Abbrechen unten
-   stehen, nur die Mitte scrollt bei Bedarf. *//* Nur die Mitte scrollt, Kopf und Speichern/Abbrechen bleiben immer
-   voll sichtbar (Lex, 20.12.2026, iPhone): Die zusaetzliche Zeile
-   "Filmpruefung bestanden" darf die Seite nicht so gross machen,
-   dass die Buttons unten abgeschnitten werden. */
-/* Import-Ergebnis eigene Seite statt Popup (Lex, 20.12.2026),
-   analog Anlegen/Aendern: Zurueck-Pfeil oben, Android-Zurueck/Esc
-   = Schliessen, Schliessen unten stehen, nur die Mitte scrollt. */
+dialog.lang .dialogMitte:focus{outline:none}
+/* Import-Ergebnis eigene Seite statt Popup (Lex, 20.12.2026):
+   Zurueck-Pfeil oben, Android-Zurueck/Esc = Schliessen,
+   Schliessen unten stehen, nur die Mitte scrollt. */
 
 #importSeite{position:fixed;inset:0;z-index:26;background:var(--bg);overflow:hidden;overscroll-behavior:contain}
 .importInnen{max-width:1100px;margin:auto;padding:8px 12px 16px;height:100%;display:flex;flex-direction:column}
@@ -989,7 +978,7 @@ summary{cursor:pointer;font-weight:600}/* Ergebnis-Abschnitte (rot/gelb/blau/gru
 .ioBar a{text-decoration:none;color:inherit}button:focus:not(:focus-visible){outline:none}
 [hidden]{display:none!important}/* Kacheldarstellung (Lex, 19.12.2026): Plakat-Kacheln wie Movie
    Collection, Titel kursiv in dunkler Leiste unten, gekuerzt.
-   Klick oeffnet Info. Raster zentral bei .auswahlKacheln. */
+   Klick oeffnet Info. Raster zentral bei .filmKacheln. */
 
 .kachel{padding:0;border:0;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 2px 8px rgba(0,0,0,.45);text-align:center;display:flex;flex-direction:column}
 .kachelPlakat{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#333}
@@ -1051,25 +1040,23 @@ summary{cursor:pointer;font-weight:600}/* Ergebnis-Abschnitte (rot/gelb/blau/gru
 .kachelLeer .filmplakatIcon{width:54px;height:54px}
 .kachelLeer span{font-size:13px}
 .kachelTitel{background:#3a3f47;color:#f5f5f5;font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding:7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kachelTitel.fehlend{color:#ff6b6b}/* +Film schwebend unten rechts im Hauptbild (Lex, 22.12.2026),
-   wie frueher als runder blauer Knopf. Seit der Inhalt die
+.kachelTitel.fehlend{color:#ff6b6b}/* Schwebender Knopf unten rechts im Hauptbild (Lex, 22.12.2026),
+   als runder blauer Knopf. Seit der Inhalt die
    Fensterbreite fuellt (25.12.2026), schliesst die rechte Kante
    mit dem Inhaltsrand ab (PC 12px, Handy 18px). */
 
 .fab{position:fixed;z-index:14;right:calc(18px + var(--safe-rechts,0px));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 18px + var(--safe-unten,0px));border-radius:999px;padding:15px 20px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:manipulation}
-/* Handy-Hochformat (Lex, 23.12.2026): "+ Film" weiter unten, mit
+/* Handy-Hochformat (Lex, 23.12.2026): schwebender Knopf weiter unten, mit
    gleichem Abstand zum unteren Rand wie zum rechten Rand (die
    Safe-Area unten wird hier nicht zusaetzlich draufgerechnet). */
 @media(orientation:portrait) and (max-width:640px){
  .fab{right:calc(18px + var(--safe-rechts,0px));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 18px + var(--safe-rechts,0px))}}
-/* PC (Lex, 23.12.2026): "+ Film" unten und rechts mit demselben
+/* PC (Lex, 23.12.2026): schwebender Knopf unten und rechts mit demselben
    Abstand zum Inhaltsrand (12px), statt 18px. */
 @media(min-width:641px){
  .fab{right:calc(12px + var(--safe-rechts,0px));bottom:calc(100dvh - var(--sicht-hoehe,100dvh) + 12px + var(--safe-unten,0px))}}/* "Film suchen" schwebend unten RECHTS im Hauptbild (Lex,
-   27.12.2026): Der fruehere "+ "-Knopf (Film hinzufuegen) ist
-   entfernt, die Lupe steht jetzt an seiner Stelle unten rechts
-   (runder blauer Knopf, gleicher Abstand zum Rand wie frueher
-   das "+"); die Hauptliste hat unten genug Innenabstand, damit
+   27.12.2026): Die Lupe steht als runder blauer Knopf unten
+   rechts; die Hauptliste hat unten genug Innenabstand, damit
    kein Inhalt dauerhaft verdeckt wird. Position/Abstand kommen
    zentral aus .fab oben. */
 
@@ -1186,8 +1173,7 @@ tr.fokusFilm td{background:rgba(56,189,248,.22)}
    farbige Schaltflaechen wie Info/Hauptbild statt Dropdown, aktive
    hervorgehoben, andere gedimmt. Alle drei sind exakt gleich breit
    und hoch, unabhaengig von der Textlaenge; das gilt zentral fuer
-   Hauptbild, Kategorie-Popup, Film-Dialog (Hinzufuegen/Aendern/
-   Uebernehmen) und Info-Seite. Texte bleiben ausgeschrieben und
+   Hauptbild, Kategorie-Popup und Info-Seite. Texte bleiben ausgeschrieben und
    einzeilig, enge Innenabstaende geben dem laengsten Text Platz. */
 
 .infoKat,.katWahl{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
@@ -1286,7 +1272,7 @@ button.personFilm{flex:0 0 clamp(120px,31%,185px);max-width:185px;min-width:120p
    ab). Alle Vollseiten nutzen die sichtbare Hoehe (dvh, svh/vh als
    Rueckfall), Kopf-/Fusszeilen und schwebende Knoepfe halten
    zusaetzlich die Safe-Area ein. Gilt fuer Hauptseite, Einstellungen,
-   Anlegen/Aendern/Uebernahme, Import-Ergebnis, Info, Person,
+   Import-Ergebnis, Info, Person,
    Neue Filme (Suchseite, Lex, 22.12.2026, iPhone: Kopf lag unter
    der Notch, Zurueck-Knopf unerreichbar) und alle Popups. */
 
@@ -1350,24 +1336,20 @@ dialog.lang[open]{max-height:calc(100vh - var(--safe-oben) - var(--safe-unten) -
  #settingsBody .settingsBild{grid-area:bild;align-self:start;position:sticky;top:0;min-height:120px;height:100%;max-height:calc(var(--sicht-hoehe,100dvh) - 150px);padding:6px 0 2px}
  #settingsBody.beschreibungOffen .settingsBild{min-height:min(760px,82vw,calc(var(--sicht-hoehe,100dvh) - 220px))}
  dialog{width:min(94vw,640px)}
- #auswahlDlg{width:min(94vw,1180px)}
- #auswahlDlg.kategorieWahl{width:fit-content;max-width:min(94vw,760px)}
+ #kategorieDlg{width:fit-content;max-width:min(94vw,760px)}
  #logoDlg,#qrDlg{width:min(94vw,460px)}
  #logoDlg img,#qrDlg #qrBild,#qrDlg #appLogoBild{width:min(380px,80vw)}}
 @media (min-width:1280px) and (min-height:501px){
  .personBio{column-count:2;column-gap:48px}}
 /* Bild unter dem Text, solange es auf eine Seite passt (Lex,
-   25.12.2026): Film hinzufuegen/aendern/uebernehmen und
-   Einstellungen zeigen Plakat/App-Bild wie gewohnt unterhalb
+   25.12.2026): Einstellungen zeigen das App-Bild wie gewohnt unterhalb
    des Texts, sobald die Fensterhoehe dafuer reicht (Bild
    schrumpft in den freien Platz, keine Scrollseite). Nur bei
    niedrigerem Fenster (PC 501-799px Hoehe, Handy-Querformat)
    steht das Bild rechts daneben, damit es nicht zu klein wird
    und trotzdem alles auf eine Seite passt. Detail/Person
    behalten ihre eigene Anordnung (Plakat ueber Backdrop,
-   Personenfoto links). Filmauswahl-Popup darf am PC breiter
-   sein: bis 1180px, damit 6 Kacheln je Reihe Platz haben;
-   Handy unveraendert. */
+   Personenfoto links). */
 @media (min-width:641px) and (min-height:800px){
  #settingsBody{display:flex;flex-direction:column}
  #settingsBody>details{width:100%;box-sizing:border-box}
@@ -1414,8 +1396,8 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
    dynamisch an die Knopfbreite an (Container-Einheiten), damit
    sie weder ueberlaufen noch unnoetig klein stehen; kurzer
    Benutzer-Kurztext (z. B. FP) wird entsprechend groesser.
-   Gilt zentral fuer Filmsuche-Knoepfe in Detail, Hinzufuegen/
-   Uebernehmen, Teilen und Einstellungen; neue Knoepfe
+   Gilt zentral fuer Filmsuche-Knoepfe in Detail, Teilen und
+   Einstellungen; neue Knoepfe
    mit Bild/Text nutzen dieselben Klassen/Regeln. */
 
 .infoLogos>*,.teilenLogoBtn,.personImdb,.personTmdb,.filmSucheOption,.vergleichExtern button{container-type:inline-size;min-width:0}
@@ -1542,7 +1524,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 16:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 18:13</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1571,8 +1553,8 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <section id="sucheSeite" hidden aria-label="Neue Filme"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf"><button id="sucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2 id="filmsucheTitel">Neue Filme</h2><div class="sucheKopfKnoepfe"><button type="button" class="streamBtn" data-filmsuche-typ="stream" title="Neue Filme im Stream suchen" aria-label="Neue Filme im Stream suchen" aria-pressed="false">Stream</button><button type="button" class="kinoBtn" data-filmsuche-typ="kino" title="Neue Filme im Kino suchen" aria-label="Neue Filme im Kino suchen" aria-pressed="false">Kino</button><button type="button" class="benutzerBtn" data-filmsuche-typ="benutzer" title="Neue Filme benutzerdefiniert suchen" aria-label="Neue Filme benutzerdefiniert suchen" aria-pressed="false" hidden>Benutzerdefiniert</button><button type="button" id="filmsucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="filmsucheFilterGruppeBtn" title="Filter" aria-label="Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filterIcon"></span></button><button type="button" id="filmsucheTitelBtn" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen" aria-expanded="false" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button><button type="button" id="filmsucheJahrBtn" class="jahrFilterBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false" hidden><span class="filmsucheJahrText" id="filmsucheJahrText">Jahr</span></button><button type="button" id="filmsucheDienstBtn" title="Streamingdienst" aria-label="Streamingdienst" aria-haspopup="true" aria-expanded="false" hidden>Stream</button><button type="button" id="filmsucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false" hidden>Land</button><button type="button" id="filmsucheGenreBtn" title="Genre-Filter" aria-label="Genre-Filter" aria-haspopup="true" aria-expanded="false" hidden>Genre</button><button type="button" id="filmsucheGespeicherteBtn" title="Gespeicherte und entfernte Filme ausblenden" aria-label="Gespeicherte und entfernte Filme ausblenden" aria-haspopup="true" aria-expanded="false" aria-pressed="false" hidden></button></div></div><div id="filmsucheFilterZeile" hidden></div><div id="filmsucheTitelZeile" hidden><input type="search" id="filmsucheTitelFeld" name="neue-filme-titel-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Nach Filmtitel suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"></div><div id="filmsucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="filmsucheOptionen"></div></div></div><p class="note" id="filmsucheBeschreibung"></p><div class="note" id="filmsucheStatus" aria-live="polite"></div><div id="filmsucheBody"></div></div></section>
 
 <section id="titelSucheSeite" hidden aria-label="Film suchen"><div class="sucheInnen"><div class="sucheKopfWrap"><div class="sucheKopf titelSucheKopf"><button type="button" id="titelSucheZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Film suchen</h2><input type="search" id="titelSucheFeld" name="film-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Suchen" title="Nach Filmtitel suchen" aria-label="Nach Filmtitel suchen"><div class="sucheKopfKnoepfe titelSucheKnoepfe"><button type="button" id="titelSucheSortBtn" title="Sortierung" aria-label="Sortierung" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 3 7h3v10h2V7h3L7 3zm10 18 4-4h-3V7h-2v10h-3l4 4z"/></svg></button><button type="button" id="titelSucheJahrBtn" class="jahrFilterBtn" title="Jahr-Filter" aria-label="Jahr-Filter" aria-haspopup="true" aria-expanded="false"><span class="titelSucheJahrText" id="titelSucheJahrText">Jahr</span></button><button type="button" id="titelSucheLandBtn" title="Produktionsland" aria-label="Produktionsland" aria-haspopup="true" aria-expanded="false">Land</button><button type="button" id="titelSucheGenreBtn" title="Genre-Filter" aria-label="Genre-Filter" aria-haspopup="true" aria-expanded="false">Genre</button></div></div><div id="titelSucheLeiste" class="kopfLeiste sucheLeiste" hidden><div class="leisteOptionen" id="titelSucheOptionen"></div></div></div><div class="note" id="titelSucheStatus" aria-live="polite"></div><div id="titelSucheBody"></div><div class="bar aktionsLeiste titelSucheFuss" id="titelSucheFuss" hidden><button type="button" id="titelSucheMehr">Weitere laden ...</button></div></div></section>
-<!-- #auswahlDlg: Kategorie-Popup beim Import (kategorieFragen). -->
-<dialog id="auswahlDlg" class="lang" style="max-width:min(1180px,94vw)"><div class="dialogKopf"><h3 id="auswahlTitel" style="margin-top:0">Mehrere Filme mit diesem Titel</h3><p class="note" id="auswahlNote">Bitte den richtigen Film auswählen:</p></div><div id="auswahlBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="auswahlMehr" class="primary" type="button" hidden>Weitere laden ...</button><button id="auswahlCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
+<!-- Kategorie-Popup beim Import (kategorieFragen). -->
+<dialog id="kategorieDlg" class="lang"><div class="dialogKopf"><h3 id="kategorieTitel" style="margin-top:0">Kategorie wählen</h3><p class="note" id="kategorieNote"></p></div><div id="kategorieBody" class="dialogMitte"></div><div class="bar dialogFuss aktionsLeiste" style="margin-top:12px"><button id="kategorieCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="sucheDlg" style="max-width:min(440px,94vw);text-align:center"><div style="font-size:56px">🔎</div><p id="sucheStatus" style="font-size:24px;font-weight:700;margin:12px 0 4px">Film wird gesucht …</p><p class="note" id="sucheTitel"></p><div class="bar aktionsLeiste"><button id="sucheCancel" class="abbrechen aktionsRechts">Abbrechen</button></div></dialog>
 <dialog id="qrDlg" style="max-width:min(380px,94vw)"><h3>Filme App</h3><svg id="qrBild" viewBox="-4 -4 37 37" role="img" aria-label="QR-Code: https://lex-wood.github.io/filme/"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h1v1h-1zM18 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM16 1h4v1h-4zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h2v1h-2zM15 2h3v1h-3zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM14 3h3v1h-3zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM11 4h4v1h-4zM16 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM13 5h3v1h-3zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM13 8h3v1h-3zM17 8h1v1h-1zM20 8h6v1h-6zM28 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM11 9h2v1h-2zM17 9h2v1h-2zM21 9h8v1h-8zM1 10h2v1h-2zM4 10h1v1h-1zM6 10h4v1h-4zM13 10h5v1h-5zM22 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM2 11h2v1h-2zM5 11h1v1h-1zM7 11h2v1h-2zM10 11h2v1h-2zM13 11h1v1h-1zM15 11h4v1h-4zM20 11h1v1h-1zM24 11h2v1h-2zM27 11h2v1h-2zM0 12h3v1h-3zM6 12h1v1h-1zM8 12h1v1h-1zM12 12h2v1h-2zM17 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM27 12h1v1h-1zM3 13h3v1h-3zM8 13h1v1h-1zM13 13h2v1h-2zM17 13h2v1h-2zM22 13h1v1h-1zM24 13h5v1h-5zM0 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h2v1h-2zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM25 14h2v1h-2zM28 14h1v1h-1zM3 15h3v1h-3zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM17 15h2v1h-2zM23 15h2v1h-2zM27 15h2v1h-2zM1 16h3v1h-3zM5 16h4v1h-4zM10 16h6v1h-6zM17 16h2v1h-2zM20 16h2v1h-2zM23 16h1v1h-1zM27 16h1v1h-1zM0 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h2v1h-2zM15 17h1v1h-1zM17 17h2v1h-2zM22 17h4v1h-4zM27 17h2v1h-2zM3 18h1v1h-1zM5 18h2v1h-2zM9 18h1v1h-1zM12 18h4v1h-4zM18 18h1v1h-1zM20 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM8 19h6v1h-6zM15 19h1v1h-1zM17 19h4v1h-4zM27 19h2v1h-2zM0 20h2v1h-2zM4 20h3v1h-3zM9 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM17 20h1v1h-1zM19 20h7v1h-7zM28 20h1v1h-1zM8 21h1v1h-1zM12 21h5v1h-5zM18 21h3v1h-3zM24 21h1v1h-1zM28 21h1v1h-1zM0 22h7v1h-7zM8 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h2v1h-2zM12 23h1v1h-1zM14 23h2v1h-2zM17 23h1v1h-1zM19 23h2v1h-2zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h4v1h-4zM17 24h1v1h-1zM19 24h7v1h-7zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM10 25h1v1h-1zM12 25h2v1h-2zM15 25h5v1h-5zM21 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM9 26h2v1h-2zM13 26h1v1h-1zM15 26h3v1h-3zM19 26h3v1h-3zM25 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h2v1h-2zM13 27h1v1h-1zM15 27h1v1h-1zM17 27h2v1h-2zM20 27h1v1h-1zM22 27h2v1h-2zM25 27h1v1h-1zM27 27h2v1h-2zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h3v1h-3zM17 28h1v1h-1zM19 28h2v1h-2zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z" fill="#000"/></svg><img id="appLogoBild" src="icon.svg" alt="Filme App" hidden><div class="qrUrl" id="qrUrl">https://lex-wood.github.io/filme/</div><button type="button" id="qrVersionBtn" class="qrVersion" title="Version" aria-label="Version"></button><button type="button" id="qrSchliessen" class="schliessenBtn">Schließen</button></dialog>
 <script>
@@ -1814,7 +1796,7 @@ function autofillAus(wurzel=document){
 autofillAus();
 // Loesch-X in jedem Eingabefeld zentral (Lex, 24.12.2026):
 // eine Funktion fuer alle Text-/Such-/Zahl-/Passwortfelder
-// (Film hinzufuegen/aendern/uebernehmen Titel und Jahr, Suche
+// (Suche
 // im Hauptbild-Kopf, "von Jahr"/"bis Jahr" in Hauptbild und Suchlisten,
 // TMDB-Schluessel - dort leert das X nur die neue Eingabe,
 // leer bedeutet unveraendert, der gespeicherte Schluessel
@@ -2653,8 +2635,8 @@ const titelErweiterung=(kurz,lang)=>{
 // mehr Abstand heisst gleichnamiger anderer Film. Ueberall dort anwenden,
 // wo ein Online-Ergebnis ohne Rueckfrage auf einen gespeicherten Film
 // angewendet wird (Detail/Teilen/Plakat, Import, Jahr-Suche); der
-// Aendern-Dialog darf weiter abweichende Jahre vorschlagen, weil dort
-// eine Rueckfrage schuetzt.
+// Nur eine ausdrueckliche Rueckfrage darf abweichende Jahre
+// vorschlagen.
 const jahrPasst=(a,b)=>!a||!b||Math.abs(+a-+b)<=1;
 // Arbeitstitel/Platzhalter zentral erkennen (Lex, 23.12.2026):
 // Quellen fuehren kommende Filme oft noch als "Untitled ... Sequel"
@@ -2718,8 +2700,8 @@ const tmdbDetailsPasst=(suchTitel,suchJahr,d)=>{
  return filmTrefferPasst(suchTitel,suchJahr,d&&d.title,d&&d.original_title,jahr)
   ||!!tmdbAltTitel(d,suchTitel)};
 // Zentrale Duplikat-Regel fuer das ganze Programm (Lex, 19.12.2026),
-// egal bei welcher Funktion (Import, Filmpruefung, Hinzufuegen,
-// Bearbeiten, externer Aufruf):
+// egal bei welcher Funktion (Import, Filmpruefung, Detail,
+// externer Aufruf):
 // Sicher = identischer Titel (Artikel vorhanden oder nicht zaehlt,
 // Runner ist nicht The Runner; Der Killer ist The Killer) +
 // gleiches Jahr.
@@ -2865,7 +2847,7 @@ function cacheEintrag(map,key,laden,istFehler){
 // Neue ausdrueckliche Suche (Dialog-Knopf, Import-/Ergebnis-/Einstellungen-
 // Suche): Fehlgeschlagene/leere Antworten und Proxy-Sperren aus einem
 // vorherigen Lauf duerfen nicht wiederverwendet werden. Sonst fand die
-// Suche im Import-Ergebnis Filme nicht, die der Aendern-Dialog kurz
+// Suche im Import-Ergebnis Filme nicht, die eine spaetere Suche kurz
 // danach sofort fand - sie bekam nur die gecachten leeren Antworten
 // und die 5-Minuten-Proxy-Sperre des Bulk-Laufs serviert, statt die
 // Dienste erneut zu fragen (Lex, 19.12.2026). Erfolge bleiben im Cache.
@@ -3366,7 +3348,7 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden(e.reas
 
 
 // Nur echte Spielfilme in jeglichen Suchen (Lex, 21./24.12.2026):
-// zentral fuer Personen-Filmografie, Filmauswahl, Filmpruefung,
+// zentral fuer Personen-Filmografie, Film suchen, Filmpruefung,
 // Import-Auswahl und Stream-/Kino-Suche, egal aus welcher Quelle.
 // Genre "Musik" allein ist KEIN Ausschluss: Musicals und Spielfilme
 // ueber Musik (La La Land: Komoedie/Drama/Musik/Romanze) bleiben.
@@ -3431,7 +3413,7 @@ const wederLaufzeitNochPlakat=x=>!!x&&!laufzeitVon(x)&&!plakatVon(x);
 // Spielfilm ermittelt (Lex, 25.12.2026, "Trump - Er ist wieder
 // da" 2025): TMDB fuehrt diese RTL-Doku ohne Genre, Laufzeit
 // und Besetzung, sie galt deshalb als Spielfilm, erschien in
-// der Filmauswahl und scheiterte erst bei der Uebernahme.
+// der Filmsuche und scheiterte erst beim Speichern.
 // Echte Spielfilme haben bei TMDB ein Genre; fehlt es in Suche
 // UND Detail, faellt der Eintrag zentral ueberall weg (Auswahl,
 // Person, Stream/Kino, Filmpruefung/Import), statt erst bei
@@ -4039,7 +4021,7 @@ function tmdbQualifikationGruende(det,tmdbId){
  return[...new Set(gruende)]}
 
 
-// Personen-Filmografie und Dialog-Filmauswahl (Lex, 23.12.2026):
+// Personen-Filmografie und Film suchen (Lex, 23.12.2026):
 // nur bereits existierende
 // Filme. Ein Film braucht ein gueltiges Veroeffentlichungsdatum, das
 // nicht in der Zukunft liegt; geplante/angedrehte Filme ohne Datum
@@ -4171,7 +4153,7 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false,
    if(!vorhanden.poster&&(k.poster||k.poster_url))
     vorhanden.poster=k.poster||k.poster_url;
    if(!vorhanden.imdbId&&k.imdbId)vorhanden.imdbId=k.imdbId}});
- // Filmauswahl (Lex, 21.12.2026): Jahr absteigend, dann Titel A-Z.
+ // Kandidatenliste (Lex, 21.12.2026): Jahr absteigend, dann Titel A-Z.
  // "Film suchen" (Lex, 28.12.2026): Fundreihenfolge behalten
  // (beste/beliebteste Treffer zuerst), keine Voraus-Sortierung.
  const erg=liste.filter(k=>ausnahme||(!k._nichtSpielfilm&&
@@ -4181,7 +4163,7 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false,
  return reihenfolgeBehalten?erg:erg.sort((a,b)=>(b.year-a.year)||
   String(a.title||'').localeCompare(String(b.title||''),'de',{sensitivity:'base'}));
 }
-let auswahlKette=Promise.resolve(),auswahlNr=0;
+let kategorieFrageKette=Promise.resolve(),kategorieFrageNr=0;
 async function kandidatenAnzeigePruefen(liste,reihenfolgeBehalten=false){
  // Auswahl-Kandidaten vor dem Oeffnen zentral pruefen (Lex,
  // 24./25.12.2026): TMDB-Kandidaten per Detail (Genre, Laufzeit,
@@ -4270,30 +4252,28 @@ async function kandidatenAnzeigePruefen(liste,reihenfolgeBehalten=false){
 // Kategorie-Popup (bleibt Popup) und gleiche Farben wie die Kategorie-Buttons,
 // Abbrechen bricht den Import ab.
 function kategorieFragen(anzahl){
- const nr=++auswahlNr;
+ const nr=++kategorieFrageNr;
  const lauf=()=>new Promise(res=>{
   let beantwortet=false;const antw=v=>{if(!beantwortet){beantwortet=true;res(v)}};
-  $('auswahlDlg').classList.add('kategorieWahl');
-  $('auswahlMehr').hidden=true;$('auswahlMehr').onclick=null;
-  $('auswahlTitel').textContent='Kategorie wählen';
-  $('auswahlNote').textContent=anzahl+(anzahl===1?' Film hat':' Filme haben')+
+  $('kategorieTitel').textContent='Kategorie wählen';
+  $('kategorieNote').textContent=anzahl+(anzahl===1?' Film hat':' Filme haben')+
    ' keine Kategorie in der Datei.\nIn welche Kategorie '+(anzahl===1?'soll er':'sollen sie')+' importiert werden?';
-  const body=$('auswahlBody');body.innerHTML='';
+  const body=$('kategorieBody');body.innerHTML='';
   const reihe=document.createElement('div');reihe.className='katWahl';
   Object.entries(KAT).forEach(([wert,name])=>{
    const btn=document.createElement('button');
    btn.type='button';btn.className='move '+wert;btn.textContent=name;btn.style.opacity='1';
-   btn.onclick=()=>{antw(wert);$('auswahlDlg').close()};
+   btn.onclick=()=>{antw(wert);$('kategorieDlg').close()};
    reihe.append(btn);
   });
   body.append(reihe);
-  $('auswahlCancel').onclick=()=>{antw(null);$('auswahlDlg').close()};
-  $('auswahlDlg').oncancel=()=>{if(nr===auswahlNr)antw(null)};
-  $('auswahlDlg').onclose=()=>{if(nr===auswahlNr&&!$('auswahlDlg').open)antw(null)};
-  zeigeDialog('auswahlDlg');
+  $('kategorieCancel').onclick=()=>{antw(null);$('kategorieDlg').close()};
+  $('kategorieDlg').oncancel=()=>{if(nr===kategorieFrageNr)antw(null)};
+  $('kategorieDlg').onclose=()=>{if(nr===kategorieFrageNr&&!$('kategorieDlg').open)antw(null)};
+  zeigeDialog('kategorieDlg');
  });
- const erg=auswahlKette.then(lauf,lauf);
- auswahlKette=erg.catch(()=>{});
+ const erg=kategorieFrageKette.then(lauf,lauf);
+ kategorieFrageKette=erg.catch(()=>{});
  return erg;
 }
 
@@ -4936,9 +4916,8 @@ function infoVergleichAusloesen(f){
 // Zurueck (Pfeil, Android-Back, Randwischen) geht immer eine Seite
 // zurueck, erst am Anfang zur Hauptliste.
 let seitenStapel=[];
-// Detail-Exkurs aus der Filmauswahl-Seite (Lex, 26.12.2026): wie
-// der Exkurs vom Plakat im Hinzufuegen-Dialog ohne
-// Aenderungsmoeglichkeit (Kategorie/Aendern/Loeschen und
+// Detail-Exkurs aus Film suchen (Lex, 26.12.2026): ohne
+// Aenderungsmoeglichkeit (Kategorie/Loeschen und
 // Regisseur/Darsteller deaktiviert), Zurueck fuehrt auf die
 // Auswahlseite mit erhaltenem Zustand/Scroll.
 const infoMonat=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
@@ -7396,7 +7375,7 @@ async function sucheFilmDaten(title,year,nurTmdb=false,ausnahme=false,signal=nul
 }
 
 // Zentrale Filmpruefung vor jedem Speichern (Lex, 19.12.2026), fuer
-// Import, Hinzufuegen, Bearbeiten, externer Aufruf und Info-
+// Import, externer Aufruf und Info-
 // Kategorie gleich: Existenz pruefen und Jahr finden, auch wenn
 // kein Jahr uebermittelt wurde. Weicht das gefundene Jahr bei
 // eindeutigem Titel um genau 1 Jahr ab, wird es automatisch
@@ -8872,7 +8851,7 @@ function sucheListeRendern(){
    ?'Bitte mindestens einen Streamingdienst auswählen.'
    :filmsucheTitelText.trim()?'Keine Filme gefunden.':'Keine neuen Filme gefunden.')+'</div>';
   $('sucheSeite').scrollTop=sucheY;return}
- body.innerHTML='<div class="auswahlKacheln sucheKacheln">'+liste.map(f=>{
+ body.innerHTML='<div class="filmKacheln sucheKacheln">'+liste.map(f=>{
   const i=sucheListeDaten.indexOf(f);
   // Kategorie-Haken ganz unten links, Entfernen-Kreuz darueber
   // (Lex, 24.12.2026), zentral wie in allen Plakatlisten.
@@ -11071,15 +11050,14 @@ function filmsucheKriterienAktualisieren(){
 filmsucheKriterienAufbauen();filmsucheStartAuswahlAktualisieren();
 
 // Seite "Film suchen" (Lex, 27.12.2026): Knopf unten links im
-// Hauptbild oeffnet eine eigene Seite wie die Filmauswahl,
-// aber ohne "Auswaehlen" und ohne Auswahlknopf je Film.
+// Hauptbild oeffnet eine eigene Seite ohne Auswahlknopf je Film.
 // Suchfeld im Kopf wie im Hauptbild, dazu Sortierung und
 // Filter Jahr/Land/Genre wie in der Kinoliste (zentrale
 // Bausteine: sortFilterAufbauen, jahrFilterAufbauen,
 // landFilterAufbauen, genreFilterAufbauen,
 // filmsucheSortieren/-Jahre/-Laender/-Genres mit Typ "titel").
 // Gesucht wird ueber die zentrale Teilname-Suche der
-// Filmauswahl (teilnameKandidaten: echte Spielfilme, deutsche
+// Teilname-Suche (teilnameKandidaten: echte Spielfilme, deutsche
 // Titel, gleiche TMDB-/IMDb-Kennung nur einmal, zentrale
 // Filmpruefung/Qualifikation ueber kandidatenAnzeigePruefen).
 // Plakat-Klick oeffnet die normale Detailseite mit allen
@@ -11149,17 +11127,17 @@ function titelSucheRendern(){
     :'Keine Filme gefunden.')+'</div>';
   seite.scrollTop=y;return}
  // Fehlende Plakate sichtbar sofort, sonst Leerlauf.
- body.innerHTML='<div class="auswahlKacheln">'+liste.map(f=>{
+ body.innerHTML='<div class="filmKacheln">'+liste.map(f=>{
   const i=titelSucheDaten.indexOf(f);
   const dienstLogo='<span data-plakat-dienste="'+i+'">'+
    suchePlakatLogoHtml(f,streamCacheAnzeige(f.title,f.year),
     'titel')+'</span>';
-  return '<div class="kachel auswahlKachel" data-titel-film="'+i+'"'+
+  return '<div class="kachel titelSucheKachel" data-titel-film="'+i+'"'+
    ' data-haken-titel="'+esc(f.title||'')+'"'+
    ' data-haken-jahr="'+esc(f.year||'')+'"'+
    ' data-haken-original="'+esc(f.original||f.original_title||'')+'"'+
    ' data-haken-alt="'+esc((f.altTitles||[]).join('\u0001'))+'">'+
-   '<button type="button" class="auswahlFilmBtn" title="'+
+   '<button type="button" class="titelSucheFilmBtn" title="'+
    esc(String(f.title)+(f.year?' ('+f.year+')':'')+
     ' – Details öffnen')+'" aria-label="'+
    esc(String(f.title)+(f.year?' ('+f.year+')':'')+
@@ -11196,7 +11174,7 @@ function titelSucheRendern(){
      {art:'dienste',pause:500});
    if(!f.poster)suchePlakatNachladen(f,
     ()=>suchePlakatAnwenden(k,f.poster),false,k)}
-  k.querySelector('.auswahlFilmBtn').onclick=()=>
+  k.querySelector('.titelSucheFilmBtn').onclick=()=>
    titelSucheDetailOeffnen(titelSucheDaten[+k.dataset.titelFilm]);
   const w=k.querySelector('[data-vergleich-waehlen]');
   if(w)w.onclick=()=>vergleichFilmAusSucheWaehlen(
@@ -13809,9 +13787,9 @@ const importKopfText=k=>{
   +(k.skipped?', '+k.skipped+(k.skipped===1?' doppelter übersprungen':' doppelte übersprungen'):'')
   +(offen?', '+offen+' nicht übernommen (siehe unten)':'')
   +(k.abgebrochen?' – noch nicht geprüfte Filme wurden nicht hinzugefügt':'')+'.'};
-// Import-Ergebnis als eigene Seite (Lex, 20.12.2026), analog
-// Anlegen/Aendern: Verlaufseintrag fuer Android-Zurueck, Zurueck-
-// Pfeil/Schliessen/Esc gleich. Bearbeiten/Info verbergen die Seite
+// Import-Ergebnis als eigene Seite (Lex, 20.12.2026):
+// Verlaufseintrag fuer Android-Zurueck, Zurueck-
+// Pfeil/Schliessen/Esc gleich. Info verbirgt die Seite
 // nur (Verlaufseintrag bleibt), Rueckkehr zeigt sie ohne neuen
 // Eintrag wieder; Schliessen kehrt zu Einstellungen/Liste zurueck.
 let importVerlaufAktiv=false,importVerlaufIgnorieren=false;
@@ -14054,7 +14032,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  });
  document.querySelectorAll('[data-imp-pruefen]').forEach(b=>b.onclick=()=>{const f=neu.find(x=>String(x.id)===b.dataset.impPruefen);if(!f||db.films.some(x=>x.id===f.id))return;
   // "Pruefen" oeffnet "Film suchen" mit dem Titel vorausgefuellt
-  // (Lex, 27.12.2026; frueher Hinzufuegen-Dialog, jetzt INAKTIV).
+  // (Lex, 27.12.2026).
   // Kategorie des Imports wird Vorschlag in der Detailseite;
   // Rueckkehr aus Suche/Detail zeigt das Import-Ergebnis wieder
   // (ergebnisInfoRueckkehr, siehe titelSucheSchliessen), damit
