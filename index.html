@@ -1542,7 +1542,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 16:51</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 16:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3620,16 +3620,14 @@ const tmdbFilmLaender=d=>[...new Set([
   ?d.production_countries.map(c=>c&&c.iso_3166_1):[]),
  ...(d&&Array.isArray(d.origin_country)?d.origin_country:[])]
  .filter(c=>/^[A-Z]{2}$/.test(c||'')))];
-// Drei Zusatzinfos zusaetzlich zu Titel, Jahr, Laufzeit und
-// Genre (Lex, 30.12.2026): Laufzeit ist Pflichtfeld und zaehlt
-// NICHT als Zusatzinfo; Genre und TMDB-Kennung sind ebenfalls
-// eigene Pflicht-/Identitaetsangaben und zaehlen nicht mit.
-// Gezaehlt werden nur Plakat, Inhalt, Regie, Darsteller und
-// Land - mindestens drei davon muessen bei TMDB befuellt sein,
-// sonst gilt der Film zentral nirgends als gefunden/gueltig
-// (Filmpruefung, Auswahl, Person, Stream/Kino, Import).
-// Titel, Jahr, Laufzeit ab 60 Minuten und belastbares Genre
-// bleiben daneben Pflicht (tmdbDetailQualifiziert).
+// Zusatzinfos (Lex endgueltig, 30.12.2026): Laufzeit, Land
+// und Genre sind Pflichtfelder und zaehlen NICHT als
+// Zusatzinfos; TMDB-Kennung ist Identitaet und zaehlt auch
+// nicht mit. Zusatzinfos sind nur Plakat, Inhalt, Regie und
+// Darsteller - mindestens drei von vier muessen bei TMDB
+// befuellt sein, hoechstens eine darf leer sein. Titel, Jahr,
+// Laufzeit ab 60 Minuten, Land und belastbares Genre bleiben
+// daneben Pflicht (tmdbDetailQualifiziert).
 // Bereits gespeicherte Alt-Eintraege bleiben die Ausnahme:
 // Ihre Detailseite laedt trotzdem (ausnahme).
 const filmZusatzInfoAnzahl=x=>{
@@ -3647,14 +3645,16 @@ const filmZusatzInfoAnzahl=x=>{
   x.credits.cast:(Array.isArray(x.cast)?x.cast:
    (Array.isArray(x.darsteller)?x.darsteller:[]));
  if(cast.some(c=>c&&(typeof c==='string'?c.trim():c.name)))n++;
- if((Array.isArray(x.laender)&&x.laender.length)||
-    (Array.isArray(x.production_countries)&&
-     x.production_countries.length)||
-    (Array.isArray(x.productionCountries)&&
-     x.productionCountries.length)||
-    (Array.isArray(x.origin_country)&&x.origin_country.length)||
-    String(x.land||x.country||'').trim())n++;
  return n};
+const filmLandVorhanden=x=>!!x&&(
+ (Array.isArray(x.laender)&&x.laender.some(v=>String(v||'').trim()))||
+ (Array.isArray(x.production_countries)&&
+  x.production_countries.some(c=>c&&(c.iso_3166_1||c.name)))||
+ (Array.isArray(x.productionCountries)&&
+  x.productionCountries.length)||
+ (Array.isArray(x.origin_country)&&
+  x.origin_country.some(v=>String(v||'').trim()))||
+ String(x.land||x.country||'').trim());
 const filmInfoAnzahl=filmZusatzInfoAnzahl;
 const tmdbOderLaufzeitOderGenre=x=>!!x&&
  !!(x.tmdbId||x.tmdb_id||laufzeitVon(x)||
@@ -3903,12 +3903,13 @@ function tmdbDetailDaten(d){
     profile_path:c.profile_path||null})),
   laender:tmdbFilmLaender(d),
   poster:(d.poster_path||d.backdrop_path)?'https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path):null}}
-// Drei Zusatzinfos in den TMDB-Details selbst (Lex,
+// Zusatzinfos in den TMDB-Details selbst (Lex endgueltig,
 // 30.12.2026): Zusaetzlich zu Titel, Jahr, Laufzeit ab 60
-// Minuten und belastbarem Genre muessen mindestens drei von
-// Plakat, Inhalt, Regie, Darsteller und Land aus TMDB selbst
-// befuellt sein. Laufzeit/Genre/TMDB-Kennung zaehlen nicht
-// als Zusatzinfo. Duenne Eintraege ("The Marc", "Marc Bolan:
+// Minuten, Land und belastbarem Genre muessen mindestens
+// drei von Plakat, Inhalt, Regie und Darsteller aus TMDB
+// selbst befuellt sein (hoechstens eine leer). Laufzeit,
+// Land, Genre und TMDB-Kennung zaehlen nicht als Zusatzinfo.
+// Duenne Eintraege ("The Marc", "Marc Bolan:
 // The Final Word") fallen weg, andere Quellen retten sie
 // nicht. Gilt fuer normalisierte und rohe Detaildaten gleich.
 const tmdbDetailHatInhalt=x=>filmZusatzInfoAnzahl(x)>=3;
@@ -3934,8 +3935,9 @@ function tmdbGenreBelastbar(x){
 // fuer Zulässigkeit/Speichern/Suche/Neue Filme/Detail/
 // Vergleich/Import/Konsistenz: bestaetigter TMDB-Eintrag mit
 // Titel, Jahr, belastbarem Genre, Laufzeit mindestens 60
-// Minuten und drei Zusatzinfos aus Plakat, Inhalt, Regie,
-// Darsteller und Land (Laufzeit/Genre zaehlen nicht mit).
+// Minuten, Land und drei von vier Zusatzinfos aus Plakat,
+// Inhalt, Regie und Darsteller (Laufzeit/Land/Genre zaehlen
+// nicht als Zusatzinfo).
 // Duenne Eintraege fallen weg, andere
 // Quellen retten sie nicht. Gespeicherte Alt-Eintraege bleiben
 // im Hauptbild/Gesehen sichtbar (Ausnahme der Aufrufer).
@@ -3944,6 +3946,7 @@ function tmdbDetailQualifiziert(det,tmdbId){
  const laufzeit=laufzeitVon(det);
  if(!det.year||!laufzeit||laufzeit<MINDESTLAUFZEIT)return false;
  if(!tmdbGenreBelastbar(det))return false;
+ if(!filmLandVorhanden(det))return false;
  if(!tmdbDetailHatInhalt(det))return false;
  return istSpielfilm({...det,tmdbId,_detailGeprueft:true})}
 // Konkreter Einstufungsgrund zentral (Lex, 30.12.2026,
@@ -4026,8 +4029,11 @@ function tmdbQualifikationGruende(det,tmdbId){
   gruende.push('Konzert-/Bühnenaufzeichnung laut TMDB-Schlüsselwort');
  if(!tmdbDetailHatInhalt(x))
   gruende.push('zu dünn: nur '+filmZusatzInfoAnzahl(x)+
-   ' von drei nötigen Zusatzinfos bei TMDB (Plakat, Inhalt, '+
-   'Regie, Darsteller, Land; Laufzeit und Genre zählen nicht mit)');
+   ' von vier Zusatzinfos bei TMDB, mindestens drei nötig '+
+   '(Plakat, Inhalt, Regie, Darsteller; Laufzeit, Land und '+
+   'Genre sind Pflichtfelder und zählen nicht mit)');
+ if(!filmLandVorhanden(x))
+  gruende.push('Land fehlt bei TMDB (Pflichtfeld)');
  if(!gruende.length)
   gruende.push('kein Spielfilm nach den TMDB-Angaben (Form/Genre/Schlüsselwörter)');
  return[...new Set(gruende)]}
@@ -8605,7 +8611,8 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |31: Dokumentarfilm/TV-Film bei vollstaendigen Anzeige-
  // Feldern - alte Listen koennten sie fehlen lassen.
  // |32: drei Zusatzinfos ohne Laufzeit/Genre.
- const laenderTeil='|32|'+laenderAuswahlSignatur();
+ // |33: Land Pflicht, Zusatzinfos 3 von 4 ohne Land.
+ const laenderTeil='|33|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -8615,7 +8622,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|32|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|33|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -9549,7 +9556,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=27; // 27: drei Zusatzinfos ohne Laufzeit/Genre (Lex, 30.12.2026)
+const SUCH_PRUEF_CACHE_VERSION=28; // 28: Land Pflicht, Zusatzinfos nur Plakat/Inhalt/Regie/Darsteller 3 von 4 (Lex, 30.12.2026)
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
