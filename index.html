@@ -1539,7 +1539,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 14:38</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 14:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -4926,7 +4926,7 @@ addEventListener('popstate',()=>{
    scrollStandAnwenden(ziel.scroll,['person','personFilme']);return}
   $('personSeite').hidden=true;
   infoSeiteOeffnen(ziel.film,true,ziel.scroll);return}
- if(!$('importSeite').hidden){importVerlaufAktiv=false;ergebnisSeiteSchliessen(true);return}
+ if(!$('importSeite').hidden){importVerlaufAktiv=false;ergebnisSeiteSchliessenAnfordern(true,true);return}
  if(!$('sucheSeite').hidden){sucheVerlaufAktiv=false;sucheSchliessen(true);return}
  if(!$('titelSucheSeite').hidden){titelSucheVerlaufAktiv=false;titelSucheSchliessen(true);return}
  if(settingsVerlaufAktiv){settingsVerlaufAktiv=false;settingsSchliessen(true);return}});
@@ -13482,6 +13482,13 @@ const importKopfText=k=>{
 // Eintrag wieder; Schliessen kehrt zu Einstellungen/Liste zurueck.
 let importVerlaufAktiv=false,importVerlaufIgnorieren=false;
 let importScrollGesichert=false;
+// Aktueller Ergebnisstand fuer die zentrale Schliessen-
+// Rueckfrage (Lex, 30.12.2026): Alle Problemzweige ausser
+// "gruen" (In Ordnung / uebernommen) gelten als noch nicht
+// abgearbeitet. Abgearbeitete Eintraege werden beim
+// Neuzeichnen gruen oder aus der Liste entfernt und zaehlen
+// dann automatisch nicht mehr mit.
+let ergebnisAktuell=null,ergebnisSchliessenLaeuft=false;
 function ergebnisSeiteOeffnen(){
  if(!importScrollGesichert){scrollSichern('import');
   importScrollGesichert=true}
@@ -13491,9 +13498,38 @@ function ergebnisSeiteOeffnen(){
   try{history.pushState({importSeite:true},'');importVerlaufAktiv=true}
   catch(e){importVerlaufAktiv=false}}}
 function ergebnisSeiteVerbergen(){$('importSeite').hidden=true}
+function ergebnisOffeneAnzahl(){
+ if(!ergebnisAktuell)return 0;
+ return ergebnisAktuell.neu.filter(f=>
+  ergebnisAktuell.status.get(f.id)!=='gruen').length}
+async function ergebnisSeiteSchliessenAnfordern(ohneVerlauf=false,
+ systemZurueck=false){
+ if($('importSeite').hidden||ergebnisSchliessenLaeuft)return false;
+ const offen=ergebnisOffeneAnzahl();
+ if(offen>0){
+  ergebnisSchliessenLaeuft=true;
+  const titel=(ergebnisAktuell&&ergebnisAktuell.titel)||'Ergebnis';
+  const text=(offen===1
+   ?'Es ist noch 1 zweifelhafter Eintrag nicht abgearbeitet.'
+   :'Es sind noch '+offen+' zweifelhafte Einträge nicht abgearbeitet.')
+   +'\n\n'+titel+' trotzdem schließen?';
+  let weiter=false;
+  try{weiter=await frage(text,true,'Fortfahren')}
+  finally{ergebnisSchliessenLaeuft=false}
+  if(!weiter){
+   // System-Zurueck hat den Verlaufseintrag schon verbraucht:
+   // Bei Abbrechen wiederherstellen, damit das naechste
+   // Zurueck erneut hier landet statt die App zu verlassen.
+   if(systemZurueck&&!importVerlaufAktiv){
+    try{history.pushState({importSeite:true},'');
+     importVerlaufAktiv=true}catch(e){}}
+   return false}}
+ ergebnisSeiteSchliessen(ohneVerlauf);
+ return true}
 function ergebnisSeiteSchliessen(ohneVerlauf){
  if($('importSeite').hidden)return;
  $('importSeite').hidden=true;importScrollGesichert=false;
+ ergebnisAktuell=null;
  if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&$('titelSucheSeite').hidden)
   document.body.style.overflow='';
  if(importVerlaufAktiv&&!ohneVerlauf){
@@ -13559,6 +13595,7 @@ function ergebnisInfoAktualisieren(r){
  return null;
 }
 function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,duplikatInfo,modus){
+ ergebnisAktuell={neu,status,titel:titel||'Import-Ergebnis',modus};
  const konsistenz=modus==='konsistenz';
  const zeile=f=>{const info=status.get(f.id)==='duplikat'&&duplikatInfo?duplikatInfo.get(f.id):null;
   const vor=info?db.films.find(x=>x.id===info.vorhandenId):null;
@@ -14648,11 +14685,11 @@ $('konsistenzCancel').onclick=()=>{sucheAbbrechen=true;
  $('ioMsg').textContent='Filmprüfung wird abgebrochen …';
  $('sucheLeisteText').textContent='Filmprüfung wird abgebrochen …'};
 
-$('importClose').onclick=()=>ergebnisSeiteSchliessen();
-$('importZurueck').onclick=()=>ergebnisSeiteSchliessen();
+$('importClose').onclick=()=>ergebnisSeiteSchliessenAnfordern();
+$('importZurueck').onclick=()=>ergebnisSeiteSchliessenAnfordern();
 addEventListener('keydown',e=>{
  if(e.key==='Escape'&&typeof vergleichStand!=='undefined'&&vergleichStand&&!$('vergleichSeite').hidden&&$('titelSucheSeite').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();vergleichSchliessen();return}
- if(e.key==='Escape'&&!$('importSeite').hidden&&!document.querySelector('dialog[open]'))ergebnisSeiteSchliessen();
+ if(e.key==='Escape'&&!$('importSeite').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();ergebnisSeiteSchliessenAnfordern();return}
  if(e.key==='Escape'&&!$('sucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!document.querySelector('dialog[open]'))sucheSchliessen();
  if(e.key==='Escape'&&!$('titelSucheSeite').hidden&&$('infoSeite').hidden&&$('personSeite').hidden&&!document.querySelector('dialog[open]'))titelSucheSchliessen();
  // Esc verlaesst auch die Einstellungen, aber nur als
