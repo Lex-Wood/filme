@@ -175,6 +175,7 @@ button{background:var(--verlauf-neutral);border:1px solid var(--line);color:var(
 #hauptFilterZeile button,.sucheKopfKnoepfe button,#filmsucheFilterZeile button{white-space:normal;overflow:visible;overflow-wrap:normal;hyphens:none;line-height:1.05}
 button.primary{background:var(--verlauf-blau);color:#082f49;border-color:var(--accent);font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 button.abbrechen{background:var(--verlauf-rot);color:#fff;border-color:#b91c1c;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+button.gruen{background:var(--verlauf-gruen);color:#052e16;border-color:#16a34a;font-weight:700;text-shadow:0 1px 1px rgba(255,255,255,.45)}
 /* Loeschen-Knopf zentral (Lex, 21.12.2026): ueberall schwarz mit
    roter Schrift - Detailseite wie Aendern-Dialog, Import-Ergebnis
    und TMDB-Dialog gleich, statt rotem Verlauf auf der Info-Seite. */
@@ -1748,7 +1749,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 08:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3678,6 +3679,7 @@ function frage(text,mitAbbrechen=true,jaText='OK',extraText=null,neinText='Abbre
   $('frageJa').className=jaText==='Löschen'?'abbrechen':'primary';
   $('frageNein').textContent=neinText;
   aktionsPlatz($('frageExtra'),!!extraText);
+  $('frageExtra').className=extraText==='Trotzdem speichern'?'gruen':'';
   if(extraText)$('frageExtra').textContent=extraText;
   const dlg=$('frageDlg');
   // Antwort nur einmal zaehlen: Schliessen loest zusaetzlich onclose aus.
@@ -3717,19 +3719,46 @@ const speicherFehlerMelden=()=>{
  speicherFehlerZuletzt=Date.now();
  meldung('Die Einstellung konnte lokal nicht gespeichert werden. Der lokale Speicher ist voll oder nicht verfügbar.').catch(()=>{})};
 // Zentraler Speicher-Stopp (Lex, 30.12.2026): Neuer Film wird
-// nur nach bestaetigter vollstaendiger Pruefung gespeichert.
-// Antwortet ein Datendienst nicht, bleibt der Film sichtbar,
-// nichts wird vorgemerkt; Erneut versuchen links, Abbrechen rechts.
-async function speicherStopp(erneut){
+// grundsaetzlich nur nach bestaetigter vollstaendiger Pruefung
+// gespeichert. Antwortet ein Datendienst nicht, bleibt der Film
+// sichtbar und nichts wird vorgemerkt. Nur bei Unbekannt darf der
+// Benutzer in eigener Verantwortung trotzdem speichern; bei
+// bestaetigter Unzulaessigkeit gibt es diese Option nie.
+// Erneut versuchen links, Trotzdem speichern Mitte, Abbrechen rechts.
+async function speicherStopp(erneut,trotzdem=null){
  while(true){
   const wahl=await frage(
    'Der Datendienst antwortet gerade nicht.\n\n'+
+   'Speichern nur, wenn Filmtitel und Jahr bei IMDb geprüft wurden.\n\n'+
    'Der Film wurde nicht gespeichert. Bitte später erneut versuchen.',
-   true,'Erneut versuchen');
+   true,'Erneut versuchen',trotzdem?'Trotzdem speichern':null);
   if(!wahl)return null;
+  if(wahl==='extra'){
+   const erg=typeof trotzdem==='function'?trotzdem():trotzdem;
+   if(erg)return erg;
+   continue}
   cacheFehlerLoeschen();
   const erg=await erneut();
   if(erg!==undefined)return erg}}
+// Trotzdem-Ergebnis zentral: Nur ein unbekannter Pruefstand wird
+// auf Benutzerverantwortung uebernommen. Bestaetigt fehlende
+// Eintraege und bestaetigte Negativgruende bleiben gesperrt;
+// Genre/Laufzeit/Typ sind damit nicht garantiert.
+function trotzdemPruefung(p,fallback={}){
+ if(!p||!pruefungUnbekannt(p)||p.tmdbGefunden===false||p.imdbGefunden===false||
+    ['imdbNichtGefunden','tmdbNichtGefunden','tmdbImdbNichtGefunden',
+     'falscheZuordnung','mehrdeutig','auswahl'].includes(p.grund))
+  return null;
+ const name=p.name||fallback.name||fallback.title||null;
+ const year=p.year||fallback.year||null;
+ if(!name||!year)return null;
+ return{...fallback,...p,ok:true,status:'gruen',name,year,
+  tmdbId:p.tmdbId||fallback.tmdbId||null,
+  imdbId:p.imdbId||fallback.imdbId||null,
+  original_title:p.original_title||fallback.original_title||null,
+  altTitles:p.altTitles||fallback.altTitles||[],
+  imdbGenreUnbekannt:false,unbekannt:false,definitiv:false,
+  _trotzdemGespeichert:true}}
 const pruefungUnbekannt=p=>!!p&&(p.grund==='unbekannt'||
  p.unbekannt||p.definitiv===false||p.imdbGenreUnbekannt);
 // Technische Fehlermeldungen (z. B. englische Programmfehler) nie
@@ -5728,18 +5757,31 @@ async function filmAusInfoSpeichern(f,kat){
   if(pruefungUnbekannt(p)){
    p=await speicherStopp(async()=>{
     const q=await pruefen();
-    return pruefungUnbekannt(q)?undefined:q});
+    return pruefungUnbekannt(q)?undefined:q},
+    ()=>trotzdemPruefung(p,{name:(infoDaten&&infoFilmId===f.id&&infoDaten.title)||f.title,
+     year:f.year||null,tmdbId,
+     imdbId:(infoDaten&&(infoDaten.imdb_id||
+      (infoDaten.external_ids&&infoDaten.external_ids.imdb_id)))||null,
+     original_title:(infoDaten&&infoDaten.original_title)||f.original_title||null,
+     altTitles:f.altTitles||[]}));
    if(!p)return}
   if(!p.ok&&p.grund==='abweichung'){
    if(!await frage('Filmprüfung: Gefundenes Jahr '+p.year+' weicht vom angegebenen Jahr '+(f.year||'–')+' ab. Mit gefundenem Jahr in „'+KAT[kat]+'“ speichern?'))return;
    p=await filmPruefung(p.name||f.title,p.year,false,false,false,true);
    if(pruefungUnbekannt(p)){
+    const abweichung=p;
     p=await speicherStopp(async()=>{
-     const q=await filmPruefung(p.name||f.title,p.year,false,false,false,true);
-     return pruefungUnbekannt(q)?undefined:q});
+     const q=await filmPruefung(abweichung.name||f.title,abweichung.year,false,false,false,true);
+     return pruefungUnbekannt(q)?undefined:q},
+     ()=>trotzdemPruefung(p,{name:abweichung.name||f.title,
+      year:abweichung.year||f.year||null,
+      tmdbId:abweichung.tmdbId||tmdbId,
+      imdbId:abweichung.imdbId||null,
+      original_title:abweichung.original_title||null,
+      altTitles:abweichung.altTitles||[]}));
     if(!p)return}
   }
-  if(!p.ok||!p.tmdbId||!p.imdbId||p.imdbGenreUnbekannt){await meldung(p.grund==='mehrdeutig'||p.grund==='auswahl'
+  if(!p.ok||(!p._trotzdemGespeichert&&(!p.tmdbId||!p.imdbId))||p.imdbGenreUnbekannt){await meldung(p.grund==='mehrdeutig'||p.grund==='auswahl'
    ?'Filmprüfung: Mehrere Filme mit diesem Titel gefunden. Bitte über „Film suchen“ den richtigen Film wählen und dort speichern.'
    :p.grund==='tmdbImdbNichtGefunden'
    ?'Filmprüfung: Kein TMDB- und kein IMDb-Eintrag gefunden – der Film wird nicht gespeichert.'
@@ -15954,8 +15996,9 @@ function vergleichWerte(art){
   genre:d?(d.genres||[]).map(g=>g.name).join(', '):'',
   inhalt:d?d.overview||'':'',regie,darsteller,land:laender}}
 function vergleichPruefungOk(p,d){
- return !!(p&&p.ok&&p.tmdbId&&p.imdbGefunden!==false&&
-  (!d||!d.id||+p.tmdbId===+d.id))}
+ return !!(p&&p.ok&&p.imdbGefunden!==false&&
+  (p._trotzdemGespeichert||p.tmdbId)&&
+  (!d||!d.id||!p.tmdbId||+p.tmdbId===+d.id))}
 function vergleichBewertung(art){
  const st=vergleichStand,w=vergleichWerte(art),p=st.pruefung[art];
  const gruende=[];let punkte=0;
@@ -16287,7 +16330,14 @@ async function vergleichSpeichern(art){
   if(pruefungUnbekannt(p)){
    p=await speicherStopp(async()=>{
     const q=await pruefen();
-    return pruefungUnbekannt(q)?undefined:q});
+    return pruefungUnbekannt(q)?undefined:q},
+    ()=>trotzdemPruefung(p,{name:(details&&details.title)||ziel.title,
+     year:ziel.year||(details&&details.year)||null,
+     tmdbId:(details&&details.id)||null,
+     imdbId:(details&&(details.imdb_id||
+      (details.external_ids&&details.external_ids.imdb_id)))||null,
+     original_title:(details&&details.original_title)||null,
+     altTitles:(details&&details.altTitles)||[]}));
    if(!p)return}
   if(vergleichStand!==st)return;
   st.pruefung[art]=p;
