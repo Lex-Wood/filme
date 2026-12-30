@@ -1686,7 +1686,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 04:27</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 30.12.2026 – 04:35</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3743,11 +3743,29 @@ function tmdbDetailDaten(d){
    .map(c=>({name:c.name,character:c.character||''})),
   laender:tmdbFilmLaender(d),
   poster:(d.poster_path||d.backdrop_path)?'https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path):null}}
+// Inhaltlicher Beleg in den TMDB-Details selbst (Lex,
+// 30.12.2026, "The Marc" 1990 weiter in der Filmsuche):
+// Laufzeit + Genre (ggf. nur TV-Film) + Land + TMDB-Kennung
+// bestanden die allgemeine Drei-Angaben-Regel, die
+// Detailseite blieb aber praktisch leer (kein Plakat, kein
+// Inhalt, keine Regie, keine Darsteller, kein IMDb-Eintrag).
+// Fuer die Anzeige mit TMDB-Schluessel muss mindestens eines
+// davon aus TMDB selbst kommen; andere Quellen retten den
+// duennen Eintrag nicht. Gilt fuer normalisierte Details
+// (tmdbDetailDaten) und rohe Detaildaten gleich.
+const tmdbDetailHatInhalt=x=>!!x&&!!(
+ plakatVon(x)||String(x.overview||'').trim()||
+ (Array.isArray(x.regie)&&x.regie.length)||
+ (Array.isArray(x.cast)&&x.cast.some(c=>c&&(typeof c==='string'?c.trim():c.name)))||
+ ((x.credits&&Array.isArray(x.credits.crew))&&
+  x.credits.crew.some(c=>c&&c.job==='Director'&&c.name))||
+ ((x.credits&&Array.isArray(x.credits.cast))&&
+  x.credits.cast.some(c=>c&&c.name)));
 function tmdbDetailQualifiziert(det,tmdbId){
  if(!det||!tmdbId)return false;
  const x={...det,tmdbId,_detailGeprueft:true};
  return istSpielfilm(x)&&genugFilmInfos(x)&&
-  zusatzPruefungBestanden(x)}
+  zusatzPruefungBestanden(x)&&tmdbDetailHatInhalt(det)}
 
 
 // Personen-Filmografie und Dialog-Filmauswahl (Lex, 23.12.2026):
@@ -3863,6 +3881,17 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false,
    if(!(vorhanden.laender&&vorhanden.laender.length)&&
       k.laender&&k.laender.length)vorhanden.laender=k.laender;
    if(k._detailGeprueft)vorhanden._detailGeprueft=true;
+   // Qualifikations-Stand gehoert zur TMDB-Kennung (Lex,
+   // 30.12.2026): Beim Verschmelzen darf ein altes "true"
+   // nicht auf einen duennen Eintrag uebergehen und ein
+   // geprueftes "false" nicht verloren gehen.
+   if(k.tmdbId&&vorhanden.tmdbId&&+k.tmdbId===+vorhanden.tmdbId){
+    if(k._tmdbQualifiziert===false)vorhanden._tmdbQualifiziert=false;
+    else if(k._tmdbQualifiziert===true&&
+      vorhanden._tmdbQualifiziert===undefined)
+     vorhanden._tmdbQualifiziert=true}
+   else if(k.tmdbId&&!vorhanden.tmdbId)
+    vorhanden._tmdbQualifiziert=k._tmdbQualifiziert;
    if(!ausnahme&&k.runtime&&k.runtime<MINDESTLAUFZEIT)vorhanden._nichtSpielfilm=true;
    if(k.altTitles&&k.altTitles.length)vorhanden.altTitles=
     [...new Set([...(vorhanden.altTitles||[]),...k.altTitles])];
@@ -6208,15 +6237,15 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // wenn TMDB allein zu duenn ist, darf IMDb noch retten -
   // dann wird ausnahmsweise auf das Ergebnis gewartet.
   const qualifiziert=ausnahme||
-   (genugFilmInfos({...d,tmdbId:treffer.tmdbId})&&
-    zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId}));
+   tmdbDetailQualifiziert(tmdbDetailDaten(d),treffer.tmdbId);
   if(!qualifiziert){
    const imdb=await imdbPromise;
    if(lauf!==infoLauf)return;
    if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);imdbDatenErgaenzen(d,imdb)}
    else if(imdb){d._imdbGefunden=false;infoImdbStatusSetzen(f,imdb)}
    if(!genugFilmInfos({...d,tmdbId:treffer.tmdbId})||
-      !zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId}))
+      !zusatzPruefungBestanden({...d,tmdbId:treffer.tmdbId})||
+      !tmdbDetailHatInhalt(d))
     throw new Error('zu wenige Angaben')}
   infoDaten=d;
   if(qualifiziert)infoImdbImHintergrund(f,d,lauf,imdbPromise);
@@ -6245,14 +6274,16 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
     .catch(()=>null));
    const qualifiziert=ausnahme||
     (genugFilmInfos({...d,tmdbId:f.tmdbId||null})&&
-     zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null}));
+     zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null})&&
+     tmdbDetailHatInhalt(d));
    if(!qualifiziert){
     const imdb=await imdbPromise;
     if(lauf!==infoLauf)return;
     if(imdb&&imdb.gefunden){infoImdbStatusSetzen(f,imdb);imdbDatenErgaenzen(d,imdb)}
     else if(imdb){d._imdbGefunden=false;infoImdbStatusSetzen(f,imdb)}
     if(!genugFilmInfos({...d,tmdbId:f.tmdbId||null})||
-       !zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null}))
+       !zusatzPruefungBestanden({...d,tmdbId:f.tmdbId||null})||
+       !tmdbDetailHatInhalt(d))
      throw new Error('nicht gefunden')}
    infoDaten=d;infoTrailerUrl=d.trailer_url||null;
    if(qualifiziert)infoImdbImHintergrund(f,d,lauf,imdbPromise);
@@ -9628,7 +9659,10 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |20: TMDB-Haupttitel statt Alternativtitel (29.12.2026).
  // |22: nur selbst qualifizierte TMDB-Details (29.12.2026,
  // "The Marc") - alte Listen koennten duenne Eintraege zeigen.
- const laenderTeil='|22|'+laenderAuswahlSignatur();
+ // |23: TMDB-Details brauchen zusaetzlich Plakat/Inhalt/
+ // Regie/Darsteller (30.12.2026, "The Marc" weiter sichtbar:
+ // Laufzeit+Genre+Land+Kennung allein = leere Detailseite).
+ const laenderTeil='|23|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -9638,7 +9672,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|22|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|23|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -9756,6 +9790,9 @@ function sucheSichtbareFilme(){
  const mitSchluessel=!!(tmdbSchluessel||'').trim();
  const anzeige=filmsucheAnzeige(sucheTyp);
  return filmsucheSortieren(sucheListeDaten.filter(f=>{
+  // Auch eine gecachte Liste darf mit Schluessel keinen
+  // duennen Eintrag zeigen (Lex, 30.12.2026, "The Marc").
+  if(mitSchluessel&&!(f.tmdbId&&f._tmdbQualifiziert===true))return false;
   if(!istSpielfilm(f))return false;
   if(!genugFilmInfos(f))return false;
   if(!zusatzPruefungBestanden(f))return false;
@@ -10515,7 +10552,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=15; // 15: nur TMDB-Details qualifizieren, Plakat nur von TMDB (29.12.2026)
+const SUCH_PRUEF_CACHE_VERSION=16; // 16: TMDB-Details brauchen Plakat/Inhalt/Regie/Darsteller (30.12.2026, "The Marc")
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -10567,6 +10604,7 @@ function suchPruefCacheHolen(f,laender){
    :filmTrefferPasst(f.title,f.year,e.title,e.original_title,e.year))&&
   genugFilmInfos({...e,tmdbId:f.tmdbId})&&
   zusatzPruefungBestanden({...e,tmdbId:f.tmdbId})&&
+  tmdbDetailHatInhalt(e)&&
   istSpielfilm({title:e.title,genreIds:e.genreIds||[],
    runtime:e.runtime||null,keywords:e.keywords||[],
    overview:e.overview||'',poster:e.poster||f.poster||null,
@@ -11989,7 +12027,9 @@ function titelSucheSichtbare(){
  // Keine Voraus-Sortierung (Lex, 28.12.2026): Reihenfolge ist
  // die Fundreihenfolge bzw. die vom Benutzer gewaehlte Sortierung
  // der bereits geladenen Eintraege; "Weitere laden" haengt unten an.
+ const mitSchluessel=!!(tmdbSchluessel||'').trim();
  return titelSucheDaten.filter(f=>
+  (!mitSchluessel||(f.tmdbId&&f._tmdbQualifiziert===true))&&
   jahrFilterPasst(f.year,filmsucheJahre('titel'),
    filmsucheZeitraum('titel'))&&
   filmsucheLandPasst(f,laender,
