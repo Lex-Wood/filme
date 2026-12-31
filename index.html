@@ -1527,7 +1527,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 06:57</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 07:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1933,6 +1933,14 @@ const eintragStatusCache=(()=>{try{
  const c=JSON.parse(localStorage.getItem('filme-eintrag-status-cache-v4'))||{};
  return c&&typeof c==='object'?c:{}}catch(e){return{}}})();
 const eintragStatusSchluessel=(titel,jahr)=>normTitle(titel)+'|'+(jahr||'');
+let eintragStatusTimer=null;
+function eintragStatusSpeichernGeplant(){
+ if(eintragStatusTimer)return;
+ eintragStatusTimer=setTimeout(()=>{eintragStatusTimer=null;
+  eintragStatusSpeichern()},250)}
+addEventListener('pagehide',()=>{if(eintragStatusTimer){
+ clearTimeout(eintragStatusTimer);eintragStatusTimer=null;
+ eintragStatusSpeichern()}});
 function eintragStatusSpeichern(){
  const grenze=Date.now()-30*864e5;
  for(const[k,e]of Object.entries(eintragStatusCache))
@@ -1971,7 +1979,7 @@ function eintragStatusMerken(film,status,force){
      Date.now()-(+alt.zeit||0)>864e5){
    eintragStatusCache[k]={...alt,...status,zeit:Date.now()};
    geaendert=true}}
- if(geaendert)eintragStatusSpeichern()}
+ if(geaendert)eintragStatusSpeichernGeplant()}
 function eintragStatusHolen(film){
  if(!film||!film.title)return{};
  const erg={};
@@ -2342,7 +2350,7 @@ async function kandidatenVollPruefen(liste,aktiv=null){
     k._vollGeprueft=false;k._anzeigeUnbekannt=true;
     kandidatenNachpruefungEinreihen(k);erg[i]=k}}};
  await Promise.all(Array.from(
-  {length:Math.min(6,(liste||[]).length)},arbeiter));
+  {length:Math.min(10,(liste||[]).length)},arbeiter));
  return erg.filter(Boolean)}
 // Derselbe Film in einer anderen Liste (TMDB-/IMDb-Kennung oder
 // Titelvariante + gleiches Jahr); verschiedene TMDB-Kennungen
@@ -4194,7 +4202,7 @@ async function kandidatenAnzeigePruefen(liste,reihenfolgeBehalten=false){
      const a=tmdbAnfrage('/search/movie',key,{query:k.title,
       language:'de-DE',include_adult:'false',page:'1',
       primary_release_year:String(k.year)});
-     const r=await fetchMitFrist(a.url,a.opts,8000);
+     const r=await tmdbFetch(a,8000);
      if(!r.ok){k._anzeigeUnbekannt=true;continue}
      const antwort=await r.json();
      if(!Array.isArray(antwort.results)){k._anzeigeUnbekannt=true;continue}
@@ -4532,7 +4540,7 @@ async function imdbLinkHolen(f){
    if(treffer&&treffer.found&&treffer.tmdbId&&filmTrefferPasst(f.title,f.year,treffer.name,treffer.original_title,treffer.year)){
     const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
      {language:'de-DE',append_to_response:'external_ids'});
-    const r=await fetchMitFrist(a.url,a.opts,8000);
+    const r=await tmdbFetch(a,8000);
     if(r.ok)imdbId=idAus(await r.json());
    }
   }
@@ -4798,7 +4806,7 @@ async function plakatQuelle(f,signal=null){
    url=treffer.poster||null;
    if(!url&&treffer.tmdbId){
     try{const a=tmdbAnfrage('/movie/'+treffer.tmdbId,(tmdbSchluessel||'').trim(),{language:'de-DE',append_to_response:'alternative_titles'});
-     const r=await fetchMitFrist(a.url,a.opts,8000);
+     const r=await tmdbFetch(a,8000);
      if(r.ok){const d=await r.json();
       if((d.poster_path||d.backdrop_path)&&tmdbDetailsPasst(f.title,f.year,d))url='https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path)}}catch(e){}
    }
@@ -5437,7 +5445,7 @@ async function streamDiensteHolen(titel,jahr,tmdbId){
   (gemerkt?anzeige:null);
  try{
   const a=tmdbAnfrage('/movie/'+tmdbId+'/watch/providers',key,{});
-  const r=await fetchMitFrist(a.url,a.opts,10000);
+  const r=await tmdbFetch(a,10000);
   if(!r.ok)return anzeige.length?anzeige:null;
   const geprueft=streamDiensteAusTmdb(await r.json());
   // Kein AT-Eintrag bei TMDB (null): Neu-Wissen bleibt, kein
@@ -5727,7 +5735,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
     {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations,watch/providers',
      include_video_language:'de,en,null'});
-   const r=await fetchMitFrist(a.url,a.opts,10000);
+   const r=await tmdbFetch(a,10000);
    if(!r.ok){if(r.status===401||r.status===403||r.status===429)tmdbBlockadeStatus=r.status;throw new Error('tmdb')}
    d=await r.json();
    if(!d||+d.id!==+treffer.tmdbId||!(d.title||d.original_title))
@@ -5941,7 +5949,7 @@ async function tmdbPersonFilmIds(pid,key){
   try{const a=tmdbAnfrage('/discover/movie',key,
     {language:'de-DE',include_adult:'false',with_people:String(pid),
      page:String(page),...extra});
-   const r=await fetchMitFrist(a.url,a.opts,8000);
+   const r=await tmdbFetch(a,8000);
    if(!r.ok)return null;
    const j=await r.json();
    return j&&Array.isArray(j.results)&&Number.isFinite(+j.total_pages)?j:null}catch(e){return null}};
@@ -5990,7 +5998,7 @@ async function personSeiteOeffnen(p){
   let pid=p.id||null;
   if(!pid){
    const a0=tmdbAnfrage('/search/person',key,{query:p.name,language:'de-DE',include_adult:'false',page:'1'});
-   const r0=await fetchMitFrist(a0.url,a0.opts,8000);
+   const r0=await tmdbFetch(a0,8000);
    if(r0.ok){const j0=await r0.json();
     if(!j0||!Array.isArray(j0.results))tmdbUnbekannt=true;
     else{const treffer=j0.results
@@ -6003,7 +6011,7 @@ async function personSeiteOeffnen(p){
   if(!pid)throw new Error(tmdbNichtGefunden?'nicht gefunden':'unbekannt');
   const a=tmdbAnfrage('/person/'+pid,key,
    {language:'de-DE',append_to_response:'combined_credits,external_ids'});
-  const r=await fetchMitFrist(a.url,a.opts,10000);
+  const r=await tmdbFetch(a,10000);
   if(!r.ok){if(r.status===404)tmdbNichtGefunden=true;else tmdbUnbekannt=true;
    if(r.status===401||r.status===403||r.status===429)tmdbBlockadeStatus=r.status;
    throw new Error(tmdbNichtGefunden?'nicht gefunden':'unbekannt')}
@@ -6016,7 +6024,7 @@ async function personSeiteOeffnen(p){
   if(lauf!==personLauf)return;
   if(!d.biography){try{
    const a2=tmdbAnfrage('/person/'+pid,key,{language:'en-US'});
-   const r2=await fetchMitFrist(a2.url,a2.opts,8000);
+   const r2=await tmdbFetch(a2,8000);
    if(r2.ok)d.biography=(await r2.json()).biography||''}catch(e){}}
   if(lauf!==personLauf)return;
   const{kurzIds,laufzeitIds,laufzeitOk}=
@@ -6745,6 +6753,19 @@ function tmdbAnfrage(pfad,key,parameter){
   opts:{headers:{accept:'application/json',
    ...(v4?{Authorization:'Bearer '+key}:{})}}};
 }
+// Alle TMDB-Abrufe zentral begrenzen (Lex, 31.12.2026,
+// Filmpruefung zu langsam): Hoechstens zwoelf gleichzeitig,
+// dafuer keine kuenstliche Pause je Film mehr. Die Frist
+// laeuft erst ab dem tatsaechlichen Abruf, nicht ab dem
+// Warten in der Schlange.
+let tmdbAktiv=0;const tmdbWarteschlange=[];
+async function tmdbFetch(anfrage,ms=8000){
+ if(tmdbAktiv>=12)await new Promise(r=>tmdbWarteschlange.push(r));
+ tmdbAktiv++;
+ try{return await fetchMitFrist(anfrage.url,anfrage.opts,ms)}
+ finally{tmdbAktiv--;
+  const naechster=tmdbWarteschlange.shift();
+  if(naechster)naechster()}}
 // Laufzeit/Keywords eines TMDB-Films zentral holen (Lex,
 // 24.12.2026): Die TMDB-Suche kennt beides nicht, Kurzfilme
 // wie "Cyn" (8 Minuten) waeren sonst nicht erkennbar. Ein
@@ -6772,17 +6793,28 @@ async function tmdbSpielfilmDetails(id){
    regie:gecacht.regie||[],cast:gecacht.cast||[],
    laender:gecacht.laender||[],
    poster:gecacht.poster||null};
+ const d=await tmdbRohDetails(id);
+ return d&&!d._unbekannt&&!d._fehltSicher?tmdbDetailDaten(d):null}
+// Rohe TMDB-Details zentral und sitzungs-gecacht (Lex,
+// 31.12.2026): Filmpruefung, Konsistenz-Nachpruefung und
+// Filmvergleich holen denselben Film sonst mehrfach.
+// Unbekannt (Ausfall) wird nicht als Negativstand gecacht,
+// ein bestaetigtes 404 dagegen schon.
+async function tmdbRohDetails(id){
+ const key=(tmdbSchluessel||'').trim();
+ if(!key||!id)return{_unbekannt:true};
  return cacheEintrag(tmdbDetailCache,String(id),async()=>{
   try{const a=tmdbAnfrage('/movie/'+id,key,{language:'de-DE',
     append_to_response:'keywords,credits,alternative_titles,translations,external_ids'});
-   const r=await fetchMitFrist(a.url,a.opts,8000);
+   const r=await tmdbFetch(a,10000);
    if(!r.ok){if(r.status===401||r.status===429||r.status===403)
-     tmdbBlockadeStatus=r.status;return null}
+     tmdbBlockadeStatus=r.status;
+    return r.status===404?{_fehltSicher:true}:{_unbekannt:true}}
    const d=await r.json();
-   if(!d||+d.id!==+id||!(d.title||d.original_title))return null;
-   tmdbBlockadeStatus=0;
-   return tmdbDetailDaten(d);
-  }catch(e){return null}},v=>!v)}
+   if(!d||+d.id!==+id||!(d.title||d.original_title))
+    return{_unbekannt:true};
+   tmdbBlockadeStatus=0;return d;
+  }catch(e){return{_unbekannt:true}}},v=>!v||v._unbekannt)}
 async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
  if(ausnahme)return liste;
  // liste: Objekte mit tmdbId/id; Laufzeit/Keywords werden
@@ -6853,7 +6885,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
     const par={query:q,language:lang,include_adult:'false',page:String(seite)};
     if(mitJahr&&(jahrWert||year))par.primary_release_year=String(jahrWert||year);
     const a=tmdbAnfrage('/search/movie',key,par);
-    const r=await fetchMitFrist(a.url,a.opts,8000);
+    const r=await tmdbFetch(a,8000);
     if(!r.ok){eigenes.fehler=true;
      if(r.status===401||r.status===429||r.status===403)
       tmdbBlockadeStatus=r.status;return null}
@@ -6942,7 +6974,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
      return y&&(!year||Math.abs(y-year)<=1)}).slice(0,5);
     await Promise.all(kand.map(async x=>{
      try{const a=tmdbAnfrage('/movie/'+x.id+'/alternative_titles',key,{});
-      const r=await fetchMitFrist(a.url,a.opts,8000);
+      const r=await tmdbFetch(a,8000);
       if(r.ok){const j=await r.json();
        const alt=(j.titles||[]).map(t=>t&&t.title)
         .find(t=>t&&(titelGleich(t,title)||titelPasst(t,title)));
@@ -7040,7 +7072,11 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
     // Kurzfilm-Pruefung per Detaildaten (Lex, 24.12.2026):
     // Kandidaten im +-1-Jahr-Fenster parallel pruefen, damit
     // ein Kurzfilm weder gewinnt noch Mehrdeutigkeit erzeugt.
-    const nah=pool;
+    // Details nur fuer Kandidaten im +-1-Jahr-Fenster: Nur sie
+    // koennen durch die Detailpruefung aus dem Pool fallen,
+    // weiter entfernte bleiben ohnehin im Pool (Lex,
+    // 31.12.2026, gleichnamige Filme vieler Jahre).
+    const nah=pool.filter(t=>Math.abs(t.yr-year)<=1);
     const nahGeprueft=await tmdbKandidatenSpielfilmPruefen(
      nah.map(t=>t.x),ausnahme);
     const nahIds=new Set(nahGeprueft.map(x=>x.id));
@@ -7435,7 +7471,7 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
   tmdbSeiteRoh=async(lang,extra={},q=title)=>{
    try{const a=tmdbAnfrage('/search/movie',key,{query:q,language:lang,
      include_adult:'false',page:'1',...extra});
-    const r=await fetchMitFrist(a.url,a.opts,8000);
+    const r=await tmdbFetch(a,8000);
     if(!r.ok){quellen.tmdb=false;
      if(r.status===401||r.status===403||r.status===429)tmdbBlockadeStatus=r.status;
      return null}
@@ -9633,7 +9669,7 @@ async function filmsucheDirektPruefen(f,laender){
  try{
   const a=tmdbAnfrage('/movie/'+f.tmdbId,key,{language:'de-DE',
    append_to_response:'alternative_titles,translations,watch/providers,keywords,external_ids,credits'});
-  const r=await fetchMitFrist(a.url,a.opts,8000);
+  const r=await tmdbFetch(a,8000);
   if(!r.ok){if(r.status===401||r.status===403||r.status===429)tmdbBlockadeStatus=r.status;return{_unbekannt:true}}
   const d=await r.json();
   if(!d||+d.id!==+f.tmdbId||!(d.title||d.original_title))return{_unbekannt:true};
@@ -9880,7 +9916,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
       const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
        {language:'de-DE',
         append_to_response:'alternative_titles,translations,watch/providers,keywords,external_ids,credits'});
-      const r=await fetchMitFrist(a.url,a.opts,8000);
+      const r=await tmdbFetch(a,8000);
       if(!r.ok)f._anzeigeUnbekannt=true;
       if(r.ok){const d=await r.json();
        if(tmdbDetailsPasst(f.title,f.year,d)){
@@ -12575,7 +12611,7 @@ async function tmdbLaenderAktualisieren(){
  const key=(tmdbSchluessel||'').trim();if(!key)return;
  try{const a=tmdbAnfrage('/configuration/countries',key,
    {language:'de-DE'});
-  const r=await fetchMitFrist(a.url,a.opts,8000);
+  const r=await tmdbFetch(a,8000);
   if(!r.ok)return;
   const daten=await r.json();
   if(!Array.isArray(daten)||daten.length<50)return;
@@ -13724,7 +13760,10 @@ async function filmPruefungAlle(filme,onProgress){
    else status.set(f.id,f._grund==='ohneTmdbSchluessel'?'rot':p.status);
   }catch(e){status.set(f.id,'unbekannt');grund.set(f.id,'unbekannt');
    f._grund='unbekannt';f._definitiv=false}
-  db.updatedAt=Date.now();saveLocal();
+  // Nicht je Film die ganze Datenbank speichern (Lex,
+  // 31.12.2026): Der Arbeiter speichert alle 25 Filme und
+  // am Ende, das genuegt als Absturz-Sicherung.
+  db.updatedAt=Date.now();
  };
  const arbeiter=async()=>{
   while(naechster<filme.length&&!sucheAbbrechen&&gen===sucheGeneration){
@@ -13735,9 +13774,10 @@ async function filmPruefungAlle(filme,onProgress){
    fortschritt();
   }};
  try{
-  // Mit TMDB-Schluessel sechs Filme parallel, ohne Schluessel
-  // drei (Rueckfall-Quellen/Apple-Taktung, Lex 24.12.2026).
-  const arbeiterZahl=(tmdbSchluessel||'').trim()?6:3;
+  // Mit TMDB-Schluessel zehn Filme parallel (TMDB-Abrufe
+  // zentral begrenzt), ohne Schluessel drei
+  // (Rueckfall-Quellen/Apple-Taktung, Lex 24./31.12.2026).
+  const arbeiterZahl=(tmdbSchluessel||'').trim()?10:3;
   await Promise.all(Array.from(
    {length:Math.min(arbeiterZahl,filme.length)},arbeiter));
   // Wiederholungslauf einzeln nacheinander, wie im Dialog: rot
@@ -14166,16 +14206,9 @@ async function vergleichDetails(f){
    if(!treffer||!treffer.found||!treffer.tmdbId)
     return signal.geprueft?{_fehltSicher:true}:{_unbekannt:true};
    tmdbId=treffer.tmdbId}
-  const a=tmdbAnfrage('/movie/'+tmdbId,key,
-   {language:'de-DE',append_to_response:'credits,external_ids,alternative_titles,translations,keywords'});
-  const r=await fetchMitFrist(a.url,a.opts,10000);
-  if(!r.ok){if(r.status===401||r.status===429||r.status===403)
-    tmdbBlockadeStatus=r.status;
-   return r.status===404?{_fehltSicher:true}:{_unbekannt:true}}
-  const d=await r.json();
-  if(!d||+d.id!==+tmdbId||!(d.title||d.original_title))
-   return{_unbekannt:true};
-  tmdbBlockadeStatus=0;
+  const roh=await tmdbRohDetails(tmdbId);
+  if(!roh||roh._unbekannt||roh._fehltSicher)return roh||{_unbekannt:true};
+  const d={...roh};
   const haupt=tmdbHaupttitel(d);if(haupt)d.title=haupt;
   if(!d.overview){
    const ue=((d.translations&&d.translations.translations)||[]);
@@ -15041,7 +15074,18 @@ async function konsistenzPruefung(){
  $('sucheLeisteCancel').textContent='Filmprüfung abbrechen';
  suchePopupSperre();fortschrittSichtbar('konsistenzCancel');
  let bearbeitet=status.size,naechster=0,blockade=false;
- const fortschritt=()=>{
+ let fortschrittZuletzt=0,fortschrittTimer=null;
+ const fortschrittJetzt=()=>{fortschrittTimer=null;
+  fortschrittZuletzt=Date.now();fortschrittAnzeigen()};
+ const fortschritt=sofort=>{
+  if(sofort||bearbeitet>=filme.length){
+   if(fortschrittTimer)clearTimeout(fortschrittTimer);
+   fortschrittJetzt();return}
+  const warte=250-(Date.now()-fortschrittZuletzt);
+  if(warte<=0)fortschrittJetzt();
+  else if(!fortschrittTimer)
+   fortschrittTimer=setTimeout(fortschrittJetzt,warte)};
+ const fortschrittAnzeigen=()=>{
   const ok=filme.filter(f=>status.get(f.id)==='gruen').length;
   const rot=document.createElement('span');
   rot.textContent='App nicht schließen!';rot.style.color='#f87171';
@@ -15051,7 +15095,7 @@ async function konsistenzPruefung(){
    +' ('+ok+' in Ordnung). '),rot);
   $('sucheLeisteText').textContent='Filmprüfung läuft … '
    +bearbeitet+' von '+filme.length+' ('+ok+' in Ordnung)'};
- fortschritt();
+ fortschritt(true);
  const pruefe=async f=>{
   // Problemfaelle erst nach der Vergleich-Zweitpruefung
   // einstufen (Lex, 29.12.2026 20:47): Findet sie denselben
@@ -15125,7 +15169,11 @@ async function konsistenzPruefung(){
   // nicht gefunden. Ausnahme-Suche wie beim Detail alter
   // Eintraege, getrennter Cache.
   const ausnahmeSignal={};
-  const ausnahme=await tmdbSuche(f.title,f.year,true,ausnahmeSignal).catch(()=>null);
+  // Bekannte Kennung aus der ersten Pruefung wiederverwenden
+  // statt dieselbe Suche als Ausnahme-Suche zu wiederholen.
+  const ausnahme=p.tmdbId?{found:true,tmdbId:p.tmdbId,
+    tmdbName:p.tmdbName||null,year:p.year||null}
+   :await tmdbSuche(f.title,f.year,true,ausnahmeSignal).catch(()=>null);
   if(tmdbBlockadeStatus){blockade=true;sucheAbbrechen=true;
    f._hinweis='TMDB hat den Zugriff vorübergehend blockiert, Prüfung gestoppt';
    status.set(f.id,'unbekannt');return}
@@ -15178,14 +15226,16 @@ async function konsistenzPruefung(){
    catch(e){f._hinweis='Ein Datendienst hat nicht geantwortet';
     status.set(f.id,'unbekannt')}
    bearbeitet++;fortschritt();
-   // Drosselung: offizielle TMDB-Schnittstelle, wenige
-   // Zugriffe pro Sekunde statt alle gleichzeitig.
-   await new Promise(r=>setTimeout(r,150));
   }};
  try{
+  // Zehn Filme parallel, TMDB-Abrufe zentral auf zwoelf
+  // gleichzeitig begrenzt, keine Pause je Film (Lex,
+  // 31.12.2026: vier parallel plus 150 ms Pause je Film
+  // waren bei tausenden Filmen die Hauptbremse).
   await Promise.all(Array.from(
-   {length:Math.min(4,filme.length)},arbeiter));
+   {length:Math.min(10,filme.length)},arbeiter));
  }finally{
+  if(fortschrittTimer)clearTimeout(fortschrittTimer);
   filme.forEach(f=>{if(!status.has(f.id))status.set(f.id,'abbruch')});
   if(gen===sucheGeneration){
    sucheUiZuruecksetzen('');
@@ -15871,7 +15921,7 @@ function laenderDropboxAbgleich(){
 async function tmdbSchluesselPruefen(key){
  try{
   const a=tmdbAnfrage('/configuration',key);
-  const r=await fetchMitFrist(a.url,a.opts,8000);
+  const r=await tmdbFetch(a,8000);
   if(r.ok)return'ok';
   if(r.status===401||r.status===403)return'abgelehnt';
   return'unpruefbar';
