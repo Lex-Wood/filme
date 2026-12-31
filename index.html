@@ -1527,7 +1527,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 07:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 08:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -14367,24 +14367,39 @@ function vergleichEntscheidungsGruende(empArt,a,n){
  const andereName=empArt==='alt'?'die TMDB-Version':
   'der gespeicherte Eintrag';
  const saetze=[];
- if(emp.jahrKorrekt&&!andere.jahrKorrekt&&emp.detailJahr)
+ // Gleiches Jahr ist niemals ein falsches Jahr (Lex,
+ // 31.12.2026, "Prizefighter" 2022/2022): Ohne TMDB-Details
+ // ist jahrKorrekt nur unbekannt, nicht falsch. Ein
+ // Jahresgrund steht nur bei wirklich abweichendem oder
+ // fehlendem Jahr.
+ if(emp.jahrKorrekt&&emp.detailJahr&&
+    (!andere.jahr||+andere.jahr!==+emp.detailJahr))
   saetze.push('Jahr stimmt: '+empName+' hat das korrekte Jahr '+
    emp.detailJahr+'; '+(andere.jahr?
     'das '+(empArt==='neu'?'gespeicherte':'andere')+' Jahr '+
      andere.jahr+' ist falsch.':
     'bei '+andereName+' fehlt das Jahr.'));
- if(emp.titelKorrekt&&!andere.titelKorrekt&&emp.haupttitel)
+ // Ebenso Titel: Nur bei wirklich abweichendem Titel ein
+ // Haupttitel-Grund; gleicher Titel ohne Details ist kein
+ // Alternativtitel.
+ if(emp.titelKorrekt&&emp.haupttitel&&
+    normTitle(andere.titel)!==normTitle(emp.haupttitel))
   saetze.push('Haupttitel stimmt: '+empName+
    ' hat den korrekten TMDB-Haupttitel „'+emp.haupttitel+'“; '+
    (andere.istAlternativtitel?
     (empArt==='neu'?'gespeichert ist':'die TMDB-Version ist')+
      ' nur der Alternativtitel „'+andere.titel+'“.':
     'der andere Titel „'+andere.titel+'“ weicht davon ab.'));
- if(emp.ok&&!andere.ok&&andere.ok!==null)
+ if(emp.ok&&!andere.ok&&andere.ok!==null){
+  // Tatsaechliche Ursache nennen, auch ohne TMDB-Details:
+  // kein bestaetigter TMDB-Eintrag / fehlende Daten stehen
+  // in den Bewertungsgruenden, Qualifikationsgruende in
+  // qualGruende - beides zusammen, ohne Positivgruende.
+  const ursachen=[...new Set([...andere.qualGruende,
+   ...andere.gruende.filter(g=>!/^(TMDB-Detailinfos vorhanden|Detailinfos weitgehend|Korrekter TMDB-Haupttitel|Korrektes Jahr|Laufzeit \d|TMDB-Filmprüfung bestanden)/.test(g))])];
   saetze.push('Nur diese Version besteht die Filmprüfung'+
-   (andere.qualGruende.length?
-    '; die andere nicht: '+andere.qualGruende.join('; ')+'.':
-    '.'));
+   (ursachen.length?
+    '; die andere nicht: '+ursachen.join('; ')+'.':'.'))}
  if(!saetze.length&&emp.ok&&andere.ok&&
     (emp.voll||0)>(andere.voll||0))
   saetze.push('Die Detailinfos dieser Version sind vollständiger.');
