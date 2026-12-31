@@ -1527,7 +1527,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 07:41</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 07:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3381,11 +3381,12 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden(e.reas
 // erzählendes Genre: Ein Dokumentarfilm als Thema im Inhalt
 // macht eine Komödie nicht zur Dokumentation.
 // Kurzfilme (Lex, 24.12.2026, "Cyn" 2021, 8 Minuten; Grenze
-// 25.12.2026 auf 45 und 28.12.2026 auf 60 Minuten erhoeht;
+// 25.12.2026 auf 45, 28.12.2026 auf 60 erhoeht und
+// 31.12.2026 auf Lex' Auftrag wieder auf 45 Minuten gesenkt;
 // Genre TV-Film/TV-Genres seit 29.12.2026 ausdruecklich
-// KEIN Ausschluss mehr, Lex): bekannte Laufzeit unter 60 Minuten ist
+// KEIN Ausschluss mehr, Lex): bekannte Laufzeit unter 45 Minuten ist
 // kein Spielfilm fuer diese App und faellt weg (Spielfilm-
-// Grenze ab 60 Minuten); Keyword/Typ "short film"
+// Grenze ab 45 Minuten); Keyword/Typ "short film"
 // bzw. "Kurzfilm" faellt ebenfalls weg. Fehlende Laufzeit allein
 // schliesst keinen echten Spielfilm aus.
 // Ausnahme fuer bereits gespeicherte Eintraege (Lex, 24.12.2026,
@@ -3401,7 +3402,7 @@ addEventListener('unhandledrejection',e=>{e.preventDefault();fehlerMelden(e.reas
 // Plakatpruefung abgeschlossen ist (_detailGeprueft), damit ein
 // echter Film nicht nur wegen langsamen Nachladens verschwindet.
 // Fehlt nur eines von beiden, bleibt der Film.
-const MINDESTLAUFZEIT=60;
+const MINDESTLAUFZEIT=45;
 const laufzeitVon=x=>x?([x.runtime,x.laufzeit,x.duration]
   .map(Number).find(v=>v>0&&v<1000)||
   (x.trackTimeMillis>0?Math.round(x.trackTimeMillis/60000):null)):null;
@@ -3498,7 +3499,7 @@ const tvFilmSignalVon=(x,genre=genreDatenVon(x))=>
 // und TV-Film sind zulaessig, wenn alle im Detail/Vergleich
 // angezeigten TMDB-Felder befuellt sind: Titel, Originaltitel,
 // Erscheinungstermin/Jahr, Plakat (oder Backdrop als Plakat-
-// Ersatz), Laufzeit ab 60 Minuten, Genre, Inhalt, Regisseur,
+// Ersatz), Laufzeit ab 45 Minuten, Genre, Inhalt, Regisseur,
 // Darsteller mit Bild (nur solche zeigt das Detail) und Land.
 // Kategorie ist ein Nutzerfeld und kein TMDB-Beleg; Sprache wird
 // nicht angezeigt und zaehlt deshalb nicht. Platzhalter/leer
@@ -3557,7 +3558,7 @@ const formVollstaendigAusnahmeVon=x=>{
 // Dokumentarfilm-Ausnahme (Lex, 30.12.2026): Ein Spielfilm
 // nach wahren Tatsachen kann bei TMDB zusaetzlich als
 // Dokumentarfilm eingetragen sein. Er bleibt Spielfilm, wenn
-// TMDB selbst ein erzaehlendes Genre, mindestens 60 Minuten
+// TMDB selbst ein erzaehlendes Genre, mindestens 45 Minuten
 // Laufzeit und fiktive Rollen belegt. Echte Dokumentationen
 // mit Self-Besetzung oder ohne erzaehlendes Genre bleiben
 // ausgeschlossen; keine Zusatzabfrage, alle Angaben stehen
@@ -3581,7 +3582,7 @@ const dokumentarfilmAusnahmeVon=x=>{
 // noch nicht. Ein Kandidat mit erzaehlendem Genre darf dann
 // nur bis zur ohnehin folgenden TMDB-Detailpruefung weiter;
 // dort entscheidet dokumentarfilmAusnahmeVon streng. Bekannt
-// falsche Angaben (Self-Rollen, Laufzeit unter 60) oder eine
+// falsche Angaben (Self-Rollen, Laufzeit unter 45) oder eine
 // abgeschlossene Detailpruefung lassen ihn nicht durch.
 const dokumentarfilmVorpruefungMoeglichVon=x=>{
  if(!x||x._detailGeprueft)return false;
@@ -3619,7 +3620,7 @@ const tmdbFilmLaender=d=>[...new Set([
 // nicht mit. Zusatzinfos sind nur Plakat, Inhalt, Regie und
 // Darsteller - mindestens drei von vier muessen bei TMDB
 // befuellt sein, hoechstens eine darf leer sein. Titel, Jahr,
-// Laufzeit ab 60 Minuten, Land und belastbares Genre bleiben
+// Laufzeit ab 45 Minuten, Land und belastbares Genre bleiben
 // daneben Pflicht (tmdbDetailQualifiziert).
 // Bereits gespeicherte Alt-Eintraege bleiben die Ausnahme:
 // Ihre Detailseite laedt trotzdem (ausnahme).
@@ -3698,7 +3699,7 @@ const genugFilmInfos=x=>filmBelegVorhanden(x)&&
 // Zusatzpruefung (Lex, 25.12.2026): Fehlt das Plakat, muss
 // zusaetzlich ein TMDB-Eintrag vorhanden sein UND die
 // Laufzeit bekannt sein und die zentrale Mindestlaufzeit
-// (60 Minuten seit 28.12.2026) erreichen, sonst
+// (45 Minuten seit 31.12.2026; 28.-30.12.2026 kurzzeitig 60) erreichen, sonst
 // faellt der Film weg. In istSpielfilm erst nach
 // abgeschlossener Detailpruefung, damit Anreicherung/
 // Plakat-Rueckfall noch retten kann; Endpruefungen wenden
@@ -3732,7 +3733,7 @@ const istSpielfilm=x=>{
  // Komödie mit fiktiver Hauptrolle bleibt Spielfilm, auch wenn
  // TMDB zusätzlich Dokumentation meldet. Daneben gilt die
  // Dokumentarfilm-Ausnahme fuer Spielfilme nach wahren
- // Tatsachen (erzaehlendes Genre + Laufzeit ab 60 Minuten +
+ // Tatsachen (erzaehlendes Genre + Laufzeit ab 45 Minuten +
  // fiktive Rollen, Lex 30.12.2026).
  const mockumentary=mockumentaryVon(x);
  const formVollstaendig=formVollstaendigAusnahmeVon(x);
@@ -3750,7 +3751,7 @@ const istSpielfilm=x=>{
     !dokumentarfilmVorpruefungMoeglichVon(x))return false;
  if(kuerzel.some(g=>g==='rly'))return false;
  if(qids.includes('Q24862'))return false;
- // Bekannte Laufzeit unter 60 Minuten = kein Spielfilm
+ // Bekannte Laufzeit unter 45 Minuten = kein Spielfilm
  // (Lex, 28.12.2026). Nur sicher
  // bekannte Werte zaehlen: fehlende,
  // null oder unplausible Laufzeit schliesst nichts aus.
@@ -3897,7 +3898,7 @@ function tmdbDetailDaten(d){
   laender:tmdbFilmLaender(d),
   poster:(d.poster_path||d.backdrop_path)?'https://image.tmdb.org/t/p/w500'+(d.poster_path||d.backdrop_path):null}}
 // Zusatzinfos in den TMDB-Details selbst (Lex endgueltig,
-// 30.12.2026): Zusaetzlich zu Titel, Jahr, Laufzeit ab 60
+// 30.12.2026): Zusaetzlich zu Titel, Jahr, Laufzeit ab 45
 // Minuten, Land und belastbarem Genre muessen mindestens
 // drei von Plakat, Inhalt, Regie und Darsteller aus TMDB
 // selbst befuellt sein (hoechstens eine leer). Laufzeit,
@@ -3927,7 +3928,7 @@ function tmdbGenreBelastbar(x){
 // Strenge TMDB-only-Qualifikation (Lex, 30.12.2026), zentral
 // fuer Zulässigkeit/Speichern/Suche/Neue Filme/Detail/
 // Vergleich/Import/Konsistenz: bestaetigter TMDB-Eintrag mit
-// Titel, Jahr, belastbarem Genre, Laufzeit mindestens 60
+// Titel, Jahr, belastbarem Genre, Laufzeit mindestens 45
 // Minuten, Land und drei von vier Zusatzinfos aus Plakat,
 // Inhalt, Regie und Darsteller (Laufzeit/Land/Genre zaehlen
 // nicht als Zusatzinfo).
@@ -3986,7 +3987,7 @@ function tmdbQualifikationGruende(det,tmdbId){
     formNamen[id].toLowerCase()))
   gruende.push(formNamen[id]+' laut TMDB-Genre')});
  // Dokumentarfilm-Genre nur dann als Grund nennen, wenn die
- // zentrale Ausnahme (erzaehlendes Genre + Laufzeit ab 60
+ // zentrale Ausnahme (erzaehlendes Genre + Laufzeit ab 45
  // Minuten + fiktive Rollen) bzw. Mockumentary nicht greift.
  const dokuGenre=genreDatenVon(x),dokuRollen=rollenVon(x);
  const dokuFiktive=dokuRollen.filter(r=>!selbstRolleVon(r)).length;
@@ -4077,7 +4078,7 @@ function kandidatenZusammenfassen(kandidaten,ausnahme=false,
   // Quelle mit mehr Angaben noch aufheben kann.
   const infoMangel=!!k._detailGeprueft&&!genugFilmInfos(k);
   // Zusatzpruefung wie weder/info getrennt merken: Eine zweite
-  // Quelle mit Plakat, TMDB-Eintrag oder Laufzeit ab 60 kann
+  // Quelle mit Plakat, TMDB-Eintrag oder Laufzeit ab 45 kann
   // den Kandidaten noch retten.
   const zusatzMangel=!!k._detailGeprueft&&
    !zusatzPruefungBestanden(k)&&
@@ -5937,8 +5938,8 @@ function personSeiteRendern(p,d){
 // combined_credits kennt weder Laufzeit noch Keywords. Statt
 // jeden Film einzeln per Detailabruf zu pruefen (Performance),
 // drei Discover-Abfragen: bekannte Laufzeit unter der
-// zentralen Mindestlaufzeit (60 Minuten), Keyword "short
-// film" (263548) und bekannte Laufzeit ab 60 Minuten,
+// zentralen Mindestlaufzeit (45 Minuten), Keyword "short
+// film" (263548) und bekannte Laufzeit ab 45 Minuten,
 // Folgeseiten parallel. Filme ohne Plakat und ohne
 // bekannte Laufzeit fallen weg (Lex, 24.12.2026). Scheitert Discover, bleibt die Liste wie
 // bisher (kein Blockieren der Personenseite).
@@ -5967,7 +5968,7 @@ async function tmdbPersonFilmIds(pid,key){
     (j?.results||[]).forEach(x=>{if(x.id)ziel.add(+x.id)})})}
   return vollstaendig};
  // Dritte gebuendelte Abfrage (Lex, 24.12.2026): Filme mit
- // bekannter Laufzeit ab der Mindestlaufzeit (60 Minuten).
+ // bekannter Laufzeit ab der Mindestlaufzeit (45 Minuten).
  // Ein Film ohne Plakat, der
  // hier nicht steht, hat auch keine bekannte Laufzeit und
  // faellt weg. Scheitert die Abfrage, bleibt die Liste wie
@@ -6034,7 +6035,7 @@ async function personSeiteOeffnen(p){
   d.filme=[...((d.combined_credits&&d.combined_credits.cast)||[]),
    ...(((d.combined_credits&&d.combined_credits.crew)||[]).filter(x=>x.job==='Director'))]
    .filter(x=>istSpielfilm({...x,
-     // Gebuendelt bekannte Laufzeit ab 60 Minuten und die
+     // Gebuendelt bekannte Laufzeit ab 45 Minuten und die
      // eigene Rolle gleich mitpruefen (Dokumentarfilm-
      // Ausnahme), ohne Zusatzabfrage je Film.
      runtime:laufzeitIds.has(+x.id)?MINDESTLAUFZEIT:null,
@@ -6059,7 +6060,7 @@ async function personSeiteOeffnen(p){
     vote_count:x.vote_count||0,genre_ids:x.genre_ids||[],
     character:x.character||'',overview:x.overview||'',
     // Die Person selbst ist Darsteller bzw. Regisseur dieses
-    // Films, bekannte Laufzeit ab 60 Minuten zaehlt als
+    // Films, bekannte Laufzeit ab 45 Minuten zaehlt als
     // Laufzeit-Angabe (Info-Regel, Lex 25.12.2026).
     cast:x.character?[{name:p.name,character:x.character}]:[],
     // Regie-Eintrag kennt die Besetzung nicht: Rollen bleiben
@@ -7872,7 +7873,7 @@ async function filmPruefungIntern(title,year,statusOut=null,vorgabe=null){
  // ab 2 Jahren bleibt gelb wie bisher.
  // Strenge TMDB-Qualifikation zentral (Lex, 30.12.2026):
  // bestaetigter TMDB-Eintrag, belastbares Genre, Laufzeit
- // ab 60 Minuten, inhaltlicher Beleg - alles aus TMDB selbst.
+ // ab 45 Minuten, inhaltlicher Beleg - alles aus TMDB selbst.
  if(!m.tmdbId){
   const unbekannt=!tmdbSignal.geprueft;
   return{ok:false,status:'rot',
@@ -8630,7 +8631,10 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // Feldern - alte Listen koennten sie fehlen lassen.
  // |32: drei Zusatzinfos ohne Laufzeit/Genre.
  // |33: Land Pflicht, Zusatzinfos 3 von 4 ohne Land.
- const laenderTeil='|33|'+laenderAuswahlSignatur();
+ // |34: Mindestlaufzeit 45 statt 60 Minuten (Lex,
+ // 31.12.2026) - alte Listen koennten 45-59-Minuten-Filme
+ // fehlen lassen, frisch laden.
+ const laenderTeil='|34|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -8640,7 +8644,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|33|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|34|'+laenderAuswahlSignatur()};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
  (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
@@ -9574,7 +9578,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=28; // 28: Land Pflicht, Zusatzinfos nur Plakat/Inhalt/Regie/Darsteller 3 von 4 (Lex, 30.12.2026)
+const SUCH_PRUEF_CACHE_VERSION=29; // 29: Mindestlaufzeit 45 statt 60 Minuten (Lex, 31.12.2026)
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -14324,7 +14328,7 @@ function vergleichBewertung(art){
  if(w.d){punkte+=25;gruende.push('TMDB-Detailinfos vorhanden')}
  else if(detailUnbekannt)gruende.push('TMDB-Detailinfos konnten gerade nicht geladen werden');
  else gruende.push('Keine TMDB-Detailinfos');
- if(w.d&&w.d.runtime){if(w.d.runtime>=60){punkte+=10;
+ if(w.d&&w.d.runtime){if(w.d.runtime>=MINDESTLAUFZEIT){punkte+=10;
    gruende.push('Laufzeit '+infoLaufzeit(w.d.runtime))}
   else{punkte-=60;gruende.push('Kurzfilm: nur '+infoLaufzeit(w.d.runtime))}}
  // Korrekter Haupttitel / korrektes Jahr schlagen alles andere
