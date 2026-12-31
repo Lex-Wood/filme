@@ -533,7 +533,7 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .vergleichPerson img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#222}
 .vergleichAktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vergleichAktionen button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
-.vergleichExtern{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;min-height:44px}
+.vergleichExtern{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:6px;min-height:44px}
 .vergleichExtern button{width:100%;min-width:0;height:44px;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;container-type:inline-size}
 .vergleichExtern .infoImdbLogo,.vergleichExtern .infoJwLogo,.vergleichExtern .tmdbLogo,.vergleichExtern .benutzerLogo{width:100%;height:100%;box-sizing:border-box}
 .vergleichExtern .tmdbLogo{display:flex;align-items:center;justify-content:center;padding:2px;font-size:clamp(9px,24cqw,20px)}
@@ -541,10 +541,16 @@ td.titel[data-info],td.jahr[data-info]{cursor:pointer}
 .vergleichExtern .infoJwLogo{padding:2px;gap:1px}
 .vergleichExtern .infoJwLogo svg{width:min(30px,58cqw);height:auto;max-height:68%}
 .vergleichExtern .infoJwLogo span{font-size:clamp(6px,17cqw,11px);white-space:nowrap}
-.vergleichExtern .infoCustom .benutzerLogo[data-laenge]{font-size:clamp(8px,15cqw,18px);word-break:normal;overflow-wrap:anywhere}
+.vergleichExtern .infoCustom .benutzerLogo[data-laenge]{font-size:clamp(6px,13.5cqw,18px);white-space:nowrap;word-break:normal;overflow-wrap:normal}
+/* Google im Filmvergleich ganz rechts (Lex, 31.12.2026):
+   Reihenfolge TMDB, IMDb, JustWatch, Benutzerdefiniert,
+   Google; gleiches Logo/Design wie im Detail, bei jeder
+   Breite vollstaendig sichtbar (Raster oben). */
+.vergleichExtern .infoGoogle{border:1px solid var(--line);border-radius:14px;background:var(--verlauf-neutral);box-shadow:var(--knopf-glanz)}
+.vergleichExtern .infoGoogle svg{width:clamp(18px,42cqw,30px);height:auto;max-height:82%}
 .vergleichDetailKnopf{display:block;width:100%;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;text-align:left;color:inherit}
 .vergleichTitelKnopf{font:inherit;font-style:italic;font-weight:700}
-@media(max-width:560px){.vergleichExtern{gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}.vergleichRaster{column-gap:6px}.vergleichZelle{padding:4px 7px;border-left-width:2px;border-right-width:2px}.vergleichZelle h3{font-size:15px}.vergleichTitel{font-size:16px}.vergleichFeld,.vergleichNachricht{font-size:14px}.vergleichAktionen{gap:5px}.vergleichAktionen button{padding:7px 0;font-size:12px;letter-spacing:-.4px;white-space:nowrap}.vergleichPlakat,.vergleichPlakatLeer{height:min(42vh,360px)}}
+@media(max-width:560px){.vergleichExtern{gap:4px}.vergleichRaster{column-gap:6px}.vergleichZelle{padding:4px 7px;border-left-width:2px;border-right-width:2px}.vergleichZelle h3{font-size:15px}.vergleichTitel{font-size:16px}.vergleichFeld,.vergleichNachricht{font-size:14px}.vergleichAktionen{gap:5px}.vergleichAktionen button{padding:7px 0;font-size:12px;letter-spacing:-.4px;white-space:nowrap}.vergleichPlakat,.vergleichPlakatLeer{height:min(42vh,360px)}}
 /* Aktionszeile (Loeschen) in der Ergebnis-Tabelle */
 /* Plakat-Popup gross zentral (Lex, 20.12.2026): dasselbe Popup fuer
    Filmplakat in der Liste und Plakat-Klick im Dialog, nahezu volle
@@ -1527,7 +1533,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 08:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 09:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -14266,6 +14272,31 @@ function vergleichWerte(art){
 function vergleichPruefungOk(p,d){
  return !!(p&&p.ok&&p.tmdbId&&
   (!d||!d.id||+p.tmdbId===+d.id))}
+// Rechts nur qualifizierte Filme (Lex, 31.12.2026,
+// "All Eyes on Me" Kurzfilm 11 Minuten als Alternative):
+// Die TMDB-Version rechts erscheint nur, wenn sie die
+// zentrale Filmpruefung besteht. Bestaetigt unqualifiziert,
+// nicht gefunden oder identisch-unqualifiziert bleibt die
+// rechte Seite leer (Ersatzseite mit Hinweis auf "Anderen
+// Film suchen"), kein aktiver Speichern-Knopf. Unbekannt
+// (Datendienst antwortet nicht) ist kein bestaetigtes
+// Nichtbestehen und leert die Seite nicht; ohne TMDB-
+// Schluessel bleibt die reine Anzeige wie bisher.
+// Gilt zentral fuer Konsistenz, Import, Detail und
+// "Anderen Film suchen", weil alle diese eine Seite nutzen.
+function vergleichNeuLeer(){
+ const st=vergleichStand;if(!st||st.laden)return false;
+ if(vergleichIdentisch())return true;
+ if(!(tmdbSchluessel||'').trim())return false;
+ if(st.neuFehltSicher)return true;
+ if(!st.neuDetails&&!st.neuUnbekannt)return true;
+ const p=st.pruefung.neu;
+ if(vergleichPruefungOk(p,st.neuDetails))return false;
+ if(st.neuDetails&&st.neuDetails.id&&
+    tmdbQualifikationGruende(tmdbDetailDaten(st.neuDetails),
+     st.neuDetails.id).length)return true;
+ if(p&&!pruefungUnbekannt(p)&&!p.ok)return true;
+ return false}
 // Bewertung je Vergleichsseite zentral (Lex, 30.12.2026,
 // "High Ground" 2024 gespeichert / 2025 TMDB): Entscheidend
 // sind korrekter TMDB-Haupttitel, korrektes Jahr,
@@ -14303,6 +14334,9 @@ function vergleichBewertung(art){
   gruende.push('Filmprüfung läuft');
   return{...basis,punkte:0,ok:null,gruende}}
  const detailUnbekannt=art==='alt'?st.altUnbekannt:st.neuUnbekannt;
+ if(w.d&&qualGruende.length&&!vergleichPruefungOk(p,w.d)){
+  gruende.push(...qualGruende);
+  return{...basis,punkte:-50,ok:false,gruende}}
  if(pruefungUnbekannt(p)||(!p&&detailUnbekannt)){
   gruende.push('Ein Datendienst antwortet gerade nicht; Prüfung unbekannt');
   if(w.d){punkte+=25;gruende.push('TMDB-Detailinfos vorhanden')}
@@ -14424,6 +14458,9 @@ function vergleichEmpfehlung(){
   // 30.12.2026, "The Punisher: One Last Kill" identisch ohne
   // sichtbaren Unterschied/Grund): kein pauschaler Text, kein
   // "Derselbe Film - keine Entscheidung noetig", rechts leer.
+  if(a.ok&&n.ok)return{seite:null,
+   titel:'Gespeicherter Eintrag ist in Ordnung',
+   text:'Beide Versionen sind derselbe qualifizierte Film. Keine Entscheidung nötig.'};
   const gruende=[...new Set([...a.qualGruende,...n.qualGruende,
    ...[...a.gruende,...n.gruende].filter(g=>
     !/^(TMDB-Detailinfos vorhanden|Detailinfos weitgehend|Korrekter TMDB-Haupttitel|Korrektes Jahr|Laufzeit \d)/.test(g))])];
@@ -14452,14 +14489,19 @@ function vergleichEmpfehlung(){
   titel:'Keine der beiden Versionen speichern',
   text:'Keine besteht die TMDB-Filmprüfung. Grund links: '+
    ([...a.qualGruende].join('; ')||a.gruende.join(' · '))+
-   '. Grund rechts: '+
+   '. Der gefundene TMDB-Kandidat besteht die Prüfung '+
+   'ebenfalls nicht ('+
    ([...n.qualGruende].join('; ')||n.gruende.join(' · '))+
-   '. Bitte einen anderen Film suchen oder den vorhandenen Eintrag löschen.'};
+   ') und wird rechts deshalb nicht als Alternative '+
+   'angezeigt. Bitte mit „Anderen Film suchen“ einen '+
+   'qualifizierten Ersatzfilm wählen oder den vorhandenen '+
+   'Eintrag löschen.'};
  const nahe=vergleichNaheDuplikat(st.alt,st.altDetails,st.neu,
   st.neuDetails,st.pruefung.alt,st.pruefung.neu);
- if(a.ok&&!n.ok)return empfohlen('alt',nahe?
-  'Beide sind derselbe Film; nur eine Version behalten.':
-  'Verschiedene Filme: Die TMDB-Version ist ein anderer, nicht qualifizierter Film und ersetzt den vorhandenen Eintrag nicht.');
+ if(a.ok&&!n.ok)return empfohlen('alt',
+  'Keine qualifizierte TMDB-Version als Alternative; '+
+  'rechts bleibt leer. Mit „Anderen Film suchen“ einen '+
+  'qualifizierten Ersatzfilm wählen.');
  if(n.ok&&!a.ok)return empfohlen('neu',st.neuAusSuche?
   'Der Ersatzfilm ist bereits gespeichert; links den unqualifizierten Eintrag löschen.':
   nahe?'Beide sind derselbe Film; nur eine Version behalten.':
@@ -14526,6 +14568,8 @@ function vergleichNachricht(art){
   return 'TMDB-Version konnte gerade nicht geladen werden. Später erneut prüfen.';
  if(art==='alt'&&st.altUnbekannt&&!st.altDetails)
   return 'Detailinformationen konnten gerade nicht geladen werden. Später erneut prüfen.';
+ if(art==='neu'&&vergleichNeuLeer())
+  return 'Kein qualifizierter Ersatzfilm. Mit „Anderen Film suchen“ einen qualifizierten Film wählen.';
  if(art==='neu'&&!st.neuGefunden)
   return 'Keine abweichende TMDB-Version gefunden.';
  if(art==='neu'&&st.neuAusSuche)
@@ -14549,8 +14593,9 @@ function vergleichExternHtml(art){
  const w=vergleichWerte(art),f=w.f;
  const knopf=(ziel,klasse,inhalt,name)=>
   '<button type="button" class="'+klasse+'" data-vergleich-extern="'+ziel+
-  '" data-vergleich-seite="'+art+'" title="'+esc(name)+' öffnen" aria-label="'+
-  esc(name)+' öffnen">'+inhalt+'</button>';
+  '" data-vergleich-seite="'+art+'" title="'+
+  esc(name==='Google Suche'?name:name+' öffnen')+'" aria-label="'+
+  esc(name==='Google Suche'?name:name+' öffnen')+'">'+inhalt+'</button>';
  let html='<div class="vergleichExtern">';
  if(filmSucheEinstellungen.tmdb)html+=knopf('tmdb','infoTmdb',
   '<span class="tmdbLogo">TMDB</span>','TMDB');
@@ -14566,10 +14611,14 @@ function vergleichExternHtml(art){
    '" data-benutzer-schluessel="'+esc(benutzerVorhandenSchluessel(f.title,f.year))+
    '" title="'+esc(benutzerKurztext())+' öffnen" aria-label="'+
    esc(benutzerKurztext())+' öffnen">'+benutzerLogoHtml()+'</button>'}
+ // Google ganz rechts, nach Benutzerdefiniert (Lex,
+ // 31.12.2026); im Detail steht Google davor, hier nicht.
+ html+=knopf('google','infoGoogle',GOOGLE_LOGO_SVG,'Google Suche');
  return html+'</div>'}
 async function vergleichExternOeffnen(art,ziel,btn){
  const st=vergleichStand;if(!st)return;
  const w=vergleichWerte(art),f=w.f,d=w.d;
+ if(ziel==='google'){googleSucheOeffnen((d&&d.title)||f.title,f.year);return}
  if(ziel==='imdb'){window.open(w.imdbId?
   'https://www.imdb.com/title/'+w.imdbId+'/':
   suchLink('https://www.imdb.com/find/?q=',f.title+' '+(f.year||'')),
@@ -14647,12 +14696,12 @@ function vergleichRendern(){
  const emp=vergleichEmpfehlung();
  const blockiert=vergleichVerlassenBlockiert();
  const identisch=vergleichIdentisch();
- const neuLeer=identisch&&!st.laden;
+ const neuLeer=vergleichNeuLeer();
  const zelle=(art,klasse,inhalt,gleichWert=null)=>{
   const w=art==='alt'?a:n;
   const farbe=gleichWert===null?'':gleichWert?' gleich':' verschieden';
   return '<div class="vergleichZelle '+klasse+
-   (w.gespeichert?' gespeichert':'')+farbe+
+   (w.gespeichert&&!(art==='neu'&&neuLeer)?' gespeichert':'')+farbe+
    '" data-vergleich-karte="'+art+'">'+inhalt+'</div>'};
  const feld=(name,schluessel)=>{
   const x=String(a[schluessel]||'–'),y=String(n[schluessel]||'–');
@@ -14665,6 +14714,7 @@ function vergleichRendern(){
   const w=art==='alt'?a:n;
   const rueck=vergleichRueckgaengigStatus(art);
   const speichernAus=(art==='neu'&&neuLeer)||w.gespeichert||st.laden||st.speichernLaeuft||
+   vergleichBewertung(art).ok===false||
    (art==='neu'&&st.neuFehltSicher)||(rueck&&!rueck.erlaubt);
   return '<div class="vergleichAktionen">'+
    '<button type="button" class="primary" data-vergleich-speichern="'+art+'"'+
@@ -14679,7 +14729,7 @@ function vergleichRendern(){
     '" alt="">'+esc(x.name)+(x.character?'<br><span>'+esc(x.character)+
     '</span>':'')+'</div>').join('')+'</div>':'–')+'</div>';
  $('vergleichHinweis').textContent=st.grundText+
-  (neuLeer?' Rechts bleibt leer, weil es keine abweichende qualifizierte TMDB-Version gibt.':
+  (neuLeer?' Rechts bleibt leer, weil es keine qualifizierte TMDB-Version als Alternative gibt.':
    ' Eingerahmt ist der Film, der in der Datenbank gespeichert ist. Gleiche Werte sind hellgrün, unterschiedliche hellrot hinterlegt.');
  $('vergleichBody').innerHTML=
   '<div class="vergleichEmpfehlung"><strong>'+esc(emp.titel)+'</strong>'+
@@ -14690,7 +14740,7 @@ function vergleichRendern(){
   '<div class="vergleichRaster">'+
   zelle('alt','vergleichErste',vergleichKopfZeile('alt',st.altUeberschrift,emp))+
   zelle('neu','vergleichErste',vergleichKopfZeile('neu',neuLeer?'Kein Ersatzfilm':'TMDB-Version',emp))+
-  zelle('alt','',aktionen('alt'))+zelle('neu','',neuLeer?'<div class="vergleichLeer"><strong>Kein qualifizierter Ersatzfilm</strong>Mit „Anderen Film suchen“ einen anderen Film statt dieses unqualifizierten Eintrags suchen und dort „Für Vergleich wählen“ antippen.</div>':aktionen('neu'))+
+  zelle('alt','',aktionen('alt'))+zelle('neu','',neuLeer?'<div class="vergleichLeer"><strong>Kein qualifizierter Ersatzfilm</strong>Mit „Anderen Film suchen“ einen qualifizierten Ersatzfilm suchen und dort „Für Vergleich wählen“ antippen.</div>':aktionen('neu'))+
   zelle('alt','',vergleichExternHtml('alt'))+zelle('neu','',neuLeer?'':vergleichExternHtml('neu'))+
   zelle('alt','vergleichNachrichtZelle','<div class="vergleichNachricht">'+esc(vergleichNachricht('alt'))+'</div>')+
   zelle('neu','vergleichNachrichtZelle','<div class="vergleichNachricht">'+esc(vergleichNachricht('neu'))+'</div>')+
@@ -14709,7 +14759,7 @@ function vergleichRendern(){
   zelle('neu','',neuLeer?'<div class="vergleichFeld"><b>Darsteller:</b>–</div>':darsteller(n),neuLeer?null:a.darsteller.map(x=>x.name+'|'+(x.character||'')).join()===n.darsteller.map(x=>x.name+'|'+(x.character||'')).join())+
   feld('Land','land')+
   zelle('alt','vergleichLetzte',a.d?'':'<div class="vergleichFeld">'+(st.altUnbekannt?'Detailinformationen konnten gerade nicht geladen werden.':'Detailinformationen nicht gefunden.')+'</div>')+
-  zelle('neu','vergleichLetzte',n.d?'':'<div class="vergleichFeld">'+(st.neuUnbekannt?'Detailinformationen konnten gerade nicht geladen werden.':'Detailinformationen nicht gefunden.')+'</div>')+
+  zelle('neu','vergleichLetzte',neuLeer||n.d?'':'<div class="vergleichFeld">'+(st.neuUnbekannt?'Detailinformationen konnten gerade nicht geladen werden.':'Detailinformationen nicht gefunden.')+'</div>')+
   '</div>';
  document.querySelectorAll('[data-vergleich-speichern]').forEach(b=>
   b.onclick=()=>vergleichSpeichern(b.dataset.vergleichSpeichern));
@@ -14847,7 +14897,8 @@ function vergleichPruefFehlerText(p,d){
  return 'Filmprüfung nicht bestanden – nichts gespeichert.'}
 async function vergleichSpeichern(art){
  const st=vergleichStand;if(!st||st.speichernLaeuft)return;
- if(art==='neu'&&vergleichIdentisch())return;
+ if(art==='neu'&&vergleichNeuLeer()){
+  await meldung('Kein qualifizierter Ersatzfilm – nichts gespeichert. Mit „Anderen Film suchen“ einen qualifizierten Film wählen.');return}
  if(vergleichSeiteEintrag(art))return;
  const rueck=vergleichRueckgaengigStatus(art);
  if(rueck&&!rueck.erlaubt){await meldung(rueck.grund);return}
@@ -14926,14 +14977,18 @@ async function vergleichLoeschen(art){
 async function vergleichFilmAusSucheWaehlen(f){
  const st=vergleichStand;if(!st||!st.suche||!f)return;
  const bestand=filmBestand(filmTitelVarianten(f),f.year);
+ // Auch ein bereits gespeicherter Treffer wird nur nach
+ // bestandener Filmpruefung rechts uebernommen (Lex,
+ // 31.12.2026): Rechts stehen nur qualifizierte Filme,
+ // ein alter unqualifizierter Bestandseintrag nicht.
+ if(!tmdbSchluesselVorhanden()){await speicherOhneTmdbMelden();return}
+ cacheFehlerLoeschen();
+ const p=await filmPruefung(f.title,f.year||null,f.tmdbId?{tmdbId:f.tmdbId,streng:true}:null);
+ if(pruefungUnbekannt(p)){await speicherNichtGespeichertMelden();return}
+ if(!p.ok||!p.tmdbId||(f.tmdbId&&+p.tmdbId!==+f.tmdbId)){
+  await meldung('Dieser Film besteht die Filmprüfung nicht und wurde nicht für den Vergleich übernommen.');return}
  let ersatz=bestand&&bestand.id!==st.originalId?bestand:null;
  if(!ersatz){
-  if(!tmdbSchluesselVorhanden()){await speicherOhneTmdbMelden();return}
-  cacheFehlerLoeschen();
-  const p=await filmPruefung(f.title,f.year||null,f.tmdbId?{tmdbId:f.tmdbId,streng:true}:null);
-  if(pruefungUnbekannt(p)){await speicherNichtGespeichertMelden();return}
-  if(!p.ok||!p.tmdbId||(f.tmdbId&&+p.tmdbId!==+f.tmdbId)){
-   await meldung('Dieser Film besteht die Filmprüfung nicht und wurde nicht für den Vergleich übernommen.');return}
   const dup=duplikatPruefung([p.name||f.title,p.original_title,...(p.altTitles||[])],p.year,null);
   ersatz=[dup.sicher,...dup.moeglich].find(x=>x&&x.id!==st.originalId)||null;
   if(!ersatz){
