@@ -1533,7 +1533,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 09:06</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 09:13</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2558,8 +2558,37 @@ const ohneArtikel=t=>normTitle(t).replace(/^(die|der|das|the) /,'');
 // gespeicherter Filme (titelIdentisch) bleibt unveraendert.
 const ohneArtikelWoerter=t=>normTitle(t).split(' ')
  .filter(w=>!['die','der','das','the'].includes(w)).join(' ');
+// Stil-Schreibweise zentral (Lex, 31.12.2026, All Eyez/Eyes on
+// Me): Ein stilisiertes Wortende z statt s (Eyez, Boyz) ist
+// beim Online-Titelvergleich dieselbe Schreibweise. Die
+// Identitaet gespeicherter Filme (titelIdentisch) bleibt
+// unveraendert streng.
+const titelStilNorm=t=>ohneArtikelWoerter(t).split(' ')
+ .map(w=>w.replace(/([aeiouy])z$/,'$1s')).join(' ');
 const titelGleich=(a,b)=>!!a&&!!b&&
- ohneArtikelWoerter(a).replace(/ /g,'')===ohneArtikelWoerter(b).replace(/ /g,'');
+ titelStilNorm(a).replace(/ /g,'')===titelStilNorm(b).replace(/ /g,'');
+// Suchvarianten zentral: Kerntitel vor Zusatz/Untertitel und
+// z/s-Stilvariante von Gesamt- und Kerntitel. TMDB findet
+// "All Eyez on Me" nicht unter der gespeicherten Schreibweise
+// "All Eyes on Me - Legends never die"; erst die Kern- plus
+// Stilvariante liefert den echten Eintrag. Alternativtitel
+// der Kandidaten werden wie bisher zentral mitgeprueft.
+const titelSuchVarianten=(titel,nurStil=false)=>{
+ const roh=String(titel||'').trim();if(!roh)return[];
+ const kern=roh.split(/\s[-–—:]\s|:/)[0].trim();
+ const wortVariante=w=>{
+  if(/^[A-Za-z]+[aeiouyAEIOUY]z$/.test(w))
+   return w.slice(0,-1)+(w.endsWith('Z')?'S':'s');
+  if(/^[A-Za-z]+(?:yes|ys)$/i.test(w))
+   return w.slice(0,-1)+(w.endsWith('S')?'Z':'z');
+  return w};
+ const stil=v=>v.split(/(\s+)/).map(w=>/^\s+$/.test(w)?w:
+  wortVariante(w)).join('');
+ const varianten=new Set();
+ const add=v=>{if(v&&normTitle(v)!==normTitle(roh))varianten.add(v)};
+ if(!nurStil)add(kern);
+ add(stil(roh));add(stil(kern));
+ return[...varianten]};
 const titelIdentitaet=t=>normTitle(t).replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,'');
 const titelIdentisch=(a,b)=>!!a&&!!b&&titelIdentitaet(a)===titelIdentitaet(b);
 const artikelNurUnterschied=(a,b)=>titelGleich(a,b)&&!titelIdentisch(a,b);
@@ -2631,8 +2660,10 @@ const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
 // Haken trotz Gesehen. Artikel-Anwesenheit bleibt massgeblich.
 const titelKernIdentitaet=t=>titelIdentitaet(String(t||'').split(/\s[-–:]\s|:/)[0]);
 const titelPasst=(a,b)=>titelGleich(a,b)||titelErsteVariante(a,b)||
- (!!a&&!!b&&zahlenPasst(a,b)&&titelKern(a)===titelKern(b)&&
-  (titelKern(a)===ohneArtikel(a)||titelKern(b)===ohneArtikel(b)));
+ (!!a&&!!b&&zahlenPasst(a,b)&&
+  titelStilNorm(titelKern(a))===titelStilNorm(titelKern(b))&&
+  (titelStilNorm(titelKern(a))===titelStilNorm(a)||
+   titelStilNorm(titelKern(b))===titelStilNorm(b)));
 // Echte Fortsetzungs-/Untertitel-Erweiterung zentral: Rambo ->
 // Rambo II, Avatar -> Avatar - Aufbruch nach Pandora. Blosses
 // Praefix ist ein anderer Film (Locked In / Locked-in Society,
@@ -6911,6 +6942,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
    // ohne Jahr bei voller erster Seite auch die zweite Seite.
    const exaktTitel=x=>titelGleich(x.title,title)||
     titelGleich(x.original_title,title)||
+    titelPasst(x.title,title)||titelPasst(x.original_title,title)||
     titelErsteVariante(x.title,title)||
     titelErsteVariante(x.original_title,title);
    const exaktImJahr=liste=>liste.some(x=>{
@@ -6951,6 +6983,20 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
      if(!letzte||letzte.length<20||seite>=5||exaktAnzahl()<8)break;
      letzte=paar[1];dazu(letzte);seite+=2;
      if(!letzte||letzte.length<20||exaktAnzahl()<8)break}}
+   // Kern-/Stilvarianten zentral nachsuchen, wenn kein exakt
+   // passender Film im Jahr da ist (All Eyes/Eyez): Ein bloss
+   // kern-gleicher Kurzfilm anderen Jahres darf die Suche
+   // nicht als "passt" beenden und den echten Film verdecken.
+   const suchVarianten=titelSuchVarianten(title);
+   const varianteVertreten=()=>roh.some(x=>suchVarianten.some(v=>
+    titelGleich(x.title,v)||titelGleich(x.original_title,v)));
+   if(suchVarianten.length&&(!exaktImJahr(roh)||
+      (!year&&!varianteVertreten()))){
+    for(const v of suchVarianten){
+     if(exaktImJahr(roh)&&varianteVertreten())break;
+     const [deVar,enVar]=await Promise.all([
+      suchen(v,'de-DE',!!year),suchen(v,'en-US',!!year)]);
+     dazu(deVar);dazu(enVar)}}
    // Titelvarianten zentral (Lex, 19.12.2026): Apostroph (Dont ->
    // Don't), ohne Artikel, englische Suche und Suche mit Jahr -
    // deutscher Titel wie "Das Leben des Brian" (1979) muss den
@@ -7438,9 +7484,11 @@ async function sucheFilmDaten(title,year,nurTmdb=false,ausnahme=false,signal=nul
 // Wahl uebernimmt Titel und Jahr. TMDB zuerst, sonst IMDb-Vorschlaege
 // und Apple. Import bleibt unveraendert (kein Teilname dort).
 async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
- const woerter=normTitle(title).split(' ').filter(Boolean);
- const passt=t=>{const n=normTitle(t);return n.includes(normTitle(title))||
-  woerter.every(w=>n.split(' ').some(x=>x.startsWith(w)))};
+ const woerter=titelStilNorm(title).split(' ').filter(Boolean);
+ const passt=t=>{const n=titelStilNorm(t);
+  return n.includes(titelStilNorm(title))||
+  woerter.every(w=>n.split(' ').some(x=>x.startsWith(w)))||
+  titelGleich(t,title)||titelPasst(t,title)};
  const maxY=new Date().getFullYear()+1;
  const gueltig=k=>k.title&&k.year>=1900&&k.year<=maxY&&
   (passt(k.title)||(k.original&&passt(k.original))||
@@ -7616,7 +7664,23 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
       (a.rang||0)-(b.rang||0)).slice(0,8)])];
     if(pool.length)await tmdbKandidatenSpielfilmPruefen(pool);
     if(exaktDa2())break}}
- }
+  // Stilvariante zentral nachsuchen (All Eyes -> All Eyez):
+  // TMDB liefert den echten Film unter der anderen
+  // Schreibweise sonst gar nicht, auch wenn ein gleichnamiger
+  // Kurzfilm bereits in der Liste steht.
+  const stilVarianten=titelSuchVarianten(title,true);
+  const stilDa=()=>liste.some(k=>stilVarianten.some(v=>
+   normTitle(k.title)===normTitle(v)||
+   (k.original&&normTitle(k.original)===normTitle(v))||
+   (k.altTitles||[]).some(t=>normTitle(t)===normTitle(v))));
+  if(stilVarianten.length&&!stilDa()){
+   for(const v of stilVarianten){
+    if(stilDa())break;
+    const extra=year?{primary_release_year:String(year)}:{};
+    const [deStil,enStil]=await Promise.all([
+     tmdbSeiteRoh('de-DE',extra,v),tmdbSeiteRoh('en-US',extra,v)]);
+    tmdbSeiteVerarbeiten('de-DE',{kurz:true,...extra},deStil);
+    tmdbSeiteVerarbeiten('en-US',{kurz:true,...extra},enStil)}}}
  // IMDb-Titel immer ergaenzend (Lex, 20.12.2026): TMDB liefert
  // Fortsetzungen teils nur unter dem Grundtitel ("Rambo" 1985),
  // IMDb kennt den vollen Titel ("Rambo II - Der Auftrag",
@@ -7682,6 +7746,8 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
  if(key){
   const exaktKandidaten=liste.filter(k=>k.tmdbId&&
    (titelGleich(k.title,title)||titelPasst(k.title,title)||
+    titelSuchVarianten(title).some(v=>titelGleich(k.title,v)||
+     (k.original&&titelGleich(k.original,v)))||
     (k.original&&(titelGleich(k.original,title)||
      titelPasst(k.original,title)))||
     normTitle(k.title).startsWith(normTitle(title))||
@@ -7699,6 +7765,7 @@ async function teilnameKandidaten(title,year,reihenfolgeBehalten=false){
  // Exakter Titel vor blossem Anfang (Weightless 2018 vor
  // laengeren Weightless-Titeln), danach Popularitaet.
  const reihenTitel=k=>(titelGleich(k.title,title)||
+   titelSuchVarianten(title).some(v=>titelGleich(k.title,v))||
    (k.original&&titelGleich(k.original,title)))?0:
   (normTitle(k.title).startsWith(normTitle(title))||
    (k.original&&normTitle(k.original).startsWith(normTitle(title))))?1:2;
@@ -9584,7 +9651,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=29; // 29: Mindestlaufzeit 45 statt 60 Minuten (Lex, 31.12.2026)
+const SUCH_PRUEF_CACHE_VERSION=30; // 30: Kern-/z-s-Titelvarianten finden All Eyez on Me (Lex, 31.12.2026)
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -14239,7 +14306,8 @@ async function tmdbVergleichNachpruefung(title,year,jahrToleranz=0,signal=null){
  if(!d||d._unbekannt||d._fehltSicher)return null;
  const jahr=vergleichDetailJahr(d);
  if(!jahr||(year&&Math.abs(jahr-year)>jahrToleranz))return null;
- if(!tmdbTitelVarianten(d).some(t=>normTitle(t)===normTitle(title)))
+ if(!tmdbTitelVarianten(d).some(t=>titelGleich(t,title)||
+    titelPasst(t,title)))
   return null;
  if(!tmdbDetailQualifiziert(tmdbDetailDaten(d),d.id))return null;
  return{details:d,title:d.title,year:jahr}}
