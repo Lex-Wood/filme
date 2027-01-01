@@ -1533,7 +1533,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 31.12.2026 – 09:13</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 05:45</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -8707,7 +8707,9 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |34: Mindestlaufzeit 45 statt 60 Minuten (Lex,
  // 31.12.2026) - alte Listen koennten 45-59-Minuten-Filme
  // fehlen lassen, frisch laden.
- const laenderTeil='|34|'+laenderAuswahlSignatur();
+ // |35: Detail-Cache-Vergiftung behoben (01.01.2027) -
+ // leere Neu-Listen vom Jahreswechsel verwerfen.
+ const laenderTeil='|35|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -8717,10 +8719,20 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|34|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|35|'+laenderAuswahlSignatur()};
+// Vorperiode (gestern/Vormonat) als Fallback behalten
+// (Lex, 01.01.2027): Bestehende Eintraege duerfen am
+// Tages-/Monatswechsel nicht verschwinden, bevor die neue
+// Liste geladen ist oder wenn sie leer/ausgefallen kommt.
+const sucheCacheVorperiodePraefix=typ=>{const d=new Date();
+ if(typ==='kino'){d.setDate(1);d.setMonth(d.getMonth()-1);
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'|'}
+ d.setDate(d.getDate()-1);return datumIso(d)+'|'};
 const sucheCacheSchluesselOk=(typ,schluessel)=>
  schluessel===sucheCacheSchluessel(typ)||
- (typ==='stream'&&schluessel===sucheStreamVortagSchluessel());
+ (typeof schluessel==='string'&&
+  schluessel.startsWith(sucheCacheVorperiodePraefix(typ))&&
+  schluessel.endsWith('|'+laenderAuswahlSignatur()));
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -8774,6 +8786,11 @@ function sucheCacheSetzen(typ,liste,fehler){
  const alt=sucheCache[typ];
  if(alt&&alt.schluessel===sucheCacheSchluessel(typ)&&
     !alt.fehler.length&&fehler.length)
+  return{eintrag:alt,behalten:true};
+ // Leere Liste nie ueber bestehende Eintraege speichern
+ // (Lex, 01.01.2027): sonst bleibt die Neu-Suche den ganzen
+ // Tag bzw. Monat leer, obwohl Eintraege vorhanden waren.
+ if(!liste.length&&alt&&alt.liste.length)
   return{eintrag:alt,behalten:true};
  const eintrag={schluessel:sucheCacheSchluessel(typ),
   liste:filmsucheSortieren(liste,typ),fehler:[...fehler],zeit:Date.now(),
@@ -9609,8 +9626,13 @@ function filmsucheDetailsUebernehmen(f,d){
  // anschliessende Vollpruefung holte dieselben TMDB-Details ein
  // zweites Mal je Kandidat (gemessen 120 Abrufe fuer 60 Filme in
  // allen drei Neu-Bereichen). tmdbSpielfilmDetails liest hier.
+ // Rohdetails ablegen (Lex, 01.01.2027): tmdbRohDetails/
+ // tmdbSpielfilmDetails erwarten die rohe TMDB-Antwort und
+ // normalisieren selbst. Normalisierte Daten hier verloren
+ // Land/Regie/Darsteller/Plakat in der Vollpruefung und
+ // leerten alle drei Neu-Listen.
  if(f.tmdbId)tmdbDetailCache.set(String(f.tmdbId),
-  Promise.resolve(tmdbDetailDaten(d)));
+  Promise.resolve(d));
  f.genreIds=(d.genres||[]).map(g=>g.id);
  f.keywords=(d.keywords&&d.keywords.keywords)||[];
  f.video=d.video===true;f.runtime=d.runtime||null;
@@ -9972,7 +9994,10 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
       // Die Filmpruefung davor lud es schon; ein zweiter Abruf je
       // Kino-/Benutzer-Kandidat verdoppelte die Neu-Suche.
       const detCache=tmdbDetailCache.get(String(treffer.tmdbId));
-      const det=detCache?await detCache.catch(()=>null):null;
+      const detRoh=detCache?await detCache.catch(()=>null):null;
+      const det=detRoh&&!detRoh._unbekannt&&!detRoh._fehltSicher?
+       (detRoh.credits||detRoh.production_countries?
+        tmdbDetailDaten(detRoh):detRoh):null;
       if(det&&det.title){
        f.tmdbId=treffer.tmdbId;
        f.genreIds=det.genre_ids||f.genreIds||[];
@@ -10479,7 +10504,9 @@ async function sucheDatenLaden(typ,fortschritt,bestandenAnzeigen,neuLaden){
   // (aktiver Stream-Knopf, volle 7 Tage). Unvollstaendige
   // Vortags-Liste ist keine Basis. Kino bleibt Monats-Cache.
   const basis=(typ==='stream'&&!neuLaden&&sucheCache.stream&&
-   sucheCache.stream.schluessel===sucheStreamVortagSchluessel()&&
+   (sucheCache.stream.schluessel===sucheStreamVortagSchluessel()||
+    sucheCache.stream.schluessel.startsWith(
+     sucheCacheVorperiodePraefix('stream')))&&
    !sucheCache.stream.fehler.length&&
    sucheCache.stream.mitSchluessel===!!(tmdbSchluessel||'').trim())
    ?sucheCache.stream:null;
@@ -10488,8 +10515,22 @@ async function sucheDatenLaden(typ,fortschritt,bestandenAnzeigen,neuLaden){
    const heute=new Date();heute.setHours(0,0,0,0);
    const aeltestes=datumIso(new Date(heute.getTime()-6*864e5));
    const frischAb=datumIso(new Date(heute.getTime()-2*864e5));
+   // Alle noch gueltigen Tage mischen (Lex, 01.01.2027):
+   // Duplikate fallen zentral weg, bestehende Eintraege
+   // verschwinden auch dann nicht, wenn die Quelle sie
+   // heute nicht mehr meldet.
    basisListe=basis.liste.filter(f=>f.datum&&
-    f.datum>=aeltestes&&f.datum<frischAb&&istSpielfilm(f))}
+    f.datum>=aeltestes&&istSpielfilm(f))}
+  // Benutzerdefiniert wie Stream (Lex, 01.01.2027):
+  // bestehende Eintraege der letzten 7 Tage aus der
+  // Vorperiode mit der neuen Liste mischen, damit sie am
+  // Tageswechsel nicht verschwinden.
+  if(typ==='benutzer'&&sucheCache.benutzer&&
+     sucheCache.benutzer.schluessel!==sucheCacheSchluessel(typ)){
+   const heute=new Date();heute.setHours(0,0,0,0);
+   const aeltestes=datumIso(new Date(heute.getTime()-6*864e5));
+   basisListe=sucheCache.benutzer.liste.filter(f=>f.datum&&
+    f.datum>=aeltestes&&istSpielfilm(f))}
   const erg=typ==='kino'?await kinoFilmeSuchen()
    :typ==='benutzer'?await benutzerNeuFilmeSuchen()
    :await streamFilmeSuchen(null,false,basis?3:7);
@@ -10536,7 +10577,9 @@ async function sucheStarten(typ,neuLaden){
  // Beim Wechsel auf einen noch nicht geladenen Typ keine Kacheln
  // des anderen Typs stehen lassen; beim ausdruecklichen Neuladen
  // bleibt die bisherige Liste bis zum neuen Ergebnis sichtbar.
- if(vorherTyp!==typ||!gecacht){
+ if(gecacht&&gecacht.liste.length)
+  sucheCacheAnzeigen(typ,gecacht);
+ else if(vorherTyp!==typ||!gecacht){
   sucheListeDaten=[];$('filmsucheBody').innerHTML=''}
  sucheStatusSetzen('Filme werden geladen …');
  const name=typ==='kino'?'Kino':typ==='benutzer'?benutzerKurztext():'Stream';
@@ -10579,7 +10622,7 @@ async function sucheStarten(typ,neuLaden){
   // Neuladen gescheitert: vorhandene Liste behalten statt leerer
   // Fehlerseite (Lex, 22.12.2026: Ergebnisse verschwanden).
   const alt=sucheCache[typ];
-  if(alt&&alt.schluessel===sucheCacheSchluessel(typ)){
+  if(alt&&alt.liste.length){
    sucheCacheAnzeigen(typ,alt,' · Nicht neu geladen');return}
   sucheListeDaten=[];filmsucheListeSperren(false);
   $('filmsucheBody').innerHTML='<div class="empty">'+(e&&e.message==='erkannt'
