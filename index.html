@@ -1538,7 +1538,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 13:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:04</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5634,12 +5634,45 @@ async function streamLogosAnzeigen(f,d){
   f.title&&f.title!==titel?streamCacheAnzeige(f.title,jahr):[]);
  if(basis.length)zeigen(basis);
  const merken=(geprueft,neu)=>{
-  const dienste=streamCacheMerken(titel,jahr,geprueft,neu,
-   (d&&d.id)||f.tmdbId||null);
-  if(f.title&&f.title!==titel)
-   streamCacheMerken(f.title,jahr,geprueft,neu,
-    (d&&d.id)||f.tmdbId||null);
-  return streamDiensteVereinigen(basis,dienste)};
+  const tmdbId=(d&&d.id)||f.tmdbId||null;
+  // Alle Titelvarianten merken und in die Listeneintraege
+  // zurueckschreiben (Lex, 01.01.2027, Anatevka/Allein mit
+  // Dad & Co.): Der Detailtitel ersetzt den Listentitel,
+  // der Anbieter landete nur unter dem Detailtitel im
+  // Cache, das Plakat in der Liste blieb ohne Logo.
+  const varianten=[...new Set([titel,f.title,f.original_title,
+   f.original,...(f.altTitles||[]),
+   d&&d.original_title].filter(Boolean))];
+  let dienste=[];
+  for(const t of varianten)
+   dienste=streamDiensteVereinigen(dienste,
+    streamCacheMerken(t,jahr,geprueft,neu,tmdbId));
+  const gesamt=streamDiensteVereinigen(basis,dienste,neu);
+  if(gesamt.length){
+   const normen=new Set(varianten.map(t=>normTitle(t)));
+   const listen=[typeof sucheListeDaten!=='undefined'?
+     sucheListeDaten:[],
+    typeof titelSucheDaten!=='undefined'?titelSucheDaten:[],
+    ...Object.values(typeof sucheCache!=='undefined'?
+     sucheCache:{}).map(e=>e&&e.liste||[])];
+   let geaendert=false;
+   for(const liste of listen)for(const eintrag of liste||[]){
+    if(!eintrag)continue;
+    const gleich=(tmdbId&&eintrag.tmdbId&&
+      +eintrag.tmdbId===+tmdbId)||
+     (normen.has(normTitle(eintrag.title))&&
+      (!jahr||!eintrag.year||
+       Math.abs(+eintrag.year-+jahr)<=1));
+    if(!gleich)continue;
+    const vorher=(eintrag.anbieterIds||[]).join(',');
+    eintrag.anbieterIds=streamDiensteVereinigen(
+     eintrag.anbieterIds,gesamt);
+    if(eintrag.anbieterIds.join(',')!==vorher)geaendert=true;
+    streamCacheMerken(eintrag.title,eintrag.year||jahr,
+     geprueft,gesamt,tmdbId||eintrag.tmdbId||null)}
+   if(geaendert&&typeof sucheCacheLokalSpeichern==='function')
+    sucheCacheLokalSpeichern()}
+  return gesamt};
  if(d&&d['watch/providers']){
   const geprueft=streamDiensteAusTmdb(d);
   zeigen(merken(geprueft,f.anbieterIds));
@@ -8821,7 +8854,10 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // fehlen lassen, frisch laden.
  // |35: Detail-Cache-Vergiftung behoben (01.01.2027) -
  // leere Neu-Listen vom Jahreswechsel verwerfen.
- const laenderTeil='|36|'+laenderAuswahlSignatur();
+ // |37: Anbieter aus Detail in Listeneintraege zurueck-
+ // geschrieben (01.01.2027) - Tagesliste ohne Anbieter
+ // am Plakat einmal frisch laden.
+ const laenderTeil='|37|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -8831,7 +8867,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|36|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|37|'+laenderAuswahlSignatur()};
 // Vorperiode (gestern/Vormonat) als Fallback behalten
 // (Lex, 01.01.2027): Bestehende Eintraege duerfen am
 // Tages-/Monatswechsel nicht verschwinden, bevor die neue
@@ -8849,9 +8885,9 @@ const sucheCacheSchluesselOk=(typ,schluessel)=>{
  if(typ==='benutzer'){
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
   return schluessel===sucheCacheVorperiodePraefix(typ)+
-   'benutzer5|'+ziel+'|36|'+laenderAuswahlSignatur()}
+   'benutzer5|'+ziel+'|37|'+laenderAuswahlSignatur()}
  return schluessel===sucheCacheVorperiodePraefix(typ)+
-  '36|'+laenderAuswahlSignatur()};
+  '37|'+laenderAuswahlSignatur()};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
