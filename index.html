@@ -8634,6 +8634,13 @@ const filmsucheEinstellung=(()=>{
     standard[typ+'BisJahr']=zeitraum?.bis||null;
     if(zeitraum)standard[typ+'Jahre']=[]}}
  }catch(e){}
+ // Einmalig: haengender Dienst-Filter aus der alten Schreibweise
+ // (Screenshot Lex, 01.01.2027) faellt auf "Alle" zurueck, damit
+ // die Liste sofort wieder korrekt ist. Danach bleibt ein
+ // ausdruecklich gesetzter Filter erhalten.
+ try{if(!localStorage.getItem('filme-stream-filter-alle-v1')){
+  standard.anbieter=[];
+  localStorage.setItem('filme-stream-filter-alle-v1','1')}}catch(e){}
  return standard})();
 const filmsucheEinstellungSpeichern=()=>{try{
  const{titelSort,titelJahre,titelLaender,titelGenres,
