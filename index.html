@@ -1538,7 +1538,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 13:19</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 13:56</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5488,9 +5488,14 @@ const streamCacheGeprueft=e=>e?(Array.isArray(e.geprueft)
 // Nur eine echte Anbieter-Pruefung gilt als frisch: Ein Eintrag
 // nur mit TMDB-Kennung (Status-Pruefung) darf die Streaming-
 // Pruefung nicht als leeres Ergebnis blockieren (29.12.2026).
+// Leeres Ergebnis nur 10 Minuten frisch (Lex, 01.01.2027,
+// Anatevka/Allein mit Dad & Co.): Neu-Zugaenge erscheinen bei
+// TMDB oft erst kurz nach der JustWatch-Meldung; ein leerer
+// Stand von vor einer halben Stunde blockierte das Plakat-
+// Logo, waehrend das Detail frisch Prime zeigte.
 const streamCacheFrisch=e=>!!e&&!!e.pruefZeit&&
  Date.now()-streamCachePruefZeit(e)<
- (streamCacheGeprueft(e).length?24:1)*3600*1000;
+ (streamCacheGeprueft(e).length?24*3600:10*60)*1000;
 const streamCacheNeuFrisch=e=>!!e&&Array.isArray(e.neu)&&
  Date.now()-(e.neuZeit||0)<7*24*3600*1000;
 const streamCacheAnzeigeEintrag=e=>streamDiensteVereinigen(
@@ -8170,7 +8175,7 @@ const FILMSUCHE_ANBIETER=[
   logo:'<span class="anbieterLogo logoNetflix">N</span>'},
  {id:'disney',name:'Disney Plus',slug:'disney-plus',paket:'dnp',
   logo:'<span class="anbieterLogo logoDisney">Disney+</span>'},
- {id:'apple',name:'Apple TV',slug:'apple-tv',paket:'itu',
+ {id:'apple',name:'Apple TV',slug:'apple-tv-plus',paket:'atp',
   logo:'<span class="anbieterLogo logoApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg><span>tv</span></span>'}
 ];
 // Premium-Laender (Lex, 22./23.12.2026) in dieser Reihenfolge.
@@ -8816,7 +8821,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // fehlen lassen, frisch laden.
  // |35: Detail-Cache-Vergiftung behoben (01.01.2027) -
  // leere Neu-Listen vom Jahreswechsel verwerfen.
- const laenderTeil='|35|'+laenderAuswahlSignatur();
+ const laenderTeil='|36|'+laenderAuswahlSignatur();
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -8826,7 +8831,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|35|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|36|'+laenderAuswahlSignatur()};
 // Vorperiode (gestern/Vormonat) als Fallback behalten
 // (Lex, 01.01.2027): Bestehende Eintraege duerfen am
 // Tages-/Monatswechsel nicht verschwinden, bevor die neue
@@ -8844,9 +8849,9 @@ const sucheCacheSchluesselOk=(typ,schluessel)=>{
  if(typ==='benutzer'){
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
   return schluessel===sucheCacheVorperiodePraefix(typ)+
-   'benutzer5|'+ziel+'|35|'+laenderAuswahlSignatur()}
+   'benutzer5|'+ziel+'|36|'+laenderAuswahlSignatur()}
  return schluessel===sucheCacheVorperiodePraefix(typ)+
-  '35|'+laenderAuswahlSignatur()};
+  '36|'+laenderAuswahlSignatur()};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -8964,8 +8969,13 @@ function sucheStatusSetzen(text){
 // Prime im Abo - mit nur Prime im Filter fehlte er, obwohl
 // das Plakat beide Logos zeigte.
 function sucheFilmDienste(f){
+ // Auch Cache unter Original-/Alternativtitel (Lex,
+ // 01.01.2027): Neu-Zugang wurde unter der Quellen-
+ // Schreibweise gemerkt, die Liste zeigt den TMDB-Haupttitel.
+ const titel=[f.title,f.original_title,f.original,
+  ...(f.altTitles||[])].filter(Boolean);
  return streamDiensteVereinigen(f.anbieterIds,
-  streamCacheAnzeige(f.title,f.year))}
+  ...titel.map(t=>streamCacheAnzeige(t,f.year)))}
 function sucheSichtbareFilme(){
  if(!sucheTyp)return[];
  const laender=filmsucheLaender(sucheTyp);
@@ -8997,7 +9007,12 @@ function sucheSichtbareFilme(){
    // Unbekannte Verfügbarkeit (Cache abgelaufen, Prüfung
    // ausgefallen) entfernt den Film nicht aus dem Filter.
    const e=streamCacheEintrag(f.title,f.year);
-   if(streamCacheFrisch(e))return false;
+   // Nur bekannte Dienste ohne gewaehlten blenden aus;
+   // leer geprueft ist unbekannt, kein Negativstand
+   // (Lex, 01.01.2027).
+   if(streamCacheFrisch(e)&&
+    (streamCacheGeprueft(e).length||
+     (streamCacheNeuFrisch(e)&&e.neu.length)))return false;
    if((f.anbieterIds||[]).length)return false}
   // Land: "Alle" (leere Auswahl) = ausgewaehlte Laender
   // (Lex, 28.12.2026), Einzel-/Mehrfachwahl = Teilmenge davon.
@@ -9035,11 +9050,10 @@ function sucheAnzahlStatusSetzen(zusatz){
 // mehrere stehen klein nebeneinander rechtsbuendig ueber
 // dem Jahr.
 function suchePlakatDienste(f,geprueft,typ=sucheTyp){
+ // Plakat zeigt dieselbe Dienstmenge wie das Detail
+ // (Lex, 01.01.2027); der Dienst-Filter steuert nur die
+ // Sichtbarkeit, nicht die Logo-Auswahl.
  const ids=new Set([...(geprueft||[]),...sucheFilmDienste(f)]);
- if(typ==='stream'){
-  // Wie bisher nur gewaehlte Dienste anzeigen.
-  [...ids].forEach(id=>{
-   if(!filmsucheEinstellung.anbieter.includes(id))ids.delete(id)})}
  return FILMSUCHE_ANBIETER.filter(a=>ids.has(a.id)).map(a=>a.id)}
 function suchePlakatLogoHtml(f,geprueft,typ){
  const ids=suchePlakatDienste(f,geprueft,typ);
@@ -10134,6 +10148,14 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
        if(!f.poster&&det.poster)f.poster=det.poster;
        f._tmdbQualifiziert=tmdbDetailQualifiziert(det,f.tmdbId);
        f._detailGeprueft=true;
+       // Anbieter aus dem Rohdetail uebernehmen (Lex,
+       // 01.01.2027): Die normalisierte Form kennt keine
+       // watch/providers, das Plakat blieb ohne Logo.
+       if(detRoh&&detRoh['watch/providers']){
+        const geprueft=streamDiensteAusTmdb(detRoh);
+        f.anbieterIds=streamDiensteVereinigen(f.anbieterIds,geprueft);
+        streamCacheMerken(f.title,f.year,geprueft,f.anbieterIds,
+         f.tmdbId)}
       }else{
       const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
        {language:'de-DE',
