@@ -1581,7 +1581,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 15:09</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -8549,7 +8549,12 @@ const genreIdsVon=f=>{
 const filmsucheGenrePasst=(f,auswahl)=>!auswahl||!auswahl.length||
  genreIdsVon(f).some(id=>auswahl.includes(id));
 const filmsucheEinstellung=(()=>{
- const standard={anbieter:[...streamingAuswahl],
+ // Dienst-Filter wie Land/Genre: leer = "Alle" (alle in den
+  // Einstellungen ausgewaehlten Anbieter). Nie als Liste aller
+  // Anbieter speichern, sonst wird aus "Alle" nach Ab-/Wieder-
+  // anwaehlen in den Einstellungen ein echter Filter ohne den
+  // wieder hinzugefuegten Anbieter (Lex, 01.01.2027).
+  const standard={anbieter:[],
   // Zuletzt im Suchbild gewaehlter Typ, im Hauptbild vorausgewaehlt.
   letzterTyp:null,
   // Laender je Suche als Liste, leer = Alle = ausgewaehlte Laender.
@@ -8575,10 +8580,12 @@ const filmsucheEinstellung=(()=>{
   if(roh&&typeof roh==='object'){
    if(Array.isArray(roh.anbieter)){standard.anbieter=
     roh.anbieter.filter(id=>streamingAuswahl.includes(id));
-    // Kein Dienst im Filter gewaehlt = alle ausgewaehlten
-    // Anbieter (Lex, 23.12.2026/01.01.2027).
-    if(!standard.anbieter.length)
-     standard.anbieter=[...streamingAuswahl]}
+    // Alter Stand "alle Anbieter als Liste" und ausdruecklich
+    // alle gewaehlt sind "Alle" = leer. Ein haengender Filter
+    // aus der alten Schreibweise wird so nicht uebernommen,
+    // sobald er alle ausgewaehlten Anbieter enthaelt.
+    if(standard.anbieter.length===streamingAuswahl.length)
+     standard.anbieter=[]}
    const laender=(liste,alt)=>Array.isArray(liste)
     ?[...new Set(liste.filter(c=>/^[A-Z]{2}$/.test(c)&&
        laenderAuswahl.includes(c)))]
@@ -8640,6 +8647,12 @@ try{const alt=JSON.parse(localStorage.getItem('filme-filmsuche')||'{}');
   'titelVonJahr','titelBisJahr','titelAbJahr'].some(k=>k in alt))
   filmsucheEinstellungSpeichern()}catch(e){}
 const filmsucheLaender=typ=>filmsucheEinstellung[typ+'Laender']||[];
+// Wirksame Dienst-Filterliste zentral: leer = Alle.
+const filmsucheAnbieterFilter=()=>
+ filmsucheEinstellung.anbieter.length
+  ?filmsucheEinstellung.anbieter.filter(id=>
+    streamingAuswahl.includes(id))
+  :[...streamingAuswahl];
 const filmsucheGenres=typ=>filmsucheEinstellung[typ+'Genres']||[];
 // Sortierung zentral (Lex, 22./24.12.2026): Standard Stream
 // Jahr absteigend, Kino Titel A-Z; Lex kann je Suche wie im
@@ -9101,8 +9114,7 @@ function sucheCacheAnzeigen(typ,eintrag,zusatz){
  filmsucheListeSperren(false);
  sucheAnzahlStatusSetzen(zusatz!==undefined?zusatz:
   eintrag.fehler.length?' · Nicht geladen: '+eintrag.fehler.join(', '):'');
- if(typ==='stream'&&!filmsucheEinstellung.anbieter.length)
-  filmsucheLeisteZeigen('dienst',true)}
+}
 let sucheRueckkehr=null,sucheVerlaufAktiv=false,sucheVerlaufIgnorieren=false;
 const sucheVorschlag=typ=>typ==='kino'?'wunsch':'verfuegbar'; // Benutzerdefiniert wie Stream
 // Ladepunkte (Lex, 22.12.2026): Waehrend des Ladens kommt jede
@@ -9179,7 +9191,7 @@ function sucheSichtbareFilme(){
   // Dienst nur bei Stream: mindestens ein gewaehlter Anbieter.
   if(sucheTyp==='stream'&&
    !sucheFilmDienste(f).some(id=>
-    filmsucheEinstellung.anbieter.includes(id))){
+    filmsucheAnbieterFilter().includes(id))){
    // Unbekannte Verfügbarkeit (Cache abgelaufen, Prüfung
    // ausgefallen) entfernt den Film nicht aus dem Filter.
    const e=streamCacheEintrag(f.title,f.year);
@@ -9287,9 +9299,7 @@ function sucheListeRendern(){
  // Fehlende Plakate: sichtbar sofort, unsichtbar erst im
  // Leerlauf (Lex, 28.12.2026), Platzhalter steht sofort.
  if(!liste.length){body.innerHTML='<div class="empty">'+
-  (sucheTyp==='stream'&&!filmsucheEinstellung.anbieter.length
-   ?'Bitte mindestens einen Streamingdienst auswählen.'
-   :filmsucheTitelText.trim()?'Keine Filme gefunden.':'Keine neuen Filme gefunden.')+'</div>';
+  (filmsucheTitelText.trim()?'Keine Filme gefunden.':'Keine neuen Filme gefunden.')+'</div>';
   $('sucheSeite').scrollTop=sucheY;return}
  body.innerHTML='<div class="filmKacheln sucheKacheln">'+liste.map(f=>{
   const i=sucheListeDaten.indexOf(f);
@@ -11096,8 +11106,7 @@ function filmsucheFilterGruppeAktualisieren(){
   filmsucheJahre(sucheTyp).length||filmsucheZeitraum(sucheTyp)||
   filmsucheLaender(sucheTyp).length||
   filmsucheGenres(sucheTyp).length||
-  (sucheTyp==='stream'&&filmsucheEinstellung.anbieter.length!==
-   FILMSUCHE_ANBIETER.length));
+  (sucheTyp==='stream'&&filmsucheEinstellung.anbieter.length));
  gruppe.classList.toggle('aktiv',!!abweichend);
  gruppe.title=abweichend?'Filter (aktiv)':'Filter';
  gruppe.setAttribute('aria-label',gruppe.title)}
@@ -11199,8 +11208,7 @@ function filmsucheOptionenAufbauen(){
    :filmsucheOffeneLeiste==='sort'?'sortOptionen'
    :filmsucheOffeneLeiste==='jahr'?'jahrOptionen'
    :'dienstOptionen'+
-   (filmsucheEinstellung.anbieter.length===streamingAuswahl.length
-    ?' dienstAlleAktiv':''));
+   (!filmsucheEinstellung.anbieter.length?' dienstAlleAktiv':''));
   if(filmsucheOffeneLeiste==='sort'){
    sortFilterAufbauen(ziel,filmsucheSortWahl(sucheTyp),wahl=>{
     filmsucheEinstellung[sucheTyp+'Sort']=wahl;
@@ -11257,8 +11265,7 @@ function filmsucheOptionenAufbauen(){
     else filmsucheOptionenAufbauen();
     filmsucheLokalFiltern()});
  }else{
-  const alleDienste=filmsucheEinstellung.anbieter.length===
-   streamingAuswahl.length;
+  const alleDienste=!filmsucheEinstellung.anbieter.length;
   ziel.innerHTML='<button type="button" data-filmsuche-anbieter="" '+
    'class="dienstAlle'+(alleDienste?' aktiv':'')+'" aria-pressed="'+
    alleDienste+'">Alle</button>'+
@@ -11271,14 +11278,13 @@ function filmsucheOptionenAufbauen(){
   ziel.querySelectorAll('[data-filmsuche-anbieter]').forEach(b=>b.onclick=()=>{
    const id=b.dataset.filmsucheAnbieter;
    if(!id){
-    // "Alle" wie bei Land: alle Dienste waehlen, Leiste zu.
-    filmsucheEinstellung.anbieter=[...streamingAuswahl];
+    // "Alle" wie bei Land: leerer Filter, Leiste zu.
+    filmsucheEinstellung.anbieter=[];
     filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
     filmsucheLeisteSchliessen();filmsucheLokalFiltern();return}
    // Aus dem Alle-Stand heraus waehlt ein Anbieter nur sich
    // selbst (wie Jahr/Land); sonst Mehrfachauswahl umschalten.
-   const ausAlle=filmsucheEinstellung.anbieter.length===
-    streamingAuswahl.length;
+   const ausAlle=!filmsucheEinstellung.anbieter.length;
    const auswahl=ausAlle?new Set([id])
     :new Set(filmsucheEinstellung.anbieter);
    if(!ausAlle){
@@ -11290,8 +11296,7 @@ function filmsucheOptionenAufbauen(){
    // (Lex, 23.12.2026), wie beim Antippen von "Alle" selbst.
    const alle=!filmsucheEinstellung.anbieter.length||
     filmsucheEinstellung.anbieter.length===streamingAuswahl.length;
-   if(alle)
-    filmsucheEinstellung.anbieter=[...streamingAuswahl];
+   if(alle)filmsucheEinstellung.anbieter=[];
    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
    if(alle)filmsucheLeisteSchliessen();
    else filmsucheOptionenAufbauen();
@@ -11519,7 +11524,7 @@ function filmsucheKriterienAktualisieren(){
  const dienst=$('filmsucheDienstBtn');
  dienst.hidden=!stream||!streamingAuswahl.length;
  dienst.classList.toggle('aktiv',
-  filmsucheEinstellung.anbieter.length!==streamingAuswahl.length);
+  filmsucheEinstellung.anbieter.length>0);
  // Einzelner Anbieter im Kopf (Lex, 23.12.2026): statt
  // "Stream" sein Logo-Bild, Prime verkuerzt auf "prime";
  // bei Alle oder mehreren Anbietern bleibt "Stream".
@@ -13094,11 +13099,15 @@ function laenderAuswahlAnzeigen(){
 const STREAMING_ANZEIGE_NAME={prime:'Prime',netflix:'Netflix',
  disney:'Disney+',apple:'Apple TV'};
 function streamingAuswahlAnwenden(){
+ // Einstellungen aendern setzt nie einen Filter: "Alle"
+ // (leer) bleibt "Alle", ein ausdruecklicher Filter wird nur
+ // auf noch ausgewaehlte Anbieter beschnitten; enthaelt er
+ // danach alle, ist er wieder "Alle" (wie Land).
  filmsucheEinstellung.anbieter=filmsucheEinstellung.anbieter
   .filter(id=>streamingAuswahl.includes(id));
- if(!filmsucheEinstellung.anbieter.length&&
+ if(filmsucheEinstellung.anbieter.length===
     streamingAuswahl.length)
-  filmsucheEinstellung.anbieter=[...streamingAuswahl];
+  filmsucheEinstellung.anbieter=[];
  if(!streamingAuswahl.length&&
     filmsucheEinstellung.letzterTyp==='stream')
   filmsucheEinstellung.letzterTyp=null;
