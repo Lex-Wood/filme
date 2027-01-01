@@ -1035,7 +1035,33 @@ summary{cursor:pointer;font-weight:600}/* Ergebnis-Abschnitte (rot/gelb/blau/gru
    Zeile, nur bei Platzmangel bis zum Entfernen-X darueber
    (wrap-reverse). Hauptbild: Anbieter beginnen links in
    der untersten Zeile neben dem Jahr. Gesehen ohne Infos. */
-.kachelBild .benutzerPlakatIcon{bottom:29px}.kachelBild .benutzerPlakatIcon.person{bottom:34px}.kachelBild .benutzerPlakatIcon.gross,.kachelBild .benutzerPlakatIcon.dialog{bottom:34px}/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
+.kachelBild .benutzerPlakatIcon{bottom:29px}.kachelBild .benutzerPlakatIcon.person{bottom:34px}.kachelBild .benutzerPlakatIcon.gross,.kachelBild .benutzerPlakatIcon.dialog{bottom:34px}/* Einheitliche Plakat-Logo-Groesse (Lex, 01.01.2027):
+   Alle Stream-Anbieter und Benutzerdefiniert auf Plakaten
+   exakt gleich hoch (18px), egal ob einzeln oder mehrere,
+   Hauptbild, Neu-, Such- oder Personenliste. Anbieter
+   schrumpfen nie und brechen nie um (Disney+ nie
+   abgeschnitten/zweizeilig); bei Platzmangel rutschen sie
+   als ganze Logos in die Zeile darueber (wrap-reverse).
+   Rundes Benutzer-Bild ohne grauen Seitenrand: Box nur so
+   breit wie das Bild, kein Padding/Hintergrund. */
+.kachelBild .plakatDienst .kopfDienstLogo,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfDienstLogo,.kachelBild .plakatDienste .kopfDienstLogo,.kachelBild .hauptDienste .kopfDienstLogo{height:18px;flex:none;min-width:0}
+.kachelBild .kopfLogo-prime,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-prime{width:33px}.kachelBild .kopfLogo-netflix,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-netflix{width:21px}
+.kachelBild .kopfLogo-disney,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-disney{width:40px}.kachelBild .kopfLogo-apple,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-apple{width:29px}
+.kachelBild .plakatDienst .logoPrime,.kachelBild .plakatDienste .logoPrime,.kachelBild .hauptDienste .logoPrime{font-size:9.5px;white-space:nowrap}
+.kachelBild .plakatDienst .logoPrime svg,.kachelBild .plakatDienste .logoPrime svg,.kachelBild .hauptDienste .logoPrime svg{width:22px;height:5px}
+.kachelBild .plakatDienst .logoNetflix,.kachelBild .plakatDienste .logoNetflix,.kachelBild .hauptDienste .logoNetflix{font-size:14.5px;background-size:contain}
+.kachelBild .plakatDienst .logoDisney,.kachelBild .plakatDienste .logoDisney,.kachelBild .hauptDienste .logoDisney{font-size:10px;white-space:nowrap}
+.kachelBild .plakatDienst .logoApple,.kachelBild .plakatDienste .logoApple,.kachelBild .hauptDienste .logoApple{font-size:10.5px;white-space:nowrap}
+.kachelBild .plakatDienst .logoApple svg,.kachelBild .plakatDienste .logoApple svg,.kachelBild .hauptDienste .logoApple svg{width:10px;height:10px}
+.kachelBild .anbieterLogo{white-space:nowrap;overflow:hidden}
+.kachelBild .benutzerPlakatIcon{height:18px;max-width:72px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienste{right:calc(var(--benutzer-b,40px) + 8px)}
+.kachelBild .benutzerPlakatIcon .benutzerLogo{padding:1px 5px;white-space:nowrap;overflow:hidden;overflow-wrap:normal}
+.kachelBild .benutzerPlakatIcon:has(img){width:auto;max-width:54px}
+.kachelBild .benutzerPlakatIcon:has(img) .benutzerLogo{width:auto;padding:0;border:0;background:transparent;box-shadow:none;border-radius:999px}
+.kachelBild .benutzerPlakatIcon .benutzerLogo img{width:auto;height:18px;max-width:54px;object-fit:contain;border-radius:999px}
+.kachelBild .benutzerPlakatIcon.person{height:18px}
+@media(max-width:430px){.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienste{bottom:65px}}/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
    ausgegrautes TMDB-Logo links oben = TMDB-Schluessel
    (TMDB-Kennung) fehlt, ausgegrautes IMDb-Logo rechts oben =
    IMDb-Eintrag fehlt. Auf allen Plakaten ausser der
@@ -1548,7 +1574,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -12592,7 +12618,9 @@ function benutzerPlakateBeobachten(wurzel){
     // und werden begrenzt erneut versucht, statt erst nach
     // Neuladen/Kategorie-Wechsel sporadisch zurueckzukommen.
     benutzerPlakatEinreihen(e.target)})},{rootMargin:'100px'});
- els.forEach(el=>{el.dataset.benutzerBeobachtet='1';
+ els.forEach(el=>{benutzerPlakatBreite(el);
+  el.querySelector('img')?.addEventListener('load',()=>benutzerPlakatBreite(el),{once:true});
+  el.dataset.benutzerBeobachtet='1';
   benutzerPlakatBeobachtet.add(el);
   benutzerPlakatBeobachter.observe(el)})}
 function benutzerPlakatEinreihen(el,vorne){
@@ -12608,6 +12636,10 @@ function benutzerPlakatEinreihen(el,vorne){
  if(vorne)benutzerPlakatWarteschlange.unshift(el);
  else benutzerPlakatWarteschlange.push(el);
  benutzerPlakatPumpe()}
+function benutzerPlakatBreite(el){
+ const bild=el.closest('.kachelBild');if(!bild)return;
+ requestAnimationFrame(()=>{if(el.isConnected)
+  bild.style.setProperty('--benutzer-b',el.offsetWidth+'px')})}
 function benutzerPlakatAnwenden(el,erg,idle=false){
  if(!el.isConnected)return;
  if(erg&&erg.geprueft&&benutzerPlakatBeobachter)
@@ -12622,6 +12654,7 @@ function benutzerPlakatAnwenden(el,erg,idle=false){
     [1500,4000,8000][versuche])}}
  const gefunden=!!(erg&&erg.exakt);
  el.classList.toggle('gefunden',gefunden);
+ benutzerPlakatBreite(el);
  el.classList.remove('nichtGefunden');
  const name=benutzerKurztext();
  el.title=gefunden?name:'';
