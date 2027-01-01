@@ -816,7 +816,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    des freien Raums liegt wegen des breiteren Kreuzes 4 px
    links der Plakatmitte. */
 
-.plakatDienst{position:absolute;left:calc(50% - 4px);bottom:7px;z-index:1;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.plakatDienst{position:absolute;right:4px;bottom:29px;z-index:1;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst{right:44px}
 .kopfDienstLogo .anbieterLogo{width:100%;height:100%;border:1px solid rgba(255,255,255,.45)}/* Einzelner Stream-Anbieter im Suchkopf (Lex, 23.12.2026):
    Ist nur ein Anbieter gewaehlt, steht statt "Stream" sein
    Logo-Bild im Filter-Knopf (Prime dabei verkuerzt auf
@@ -877,19 +878,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    (.hauptDienste), gleiche Groessen zentral hier. Ein
    einzelnes Logo ist dasselbe kleine Bild (.plakatDienst). */
 
-.plakatDienste{position:absolute;right:4px;bottom:29px;z-index:1;display:flex;flex-wrap:nowrap;gap:2px;justify-content:flex-end;max-width:calc(100% - 8px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.plakatDienste{position:absolute;left:37px;right:4px;bottom:29px;z-index:1;display:flex;flex-wrap:wrap-reverse;gap:2px;justify-content:flex-end;align-content:flex-end;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienste{right:44px}
 .plakatDienste .kopfDienstLogo,.hauptDienste .kopfDienstLogo{height:15px;flex:0 1 auto;min-width:0}
-.plakatDienste .kopfLogo-prime,.hauptDienste .kopfLogo-prime{width:26px}.plakatDienste .kopfLogo-netflix,.hauptDienste .kopfLogo-netflix{width:15px}
-.plakatDienste .kopfLogo-disney,.hauptDienste .kopfLogo-disney{width:31px}.plakatDienste .kopfLogo-apple,.hauptDienste .kopfLogo-apple{width:23px}
+.plakatDienste .kopfLogo-prime,.hauptDienste .kopfLogo-prime{width:24px}.plakatDienste .kopfLogo-netflix,.hauptDienste .kopfLogo-netflix{width:14px}
+.plakatDienste .kopfLogo-disney,.hauptDienste .kopfLogo-disney{width:28px}.plakatDienste .kopfLogo-apple,.hauptDienste .kopfLogo-apple{width:21px}
 .plakatDienste .logoPrime,.hauptDienste .logoPrime{font-size:8px}.plakatDienste .logoPrime svg,.hauptDienste .logoPrime svg{width:18px;height:4px}
 .plakatDienste .logoNetflix,.hauptDienste .logoNetflix{font-size:12px}.plakatDienste .logoDisney,.hauptDienste .logoDisney{font-size:8px}
 .plakatDienste .logoApple,.hauptDienste .logoApple{font-size:8.5px}.plakatDienste .logoApple svg,.hauptDienste .logoApple svg{width:9px;height:9px}
-@media(min-width:641px){.plakatDienste .kopfDienstLogo,.hauptDienste .kopfDienstLogo{height:21px}
-.plakatDienste .kopfLogo-prime,.hauptDienste .kopfLogo-prime{width:38px}.plakatDienste .kopfLogo-netflix,.hauptDienste .kopfLogo-netflix{width:24px}
-.plakatDienste .kopfLogo-disney,.hauptDienste .kopfLogo-disney{width:46px}.plakatDienste .kopfLogo-apple,.hauptDienste .kopfLogo-apple{width:34px}
-.plakatDienste .logoPrime,.hauptDienste .logoPrime{font-size:11px}.plakatDienste .logoPrime svg,.hauptDienste .logoPrime svg{width:26px;height:6px}
-.plakatDienste .logoNetflix,.hauptDienste .logoNetflix{font-size:17px}.plakatDienste .logoDisney,.hauptDienste .logoDisney{font-size:11.5px}
-.plakatDienste .logoApple,.hauptDienste .logoApple{font-size:12px}.plakatDienste .logoApple svg,.hauptDienste .logoApple svg{width:13px;height:13px}}/* Dienst-Logos im Hauptbild-Plakat (Lex, 24.12.2026,
+/* Dienst-Logos im Hauptbild-Plakat (Lex, 24.12.2026,
    01.01.2027): nur Wunschliste und Verfuegbar, kein
    Kategorie-Haken im Hauptbild. Alle vier in einer Zeile
    links ueber dem Jahr (neben dem Jahr-Badge wuerden sie
@@ -897,7 +894,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    zentral bei .plakatDienste oben. Benutzerdefiniert
    rueckt dann darueber (Regel bei .benutzerPlakatIcon). */
 
-.hauptDienste{position:absolute;left:4px;bottom:29px;z-index:2;display:flex;flex-wrap:nowrap;gap:2px;justify-content:flex-start;align-items:flex-end;max-width:calc(100% - 8px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}/* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfDienstLogo{height:15px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-prime{width:24px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-netflix{width:14px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-disney{width:28px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .kopfLogo-apple{width:21px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .logoPrime{font-size:8px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .logoPrime svg{width:18px;height:4px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .logoDisney{font-size:8px}
+.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst .logoApple{font-size:8.5px}
+.hauptDienste{position:absolute;left:4px;bottom:4px;z-index:2;display:flex;flex-wrap:wrap-reverse;gap:2px;justify-content:flex-start;align-items:flex-end;align-content:flex-end;max-width:calc(100% - 60px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}/* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
    aussen in der Farbe der Kategorie, die Innenflaeche bleibt
    ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
    noch nicht bekannt" (komplett ausgegraut), "Kategorie
@@ -1009,7 +1015,7 @@ summary{cursor:pointer;font-weight:600}/* Ergebnis-Abschnitte (rot/gelb/blau/gru
    fuer die Sitzung gemerkt. Das unsichtbare Element bleibt im
    Layout (visibility), damit der Beobachter es sieht. */
 
-.benutzerPlakatIcon{position:absolute;right:4px;bottom:29px;z-index:3;display:block;width:auto;max-width:calc(100% - 8px);height:21px;pointer-events:none;visibility:hidden;opacity:0;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.benutzerPlakatIcon{position:absolute;right:4px;bottom:29px;z-index:3;display:block;width:auto;max-width:46px;height:21px;pointer-events:none;visibility:hidden;opacity:0;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
 .benutzerPlakatIcon.gefunden{visibility:visible;opacity:1}/* Feste kleine Plakat-Groesse (Lex, 28.12.2026): Ohne feste
    Breite/Hoehe nahm ein hochgeladenes Bild seine Originalgroesse
    an (riesig statt klein rechts beim Jahr). Bild und Kurztext
@@ -1023,19 +1029,13 @@ summary{cursor:pointer;font-weight:600}/* Ergebnis-Abschnitte (rot/gelb/blau/gru
 .benutzerPlakatIcon.person{height:19px;bottom:34px}
 .benutzerPlakatIcon.person:has(img){width:42px}
 .benutzerPlakatIcon.gross,.benutzerPlakatIcon.dialog{height:26px;right:6px;bottom:34px}
-.benutzerPlakatIcon.gross:has(img),.benutzerPlakatIcon.dialog:has(img){width:56px}/* Benutzerdefiniert darf Stream-Logos nie ueberdecken
-   (Lex, 01.01.2027): Beide sassen rechts ueber dem Jahr
-   (bottom:29px), Benutzerdefiniert mit hoeherem z-index
-   genau ueber dem Anbieter-Logo. Jetzt zentral gestapelt:
-   Anbieter-Logos (alle vier) bleiben rechts ueber dem Jahr,
-   Benutzerdefiniert rueckt darueber. Einzelnes Logo am
-   Handy 21 px hoch, mehrere in zwei Reihen 35 px (Handy)
-   bzw. 45 px (PC), jeweils 4 px Abstand. Gesehen bleibt
-   ohne Plakat-Infos (dort gibt es keines von beiden). */
-.kachelBild:has(.plakatDienst) .benutzerPlakatIcon{bottom:35px}
-.kachelBild:has(.plakatDienste) .benutzerPlakatIcon,.kachelBild:has(.hauptDienste) .benutzerPlakatIcon{bottom:48px}
-@media(min-width:641px){.kachelBild:has(.plakatDienste) .benutzerPlakatIcon,.kachelBild:has(.hauptDienste) .benutzerPlakatIcon{bottom:54px}}
-@media(max-width:640px),(orientation:landscape) and (max-width:900px){.kachelBild:has(.plakatDienst) .benutzerPlakatIcon{bottom:54px}}/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
+.benutzerPlakatIcon.gross:has(img),.benutzerPlakatIcon.dialog:has(img){width:56px}/* Plakat-Zeilen (Lex, 01.01.2027): Benutzerdefiniert steht
+   immer rechts direkt ueber dem Jahr (bottom:29px).
+   Neu-/Suchlisten: Anbieter links daneben in derselben
+   Zeile, nur bei Platzmangel bis zum Entfernen-X darueber
+   (wrap-reverse). Hauptbild: Anbieter beginnen links in
+   der untersten Zeile neben dem Jahr. Gesehen ohne Infos. */
+.kachelBild .benutzerPlakatIcon{bottom:29px}.kachelBild .benutzerPlakatIcon.person{bottom:34px}.kachelBild .benutzerPlakatIcon.gross,.kachelBild .benutzerPlakatIcon.dialog{bottom:34px}/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
    ausgegrautes TMDB-Logo links oben = TMDB-Schluessel
    (TMDB-Kennung) fehlt, ausgegrautes IMDb-Logo rechts oben =
    IMDb-Eintrag fehlt. Auf allen Plakaten ausser der
@@ -1548,7 +1548,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
