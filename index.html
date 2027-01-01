@@ -864,42 +864,40 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .plakatDienst .kopfLogo-apple{width:34px}.plakatDienst .logoPrime{font-size:11px}
 .plakatDienst .logoPrime svg{width:26px;height:6px}.plakatDienst .logoNetflix{font-size:17px}
 .plakatDienst .logoDisney{font-size:11.5px}.plakatDienst .logoApple{font-size:12px}
-.plakatDienst .logoApple svg{width:13px;height:13px}}/* Mehrere Dienst-Logos im Such-Plakat (Lex, 23.12.2026):
-   Ist ein Film bei mehreren der vier Dienste verfuegbar,
-   stehen alle kleinen Bilder nebeneinander rechtsbuendig
-   ueber dem Jahr im Plakat (Stream und Kino). Ein einzelnes
-   Logo ist dasselbe kleine Bild (.plakatDienst). */
+.plakatDienst .logoApple svg{width:13px;height:13px}}/* Mehrere Dienst-Logos im Plakat (Lex, 23.12.2026,
+   01.01.2027): Alle vier Anbieter (Prime, Netflix, Disney+,
+   Apple TV, definierte Reihenfolge) stehen in derselben
+   Zeile, solange der Platz reicht - kein Umbruch in zwei
+   Reihen. Jedes Logo nur so breit wie sein Inhalt (kompakte
+   natuerliche Breite, kein unnoetig breiter schwarzer Rand),
+   damit alle vier auch auf schmalen Handy-Plakaten (360 px)
+   nebeneinander passen; reicht es ausnahmsweise nicht,
+   schrumpfen sie anteilig statt umzubrechen. Such-Plakat
+   rechtsbuendig ueber dem Jahr, Hauptbild links unten
+   (.hauptDienste), gleiche Groessen zentral hier. Ein
+   einzelnes Logo ist dasselbe kleine Bild (.plakatDienst). */
 
-.plakatDienste{position:absolute;right:4px;bottom:29px;z-index:1;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:76px;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
-.plakatDienste .kopfDienstLogo{height:16px}
-.plakatDienste .kopfLogo-prime{width:29px}.plakatDienste .kopfLogo-netflix{width:18px}
-.plakatDienste .kopfLogo-disney{width:35px}.plakatDienste .kopfLogo-apple{width:26px}
-.plakatDienste .logoPrime{font-size:8.5px}.plakatDienste .logoPrime svg{width:20px;height:5px}
-.plakatDienste .logoNetflix{font-size:13px}.plakatDienste .logoDisney{font-size:8.5px}
-.plakatDienste .logoApple{font-size:9px}.plakatDienste .logoApple svg{width:10px;height:10px}
-@media(min-width:641px){.plakatDienste{max-width:96px}.plakatDienste .kopfDienstLogo{height:21px}
-.plakatDienste .kopfLogo-prime{width:38px}.plakatDienste .kopfLogo-netflix{width:24px}
-.plakatDienste .kopfLogo-disney{width:46px}.plakatDienste .kopfLogo-apple{width:34px}
-.plakatDienste .logoPrime{font-size:11px}.plakatDienste .logoPrime svg{width:26px;height:6px}
-.plakatDienste .logoNetflix{font-size:17px}.plakatDienste .logoDisney{font-size:11.5px}
-.plakatDienste .logoApple{font-size:12px}.plakatDienste .logoApple svg{width:13px;height:13px}}/* Dienst-Logos im Hauptbild-Plakat (Lex, 24.12.2026): nur
-   Wunschliste und Verfuegbar, links unten im Plakat; Jahr
-   rechts unten bleibt frei, kein Kategorie-Haken im Hauptbild.
-   Kleine Bilder wie mehrere Logos in der Suchliste. */
+.plakatDienste{position:absolute;right:4px;bottom:29px;z-index:1;display:flex;flex-wrap:nowrap;gap:2px;justify-content:flex-end;max-width:calc(100% - 8px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
+.plakatDienste .kopfDienstLogo,.hauptDienste .kopfDienstLogo{height:15px;flex:0 1 auto;min-width:0}
+.plakatDienste .kopfLogo-prime,.hauptDienste .kopfLogo-prime{width:26px}.plakatDienste .kopfLogo-netflix,.hauptDienste .kopfLogo-netflix{width:15px}
+.plakatDienste .kopfLogo-disney,.hauptDienste .kopfLogo-disney{width:31px}.plakatDienste .kopfLogo-apple,.hauptDienste .kopfLogo-apple{width:23px}
+.plakatDienste .logoPrime,.hauptDienste .logoPrime{font-size:8px}.plakatDienste .logoPrime svg,.hauptDienste .logoPrime svg{width:18px;height:4px}
+.plakatDienste .logoNetflix,.hauptDienste .logoNetflix{font-size:12px}.plakatDienste .logoDisney,.hauptDienste .logoDisney{font-size:8px}
+.plakatDienste .logoApple,.hauptDienste .logoApple{font-size:8.5px}.plakatDienste .logoApple svg,.hauptDienste .logoApple svg{width:9px;height:9px}
+@media(min-width:641px){.plakatDienste .kopfDienstLogo,.hauptDienste .kopfDienstLogo{height:21px}
+.plakatDienste .kopfLogo-prime,.hauptDienste .kopfLogo-prime{width:38px}.plakatDienste .kopfLogo-netflix,.hauptDienste .kopfLogo-netflix{width:24px}
+.plakatDienste .kopfLogo-disney,.hauptDienste .kopfLogo-disney{width:46px}.plakatDienste .kopfLogo-apple,.hauptDienste .kopfLogo-apple{width:34px}
+.plakatDienste .logoPrime,.hauptDienste .logoPrime{font-size:11px}.plakatDienste .logoPrime svg,.hauptDienste .logoPrime svg{width:26px;height:6px}
+.plakatDienste .logoNetflix,.hauptDienste .logoNetflix{font-size:17px}.plakatDienste .logoDisney,.hauptDienste .logoDisney{font-size:11.5px}
+.plakatDienste .logoApple,.hauptDienste .logoApple{font-size:12px}.plakatDienste .logoApple svg,.hauptDienste .logoApple svg{width:13px;height:13px}}/* Dienst-Logos im Hauptbild-Plakat (Lex, 24.12.2026,
+   01.01.2027): nur Wunschliste und Verfuegbar, kein
+   Kategorie-Haken im Hauptbild. Alle vier in einer Zeile
+   links ueber dem Jahr (neben dem Jahr-Badge wuerden sie
+   auf schmalen Plakaten unlesbar schrumpfen), Groessen
+   zentral bei .plakatDienste oben. Benutzerdefiniert
+   rueckt dann darueber (Regel bei .benutzerPlakatIcon). */
 
-.hauptDienste{position:absolute;left:4px;bottom:4px;z-index:2;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-start;align-items:flex-end;max-width:calc(100% - 52px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}
-.hauptDienste .kopfDienstLogo{height:16px}
-.hauptDienste .kopfLogo-prime{width:29px}.hauptDienste .kopfLogo-netflix{width:18px}
-.hauptDienste .kopfLogo-disney{width:35px}.hauptDienste .kopfLogo-apple{width:26px}
-.hauptDienste .logoPrime{font-size:8.5px}.hauptDienste .logoPrime svg{width:20px;height:5px}
-.hauptDienste .logoNetflix{font-size:13px}.hauptDienste .logoDisney{font-size:8.5px}
-.hauptDienste .logoApple{font-size:9px}.hauptDienste .logoApple svg{width:10px;height:10px}
-@media(min-width:641px){.hauptDienste .kopfDienstLogo{height:21px}
-.hauptDienste .kopfLogo-prime{width:38px}.hauptDienste .kopfLogo-netflix{width:24px}
-.hauptDienste .kopfLogo-disney{width:46px}.hauptDienste .kopfLogo-apple{width:34px}
-.hauptDienste .logoPrime{font-size:11px}.hauptDienste .logoPrime svg{width:26px;height:6px}
-.hauptDienste .logoNetflix{font-size:17px}.hauptDienste .logoDisney{font-size:11.5px}
-.hauptDienste .logoApple{font-size:12px}.hauptDienste .logoApple svg{width:13px;height:13px}}/* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
+.hauptDienste{position:absolute;left:4px;bottom:29px;z-index:2;display:flex;flex-wrap:nowrap;gap:2px;justify-content:flex-start;align-items:flex-end;max-width:calc(100% - 8px);pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65))}/* Vorschlag aus der Filmsuche (Lex, 22.12.2026): Nur der Rahmen
    aussen in der Farbe der Kategorie, die Innenflaeche bleibt
    ausgegraut wie bei den anderen Kategorien - so sind "Kategorie
    noch nicht bekannt" (komplett ausgegraut), "Kategorie
@@ -1035,8 +1033,8 @@ summary{cursor:pointer;font-weight:600}/* Ergebnis-Abschnitte (rot/gelb/blau/gru
    bzw. 45 px (PC), jeweils 4 px Abstand. Gesehen bleibt
    ohne Plakat-Infos (dort gibt es keines von beiden). */
 .kachelBild:has(.plakatDienst) .benutzerPlakatIcon{bottom:35px}
-.kachelBild:has(.plakatDienste) .benutzerPlakatIcon{bottom:68px}
-@media(min-width:641px){.kachelBild:has(.plakatDienste) .benutzerPlakatIcon{bottom:78px}}
+.kachelBild:has(.plakatDienste) .benutzerPlakatIcon,.kachelBild:has(.hauptDienste) .benutzerPlakatIcon{bottom:48px}
+@media(min-width:641px){.kachelBild:has(.plakatDienste) .benutzerPlakatIcon,.kachelBild:has(.hauptDienste) .benutzerPlakatIcon{bottom:54px}}
 @media(max-width:640px),(orientation:landscape) and (max-width:900px){.kachelBild:has(.plakatDienst) .benutzerPlakatIcon{bottom:54px}}/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
    ausgegrautes TMDB-Logo links oben = TMDB-Schluessel
    (TMDB-Kennung) fehlt, ausgegrautes IMDb-Logo rechts oben =
@@ -1550,7 +1548,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:15</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:22</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
