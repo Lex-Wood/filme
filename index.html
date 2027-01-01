@@ -365,6 +365,8 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .filmSucheOption:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,var(--knopf-glanz)}
 .filmSucheOption input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 .filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:92px;height:40px;box-sizing:border-box}
+.streamingAuswahlOption .anbieterLogo{width:92px;height:40px;box-sizing:border-box}
+.streamingAuswahlOption .streamingAuswahlName{font-weight:700;white-space:nowrap}
 .filmSucheOption .tmdbLogo{display:flex;align-items:center;justify-content:center;padding:4px 8px;font-size:18px}
 .filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo{font-size:18px}
 .filmSucheOption .infoImdbLogo{font-size:19px;padding:4px}
@@ -402,9 +404,9 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 .laenderGruppe:first-child{margin-top:0}
 .laenderAlleBtn{grid-column:1/-1;width:100%}
 .landOptionen .filterTrenner{grid-column:1/-1;height:14px}
-@media(max-width:520px){.laenderAuswahlListe{grid-template-columns:1fr 1fr;gap:2px 8px}.laenderAuswahlListe label{min-height:36px;padding:3px 4px;font-size:14px}#externeFilmseitenSettings .filmSucheOption{gap:5px;padding:6px}#externeFilmseitenSettings .filmSucheOption .tmdbLogo,#externeFilmseitenSettings .filmSucheOption .infoImdbLogo,#externeFilmseitenSettings .filmSucheOption .infoJwLogo{width:72px}}
-@media(max-width:520px){.filmSucheAuswahl{grid-template-columns:1fr 1fr}.filmSucheOption{gap:7px;padding:6px 8px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:82px}}
-@media(orientation:landscape) and (max-height:500px){.filmSucheAuswahl{gap:6px;margin-top:7px}.filmSucheOption{min-height:46px;padding:4px 7px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{height:34px}}
+@media(max-width:520px){.laenderAuswahlListe{grid-template-columns:1fr 1fr;gap:2px 8px}.laenderAuswahlListe label{min-height:36px;padding:3px 4px;font-size:14px}#externeFilmseitenSettings .filmSucheOption{gap:5px;padding:6px}#externeFilmseitenSettings .filmSucheOption .tmdbLogo,#externeFilmseitenSettings .filmSucheOption .infoImdbLogo,#externeFilmseitenSettings .filmSucheOption .infoJwLogo{width:72px}#streamingAuswahlSettings .streamingAuswahlOption{gap:4px;padding:5px}#streamingAuswahlSettings .streamingAuswahlOption .anbieterLogo{width:46px}#streamingAuswahlSettings .streamingAuswahlName{font-size:13px}#streamingAuswahlSettings .streamingAuswahlOption input{width:17px;height:17px}#streamingAuswahlSettings .logoDisney{font-size:11px}#streamingAuswahlSettings .logoPrime{font-size:10px}#streamingAuswahlSettings .logoPrime svg{width:34px}#streamingAuswahlSettings .logoApple{font-size:12px}#streamingAuswahlSettings .logoApple svg{width:14px;height:14px}}
+@media(max-width:520px){.filmSucheAuswahl{grid-template-columns:1fr 1fr}.filmSucheOption{gap:7px;padding:6px 8px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{width:82px}.streamingAuswahlOption .anbieterLogo{width:82px}}
+@media(orientation:landscape) and (max-height:500px){.filmSucheAuswahl{gap:6px;margin-top:7px}.filmSucheOption{min-height:46px;padding:4px 7px}.filmSucheOption .tmdbLogo,.filmSucheOption .infoImdbLogo,.filmSucheOption .infoJwLogo{height:34px}.streamingAuswahlOption .anbieterLogo{height:34px}}
 .dialogAbschnitt{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}/* Deaktivierte Buttons (z. B. Schliessen waehrend laufender Suche) sichtbar ausgegraut */
 
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -1061,7 +1063,9 @@ summary{cursor:pointer;font-weight:600}/* Ergebnis-Abschnitte (rot/gelb/blau/gru
 .kachelBild .benutzerPlakatIcon:has(img) .benutzerLogo{width:auto;padding:0;border:0;background:transparent;box-shadow:none;border-radius:999px}
 .kachelBild .benutzerPlakatIcon .benutzerLogo img{width:auto;height:18px;max-width:54px;object-fit:contain;border-radius:999px}
 .kachelBild .benutzerPlakatIcon.person{height:18px}
-@media(max-width:430px){.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienst,.kachelBild:has(.benutzerPlakatIcon.gefunden) .plakatDienste{bottom:65px}}/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
+/* Hochformat (Lex, 01.01.2027): Anbieter bleiben in derselben Zeile links neben Benutzerdefiniert (bottom:29px), auch am Handy; nur Ueberlauf rutscht darueber. Kein Versatz nach oben. */
+.kachelBild .dienstePlatziert{position:absolute;inset:0;left:0;right:0;bottom:0;max-width:none;pointer-events:none}
+.kachelBild .dienstePlatziert [data-stream-dienst]{position:absolute}/* Fehlende Eintraege auf Plakaten (Lex, 28./29.12.2026):
    ausgegrautes TMDB-Logo links oben = TMDB-Schluessel
    (TMDB-Kennung) fehlt, ausgegrautes IMDb-Logo rechts oben =
    IMDb-Eintrag fehlt. Auf allen Plakaten ausser der
@@ -1560,6 +1564,9 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 </div>
 </div>
 </details>
+<details id="streamingAuswahlSettings"><summary><span class="einstellungSymbol" aria-hidden="true">▶</span><span class="einstellungTitel">Auswahl Streaming Anbieter</span><span class="einstellungZusammenfassung" id="zusammenfassungStreaming"></span></summary>
+<div class="filmSucheAuswahl" id="streamingAuswahlListe"></div>
+</details>
 <details id="laenderAuswahlSettings"><summary><span class="einstellungSymbol" aria-hidden="true">◎</span><span class="einstellungTitel">Auswahl Länder</span><span class="einstellungZusammenfassung" id="zusammenfassungLaender"></span></summary>
 <input type="search" id="laenderAuswahlSuche" class="laenderSuche" name="land-suchen-kein-autofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="Land suchen" title="Land suchen" aria-label="Land suchen">
 <p class="note" id="laenderAuswahlStatus" aria-live="polite"></p>
@@ -1574,7 +1581,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 01.01.2027 – 14:58</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5492,7 +5499,7 @@ function streamDiensteAusTmdb(j){
  const anbieter=[...(at.flatrate||[]),...(at.free||[]),
   ...(at.ads||[])];
  if(anbieter.some(p=>!p||typeof p!=='object'))return null;
- return FILMSUCHE_ANBIETER.filter(a=>anbieter.some(p=>{
+ return ausgewaehlteStreamingAnbieter().filter(a=>anbieter.some(p=>{
   const name=String(p.provider_name||'').toLowerCase();
   if(name.includes('channel'))return false;
   return STREAM_TMDB_IDS[a.id].includes(p.provider_id)||
@@ -5530,9 +5537,11 @@ const streamCacheGeprueft=e=>e?(Array.isArray(e.geprueft)
 // Stand von vor einer halben Stunde blockierte das Plakat-
 // Logo, waehrend das Detail frisch Prime zeigte.
 const streamCacheFrisch=e=>!!e&&!!e.pruefZeit&&
+ e.auswahlSignatur===streamingAuswahlSignatur()&&
  Date.now()-streamCachePruefZeit(e)<
  (streamCacheGeprueft(e).length?24*3600:10*60)*1000;
 const streamCacheNeuFrisch=e=>!!e&&Array.isArray(e.neu)&&
+ e.neuSignatur===streamingAuswahlSignatur()&&
  Date.now()-(e.neuZeit||0)<7*24*3600*1000;
 const streamCacheAnzeigeEintrag=e=>streamDiensteVereinigen(
  streamCacheFrisch(e)?streamCacheGeprueft(e):[],
@@ -5547,11 +5556,14 @@ function streamCacheMerken(titel,jahr,geprueft,neu,tmdbId){
   // Bestätigte Prüfung ersetzt die alte geprüfte Menge;
   // Neu-Zugang bleibt getrennt und wird nur in der Anzeige
   // vereinigt. So verschwindet ein bestätigtes Ende auch.
-  e.geprueft=streamDiensteVereinigen(geprueft);
-  e.pruefZeit=Date.now()}
+  e.geprueft=streamDiensteAusgewaehlt(geprueft);
+  e.pruefZeit=Date.now();
+  e.auswahlSignatur=streamingAuswahlSignatur()}
  if(Array.isArray(neu)&&neu.length){
-  e.neu=streamDiensteVereinigen(neu,
-   streamCacheNeuFrisch(e)?e.neu:[]);e.neuZeit=Date.now()}
+  e.neu=streamDiensteAusgewaehlt(streamDiensteVereinigen(neu,
+   streamCacheNeuFrisch(e)?e.neu:[]));
+  e.neuZeit=Date.now();
+  e.neuSignatur=streamingAuswahlSignatur()}
  if(tmdbId){e.tmdbId=tmdbId;
   eintragStatusMerken({title:titel,year:jahr},{tmdbFehlt:false})}
  e.dienste=streamCacheAnzeigeEintrag(e);e.zeit=Date.now();
@@ -5577,7 +5589,7 @@ const streamAnbieterUrl=(id,titel,jahr)=>{
   apple:'https://tv.apple.com/at/search?term='+q}[id]||''};
 const streamLogoHtml=(id,film)=>{
  const a=FILMSUCHE_ANBIETER.find(x=>x.id===id);
- if(!a)return'';
+ if(!a||!streamingAnbieterAusgewaehlt(id))return'';
  const logo=a.logo.replace('prime video','prime');
  if(film&&film.title){const ziel=a.id==='disney'?
    'Anmelden öffnen (Test)':'Film suchen (Test)';
@@ -5592,10 +5604,61 @@ const streamLogoHtml=(id,film)=>{
   ': kostenlos oder im Abonnement verfügbar" aria-label="'+
   a.name+': kostenlos oder im Abonnement verfügbar" role="img">'+
   logo+'</span>'};
+
+// Plakat-Anbieter zentral platzieren (Lex, 01.01.2027):
+// Hauptbild links in der untersten Zeile neben dem Jahr,
+// Neu-/Suchlisten links neben Benutzerdefiniert (rechts
+// direkt ueber dem Jahr). Nur was dort zwischen Entfernen-X/
+// Haken und Benutzerdefiniert/Jahr nicht passt, rutscht als
+// ganzes Logo in die Zeile darueber - nie unter X, Jahr oder
+// Benutzerdefiniert, nie abgeschnitten, Groesse unveraendert.
+function plakatDienstePlatzieren(wurzel){
+ const beh=(wurzel||document).querySelectorAll?
+  [...(wurzel||document).querySelectorAll(
+   '.hauptDienste,.plakatDienst,.plakatDienste')]:[];
+ beh.forEach(el=>{
+  const bild=el.closest('.kachelBild');if(!bild)return;
+  const logos=[...el.querySelectorAll('[data-stream-dienst]')];
+  if(!logos.length||!bild.offsetWidth)return;
+  const br=bild.getBoundingClientRect();if(!br.width)return;
+  const haupt=el.classList.contains('hauptDienste');
+  const hindernisse=[...bild.querySelectorAll(
+   '.benutzerPlakatIcon.gefunden,.kachelJahr,.entfernenBtn,'+
+   '.kategorieHaken')].map(o=>{const r=o.getBoundingClientRect();
+    return{x1:r.left-br.left-2,x2:r.right-br.left+2,
+     unten:br.bottom-r.bottom,oben:br.bottom-r.top}});
+  el.classList.add('dienstePlatziert');
+  let i=0,boden=haupt?4:29;
+  while(i<logos.length){
+   let segmente=[[4,br.width-4]];
+   hindernisse.filter(h=>h.unten<boden+18&&h.oben>boden)
+    .forEach(h=>{segmente=segmente.flatMap(([a,b])=>{
+     const teile=[];if(h.x1>a)teile.push([a,Math.min(b,h.x1)]);
+     if(h.x2<b)teile.push([Math.max(a,h.x2),b]);return teile})});
+   const breite=logos[i].offsetWidth||33;
+   const seg=segmente.filter(([a,b])=>b-a>=breite)
+    .sort((p,q)=>haupt?p[0]-q[0]:(q[1]-q[0])-(p[1]-p[0]))[0];
+   if(!seg){boden+=20;if(boden>br.height)break;continue}
+   const zeile=[];let rest=seg[1]-seg[0];
+   while(i<logos.length){const w=logos[i].offsetWidth||33;
+    if(w>rest)break;zeile.push([logos[i],w]);
+    rest-=w+2;i++}
+   let x=haupt?seg[0]:seg[1]-zeile.reduce((s,z)=>s+z[1],0)-
+    Math.max(0,zeile.length-1)*2;
+   zeile.forEach(([logo,w])=>{logo.style.left=x+'px';
+    logo.style.bottom=boden+'px';x+=w+2});
+   boden+=20}})}
+let plakatPlatzLauf=0;
+function plakatDiensteNeuPlatzieren(){
+ if(plakatPlatzLauf)return;
+ plakatPlatzLauf=requestAnimationFrame(()=>{
+  plakatPlatzLauf=0;plakatDienstePlatzieren(document)})}
+addEventListener('resize',plakatDiensteNeuPlatzieren);
 // Verfuegbarkeit zentral holen (Detailseite und Suchliste):
 // frischer Cache (24 Stunden) ohne Abruf, sonst Hintergrund-
 // Abruf und Cache fortschreiben. null = nicht pruefbar.
 async function streamDiensteHolen(titel,jahr,tmdbId){
+ if(!streamingAuswahl.length)return[];
  const gemerkt=streamCacheEintrag(titel,jahr);
  const anzeige=streamCacheAnzeigeEintrag(gemerkt);
  if(streamCacheFrisch(gemerkt))return anzeige;
@@ -5652,7 +5715,8 @@ addEventListener('resize',()=>infoStreamGroesse());
 async function streamLogosAnzeigen(f,d){
  const titel=(d&&d.title)||f.title;
  const jahr=f.year||String((d&&d.release_date)||'').slice(0,4);
- const zeigen=ids=>{
+ const zeigen=rohIds=>{
+  const ids=streamDiensteAusgewaehlt(rohIds);
   const el=$('infoStreamDienste');
   if(!el||infoFilmId!==f.id)return;
   el.innerHTML=ids.map(id=>streamLogoHtml(id,{title:titel,year:jahr})).join('');
@@ -5665,9 +5729,10 @@ async function streamLogosAnzeigen(f,d){
  // Detail-Abruf. Neu-Wissen wird immer in den Cache
  // geschrieben, auch wenn TMDB fuer AT nichts kennt, damit
  // Wunschliste und Link-Detail es ebenfalls zeigen.
- const basis=streamDiensteVereinigen(f.anbieterIds,
+ if(!streamingAuswahl.length){zeigen([]);return}
+ const basis=streamDiensteAusgewaehlt(streamDiensteVereinigen(f.anbieterIds,
   streamCacheAnzeige(titel,jahr),
-  f.title&&f.title!==titel?streamCacheAnzeige(f.title,jahr):[]);
+  f.title&&f.title!==titel?streamCacheAnzeige(f.title,jahr):[]));
  if(basis.length)zeigen(basis);
  const merken=(geprueft,neu)=>{
   const tmdbId=(d&&d.id)||f.tmdbId||null;
@@ -5926,7 +5991,7 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
      eintragStatusMerken(f,{tmdbFehlt:false});
     throw new Error('nicht gefunden')}
    const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
-    {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations,watch/providers',
+    {language:'de-DE',append_to_response:'credits,videos,external_ids,alternative_titles,translations'+(streamingAuswahl.length?',watch/providers':''),
      include_video_language:'de,en,null'});
    const r=await tmdbFetch(a,10000);
    if(!r.ok){if(r.status===401||r.status===403||r.status===429)tmdbBlockadeStatus=r.status;throw new Error('tmdb')}
@@ -6633,12 +6698,13 @@ function hauptDiensteHtml(ids){
  return streamDiensteVereinigen(ids).map(streamLogoHtml).join('')}
 function hauptDienstPruefen(el,idle=false){
  const f=db.films.find(x=>x.id===el.dataset.kachel);
- if(!f||f.status==='gesehen')return;
+ if(!f||f.status==='gesehen'||!streamingAuswahl.length)return;
  const ziel=el.querySelector('[data-haupt-dienste]');if(!ziel)return;
  const gemerkt=streamCacheEintrag(f.title,f.year);
  if(streamCacheFrisch(gemerkt)){
   ziel.innerHTML=hauptDiensteHtml(
    streamCacheAnzeigeEintrag(gemerkt));
+  plakatDienstePlatzieren(el);
   return Promise.resolve(streamCacheAnzeigeEintrag(gemerkt))}
  const arbeit=async()=>{
   let tmdbId=(gemerkt&&gemerkt.tmdbId)||f.tmdbId||null;
@@ -6649,7 +6715,8 @@ function hauptDienstPruefen(el,idle=false){
      treffer.original_title,treffer.year))tmdbId=treffer.tmdbId}
   const dienste=await streamDiensteHolen(f.title,f.year,tmdbId)
    .catch(()=>null);
-  if(dienste&&el.isConnected)ziel.innerHTML=hauptDiensteHtml(dienste);
+  if(dienste&&el.isConnected){ziel.innerHTML=hauptDiensteHtml(dienste);
+   plakatDienstePlatzieren(el)}
   return dienste};
  if(idle)return arbeit();
  kachelArbeitEinreihen(arbeit)}
@@ -6711,6 +6778,7 @@ function hauptKachelSichtbar(el){
   // auch nicht aus dem Cache; keine Statuspruefung, nur das
   // sichtbare Plakatbild (kachelPlakatLaden oben).
   return}
+ plakatDienstePlatzieren(el);
  hauptDienstPruefen(el);
  hauptFilmHintergrundEinreihen(el,f);
  if(wrap)plakatStatusSichtbar(wrap,f);
@@ -8246,7 +8314,39 @@ const FILMSUCHE_ANBIETER=[
   logo:'<span class="anbieterLogo logoDisney">Disney+</span>'},
  {id:'apple',name:'Apple TV',slug:'apple-tv-plus',paket:'atp',
   logo:'<span class="anbieterLogo logoApple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.7 12.9c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.5-3.7zM14.2 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1 .1 2.1-.6 2.8-1.4z"/></svg><span>tv</span></span>'}
-];
+ ];
+// Auswahl Streaming Anbieter (Einstellungen -> Anzeige,
+// Lex 01.01.2027): Standard alle vier, Mehrfachauswahl in
+// fester Reihenfolge Prime, Netflix, Disney+, Apple TV.
+// Nur ausgewaehlte Anbieter werden angezeigt und gesucht/
+// geprueft; keiner ausgewaehlt = kein Neu im Stream.
+const STREAMING_AUSWAHL_KEY='filme-streaming-auswahl';
+let streamingAuswahl=FILMSUCHE_ANBIETER.map(a=>a.id);
+try{const roh=JSON.parse(localStorage.getItem(
+  STREAMING_AUSWAHL_KEY)||'null');
+ if(Array.isArray(roh))streamingAuswahl=
+  FILMSUCHE_ANBIETER.map(a=>a.id).filter(id=>roh.includes(id));
+ else localStorage.setItem(STREAMING_AUSWAHL_KEY,
+  JSON.stringify(streamingAuswahl))}catch(e){}
+let streamingAuswahlZeit=+localStorage.getItem(
+ 'filme-streaming-auswahl-zeit')||0;
+const ausgewaehlteStreamingAnbieter=()=>
+ FILMSUCHE_ANBIETER.filter(a=>streamingAuswahl.includes(a.id));
+const streamingAnbieterAusgewaehlt=id=>
+ streamingAuswahl.includes(id);
+const streamingAuswahlSignatur=()=>streamingAuswahl.join(',');
+const streamingAuswahlIstStandard=()=>
+ streamingAuswahl.length===FILMSUCHE_ANBIETER.length;
+function streamingAuswahlSpeichern(){
+ try{localStorage.setItem(STREAMING_AUSWAHL_KEY,
+  JSON.stringify(streamingAuswahl));
+  localStorage.setItem('filme-streaming-auswahl-zeit',
+   String(streamingAuswahlZeit));return true}
+ catch(e){speicherFehlerMelden();return false}}
+const streamDiensteAusgewaehlt=ids=>
+ FILMSUCHE_ANBIETER.filter(a=>
+  streamingAuswahl.includes(a.id)&&(ids||[]).includes(a.id))
+  .map(a=>a.id);
 // Premium-Laender (Lex, 22./23.12.2026) in dieser Reihenfolge.
 // Seit 28.12.2026 sind sie nur noch der Standard der neuen
 // Laenderauswahl in Einstellungen -> Anzeige: Beim ersten
@@ -8449,7 +8549,7 @@ const genreIdsVon=f=>{
 const filmsucheGenrePasst=(f,auswahl)=>!auswahl||!auswahl.length||
  genreIdsVon(f).some(id=>auswahl.includes(id));
 const filmsucheEinstellung=(()=>{
- const standard={anbieter:FILMSUCHE_ANBIETER.map(a=>a.id),
+ const standard={anbieter:[...streamingAuswahl],
   // Zuletzt im Suchbild gewaehlter Typ, im Hauptbild vorausgewaehlt.
   letzterTyp:null,
   // Laender je Suche als Liste, leer = Alle = ausgewaehlte Laender.
@@ -8474,11 +8574,11 @@ const filmsucheEinstellung=(()=>{
  try{const roh=JSON.parse(localStorage.getItem('filme-filmsuche')||'null');
   if(roh&&typeof roh==='object'){
    if(Array.isArray(roh.anbieter)){standard.anbieter=
-    roh.anbieter.filter(id=>FILMSUCHE_ANBIETER.some(a=>a.id===id));
-    // Kein Dienst gewaehlt gibt es nicht (Lex, 23.12.2026):
-    // dann gilt automatisch "Alle".
+    roh.anbieter.filter(id=>streamingAuswahl.includes(id));
+    // Kein Dienst im Filter gewaehlt = alle ausgewaehlten
+    // Anbieter (Lex, 23.12.2026/01.01.2027).
     if(!standard.anbieter.length)
-     standard.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id)}
+     standard.anbieter=[...streamingAuswahl]}
    const laender=(liste,alt)=>Array.isArray(liste)
     ?[...new Set(liste.filter(c=>/^[A-Z]{2}$/.test(c)&&
        laenderAuswahl.includes(c)))]
@@ -8893,7 +8993,8 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // |37: Anbieter aus Detail in Listeneintraege zurueck-
  // geschrieben (01.01.2027) - Tagesliste ohne Anbieter
  // am Plakat einmal frisch laden.
- const laenderTeil='|37|'+laenderAuswahlSignatur();
+ const laenderTeil='|38|'+laenderAuswahlSignatur()+
+  (typ==='stream'?'|'+streamingAuswahlSignatur():'');
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
   // Webseite ist Teil des Schluessels: geaenderte eingetragene
@@ -8903,7 +9004,8 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|37|'+laenderAuswahlSignatur()};
+ return datumIso(d)+'|38|'+laenderAuswahlSignatur()+
+  '|'+streamingAuswahlSignatur()};
 // Vorperiode (gestern/Vormonat) als Fallback behalten
 // (Lex, 01.01.2027): Bestehende Eintraege duerfen am
 // Tages-/Monatswechsel nicht verschwinden, bevor die neue
@@ -8921,9 +9023,10 @@ const sucheCacheSchluesselOk=(typ,schluessel)=>{
  if(typ==='benutzer'){
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
   return schluessel===sucheCacheVorperiodePraefix(typ)+
-   'benutzer5|'+ziel+'|37|'+laenderAuswahlSignatur()}
+   'benutzer5|'+ziel+'|38|'+laenderAuswahlSignatur()}
  return schluessel===sucheCacheVorperiodePraefix(typ)+
-  '37|'+laenderAuswahlSignatur()};
+  '38|'+laenderAuswahlSignatur()+
+  (typ==='stream'?'|'+streamingAuswahlSignatur():'')};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
  // Mit/ohne TMDB-Schluessel geprueft macht einen Unterschied
@@ -9046,8 +9149,9 @@ function sucheFilmDienste(f){
  // Schreibweise gemerkt, die Liste zeigt den TMDB-Haupttitel.
  const titel=[f.title,f.original_title,f.original,
   ...(f.altTitles||[])].filter(Boolean);
- return streamDiensteVereinigen(f.anbieterIds,
-  ...titel.map(t=>streamCacheAnzeige(t,f.year)))}
+ return streamDiensteAusgewaehlt(streamDiensteVereinigen(
+  f.anbieterIds,
+  ...titel.map(t=>streamCacheAnzeige(t,f.year))))}
 function sucheSichtbareFilme(){
  if(!sucheTyp)return[];
  const laender=filmsucheLaender(sucheTyp);
@@ -9126,7 +9230,8 @@ function suchePlakatDienste(f,geprueft,typ=sucheTyp){
  // (Lex, 01.01.2027); der Dienst-Filter steuert nur die
  // Sichtbarkeit, nicht die Logo-Auswahl.
  const ids=new Set([...(geprueft||[]),...sucheFilmDienste(f)]);
- return FILMSUCHE_ANBIETER.filter(a=>ids.has(a.id)).map(a=>a.id)}
+ return ausgewaehlteStreamingAnbieter()
+  .filter(a=>ids.has(a.id)).map(a=>a.id)}
 function suchePlakatLogoHtml(f,geprueft,typ){
  const ids=suchePlakatDienste(f,geprueft,typ);
  if(!ids.length)return'';
@@ -9146,7 +9251,8 @@ function sucheDienstPruefen(kachel,f,typ,idle=false){
      f.anbieterIds,dienste);
     if(dienste&&kachel.isConnected){
      const ziel=kachel.querySelector('[data-plakat-dienste]');
-     if(ziel)ziel.innerHTML=suchePlakatLogoHtml(f,dienste,typ);
+     if(ziel){ziel.innerHTML=suchePlakatLogoHtml(f,dienste,typ);
+      plakatDienstePlatzieren(kachel)}
      if(typ==='stream'&&sucheTyp==='stream'&&!$('sucheSeite').hidden)
       setTimeout(()=>{if(sucheTyp==='stream'&&!$('sucheSeite').hidden&&!filmsucheLaeuft)sucheAnzahlStatusSetzen()},0)}
     return dienste}).catch(()=>null)}
@@ -9165,7 +9271,8 @@ function sucheDienstPruefen(kachel,f,typ,idle=false){
        film.anbieterIds,dienste);
      if(dienste&&k.isConnected){
       const ziel=k.querySelector('[data-plakat-dienste]');
-      if(ziel)ziel.innerHTML=suchePlakatLogoHtml(film,dienste,typ);
+      if(ziel){ziel.innerHTML=suchePlakatLogoHtml(film,dienste,typ);
+       plakatDienstePlatzieren(k)}
       if(typ==='stream'&&sucheTyp==='stream'&&!$('sucheSeite').hidden)
        setTimeout(()=>{if(sucheTyp==='stream'&&!$('sucheSeite').hidden&&!filmsucheLaeuft)sucheAnzahlStatusSetzen()},0)}})
     .catch(()=>{})
@@ -9239,7 +9346,8 @@ function sucheListeRendern(){
    if(!e.isIntersecting)return;
    sucheDienstBeobachter.unobserve(e.target);
    const f=sucheListeDaten[+e.target.dataset.sucheFilm];
-   if(f){sucheDienstPruefen(e.target,f);
+   if(f){plakatDienstePlatzieren(e.target);
+    sucheDienstPruefen(e.target,f);
     if(!f.poster)suchePlakatNachladen(f,
      ()=>suchePlakatAnwenden(e.target,f.poster),true,e.target)}})},
   {root:$('sucheSeite'),rootMargin:'200px'});
@@ -9973,7 +10081,7 @@ async function filmsucheDirektPruefen(f,laender){
  if(gecacht)return gecacht;
  try{
   const a=tmdbAnfrage('/movie/'+f.tmdbId,key,{language:'de-DE',
-   append_to_response:'alternative_titles,translations,watch/providers,keywords,external_ids,credits'});
+   append_to_response:'alternative_titles,translations'+(streamingAuswahl.length?',watch/providers':'')+',keywords,external_ids,credits'});
   const r=await tmdbFetch(a,8000);
   if(!r.ok){if(r.status===401||r.status===403||r.status===429)tmdbBlockadeStatus=r.status;return{_unbekannt:true}}
   const d=await r.json();
@@ -10231,7 +10339,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
       }else{
       const a=tmdbAnfrage('/movie/'+treffer.tmdbId,key,
        {language:'de-DE',
-        append_to_response:'alternative_titles,translations,watch/providers,keywords,external_ids,credits'});
+        append_to_response:'alternative_titles,translations'+(streamingAuswahl.length?',watch/providers':'')+',keywords,external_ids,credits'});
       const r=await tmdbFetch(a,8000);
       if(!r.ok)f._anzeigeUnbekannt=true;
       if(r.ok){const d=await r.json();
@@ -10279,7 +10387,10 @@ async function streamFilmeSuchen(nurAnbieter,hintergrund,tageAnzahl=7){
  const von=datumIso(new Date(heute.getTime()-(tageAnzahl-1)*864e5));
  const bis=datumIso(heute);
  const alle=[];const fehler=[];let geladen=0,erkannt=0,beantwortet=0;
- const gewaehlt=nurAnbieter&&nurAnbieter.length?nurAnbieter:FILMSUCHE_ANBIETER; // alles laden, lokal filtern; Nachlesen nur fehlende Anbieter
+ const gewaehlt=(nurAnbieter&&nurAnbieter.length?nurAnbieter
+  :ausgewaehlteStreamingAnbieter())
+  .filter(a=>streamingAnbieterAusgewaehlt(a.id));
+ if(!gewaehlt.length)return{liste:[],fehler:[]};
  const uebernehmen=(f,anbieter)=>{
   if(f.datum&&f.datum>=von&&f.datum<=bis&&istSpielfilm(f))
    alle.push({...f,anbieter:anbieter.name,
@@ -10621,7 +10732,7 @@ function sucheFehlendeAnbieterNachladen(eintrag,ausdruecklich){
  if(!ausdruecklich&&eintrag&&
     Date.now()-(+eintrag.nachladeVersuch||0)<30*60000)return;
  if(!eintrag||!eintrag.fehler.length||sucheLadevorgaenge.stream)return;
- const fehlend=FILMSUCHE_ANBIETER.filter(a=>eintrag.fehler.includes(a.name));
+ const fehlend=ausgewaehlteStreamingAnbieter().filter(a=>eintrag.fehler.includes(a.name));
  if(!fehlend.length)return;
  const statusZeigen=()=>{
   if(sucheTyp==='stream'&&!$('sucheSeite').hidden)
@@ -10654,7 +10765,7 @@ function sucheFehlendeAnbieterNachladen(eintrag,ausdruecklich){
      if(!da.poster&&f.poster)da.poster=f.poster}
     else{liste.push(f);jeFilm.set(entferntKey(f),f);
      if(f.quelleKey)jeFilm.set(f.quelleKey,f)}}
-   const restFehler=FILMSUCHE_ANBIETER.map(a=>a.name).filter(name=>
+   const restFehler=ausgewaehlteStreamingAnbieter().map(a=>a.name).filter(name=>
     erg.fehler.includes(name)||
     (alt.fehler.includes(name)&&!fehlend.some(a=>a.name===name)));
    const{ eintrag:neu}=sucheCacheSetzen('stream',liste,restFehler);
@@ -10774,7 +10885,9 @@ async function sucheDatenLaden(typ,fortschritt,bestandenAnzeigen,neuLaden){
   if($('sucheSeite').hidden)filmsucheListeSperren(false)}}
 async function sucheStarten(typ,neuLaden){
  typ=['stream','kino','benutzer'].includes(typ)?typ:'stream';
- if(typ==='benutzer'&&!filmSucheEinstellungen.benutzerdefiniert)typ='stream';
+ if(typ==='stream'&&!streamingAuswahl.length)typ='kino';
+ if(typ==='benutzer'&&!filmSucheEinstellungen.benutzerdefiniert)
+  typ=streamingAuswahl.length?'stream':'kino';
  const vorherTyp=sucheTyp;
  sucheTyp=typ;filmsucheTypMerken(typ);filmsucheKriterienAktualisieren();
  const lauf=++sucheLauf;
@@ -10856,7 +10969,8 @@ function sucheOeffnen(typ){
  // Ohne Typ nur Stream/Kino zur Auswahl praesentieren, keine
  // Suche von selbst starten (Lex, 22.12.2026).
  sucheTyp=['stream','kino','benutzer'].includes(typ)&&
-  (typ!=='benutzer'||filmSucheEinstellungen.benutzerdefiniert)?typ:null;
+  (typ!=='benutzer'||filmSucheEinstellungen.benutzerdefiniert)&&
+  (typ!=='stream'||streamingAuswahl.length)?typ:null;
  if(!sucheTyp){sucheListeDaten=[];$('filmsucheBody').innerHTML=''}
  $('sucheSeite').hidden=false;$('sucheSeite').scrollTop=0;
  document.body.style.overflow='hidden';
@@ -10864,7 +10978,7 @@ function sucheOeffnen(typ){
   sucheVerlaufAktiv=true}catch(e){sucheVerlaufAktiv=false}}
  filmsucheKriterienAktualisieren();
  if(sucheTyp)sucheStarten(sucheTyp);
- else sucheStatusSetzen(filmSucheEinstellungen.benutzerdefiniert?'Stream, Kino oder '+benutzerKurztext()+' auswählen.':'Stream oder Kino auswählen.')}
+  else sucheStatusSetzen((streamingAuswahl.length?'Stream, ':'')+'Kino'+(filmSucheEinstellungen.benutzerdefiniert?' oder '+benutzerKurztext():'')+' auswählen.')}
 function sucheSchliessen(ohneVerlauf){
  if($('sucheSeite').hidden)return;
  filmsucheLeisteSchliessen();filmsucheFilterZeileOffen=false;
@@ -11085,7 +11199,7 @@ function filmsucheOptionenAufbauen(){
    :filmsucheOffeneLeiste==='sort'?'sortOptionen'
    :filmsucheOffeneLeiste==='jahr'?'jahrOptionen'
    :'dienstOptionen'+
-   (filmsucheEinstellung.anbieter.length===FILMSUCHE_ANBIETER.length
+   (filmsucheEinstellung.anbieter.length===streamingAuswahl.length
     ?' dienstAlleAktiv':''));
   if(filmsucheOffeneLeiste==='sort'){
    sortFilterAufbauen(ziel,filmsucheSortWahl(sucheTyp),wahl=>{
@@ -11144,11 +11258,11 @@ function filmsucheOptionenAufbauen(){
     filmsucheLokalFiltern()});
  }else{
   const alleDienste=filmsucheEinstellung.anbieter.length===
-   FILMSUCHE_ANBIETER.length;
+   streamingAuswahl.length;
   ziel.innerHTML='<button type="button" data-filmsuche-anbieter="" '+
    'class="dienstAlle'+(alleDienste?' aktiv':'')+'" aria-pressed="'+
    alleDienste+'">Alle</button>'+
-   FILMSUCHE_ANBIETER.map(a=>{
+   ausgewaehlteStreamingAnbieter().map(a=>{
    // Bei "Alle" kein Anbieter blau, obwohl alle intern gelten.
    const an=!alleDienste&&filmsucheEinstellung.anbieter.includes(a.id);
    return '<button type="button" data-filmsuche-anbieter="'+a.id+'" class="'+
@@ -11158,26 +11272,26 @@ function filmsucheOptionenAufbauen(){
    const id=b.dataset.filmsucheAnbieter;
    if(!id){
     // "Alle" wie bei Land: alle Dienste waehlen, Leiste zu.
-    filmsucheEinstellung.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id);
+    filmsucheEinstellung.anbieter=[...streamingAuswahl];
     filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
     filmsucheLeisteSchliessen();filmsucheLokalFiltern();return}
    // Aus dem Alle-Stand heraus waehlt ein Anbieter nur sich
    // selbst (wie Jahr/Land); sonst Mehrfachauswahl umschalten.
    const ausAlle=filmsucheEinstellung.anbieter.length===
-    FILMSUCHE_ANBIETER.length;
+    streamingAuswahl.length;
    const auswahl=ausAlle?new Set([id])
     :new Set(filmsucheEinstellung.anbieter);
    if(!ausAlle){
     if(auswahl.has(id))auswahl.delete(id);else auswahl.add(id)}
-   filmsucheEinstellung.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id)
+   filmsucheEinstellung.anbieter=streamingAuswahl
     .filter(x=>auswahl.has(x));
    // Alle Anbieter einzeln angeklickt oder letzten Dienst
    // abgewaehlt: automatisch wieder "Alle" und Leiste zu
    // (Lex, 23.12.2026), wie beim Antippen von "Alle" selbst.
    const alle=!filmsucheEinstellung.anbieter.length||
-    filmsucheEinstellung.anbieter.length===FILMSUCHE_ANBIETER.length;
+    filmsucheEinstellung.anbieter.length===streamingAuswahl.length;
    if(alle)
-    filmsucheEinstellung.anbieter=FILMSUCHE_ANBIETER.map(a=>a.id);
+    filmsucheEinstellung.anbieter=[...streamingAuswahl];
    filmsucheEinstellungSpeichern();filmsucheKriterienAktualisieren();
    if(alle)filmsucheLeisteSchliessen();
    else filmsucheOptionenAufbauen();
@@ -11250,6 +11364,8 @@ function filmsucheKriterienAufbauen(){
 // Wechsel im Suchbild laufen beide ueber sucheStarten.
 function filmsucheStartAuswahlAktualisieren(){
  document.querySelectorAll('[data-filmsuche-start]').forEach(b=>{
+  if(b.dataset.filmsucheStart==='stream')
+   b.hidden=!streamingAuswahl.length;
   const aktiv=b.dataset.filmsucheStart===filmsucheEinstellung.letzterTyp;
   b.classList.toggle('aktiv',aktiv);b.setAttribute('aria-pressed',aktiv)})}
 function filmsucheTypMerken(typ){
@@ -11361,6 +11477,8 @@ function filterKnopfTextAnpassen(knopf,zeile,kopf){
 function filmsucheKriterienAktualisieren(){
  document.querySelectorAll('[data-filmsuche-typ]').forEach(b=>{
   const aktiv=b.dataset.filmsucheTyp===sucheTyp;
+  if(b.dataset.filmsucheTyp==='stream')
+   b.hidden=!streamingAuswahl.length;
   b.classList.toggle('aktiv',aktiv);b.setAttribute('aria-pressed',aktiv)});
  const zeigen=!!sucheTyp,stream=sucheTyp==='stream';
  const cb=$('filmsucheGespeicherteBtn');
@@ -11398,9 +11516,10 @@ function filmsucheKriterienAktualisieren(){
  const genre=$('filmsucheGenreBtn');genre.hidden=!zeigen;
  if(zeigen)genreFilterKnopfAktualisieren(genre,
   filmsucheGenres(sucheTyp));
- const dienst=$('filmsucheDienstBtn');dienst.hidden=!stream;
+ const dienst=$('filmsucheDienstBtn');
+ dienst.hidden=!stream||!streamingAuswahl.length;
  dienst.classList.toggle('aktiv',
-  filmsucheEinstellung.anbieter.length!==FILMSUCHE_ANBIETER.length);
+  filmsucheEinstellung.anbieter.length!==streamingAuswahl.length);
  // Einzelner Anbieter im Kopf (Lex, 23.12.2026): statt
  // "Stream" sein Logo-Bild, Prime verkuerzt auf "prime";
  // bei Alle oder mehreren Anbietern bleibt "Stream".
@@ -11537,7 +11656,8 @@ function titelSucheRendern(){
    if(!e.isIntersecting)return;
    titelSucheDienstBeobachter.unobserve(e.target);
    const f=titelSucheDaten[+e.target.dataset.titelFilm];
-   if(f){sucheDienstPruefen(e.target,f,'titel');
+   if(f){plakatDienstePlatzieren(e.target);
+    sucheDienstPruefen(e.target,f,'titel');
     if(!f.poster)suchePlakatNachladen(f,
      ()=>suchePlakatAnwenden(e.target,f.poster),true,e.target)}})},
   {root:seite,rootMargin:'200px'});
@@ -12655,6 +12775,7 @@ function benutzerPlakatAnwenden(el,erg,idle=false){
  const gefunden=!!(erg&&erg.exakt);
  el.classList.toggle('gefunden',gefunden);
  benutzerPlakatBreite(el);
+ plakatDienstePlatzieren(el.closest('.kachelBild')||el);
  el.classList.remove('nichtGefunden');
  const name=benutzerKurztext();
  el.title=gefunden?name:'';
@@ -12803,7 +12924,11 @@ function einstellungZusammenfassungenAktualisieren(){
  setzen('zusammenfassungExterne',externe+' aktiv');
  const laender=typeof laenderAuswahl!=='undefined'?laenderAuswahl.length:0;
  setzen('zusammenfassungLaender',laender+' ausgewählt');
- setzen('zusammenfassungAnzeige',externe+' Seiten · '+laender+' Länder');
+ const streaming=typeof streamingAuswahl!=='undefined'
+  ?streamingAuswahl.length:0;
+ setzen('zusammenfassungStreaming',streaming+' ausgewählt');
+ setzen('zusammenfassungAnzeige',externe+' Seiten · '+
+  streaming+' Anbieter · '+laender+' Länder');
  const n=typeof db!=='undefined'?db.films.length:0;setzen('zusammenfassungImport',n+(n===1?' Film':' Filme'))}
 function filmSucheEinstellungenUebernehmen(){
  filmSucheEinstellungen.tmdb=$('filmSucheTmdb').checked;
@@ -12961,6 +13086,70 @@ function laenderAuswahlAnzeigen(){
  $('laenderAuswahlStatus').textContent=laenderAuswahl.length+
   (laenderAuswahl.length===1?' Land ausgewählt'
    :' Länder ausgewählt')}
+
+// Auswahl Streaming Anbieter (Lex, 01.01.2027): zwischen
+// externen Filmseiten und Laendern, alle vier in fester
+// Reihenfolge, Standard alle, keiner erlaubt. Aenderung
+// wirkt sofort ueberall; Dropbox-Abgleich wie Laender.
+const STREAMING_ANZEIGE_NAME={prime:'Prime',netflix:'Netflix',
+ disney:'Disney+',apple:'Apple TV'};
+function streamingAuswahlAnwenden(){
+ filmsucheEinstellung.anbieter=filmsucheEinstellung.anbieter
+  .filter(id=>streamingAuswahl.includes(id));
+ if(!filmsucheEinstellung.anbieter.length&&
+    streamingAuswahl.length)
+  filmsucheEinstellung.anbieter=[...streamingAuswahl];
+ if(!streamingAuswahl.length&&
+    filmsucheEinstellung.letzterTyp==='stream')
+  filmsucheEinstellung.letzterTyp=null;
+ filmsucheEinstellungSpeichern();
+ // Bereits sichtbare Logos abgewahlter Anbieter sofort weg
+ // (Hauptbild, Neu, Film suchen, Person, Detail).
+ document.querySelectorAll('[data-stream-dienst]')
+  .forEach(el=>{if(!streamingAnbieterAusgewaehlt(
+   el.dataset.streamDienst))el.remove()});
+ const detail=$('infoStreamDienste');
+ if(detail&&!detail.children.length){
+  const aktionen=detail.closest('.infoAktionen');
+  if(aktionen)aktionen.classList.remove('mitStream')}
+ streamingAuswahlAnzeigen();
+ if(typeof einstellungZusammenfassungenAktualisieren==='function')
+  einstellungZusammenfassungenAktualisieren();
+ filmsucheStartAuswahlAktualisieren();
+ if(sucheTyp==='stream'&&!streamingAuswahl.length){
+  if(!$('sucheSeite').hidden)sucheStarten('kino');
+  else{sucheTyp=null;filmsucheKriterienAktualisieren()}}
+ else{
+  filmsucheKriterienAktualisieren();
+  if(sucheTyp==='stream'&&!$('sucheSeite').hidden)
+   sucheStarten('stream');
+  else if(!$('sucheSeite').hidden){
+   sucheListeRendern();sucheAnzahlStatusSetzen()}}
+ if(typeof titelSucheDaten!=='undefined'&&titelSucheDaten.length&&
+    !$('titelSucheSeite').hidden)titelSucheRendern();
+ if(typeof render==='function'&&$('settings').hidden)render()}
+function streamingAuswahlAnzeigen(){
+ const ziel=$('streamingAuswahlListe');if(!ziel)return;
+ ziel.innerHTML=FILMSUCHE_ANBIETER.map(a=>
+  '<label class="filmSucheOption streamingAuswahlOption" title="'+
+  STREAMING_ANZEIGE_NAME[a.id]+'"><input type="checkbox" '+
+  'data-streaming-auswahl="'+a.id+'"'+
+  (streamingAnbieterAusgewaehlt(a.id)?' checked':'')+'>'+
+  a.logo.replace('prime video','prime')+
+  '<span class="streamingAuswahlName">'+
+  STREAMING_ANZEIGE_NAME[a.id]+'</span></label>').join('');
+ ziel.querySelectorAll('[data-streaming-auswahl]')
+  .forEach(box=>{box.onchange=()=>{
+   const id=box.dataset.streamingAuswahl;
+   streamingAuswahl=FILMSUCHE_ANBIETER.map(a=>a.id).filter(x=>
+    x===id?box.checked:streamingAuswahl.includes(x));
+   streamingAuswahlZeit=Date.now();
+   streamingAuswahlSpeichern();
+   streamingAuswahlAnwenden();
+   streamingDropboxAbgleich()}});
+ if(typeof einstellungZusammenfassungenAktualisieren==='function')
+  einstellungZusammenfassungenAktualisieren()}
+streamingAuswahlAnzeigen();
 // TMDB-Laenderliste frisch von TMDB holen (mit Schluessel),
 // damit wirklich alle von TMDB bereitgestellten Laender zur
 // Auswahl stehen; Ergebnis gemerkt, Fehler lassen die
@@ -16376,6 +16565,66 @@ function laenderDropboxAbgleich(){
   }catch(e){dbxFehlerMelden()}
  });
  laenderAbgleichKette=lauf.catch(()=>{});return lauf}
+
+// Streaming-Anbieter-Auswahl ueber Dropbox abgleichen wie
+// Laender (Lex, 01.01.2027): streaming.json, neueste
+// ausdrueckliche Aenderung gewinnt, Standard alle ohne
+// Aenderung ueberschreibt nie. Leere Auswahl ist gueltig
+// (kein Anbieter), korruptes Format bleibt unveraendert.
+const STREAMING_DBX_PATH='/streaming.json';
+let streamingAbgleichKette=Promise.resolve();
+function streamingDropboxAbgleich(){
+ const lauf=streamingAbgleichKette.then(async()=>{
+  if(!dbxStore().refreshToken)return;
+  try{
+   const remote=await dbxDateiLesen(STREAMING_DBX_PATH);
+   const hochladen=async(zeit,rev)=>{
+    streamingAuswahlZeit=zeit;streamingAuswahlSpeichern();
+    try{await dbxDateiSchreiben(STREAMING_DBX_PATH,
+     JSON.stringify({anbieter:streamingAuswahl,
+      updatedAt:zeit},null,2),rev||null)}
+    catch(e){if(e&&e.status===409){
+      const r2=await dbxDateiLesen(STREAMING_DBX_PATH);
+      const fernZeit2=r2&&r2.data?+r2.data.updatedAt||0:0;
+      if(r2&&r2.data&&Array.isArray(r2.data.anbieter)&&
+         fernZeit2>zeit){
+       streamingAuswahl=FILMSUCHE_ANBIETER.map(a=>a.id)
+        .filter(id=>r2.data.anbieter.includes(id));
+       streamingAuswahlZeit=fernZeit2;
+       streamingAuswahlSpeichern();
+       streamingAuswahlAnwenden()}
+      else if(r2&&!r2.missing&&Array.isArray(r2.data?.anbieter))
+       await dbxDateiSchreiben(STREAMING_DBX_PATH,
+        JSON.stringify({anbieter:streamingAuswahl,
+         updatedAt:zeit},null,2),r2.rev||null);
+      else if(r2&&r2.missing)
+       await dbxDateiSchreiben(STREAMING_DBX_PATH,
+        JSON.stringify({anbieter:streamingAuswahl,
+         updatedAt:zeit},null,2),null)}
+     else throw e}};
+   if(remote&&remote.data&&Array.isArray(remote.data.anbieter)){
+    const fern=FILMSUCHE_ANBIETER.map(a=>a.id)
+     .filter(id=>remote.data.anbieter.includes(id));
+    const fernZeit=+remote.data.updatedAt||0;
+    if(fernZeit>streamingAuswahlZeit||
+       (!streamingAuswahlZeit&&streamingAuswahlIstStandard()&&
+        fernZeit)){
+     if(fern.join(',')!==streamingAuswahl.join(',')){
+      streamingAuswahl=fern;streamingAuswahlZeit=fernZeit;
+      streamingAuswahlSpeichern();
+      streamingAuswahlAnwenden()}
+     else{streamingAuswahlZeit=fernZeit;
+      streamingAuswahlSpeichern()}}
+    else if(streamingAuswahlZeit>fernZeit)
+     await hochladen(streamingAuswahlZeit,remote.rev);
+   }else if(remote&&remote.data){
+    // Korrupt: unveraendert lassen.
+   }else if(remote&&remote.missing&&
+     (streamingAuswahlZeit||!streamingAuswahlIstStandard()))
+    await hochladen(streamingAuswahlZeit||Date.now());
+  }catch(e){dbxFehlerMelden()}
+ });
+ streamingAbgleichKette=lauf.catch(()=>{});return lauf}
 // Schluessel-Pruefung beim Speichern (Lex, 19.12.2026): kurze
 // Anfrage an TMDB, damit ein falsch eingefuegter Schluessel nicht
 // still auf die anderen Quellen zurueckfaellt. Ergebnis:
@@ -16494,7 +16743,7 @@ async function dbxVerbindenStarten(){
 }
 async function dbxJetztSynchronisieren(schliessen){
  dbxCheckboxSpeichern();dbxPopupSperren(true);dbxMsg('Synchronisation läuft …');
- try{await dbxSyncNow();await tmdbDropboxAbgleich();await laenderDropboxAbgleich();dbxPopupSperren(false);
+ try{await dbxSyncNow();await tmdbDropboxAbgleich();await Promise.all([laenderDropboxAbgleich(),streamingDropboxAbgleich()]);dbxPopupSperren(false);
   if(schliessen)setTimeout(()=>$('dbxDlg').close(),900);
  }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'));dbxPopupSperren(false)}
 }
@@ -16507,7 +16756,7 @@ async function dbxInit(){
  // Warnung sofort zeigen bzw. automatisch neu synchronisieren,
  // statt erst beim naechsten Speichern oder App-Start.
  window.addEventListener('offline',()=>{if(dbxStore().refreshToken)dbxFehlerMelden()});
- window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().then(()=>Promise.all([tmdbDropboxAbgleich(),laenderDropboxAbgleich()])).catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
+ window.addEventListener('online',()=>{if(dbxStore().refreshToken)dbxSyncNow().then(()=>Promise.all([tmdbDropboxAbgleich(),laenderDropboxAbgleich(),streamingDropboxAbgleich()])).catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))});
  // Rueckkehr ins App-Fenster (Lex, 28.12.2026): filme.json kann
  // inzwischen manuell im Texteditor oder auf einem anderen Geraet
  // geaendert worden sein - dann sofort zentral abgleichen, statt
@@ -16517,7 +16766,7 @@ async function dbxInit(){
   if(document.hidden||!dbxStore().refreshToken)return;
   if(Date.now()-dbxSyncZuletzt<5000)return;
   dbxSyncZuletzt=Date.now();
-  dbxSyncNow().then(()=>Promise.all([tmdbDropboxAbgleich(),laenderDropboxAbgleich()]))
+  dbxSyncNow().then(()=>Promise.all([tmdbDropboxAbgleich(),laenderDropboxAbgleich(),streamingDropboxAbgleich()]))
    .catch(e=>dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.')))};
  document.addEventListener('visibilitychange',dbxRueckkehrSync);
  window.addEventListener('focus',dbxRueckkehrSync);
@@ -16535,11 +16784,11 @@ async function dbxInit(){
    localStorage.removeItem('filme-dbx-verifier');localStorage.removeItem('filme-dbx-state');
    dbxSet({refreshToken:j.refresh_token,accessToken:j.access_token,
     expiresAt:Date.now()+(j.expires_in||14400)*1000});
-   await dbxSyncNow();await tmdbDropboxAbgleich();await laenderDropboxAbgleich();
+   await dbxSyncNow();await tmdbDropboxAbgleich();await Promise.all([laenderDropboxAbgleich(),streamingDropboxAbgleich()]);
   }catch(e){dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))}
   return;
  }
- if(dbxStore().refreshToken){await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});await tmdbDropboxAbgleich();await laenderDropboxAbgleich()}
+ if(dbxStore().refreshToken){await dbxSyncNow().catch(e=>{dbxFehlerMelden();dbxMsg(fehlerText(e,'Dropbox-Verbindung fehlgeschlagen.'))});await tmdbDropboxAbgleich();await Promise.all([laenderDropboxAbgleich(),streamingDropboxAbgleich()])}
 }
 
 // Vereinfachte Schnittstelle (Lex, 27.12.2026): Ein externer Link
