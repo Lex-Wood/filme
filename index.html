@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:50</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2894,28 +2894,17 @@ const tmdbTitelBereinigen=(t,referenz)=>{
    .replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
   if(!woerter.length||!woerter.every(w=>technisch.has(w)))break;
   roh=m[1].trim();if(!roh)break}
- // Durchgehend gross geschriebene Variante (THE ONLY LIVING BOY
- // IN NEW YORK [Ultra HD], Lex 02.01.2027): Schreibweise des
- // gleichlautenden Original-/Referenztitels uebernehmen, statt
- // zu raten. Echte Grossschreibung ohne Referenz bleibt.
- const buchstaben=roh.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,'');
- if(buchstaben.length>=4&&buchstaben===buchstaben.toUpperCase()&&
-    buchstaben!==buchstaben.toLowerCase()){
-  const refs=(Array.isArray(referenz)?referenz:[referenz])
-   .filter(Boolean).map(x=>String(x).trim());
-  const gleich=refs.find(x=>x&&x!==roh&&
-   x.toLowerCase()===roh.toLowerCase());
-  if(gleich)roh=gleich}
  return roh||null};
 const tmdbHaupttitel=d=>{
  if(!d)return null;
  const alle=((d.translations&&d.translations.translations)||[])
   .filter(x=>x&&x.iso_639_1==='de'&&x.data&&x.data.title);
  // Deutscher Haupttitel ist de-DE, nicht die erste beliebige
- // deutschsprachige Variante: de-AT/de-CH koennen Original- und
- // deutschen Titel kombiniert fuehren (Un p'tit truc en plus -
- // Was ist schon normal?, Lex 02.01.2027), waehrend TMDB de-DE
- // und die TMDB-Seite nur Was ist schon normal? zeigen.
+ // deutschsprachige Variante. Der zurueckgelieferte Haupttitel
+ // wird unveraendert angezeigt/gespeichert (Lex 02.01.2027):
+ // kein vorangestellter Originaltitel entfernt, keine
+ // Schreibweise geaendert; nur technische eckige Zusaetze
+ // fallen zentral in tmdbTitelBereinigen weg.
  const ue=alle.find(x=>x.iso_3166_1==='DE');
  const original=String(d.original_title||'').trim();
  // Steht in de-DE nur der Originaltitel, kann die geaenderte
@@ -2934,16 +2923,6 @@ const tmdbHaupttitel=d=>{
   (abweichend&&abweichend.data.title)||
   (ue&&ue.data.title)||d.title||
   (alle[0]&&alle[0].data.title)||null;
- // Falls eine Quelle den exakten Originaltitel mit Trenner vor
- // den deutschen Titel setzt, nur den deutschen Teil als
- // Haupttitel verwenden; normale Bindestrich-Titel ohne exakten
- // Original-Praefix bleiben unveraendert.
- if(titel&&original&&
-    original.split(/\s+/).length>=3&&titel.length>original.length&&
-    titelGleich(titel.slice(0,original.length),original)){
-  const rest=titel.slice(original.length)
-   .replace(/^\s*[-\u2013\u2014:]\s*/,'').trim();
-  if(rest&&!titelGleich(rest,original))titel=rest}
  return tmdbTitelBereinigen(titel,[d.original_title,d.title,
   ...alle.map(x=>x.data.title)])};
 const tmdbTitelVarianten=d=>[...new Set([tmdbHaupttitel(d),
@@ -9278,12 +9257,13 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // fehlen lassen, frisch laden.
  // |35: Detail-Cache-Vergiftung behoben (01.01.2027) -
  // leere Neu-Listen vom Jahreswechsel verwerfen.
- // |40: technische Titelzusätze (Ultra HD/4K/Blu-ray) und
- // Großschreibung bereinigt - alte Neu-Listen verwerfen.
+ // |41: TMDB-Haupttitel unveraendert (kein Original-Praefix
+ // entfernt, keine Grossschreibung geaendert) - alte
+ // Neu-Listen mit verkuerzten Titeln verwerfen.
  // |37: Anbieter aus Detail in Listeneintraege zurueck-
  // geschrieben (01.01.2027) - Tagesliste ohne Anbieter
  // am Plakat einmal frisch laden.
- const laenderTeil='|40|'+laenderAuswahlSignatur()+
+ const laenderTeil='|41|'+laenderAuswahlSignatur()+
   (typ==='stream'?'|'+streamingAuswahlSignatur():'');
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
@@ -9294,7 +9274,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|40|'+laenderAuswahlSignatur()+
+ return datumIso(d)+'|41|'+laenderAuswahlSignatur()+
   '|'+streamingAuswahlSignatur()};
 // Vorperiode (gestern/Vormonat) als Fallback behalten
 // (Lex, 01.01.2027): Bestehende Eintraege duerfen am
@@ -9313,9 +9293,9 @@ const sucheCacheSchluesselOk=(typ,schluessel)=>{
  if(typ==='benutzer'){
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
   return schluessel===sucheCacheVorperiodePraefix(typ)+
-   'benutzer5|'+ziel+'|40|'+laenderAuswahlSignatur()}
+   'benutzer5|'+ziel+'|41|'+laenderAuswahlSignatur()}
  return schluessel===sucheCacheVorperiodePraefix(typ)+
-  '40|'+laenderAuswahlSignatur()+
+  '41|'+laenderAuswahlSignatur()+
   (typ==='stream'?'|'+streamingAuswahlSignatur():'')};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
@@ -10269,7 +10249,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=33; // 33: de-AT/de-CH-Titel statt Originaltitel (Stuck Together), alter Titel-Cache verworfen; 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
+const SUCH_PRUEF_CACHE_VERSION=34; // 34: TMDB-Haupttitel unveraendert, keine Original-Praefix-/Grossschreibungs-Aenderung, alter Titel-Cache verworfen; 33: de-AT/de-CH-Titel statt Originaltitel (Stuck Together), alter Titel-Cache verworfen; 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
