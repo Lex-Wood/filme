@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -9095,7 +9095,12 @@ const entferntEintragKeys=x=>new Set([x&&x.key,
 function entferntGleicherFilm(x,f){
  if(!x||!f)return false;
  const xid=+x.tmdbId||null,fid=+f.tmdbId||null;
- if(xid&&fid)return xid===fid;
+ if(xid&&fid&&xid===fid)return true;
+ // Abweichende Kennung (Quellen-/Migrationswechsel, z. B.
+ // „Agony“ 2026) darf den exakten Titel+Jahr-Schluessel nicht
+ // aushebeln, sonst kehrt der entfernte Film bei jedem
+ // Identitaetswechsel wieder. Gleicher Titel+Jahr ist die
+ // bekannte Datensatz-Grenze und hier die Nutzeraktion.
  const fk=entferntFilmKeys(f);
  return [...entferntEintragKeys(x)].some(k=>fk.has(k))}
 function entferntEintragAnreichern(x,f){
@@ -9121,7 +9126,7 @@ const entferntEintragVonFilm=(f,datum)=>entferntSpeicherForm({
  key:entferntKey(f),tmdbId:+f.tmdbId||null,
  localTitle:f.localTitle||f.title||null,
  originalTitle:f.originalTitle||f.original_title||null,
- year:f.year||null,datum:datum||f.datum||datumIso(new Date()),
+ year:f.year||null,datum:datum||datumIso(new Date()),
  zeit:Date.now()});
 const istEntfernt=(f,typ)=>{
  let treffer=false,geaendert=false;
@@ -9196,6 +9201,11 @@ function entferntBereinigen(){
    const vorher=liste[typ].length;
    liste[typ]=liste[typ].map(x=>{
     if(x&&!x.datum){x={...x,datum:x.zeit?datumIso(new Date(+x.zeit)):datumIso(new Date())};geaendert=true}
+    // Aktionsdatum (zeit) ist massgeblich, nicht das alte
+    // Quelldatum des Films: sonst loescht die Bereinigung
+    // einen gerade entfernten Film sofort wieder.
+    if(x&&x.zeit){const zd=datumIso(new Date(+x.zeit));
+     if(zd>x.datum){x={...x,datum:zd};geaendert=true}}
     return x}).filter(x=>x.datum>=grenze);
    if(liste[typ].length!==vorher)geaendert=true}
   // Dubletten alter/neuer Identitaet desselben Films vereinigen.
@@ -9888,6 +9898,11 @@ async function seiteHolen(url,marker){
    encodeURIComponent(url),null,frist),
   ()=>fetchMitFrist('https://api.cors.lol/?url='+
    encodeURIComponent(url),null,frist),
+  ()=>fetchMitFrist('https://api.allorigins.win/raw?url='+
+   encodeURIComponent(url),null,frist),
+  ()=>fetchMitFrist('https://corsproxy.io/?url='+
+   encodeURIComponent(url),null,frist),
+  ()=>fetchMitFrist('https://corsproxy.site/?'+url,null,frist),
   ()=>fetchMitFrist(url,null,12000)];
  let letzter=null;
  for(const weg of wege){
@@ -10277,7 +10292,7 @@ function moviejonesParsen(html,heute){
   /^\d+$/.test(t)||/^kinostart/i.test(t);
  doc.querySelectorAll('h2').forEach(h2=>{
   const dm=(h2.textContent||'').match(
-   /Kinostart am \w+,\s*(\d{1,2})\.\s*(\w+)\s+(\d{4})/);
+   /Kinostart am [^,]+,\s*(\d{1,2})\.\s*([A-Za-zÄÖÜäöüß]+)\s+(\d{4})/);
   if(!dm)return;
   const datum=htmlTextZuDatum(dm[1],dm[2],dm[3]);if(!datum)return;
   // Alle Links dieses Abschnitts je Film-ID sammeln, dann gezielt
@@ -10366,7 +10381,7 @@ function uncutParsen(html,heute){
  doc.querySelectorAll('ul.iconliste > li').forEach(li=>{
   const h3=li.querySelector('h3');
   if(h3){const dm=(h3.textContent||'').match(
-    /(\d{1,2})\.\s*(\w+)\s+(\d{4})/);
+    /(\d{1,2})\.\s*([A-Za-zÄÖÜäöüß]+)\s+(\d{4})/);
    datum=dm?kinoDatum(dm[1],dm[2],dm[3]):null;return}
   if(!kinoImMonat(datum,heute))return;
   const a=li.querySelector('.iconliste-text a')||
