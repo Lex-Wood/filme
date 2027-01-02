@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 08:52</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:05</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -14596,14 +14596,33 @@ let sucheAbbrechen=false,sucheLaeuft=false,sucheGeneration=0;
 // sofort, auch wenn eine Dienst-Abfrage im Hintergrund noch haengt;
 // die Generation verhindert, dass ein alter Lauf danach die Oberflaeche
 // (oder einen neu gestarteten Lauf) wieder ueberschreibt.
-// Fortschritt der Filmpruefung zentral anzeigen, Warnhinweis rot
-// (Lex, 18.12.2026: „App nicht schließen!“ statt „App bitte offen lassen“).
+// Fortschritt zentral anzeigen (Import, Konsistenzpruefung,
+// Migration): Die rote Warnung „App nicht schließen!“ steht nur,
+// solange der Vorgang wirklich laeuft. Sobald der Endstand
+// erreicht ist oder der Vorgang sonst fertig/abgebrochen ist,
+// wird sie entfernt, damit sie nach der Rueckkehr aus dem
+// Ergebnis nicht veraltet stehen bleibt (Lex, 02.01.2027).
+const ioWarnungEntfernen=()=>{
+ if(sucheLaeuft)return;
+ const el=$('ioMsg');
+ if(el.textContent.includes('App nicht schließen!'))
+  el.textContent=el.textContent.replace(/\s*App nicht schließen!\s*$/,'').trim();
+};
+const ioFortschrittAnzeigen=(text,fertig=false,leisteText=null,warnung=true)=>{
+ if(fertig||!sucheLaeuft||!warnung){$('ioMsg').textContent=text}
+ else{
+  const rot=document.createElement('span');
+  rot.textContent='App nicht schließen!';rot.style.color='#f87171';
+  rot.style.fontWeight='700';
+  $('ioMsg').replaceChildren(
+   document.createTextNode(text.replace(/\s+$/,'')+' '),rot)}
+ if(leisteText!=null)$('sucheLeisteText').textContent=leisteText;
+};
 const sucheFortschritt=(bearbeitet,gesamt,ergaenzt)=>{
- const rot=document.createElement('span');
- rot.textContent='App nicht schließen!';rot.style.color='#f87171';rot.style.fontWeight='700';
- $('ioMsg').replaceChildren(
-  document.createTextNode('Filmprüfung … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' übernommen). '),rot);
- $('sucheLeisteText').textContent='Filmprüfung läuft … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' übernommen)';
+ ioFortschrittAnzeigen(
+  'Filmprüfung … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' übernommen).',
+  bearbeitet>=gesamt,
+  'Filmprüfung läuft … '+bearbeitet+' von '+gesamt+' ('+ergaenzt+' übernommen)');
 };
 // Fortschrittsanzeige in den Einstellungen automatisch ins
 // Sichtfeld scrollen (Lex, 19.12.2026): Nach dem Import-Start auf
@@ -14645,6 +14664,7 @@ function sucheUiZuruecksetzen(text){
  $('importBtn').disabled=false;
  suchePopupSperre();
  if(text!=null)$('ioMsg').textContent=text;
+ else ioWarnungEntfernen();
 }
 function jahrHit(f,results){
  const norm=normTitle;
@@ -14926,7 +14946,7 @@ async function ergebnisSeiteSchliessenAnfordern(ohneVerlauf=false,
 function ergebnisSeiteSchliessen(ohneVerlauf){
  if($('importSeite').hidden)return;
  $('importSeite').hidden=true;importScrollGesichert=false;
- ergebnisAktuell=null;
+ ergebnisAktuell=null;ioWarnungEntfernen();
  if($('infoSeite').hidden&&$('personSeite').hidden&&$('settings').hidden&&$('titelSucheSeite').hidden)
   document.body.style.overflow='';
  if(importVerlaufAktiv&&!ohneVerlauf){
@@ -16350,14 +16370,12 @@ async function konsistenzPruefung(){
    fortschrittTimer=setTimeout(fortschrittJetzt,warte)};
  const fortschrittAnzeigen=()=>{
   let ok=0;for(const st of status.values())if(st==='gruen')ok++;
-  const rot=document.createElement('span');
-  rot.textContent='App nicht schließen!';rot.style.color='#f87171';
-  rot.style.fontWeight='700';
-  $('ioMsg').replaceChildren(document.createTextNode(
+  ioFortschrittAnzeigen(
    'Filmprüfung … '+bearbeitet+' von '+filme.length
-   +' ('+ok+' in Ordnung). '),rot);
-  $('sucheLeisteText').textContent='Filmprüfung läuft … '
-   +bearbeitet+' von '+filme.length+' ('+ok+' in Ordnung)'};
+   +' ('+ok+' in Ordnung).',
+   bearbeitet>=filme.length,
+   'Filmprüfung läuft … '+bearbeitet+' von '+filme.length
+   +' ('+ok+' in Ordnung)')};
  fortschritt(true);
  const pruefe=async f=>{
   // Problemfaelle erst nach der Vergleich-Zweitpruefung
@@ -16605,8 +16623,10 @@ async function datenbankUmstellen(){
  const fortschritt=(sofort)=>{const jetzt=Date.now();
   if(!sofort&&jetzt-fortschrittZuletzt<250&&bearbeitet<filme.length)return;
   fortschrittZuletzt=jetzt;
-  $('ioMsg').textContent='Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length;
-  $('sucheLeisteText').textContent=$('ioMsg').textContent};
+  ioFortschrittAnzeigen(
+   'Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length+'.',
+   bearbeitet>=filme.length,
+   'Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length,false)};
  fortschritt(true);
  const arbeiter=async()=>{let lokal=0;
   while(naechster<filme.length&&!sucheAbbrechen){
@@ -16651,12 +16671,13 @@ async function datenbankUmstellen(){
      kandidatenIds:[upd.duplikat.id]})}
    else if(upd&&upd.aktualisiert)geaendert++;
    if(++angewendet%100===0){
-    $('ioMsg').textContent='Datenbank-Umstellung läuft … '+
-     angewendet+' von '+eindeutig.length;
+    ioFortschrittAnzeigen('Datenbank-Umstellung läuft … '+
+     angewendet+' von '+eindeutig.length+'.',true);
     await hauptthreadAbgeben()}}
  }finally{bestandStapelEnde()}
  const entferntErg=await entferntMigrationNachholen((n,gesamt)=>{
-  $('ioMsg').textContent='Entfernt-Liste wird migriert … '+n+' von '+gesamt});
+  ioFortschrittAnzeigen(
+   'Entfernt-Liste wird migriert … '+n+' von '+gesamt+'.',n>=gesamt)});
  const doppelt=filme.filter(f=>status.get(f.id)==='duplikat').length;
  const kopf='Datenbank-Umstellung: '+geaendert+' Filme umgestellt, '+
   (zweifel+doppelt)+' zweifelhafte, doppelte oder nicht geprüfte Filme unverändert. '+
