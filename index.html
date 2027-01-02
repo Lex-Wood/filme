@@ -1529,7 +1529,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <section id="vergleichSeite" hidden aria-label="Filmvergleich"><div class="vergleichInnen"><div class="vergleichKopf"><button type="button" id="vergleichZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Filmvergleich</h2></div><p class="vergleichHinweis" id="vergleichHinweis"></p><div id="vergleichBody"></div></div></section>
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary><span class="einstellungSymbol" aria-hidden="true">⇅</span><span class="einstellungTitel">Import / Export / Sicherung</span><span class="einstellungZusammenfassung" id="zusammenfassungImport"></span></summary>
-<details><summary><span class="einstellungSymbol" aria-hidden="true">ⓘ</span><span class="einstellungTitel">Beschreibung</span></summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann die filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Export: Datensicherung (.json) oder Excel (.csv). Import: .json, .csv oder .xlsx mit den Spalten Landestitel, Originaltitel, TMDB-Kennung, Jahr, Kategorie (nur ein Titel ist Pflicht). Jeder importierte Film wird vorher geprüft; nicht gefundene, mehrdeutige oder doppelte Filme stehen im Import-Ergebnis und werden nicht automatisch hinzugefügt.</p><p class="note">Der Import einer gesicherten filme.json ist eine Wiederherstellung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary><span class="einstellungSymbol" aria-hidden="true">ⓘ</span><span class="einstellungTitel">Beschreibung</span></summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann die filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Export: Datensicherung (.json) oder Excel (.csv). Import: .json, .csv oder .xlsx mit den Spalten TMDB-Kennung, Originaltitel, Landestitel, Jahr, Kategorie (nur ein Titel ist Pflicht). Jeder importierte Film wird vorher geprüft; nicht gefundene, mehrdeutige oder doppelte Filme stehen im Import-Ergebnis und werden nicht automatisch hinzugefügt.</p><p class="note">Der Import einer gesicherten filme.json ist eine Wiederherstellung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 08:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 08:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1834,11 +1834,12 @@ function bestandTmdbAktualisieren(bestand,p){
  try{entferntAdaptieren(alt,bestand,p)}catch(e){}
  return{aktualisiert:geaendert,alt:alt.title,ziel:bestand.title}}
 const filmeSaeubern=liste=>Array.isArray(liste)?liste.map(filmSaeubern).filter(Boolean):[];
-// Gespeicherte Form zentral: nur TMDB-Kennung, Landestitel,
-// Originaltitel, Jahr und Kategorie. Kein title, kein id =
-// tmdbId doppelt. Gilt lokal, Dropbox, Export und Backup.
+// Gespeicherte Form zentral in fester Feldreihenfolge:
+// TMDB-Kennung, Originaltitel, Landestitel, Jahr, Kategorie.
+// Kein title, kein id = tmdbId doppelt. Gilt lokal, Dropbox,
+// Export und Backup; alte Reihenfolge wird beim Lesen erkannt.
 const filmSpeicherForm=f=>{const x=filmSaeubern(f);return x?{
- tmdbId:x.tmdbId,localTitle:x.localTitle,originalTitle:x.originalTitle,
+ tmdbId:x.tmdbId,originalTitle:x.originalTitle,localTitle:x.localTitle,
  year:x.year,status:x.status}:null};
 const filmeSpeicherForm=liste=>Array.isArray(liste)?
  liste.map(filmSpeicherForm).filter(Boolean):[];
@@ -9079,8 +9080,19 @@ function entferntEintragAnreichern(x,f){
  setze('localTitle',f.localTitle||f.title||null);
  if(!x.year)setze('year',f.year||null);
  return geaendert}
-const entferntEintragVonFilm=(f,datum)=>({key:entferntKey(f),
- tmdbId:+f.tmdbId||null,
+// Entfernt-Eintraege zentral in derselben Feldreihenfolge wie
+// Filme speichern; key/datum/zeit sind nur Zusatz-Marker danach.
+// Alte Reihenfolge und title/original_title werden gelesen.
+const entferntSpeicherForm=x=>x&&typeof x==='object'?{
+ tmdbId:+x.tmdbId||null,
+ originalTitle:x.originalTitle||x.original_title||null,
+ localTitle:x.localTitle||x.title||null,
+ year:x.year||null,key:x.key||null,
+ datum:x.datum||null,zeit:+x.zeit||0}:x;
+const entferntListeSpeicherForm=liste=>Array.isArray(liste)?
+ liste.map(entferntSpeicherForm).filter(x=>x&&x.key):[];
+const entferntEintragVonFilm=(f,datum)=>entferntSpeicherForm({
+ key:entferntKey(f),tmdbId:+f.tmdbId||null,
  localTitle:f.localTitle||f.title||null,
  originalTitle:f.originalTitle||f.original_title||null,
  year:f.year||null,datum:datum||f.datum||datumIso(new Date()),
@@ -9133,7 +9145,7 @@ function entferntAktionenZusammenfuehren(typ,remote,remoteGeloescht){
    zeit:Math.max(zeit,da.zeit)};
   if(zeit>da.zeit||(zeit===da.zeit&&!weg)){
    da.weg=weg;da.zeit=zeit}
-  da.eintrag=eintrag};
+  da.eintrag=entferntSpeicherForm(eintrag)};
  entfernt[typ].forEach(x=>merken(x,true));
  entferntGeloescht[typ].forEach(x=>merken(x,false));
  (Array.isArray(remote)?remote:[]).forEach(x=>merken(x,true));
@@ -9148,8 +9160,7 @@ function entferntAktionenZusammenfuehren(typ,remote,remoteGeloescht){
 function entferntBereinigen(){
  for(const typ of['stream','kino','benutzer'])
   for(const liste of[entfernt,entferntGeloescht])
-   liste[typ]=liste[typ].map(x=>{if(!x||!('title' in x))return x;
-    const y={...x};delete y.title;return y});
+   liste[typ]=entferntListeSpeicherForm(liste[typ]);
  const heute=new Date();heute.setHours(0,0,0,0);
  const streamGrenze=datumIso(new Date(heute.getTime()-7*864e5));
  const kinoGrenze=datumIso(new Date(heute.getFullYear(),heute.getMonth(),1));
@@ -9173,11 +9184,15 @@ function entferntBereinigen(){
    if(zusammen.length!==vorher)geaendert=true}}
  return geaendert}
 const entferntLokalSpeichern=()=>{try{
+ for(const typ of['stream','kino','benutzer']){
+  entfernt[typ]=entferntListeSpeicherForm(entfernt[typ]);
+  entferntGeloescht[typ]=entferntListeSpeicherForm(entferntGeloescht[typ])}
  localStorage.setItem('filme-entfernt',JSON.stringify(entfernt))}catch(e){};
  entferntGeloeschtSpeichern()};
-const entferntDateiInhalt=()=>JSON.stringify(
+const entferntDateiInhalt=()=>{entferntLokalSpeichern();
+ return JSON.stringify(
  {stream:entfernt.stream,kino:entfernt.kino,benutzer:entfernt.benutzer,
-  geloescht:entferntGeloescht},null,2);
+  geloescht:entferntGeloescht},null,2)};
 // Schreiben und Abgleichen nie gleichzeitig: sonst koennte ein
 // laufender Abgleich eine gerade gesetzte Aenderung ueberschreiben.
 let entferntSyncKette=Promise.resolve();
@@ -13732,8 +13747,8 @@ $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
 // CSV-Export: Fehlende Werte leer lassen (kein Anzeige-Platzhalter),
 // sonst erkennt Excel Text statt leerer Zelle.
 $('exportCsvBtn').onclick=()=>{
- const rows=[['Landestitel','Originaltitel','TMDB-Kennung','Jahr','Kategorie'],
-  ...filmeSaeubern(db.films).map(f=>[f.localTitle||f.title,f.originalTitle||'',f.tmdbId||'',f.year||'',KAT[f.status]])];
+ const rows=[['TMDB-Kennung','Originaltitel','Landestitel','Jahr','Kategorie'],
+  ...filmeSaeubern(db.films).map(f=>[f.tmdbId||'',f.originalTitle||'',f.localTitle||f.title,f.year||'',KAT[f.status]])];
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(';')).join('\r\n');
  download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
