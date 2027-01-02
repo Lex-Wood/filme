@@ -1529,7 +1529,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <section id="vergleichSeite" hidden aria-label="Filmvergleich"><div class="vergleichInnen"><div class="vergleichKopf"><button type="button" id="vergleichZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Filmvergleich</h2></div><p class="vergleichHinweis" id="vergleichHinweis"></p><div id="vergleichBody"></div></div></section>
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary><span class="einstellungSymbol" aria-hidden="true">⇅</span><span class="einstellungTitel">Import / Export / Sicherung</span><span class="einstellungZusammenfassung" id="zusammenfassungImport"></span></summary>
-<details><summary><span class="einstellungSymbol" aria-hidden="true">ⓘ</span><span class="einstellungTitel">Beschreibung</span></summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann die filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Export: Datensicherung (.json) oder Excel (.csv). Import: .json, .csv oder .xlsx mit den Spalten Filmtitel, Jahr, Kategorie (Jahr und Kategorie dürfen fehlen). Jeder importierte Film wird vorher geprüft; nicht gefundene, mehrdeutige oder doppelte Filme stehen im Import-Ergebnis und werden nicht automatisch hinzugefügt.</p><p class="note">Der Import einer gesicherten filme.json ist eine Wiederherstellung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary><span class="einstellungSymbol" aria-hidden="true">ⓘ</span><span class="einstellungTitel">Beschreibung</span></summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann die filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Export: Datensicherung (.json) oder Excel (.csv). Import: .json, .csv oder .xlsx mit den Spalten Landestitel, Originaltitel, TMDB-Kennung, Jahr, Kategorie (nur ein Titel ist Pflicht). Jeder importierte Film wird vorher geprüft; nicht gefundene, mehrdeutige oder doppelte Filme stehen im Import-Ergebnis und werden nicht automatisch hinzugefügt.</p><p class="note">Der Import einer gesicherten filme.json ist eine Wiederherstellung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
 <button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
@@ -1577,12 +1577,13 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <details><summary><span class="einstellungSymbol" aria-hidden="true">⚙</span><span class="einstellungTitel">Sonstiges</span><span class="einstellungZusammenfassung">Filmprüfung</span></summary>
 <div class="ioBar">
 <button id="konsistenzBtn"><span class="ioIcon">✓</span><span class="ioText">Filmprüfung</span></button>
+<button id="migrationBtn"><span class="ioIcon">⇄</span><span class="ioText">Datenbank umstellen (TMDB-Kennung)</span></button>
 <p class="note" style="margin:0 2px">Konsistenzprüfung der gesamten Filmdatenbank: prüft alle gespeicherten Filme über TMDB.</p>
 <button id="anleitungBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Bedienungsanleitung herunterladen (.pdf)</span></button>
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 07:00</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 07:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1767,13 +1768,41 @@ function filmVerschieben(id,st){
 // die Seite einschleusen. Ungueltige Kategorie wird als Verfuegbar
 // erhalten statt unsichtbar zu verschwinden.
 const filmSaeubern=f=>{
- if(!f||typeof f.title!=='string'||!f.title.trim())return null;
+ if(!f||typeof f!=='object')return null;
+ const text=v=>typeof v==='string'&&v.trim()?v.trim():null;
+ const localTitle=text(f.localTitle)||text(f.title)||text(f.originalTitle)||text(f.original_title);
+ if(!localTitle)return null;
+ const originalTitle=text(f.originalTitle)||text(f.original_title)||null;
+ const tmdbId=Number.isInteger(+f.tmdbId)&&+f.tmdbId>0?+f.tmdbId:null;
  const jahr=Number(f.year);
- const id=typeof f.id==='string'&&/^[A-Za-z0-9_-]+$/.test(f.id)?f.id:
+ const altId=typeof f.id==='string'&&/^[A-Za-z0-9_-]+$/.test(f.id)?f.id:
   (typeof f.id==='number'&&Number.isFinite(f.id)?String(f.id):null);
- return{id,title:f.title.trim(),
+ // TMDB-Kennung ersetzt die interne ID (Lex, 02.01.2027).
+ // title bleibt als Anzeige-/Kompatibilitaetsfeld = Landestitel,
+ // damit alte Versionen und alle Listen denselben Titel zeigen.
+ return{id:tmdbId?String(tmdbId):altId,tmdbId,
+  title:localTitle,localTitle,originalTitle,
   year:Number.isInteger(jahr)&&jahr>=1900&&jahr<=new Date().getFullYear()+1?jahr:null,
   status:['wunsch','verfuegbar','gesehen'].includes(f.status)?f.status:'verfuegbar'}};
+const filmAnzeigeTitel=f=>(f&&(f.localTitle||f.title||f.originalTitle||f.original_title))||'';
+const filmOriginalTitel=f=>(f&&(f.originalTitle||f.original_title))||null;
+const filmDatensatz=(p,kat,fallbackTitel)=>filmSaeubern({
+ tmdbId:p&&p.tmdbId,title:(p&&(p.tmdbName||p.name))||fallbackTitel,
+ localTitle:(p&&(p.tmdbName||p.name))||fallbackTitel,
+ originalTitle:p&&p.original_title,year:p&&p.year,status:kat});
+function bestandTmdbAktualisieren(bestand,p){
+ if(!bestand||!p||!p.tmdbId||!db.films.includes(bestand))return null;
+ const dup=db.films.find(x=>x!==bestand&&x.tmdbId&&+x.tmdbId===+p.tmdbId);
+ if(dup)return{konflikt:true,duplikat:dup,ziel:p.tmdbName||p.name};
+ const alt={...bestand};
+ bestand.tmdbId=+p.tmdbId;bestand.id=String(p.tmdbId);
+ if(p.original_title)bestand.originalTitle=p.original_title;
+ const lokal=p.tmdbName||p.name;
+ if(lokal){bestand.localTitle=lokal;bestand.title=lokal}
+ if(p.year)bestand.year=p.year;
+ const geaendert=JSON.stringify(alt)!==JSON.stringify(bestand);
+ if(geaendert){bestandIndex=null;save();render()}
+ return{aktualisiert:geaendert,alt:alt.title,ziel:bestand.title}}
 const filmeSaeubern=liste=>Array.isArray(liste)?liste.map(filmSaeubern).filter(Boolean):[];
 let db,datenDefekt=false;
 const DB_VERSION=2;
@@ -1810,7 +1839,8 @@ try{
 // Sicherungs-/Dropbox-Datei werden neu vergeben, damit Bearbeiten,
 // Loeschen und Verschieben immer genau einen Film treffen.
 const idsNormalisierenListe=liste=>{const gesehen=new Set();liste.forEach(f=>{
- if(!f.id||gesehen.has(f.id))f.id='f'+Date.now()+Math.random().toString(36).slice(2,9);
+ if(f.tmdbId)f.id=String(f.tmdbId);
+ if(!f.id||(gesehen.has(f.id)&&!f.tmdbId))f.id='f'+Date.now()+Math.random().toString(36).slice(2,9);
  gesehen.add(f.id)});return liste};
 const idsNormalisieren=()=>idsNormalisierenListe(db.films);
 idsNormalisieren();
@@ -2905,42 +2935,34 @@ const tmdbAltTitel=(d,suchTitel)=>(((d&&d.alternative_titles&&d.alternative_titl
 // und die Konsistenzpruefung meldet ihn als verdaechtig.
 // Auswahl, Detail, Import, Bestand und Duplikatpruefung
 // verwenden denselben Haupttitel.
+const browserSprache=()=>String(navigator.language||'de-DE');
 const tmdbHaupttitel=d=>{
  if(!d)return null;
  const alle=((d.translations&&d.translations.translations)||[])
-  .filter(x=>x&&x.iso_639_1==='de'&&x.data&&x.data.title);
- // Deutscher Haupttitel ist de-DE, nicht die erste beliebige
- // deutschsprachige Variante. Der zurueckgelieferte Haupttitel
- // wird unveraendert angezeigt/gespeichert (Lex 02.01.2027):
- // kein vorangestellter Originaltitel entfernt, keine
- // Schreibweise geaendert, auch technische eckige Zusaetze
- // wie [OV]/[Ultra HD] bleiben stehen; sie werden nur im
- // Vergleich ignoriert (titelOhneTechnischeZusaetze).
- const ue=alle.find(x=>x.iso_3166_1==='DE');
+  .filter(x=>x&&x.data&&x.data.title);
  const original=String(d.original_title||'').trim();
- // Steht in de-DE nur der Originaltitel, kann die geaenderte
- // deutsche Fassung als de-AT/de-CH eingetragen sein (Lex in
- // Oesterreich, 8 Rue de l'Humanité -> Stuck Together,
- // 02.01.2027): Dann gewinnt die abweichende deutsche
- // Variante statt des franzoesischen Originaltitels aus der
- // de-DE-Antwort. Ein abweichender de-DE-Titel bleibt Vorrang.
- const abweichend=['AT','CH'].map(land=>
-   alle.find(x=>x.iso_3166_1===land)).concat(alle)
-  .find(x=>x&&x.data.title&&
-   (!original||!titelGleich(x.data.title,original)));
- let titel=(ue&&ue.data.title&&
-   (!original||!titelGleich(ue.data.title,original))
-   ?ue.data.title:null)||
-  (abweichend&&abweichend.data.title)||
-  (ue&&ue.data.title)||d.title||
-  (alle[0]&&alle[0].data.title)||null;
- return String(titel||'').trim()||null};
+ const [sprache,land]=browserSprache().split('-');
+ const lang=(sprache||'de').toLowerCase(),region=(land||'').toUpperCase();
+ const finde=(l,r)=>alle.find(x=>x.iso_639_1===l&&(!r||x.iso_3166_1===r));
+ let titel=null;
+ if(lang==='de'){
+  // Oesterreich: de-DE vor de-AT, AT/CH nur wenn de-DE leer ist
+  // bzw. nur den Originaltitel fuehrt (Stuck Together).
+  const de=finde('de','DE');
+  titel=(de&&(!original||!titelGleich(de.data.title,original))?de.data.title:null)||
+   (finde('de','AT')||{}).data?.title||(finde('de','CH')||{}).data?.title||
+   (de&&de.data.title)||null;
+ }else{
+  titel=(finde(lang,region)||finde(lang)||{}).data?.title||null;
+ }
+ // Titel unveraendert uebernehmen, keine eigene Aenderung.
+ return String(titel||d.title||original||'').trim()||null};
 const tmdbTitelVarianten=d=>[...new Set([tmdbHaupttitel(d),
  d&&d.title,d&&d.original_title,
  ...(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
   .map(x=>x&&x.title))].map(t=>String(t||'').trim())
  .filter(t=>t&&!istPlatzhalterTitel(t)))];
-const filmTitelVarianten=f=>[...new Set([f&&f.title,
+const filmTitelVarianten=f=>[...new Set([f&&f.title,f&&f.localTitle,f&&f.originalTitle,
  f&&(f.original||f.original_title),f&&f._altTitel,
  ...((f&&f.altTitles)||[])].filter(t=>t&&!istPlatzhalterTitel(t)))];
 const tmdbDetailsPasst=(suchTitel,suchJahr,d)=>{
@@ -2976,12 +2998,13 @@ function bestandIndexHolen(){
  // Auch ohne Erste-Teil-Zusatz indizieren ("Mad Max 1" unter
  // "Mad Max"), damit Haken/Duplikat den Bestand erkennen.
  const eintragen=(map,kernMap,x)=>{
-  for(const k of new Set([titelIdentitaet(x.title),
-      titelErsteIdentitaet(x.title)].filter(Boolean))){
-   if(!map.has(k))map.set(k,[]);map.get(k).push(x)}
-  for(const kk of new Set([titelKernIdentitaet(x.title),
-      titelErsteIdentitaet(x.title)].filter(Boolean))){
-   if(!kernMap.has(kk))kernMap.set(kk,[]);kernMap.get(kk).push(x)}};
+  const titel=[x.title,x.localTitle,x.originalTitle].filter(Boolean);
+  for(const t of titel)for(const k of new Set([titelIdentitaet(t),
+      titelErsteIdentitaet(t)].filter(Boolean))){
+   if(!map.has(k))map.set(k,[]);if(!map.get(k).includes(x))map.get(k).push(x)}
+  for(const t of titel)for(const kk of new Set([titelKernIdentitaet(t),
+      titelErsteIdentitaet(t)].filter(Boolean))){
+   if(!kernMap.has(kk))kernMap.set(kk,[]);if(!kernMap.get(kk).includes(x))kernMap.get(kk).push(x)}};
  if(!bestandIndex||bestandIndex.filme!==filme||
     filme.length<bestandIndex.laenge){
   const map=new Map(),kernMap=new Map();
@@ -2992,7 +3015,9 @@ function bestandIndexHolen(){
    eintragen(bestandIndex.map,bestandIndex.kernMap,x);
   bestandIndex.laenge=filme.length}
  return bestandIndex}
-function duplikatPruefung(title,year,ignoreId){
+function duplikatPruefung(title,year,ignoreId,tmdbId=null){
+ if(tmdbId){const x=db.films.find(f=>f.tmdbId&&+f.tmdbId===+tmdbId&&f.id!==ignoreId);
+  if(x)return{sicher:x,moeglich:[]}}
  // Titel darf eine Variantenliste sein (deutsch/Original/
  // Alternativtitel desselben TMDB-Films): zentral gegen alle
  // pruefen, damit gespeicherter deutscher Titel auch bei
@@ -3015,7 +3040,7 @@ function duplikatPruefung(title,year,ignoreId){
       titelIdentitaet(t)].filter(Boolean)))
    for(const x of bestandIndex.kernMap.get(k)||[])
     if(x.id!==ignoreId&&!gesehenIds.has(x.id)&&
-       titelNurZusatzUnterschied(x.title,t)){
+        [x.title,x.localTitle,x.originalTitle].some(xt=>xt&&titelNurZusatzUnterschied(xt,t))){
      gesehenIds.add(x.id);gleich.push(x)}}
  const sicher=gleich.find(x=>year&&x.year&&+x.year===+year)||null;
  const moeglich=gleich.filter(x=>x!==sicher&&(!year||!x.year||Math.abs(+x.year-+year)===1)
@@ -5131,7 +5156,7 @@ function infoUnzulaessigGrund(f,bestand){
  // vorher gelaufen; steht hier noch der alte Titel, war sie nicht
  // sicher moeglich (z. B. Ziel-Eintrag vorhanden) und der
  // Vergleich entscheidet statt stiller Diskrepanz.
- if(det.title&&!titelGleichOderNurZusatz(det.title,bestand.title))
+ if(!(bestand.tmdbId&&+bestand.tmdbId===+d.id)&&det.title&&!titelGleichOderNurZusatz(det.title,bestand.title)&&!titelGleichOderNurZusatz(det.original_title||'',bestand.title))
   return 'Der TMDB-Haupttitel lautet jetzt „'+det.title+
    '“, gespeichert ist der Alternativ-/Originaltitel „'+
    bestand.title+'“. Bitte im Vergleich entscheiden, damit kein Duplikat entsteht.';
@@ -5257,6 +5282,7 @@ const sucheWurzelDetail=()=>!!sucheRueckkehr&&
 // 24.12.2026, korrigiert die gleichzeitige Anzeige).
 function infoBestand(f){
  if(!f)return null;
+ if(f.tmdbId){const perTmdb=db.films.find(x=>x.tmdbId&&+x.tmdbId===+f.tmdbId);if(perTmdb)return perTmdb}
  const perId=db.films.find(x=>x.id===f.id);if(perId)return perId;
  const treffer=t=>{if(!t)return null;const p=duplikatPruefung(t,f.year||null,null);
   return p.sicher||p.moeglich.find(x=>!x.year||!f.year)||null};
@@ -5416,7 +5442,7 @@ async function filmAusInfoSpeichern(f,kat){
    :p.grund==='tmdbNichtGefunden'
    ?'Filmprüfung: Kein TMDB-Eintrag gefunden – der Film wurde nicht gespeichert.'
    :'Filmprüfung nicht bestanden – der Film wurde nicht gespeichert.');return}
-  const pruef=duplikatPruefung([p.name||f.title,p.original_title,...(p.altTitles||[])],p.year,null);
+  const pruef=duplikatPruefung([p.name||f.title,p.original_title,...(p.altTitles||[])],p.year,null,p.tmdbId);
   if(pruef.sicher){
    await meldung('„'+(p.name||f.title)+'“ ('+p.year+') existiert bereits in der Kategorie '+KAT[pruef.sicher.status]+'.');
    if(ergebnisInfoRueckkehr){ergebnisInfoRueckkehr.gespeichertId=pruef.sicher.id;ergebnisInfoRueckkehr.bereitsVorhanden=true}
@@ -5425,8 +5451,7 @@ async function filmAusInfoSpeichern(f,kat){
   if(pruef.moeglich.length){
    const kand=pruef.moeglich.map(x=>'„'+x.title+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
    if(!await frage('Möglicherweise bereits vorhanden: '+kand+'. Jahr fehlt oder weicht um 1 ab. „'+(p.name||f.title)+'“ ('+p.year+') trotzdem in „'+KAT[kat]+'“ speichern?'))return}
-  const neu={id:'f'+Date.now()+Math.random().toString(36).slice(2,9),
-   title:p.name||f.title,year:p.year,status:kat};
+  const neu=filmDatensatz(p,kat,f.title);
   db.films.push(neu);save();render();
   if(ergebnisInfoRueckkehr)ergebnisInfoRueckkehr.gespeichertId=neu.id;
   if(typeof vergleichStand!=='undefined'&&vergleichStand&&vergleichStand.suche)vergleichStand.suche.ausgewaehltId=neu.id;
@@ -6220,14 +6245,16 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
     (ohneErste?(streamCacheEintrag(ohneErste,f.year)||{}).tmdbId:null);
    if(cacheId){f={...f,tmdbId:cacheId};idAusCache=true}}
   const tmdbSignal={};
+  const bestandVorher=infoBestand(f);
+  if(!f.tmdbId&&bestandVorher&&bestandVorher.tmdbId)f={...f,tmdbId:bestandVorher.tmdbId};
   let treffer=f.tmdbId?{found:true,tmdbId:f.tmdbId,year:f.year}
-   :await tmdbSuche(f.title,f.year||null,ausnahme,tmdbSignal);
+   :await tmdbSuche(filmOriginalTitel(f)||f.title,f.year||null,ausnahme,tmdbSignal);
   let d=null;
   for(let versuch=0;versuch<2;versuch++){
    if(lauf!==infoLauf)return;
-   if(!treffer||!treffer.found||!treffer.tmdbId||!filmTrefferPasst(f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year)){
+   if(!treffer||!treffer.found||!treffer.tmdbId||(!f.tmdbId&&!filmTrefferPasst(filmOriginalTitel(f)||f.title,f.year,treffer.name||f.title,treffer.original_title,treffer.year))){
     if(versuch===0&&idAusCache){
-     treffer=await tmdbSuche(f.title,f.year||null,ausnahme,tmdbSignal);continue}
+     treffer=await tmdbSuche(filmOriginalTitel(f)||f.title,f.year||null,ausnahme,tmdbSignal);continue}
     // Kein TMDB-Eintrag nur, wenn die Suche gar keinen
     // passenden Eintrag lieferte; ein disqualifizierter
     // (nichtSpielfilm) oder mehrdeutiger Eintrag existiert.
@@ -6248,9 +6275,9 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
    // Details selbst nochmals strikt pruefen: Stimmt weder Titel
    // noch Originaltitel zum gesuchten Film, ist es ein anderer
    // Film - dann Rueckfall statt falscher Detailseite.
-   if(tmdbDetailsPasst(f.title,f.year,d))break;
+   if(f.tmdbId&&+d.id===+f.tmdbId||tmdbDetailsPasst(filmOriginalTitel(f)||f.title,f.year,d)||tmdbDetailsPasst(f.title,f.year,d))break;
    if(versuch===0&&idAusCache){
-    treffer=await tmdbSuche(f.title,f.year||null,ausnahme,tmdbSignal);continue}
+    treffer=await tmdbSuche(filmOriginalTitel(f)||f.title,f.year||null,ausnahme,tmdbSignal);continue}
    throw new Error('falscher Film')}
   eintragStatusMerken(f,{tmdbFehlt:false});infoFrischFehlt.tmdb=false;
   // Nur TMDB-Haupttitel zeigen/speichern, Alternativtitel
@@ -6269,7 +6296,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   eintragStatusMerken(f,{tmdbFehlt:false});infoFrischFehlt.tmdb=false;
   const bestandTitel=infoBestand(f);
   const titelStand=bestandTitel?
-   bestandTitelAktualisieren(bestandTitel,d.title,d):null;
+   bestandTmdbAktualisieren(bestandTitel,{tmdbId:d.id,tmdbName:d.title,
+    original_title:d.original_title,year:+(String(d.release_date||'').slice(0,4))||bestandTitel.year}):null;
   if(titelStand&&titelStand.konflikt)
    f={...f,_titelKonflikt:titelStand.ziel};
   infoFilm=f;
@@ -7189,7 +7217,7 @@ function renderInnen(){
  ansichtSpeichern();
  const q=$('q').value,fy=filterJahre,qWorte=suchWorte(q);
  let list=db.films.filter(f=>f.status===tab)
-  .filter(f=>titelSuchePasst(f.title,qWorte))
+  .filter(f=>titelSuchePasst(f.title,qWorte)||titelSuchePasst(f.originalTitle||'',qWorte))
   .filter(f=>jahrFilterPasst(f.year,fy,filterZeitraum));
  list.sort(sortVergleich(sortierung,asc));
  const gefiltert=qWorte.length||fy.length||filterZeitraum;
@@ -8373,9 +8401,7 @@ async function filmPruefungIntern(title,year,statusOut=null,vorgabe=null){
    return{ok:false,status:'rot',grund:'unbekannt',unbekannt:true,definitiv:false,
     name:title,year:year||null,poster:null,
     tmdbId:vorgabe.tmdbId,original_title:null,genreIds:[]};
-  if((year&&Math.abs(detJahr-year)>1)||
-     !varianten.some(t=>titelGleich(t,title)||
-      titelPasst(t,title)))
+  if(year&&Math.abs(detJahr-year)>1)
    return{ok:false,status:'rot',grund:'falscheZuordnung',
     name:det.title||title,year:detJahr,poster:det.poster||null,
     tmdbId:vorgabe.tmdbId,
@@ -10262,7 +10288,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=35; // 35: technische eckige Zusaetze nicht mehr entfernt/gespeichert, TMDB-Titel unveraendert, alter Titel-Cache verworfen; 34: TMDB-Haupttitel unveraendert, keine Original-Praefix-/Grossschreibungs-Aenderung, alter Titel-Cache verworfen; 33: de-AT/de-CH-Titel statt Originaltitel (Stuck Together), alter Titel-Cache verworfen; 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
+const SUCH_PRUEF_CACHE_VERSION=36; // 36: TMDB-Kennung/Original-/Landestitel, Browser-Sprache; // 35: technische eckige Zusaetze nicht mehr entfernt/gespeichert, TMDB-Titel unveraendert, alter Titel-Cache verworfen; 34: TMDB-Haupttitel unveraendert, keine Original-Praefix-/Grossschreibungs-Aenderung, alter Titel-Cache verworfen; 33: de-AT/de-CH-Titel statt Originaltitel (Stuck Together), alter Titel-Cache verworfen; 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -13573,14 +13599,14 @@ function download(name,content,type){const a=document.createElement('a');
  setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
  const name='filme-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
- download(name,JSON.stringify({format:'filme-lexwood',version:2,
+ download(name,JSON.stringify({format:'filme-lexwood',version:3,
   films:filmeSaeubern(db.films),updatedAt:db.updatedAt||Date.now()},null,2),'application/json');
  $('ioMsg').textContent=name+' heruntergeladen.'};
 // CSV-Export: Fehlende Werte leer lassen (kein Anzeige-Platzhalter),
 // sonst erkennt Excel Text statt leerer Zelle.
 $('exportCsvBtn').onclick=()=>{
- const rows=[['Filmtitel','Jahr','Kategorie'],
-  ...filmeSaeubern(db.films).map(f=>[f.title,f.year||'',KAT[f.status]])];
+ const rows=[['Landestitel','Originaltitel','TMDB-Kennung','Jahr','Kategorie'],
+  ...filmeSaeubern(db.films).map(f=>[f.localTitle||f.title,f.originalTitle||'',f.tmdbId||'',f.year||'',KAT[f.status]])];
  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(';')).join('\r\n');
  download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
@@ -14404,8 +14430,11 @@ function normFilm(o){
  const g=(...ks)=>{for(const k of ks){const normH=x=>x.toLowerCase().trim().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^a-z0-9]/g,'');
   const key=Object.keys(o).find(x=>normH(x)===normH(k));
   if(key&&o[key]!==''&&o[key]!=null)return o[key]}return ''};
- const titelRoh=g('title','filmtitel','titel','film','name');
+ const titelRoh=g('localTitle','landestitel','title','filmtitel','titel','film','name');
  const title=typeof titelRoh==='string'?titelRoh.trim():'';
+ const originalRoh=g('originalTitle','originaltitel','original_title');
+ const originalTitle=typeof originalRoh==='string'&&originalRoh.trim()?originalRoh.trim():null;
+ const tmdbIdRoh=parseInt(g('tmdbId','tmdb-kennung','tmdbid','tmdb'))||null;
  // Plausibilitaet wie in der Filmpruefung (Jahr 1900 bis naechstes
  // Jahr): Unplausibles gilt als fehlend und wird dann online gesucht
  // bzw. gelb ausgewiesen, statt ungeprueft als vollstaendig
@@ -14417,7 +14446,7 @@ function normFilm(o){
  let st=String(g('status','kategorie','rubrik')||'').trim().toLowerCase();
  st=(st==='1'||st.startsWith('wunsch'))?'wunsch':(st==='2'||st.startsWith('verf'))?'verfuegbar':
   (st==='3'||st==='gesehen')?'gesehen':null;
- return{id:'f'+Date.now()+Math.random().toString(36).slice(2,11),title,year,status:st};
+ return{id:tmdbIdRoh?String(tmdbIdRoh):'f'+Date.now()+Math.random().toString(36).slice(2,11),tmdbId:tmdbIdRoh,title,localTitle:title,originalTitle,year,status:st};
 }
 let sucheAbbrechen=false,sucheLaeuft=false,sucheGeneration=0;
 // Zentrale Ruecksetzung der Such-Oberflaeche: Abbrechen-Button und
@@ -14547,7 +14576,7 @@ async function filmPruefungAlle(filme,onProgress){
  const bearbeite=async f=>{
   const eingabeTitel=f.title,eingabeJahr=f.year||null;
   try{
-   let iv;const p=await Promise.race([filmPruefung(f.title,f.year), // Import nur TMDB (Lex, 30.12.2026)
+   let iv;const p=await Promise.race([filmPruefung(f.originalTitle||f.title,f.year,f.tmdbId?{tmdbId:f.tmdbId}:null), // Import nur TMDB
     new Promise(res=>{iv=setInterval(()=>{if(sucheAbbrechen||gen!==sucheGeneration){clearInterval(iv);res({ok:false,status:'abbruch',grund:'abbruch'})}},200)})]);
    clearInterval(iv);if(gen!==sucheGeneration)return;
    if(p.status==='abbruch'){status.set(f.id,'abbruch');grund.set(f.id,'abbruch');return}
@@ -14573,7 +14602,7 @@ async function filmPruefungAlle(filme,onProgress){
     if(gen!==sucheGeneration)return;
     if(sucheAbbrechen){status.set(f.id,'abbruch');
      grund.set(f.id,'abbruch');return}
-    if(nach){ok=true;okJahr=nach.year;f.title=nach.title;
+    if(nach){ok=true;okJahr=nach.year;f.title=nach.title;f.localTitle=nach.title;if(nach.tmdbId){f.tmdbId=nach.tmdbId;f.id=String(nach.tmdbId)}if(nach.original_title)f.originalTitle=nach.original_title;
      f._pruefJahr=nach.year;f._tmdbTitel=nach.title;
      f._grund=null;grund.set(f.id,null)}
     // Konkreter Einstufungsgrund / kein bestaetigter Fehler
@@ -14598,7 +14627,7 @@ async function filmPruefungAlle(filme,onProgress){
       const gruende=tmdbQualifikationGruende(det,p.tmdbId);
       if(selberFilm&&!gruende.length&&det.year&&
          (!eingabeJahr||Math.abs(det.year-eingabeJahr)<=1)){
-       ok=true;okJahr=det.year;f.title=det.title;
+       ok=true;okJahr=det.year;f.title=det.title;f.localTitle=det.title;f.tmdbId=p.tmdbId;f.id=String(p.tmdbId);f.originalTitle=det.original_title||f.originalTitle;
        f._pruefJahr=det.year;f._tmdbTitel=det.title;
        f._hinweis=null;f._grund=null;grund.set(f.id,null)}
       else if(selberFilm&&gruende.length)
@@ -14610,7 +14639,10 @@ async function filmPruefungAlle(filme,onProgress){
    // (Blitz -> Blitz: Cop-Killer vs. Killer-Cop, Lex
    // 02.01.2027); die Kurzform ist kein Fehler, aber neuer
    // Bestand bekommt den Haupttitel.
-   if(ok&&(p.tmdbName||p.name))f.title=p.tmdbName||p.name;
+   if(ok&&p.tmdbId){const ds=filmDatensatz(p,f.status,f.title);
+    f.id=ds.id;f.tmdbId=ds.tmdbId;f.title=ds.title;f.localTitle=ds.localTitle;
+    f.originalTitle=ds.originalTitle}
+   else if(ok&&(p.tmdbName||p.name))f.title=p.tmdbName||p.name;
    else if(!ok&&!unbekannt&&p.name&&p.definitiv!==false)f.title=p.name;
    else if(!ok)f.title=eingabeTitel;
    // Zentrale Duplikat-Regel mit dem gefundenen Jahr (auch bei
@@ -15816,8 +15848,8 @@ async function vergleichSpeichern(art){
   // Rueckgaengig stellt die ersetzte Version exakt wieder her
   // (Titel/Jahr/Kategorie), statt sie auf den TMDB-Haupttitel
   // zu normalisieren; geprueft wurde sie trotzdem regulaer.
-  const neuFilm=rueck?{title:ziel.title,year:ziel.year,status:ziel.status}:
-   {title:p.name||ziel.title,year:p.year,status:ziel.status};
+  const neuFilm=rueck?filmSaeubern({...ziel,status:ziel.status}):
+   filmDatensatz(p,ziel.status,ziel.title);
   const pruef=duplikatPruefung(
    [neuFilm.title,p.original_title,...(p.altTitles||[])],p.year,null);
   const dup=[pruef.sicher,...pruef.moeglich].filter(Boolean)
@@ -15827,8 +15859,7 @@ async function vergleichSpeichern(art){
     (dup.year?' ('+dup.year+')':'')+' ist bereits in „'+
     KAT[dup.status]+'“ vorhanden und derselbe Film.');
    return}
-  const eintrag={id:'f'+Date.now()+
-   Math.random().toString(36).slice(2,9),...neuFilm};
+  const eintrag=filmSaeubern(neuFilm);
   if(ersatzEintrag)filmAusDbLoeschen(ersatzEintrag.id);
   db.films.push(eintrag);st.entscheidung=true;save();render();
   ziel.id=eintrag.id;ziel.title=eintrag.title;ziel.year=eintrag.year;
@@ -15866,8 +15897,7 @@ async function vergleichFilmAusSucheWaehlen(f){
   const dup=duplikatPruefung([p.name||f.title,p.original_title,...(p.altTitles||[])],p.year,null);
   ersatz=[dup.sicher,...dup.moeglich].find(x=>x&&x.id!==st.originalId)||null;
   if(!ersatz){
-   ersatz={id:'f'+Date.now()+Math.random().toString(36).slice(2,9),
-    title:p.name||f.title,year:p.year,status:st.alt.status};
+   ersatz=filmDatensatz(p,st.alt.status,f.title);
    db.films.push(ersatz);save();render()}}
  st.suche.ausgewaehltId=ersatz.id;
  seitenStapel.length=st.suche.stapelLaenge||0;
@@ -15991,7 +16021,7 @@ function konsistenzKopfText(filme,status){
  if(z('abbruch'))teile.push(z('abbruch')+' nicht geprüft');
  teile.push(z('gruen')+' in Ordnung');
  return filme.length+(filme.length===1?' Film':' Filme')+' geprüft: '
-  +teile.join(', ')+'. Es wurde nichts automatisch geändert oder gelöscht.';
+  +teile.join(', ')+'. Eindeutige TMDB-Kennungen und Landestitel wurden automatisch aktualisiert; nichts wurde gelöscht.';
 }
 async function konsistenzPruefung(){
  if(sucheLaeuft)return;
@@ -16004,7 +16034,7 @@ async function konsistenzPruefung(){
  // exakt wie die Beschreibung, Buttons Fortfahren/Abbrechen.
  if(!await frage('Konsistenzprüfung der gesamten Filmdatenbank: prüft alle gespeicherten Filme über TMDB. Kann bei vielen Einträgen länger dauern.',true,'Fortfahren'))
   return;
- const filme=db.films.map(f=>({id:f.id,title:f.title,year:f.year||null,status:f.status}));
+ const filme=db.films.map(f=>({...f}));
  const status=new Map(),duplikatInfo=new Map();
  // Doppelte lokal erkennen (gleicher Titel und gleiches Jahr),
  // ohne TMDB-Zugriff.
@@ -16087,7 +16117,7 @@ async function konsistenzPruefung(){
    status.set(f.id,st)};
   let iv;
   const p=await Promise.race([
-   filmPruefung(f.title,f.year), // Konsistenz nur TMDB (Lex, 30.12.2026)
+   filmPruefung(f.originalTitle||f.title,f.year,f.tmdbId?{tmdbId:f.tmdbId}:null), // Konsistenz TMDB-Kennung/Original
    new Promise(res=>{iv=setInterval(()=>{
     if(sucheAbbrechen||gen!==sucheGeneration){
      clearInterval(iv);res({status:'abbruch'})}},200)})]);
@@ -16105,9 +16135,13 @@ async function konsistenzPruefung(){
   // der TMDB-Anzeigetitel selbst.
   f._tmdbTitel=p.tmdbName||null;
   if(p.ok){
+   const bestand=db.films.find(x=>x.id===f.id)||
+    (f.tmdbId?db.films.find(x=>x.tmdbId&&+x.tmdbId===+f.tmdbId):null);
+   if(bestand&&p.tmdbId)bestandTmdbAktualisieren(bestand,p);
    if(!f.year||+p.year!==+f.year)await setzen('gelb');
-   else if(f._tmdbTitel&&
-       !titelGleichOderNurZusatz(f._tmdbTitel,f.title)){
+   else if(!f.tmdbId&&f._tmdbTitel&&
+       !titelGleichOderNurZusatz(f._tmdbTitel,f.title)&&
+       !titelGleichOderNurZusatz(p.original_title||'',f.title)){
     f._hinweis='Auffällig: Schreibweise bei TMDB „'+f._tmdbTitel+'“.';
     await setzen('auffaellig')}
    else status.set(f.id,'gruen');
@@ -16200,6 +16234,57 @@ async function konsistenzPruefung(){
   }
  }
 }
+
+async function datenbankUmstellen(){
+ if(sucheLaeuft)return;
+ if(!tmdbSchluesselVorhanden()){await speicherOhneTmdbMelden();return}
+ if(!db.films.length){await meldung('Keine Filme gespeichert.');return}
+ if(!await frage('Datenbank auf TMDB-Kennung, Originaltitel und Landestitel umstellen?\n\nVorher wird eine Sicherungsdatei heruntergeladen. Danach werden alle Filme geprüft; geändert wird erst nach der Vorschau und deiner Bestätigung. Zweifelhafte Filme bleiben unverändert.',true,'Fortfahren'))return;
+ $('exportBtn').click();
+ const filme=db.films.map(f=>({...f}));
+ const status=new Map(),treffer=new Map();
+ sucheAbbrechen=false;sucheLaeuft=true;suchePopupSperre();
+ $('konsistenzCancel').hidden=false;$('sucheLeisteCancel').textContent='Umstellung abbrechen';
+ let bearbeitet=0,naechster=0;
+ const fortschritt=()=>{$('ioMsg').textContent='Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length;
+  $('sucheLeisteText').textContent=$('ioMsg').textContent};
+ fortschritt();
+ const arbeiter=async()=>{while(naechster<filme.length&&!sucheAbbrechen){
+  const f=filme[naechster++];
+  try{
+   const p=await filmPruefung(f.originalTitle||f.title,f.year||null,
+    f.tmdbId?{tmdbId:f.tmdbId}:null);
+   const varianten=[p.name,p.tmdbName,p.original_title,...(p.altTitles||[])].filter(Boolean);
+   const eindeutig=p.ok&&p.tmdbId&&(!f.year||Math.abs(p.year-f.year)<=1)&&
+    (f.tmdbId&&+f.tmdbId===+p.tmdbId||varianten.some(t=>
+     titelGleich(t,f.title)||titelPasst(t,f.title)||
+     (f.originalTitle&&(titelGleich(t,f.originalTitle)||titelPasst(t,f.originalTitle)))));
+   if(eindeutig){status.set(f.id,'gruen');treffer.set(f.id,p)}
+   else{status.set(f.id,pruefungUnbekannt(p)?'unbekannt':'auffaellig');
+    f._hinweis=pruefungUnbekannt(p)?'Nicht geprüft – Datendienst antwortet nicht':
+     'Zweifelhaft – bleibt unverändert, bitte im Filmvergleich entscheiden.'}
+  }catch(e){status.set(f.id,'unbekannt');
+   f._hinweis='Nicht geprüft – Datendienst antwortet nicht'}
+  bearbeitet++;fortschritt()}};
+ try{await Promise.all(Array.from({length:Math.min(10,filme.length)},arbeiter))}
+ finally{sucheUiZuruecksetzen('')}
+ const eindeutig=filme.filter(f=>status.get(f.id)==='gruen');
+ const zweifel=filme.length-eindeutig.length;
+ if(sucheAbbrechen){$('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
+ if(!await frage('Vorschau Datenbank-Umstellung:\n\n'+eindeutig.length+' eindeutige Treffer werden umgestellt.\n'+zweifel+' zweifelhafte oder nicht geprüfte Filme bleiben unverändert.\n\nJetzt umstellen?',true,'Fortfahren')){
+  $('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
+ let geaendert=0;
+ for(const f of eindeutig){
+  const bestand=db.films.find(x=>x.id===f.id)||
+   (f.tmdbId?db.films.find(x=>x.tmdbId&&+x.tmdbId===+f.tmdbId):null);
+  if(bestand&&bestandTmdbAktualisieren(bestand,treffer.get(f.id))?.aktualisiert)geaendert++}
+ save();render();
+ const kopf='Datenbank-Umstellung: '+geaendert+' Filme umgestellt, '+
+  zweifel+' zweifelhafte oder nicht geprüfte Filme unverändert.';
+ $('ioMsg').textContent=kopf;
+ ergebnisSeite(filme,kopf,status,'Datenbank-Umstellung',0,null,null,new Map(),'konsistenz');
+}
+$('migrationBtn').onclick=()=>datenbankUmstellen();
 $('konsistenzBtn').onclick=()=>konsistenzPruefung();
 $('konsistenzCancel').onclick=()=>{sucheAbbrechen=true;
  $('ioMsg').textContent='Filmprüfung wird abgebrochen …';
@@ -16271,7 +16356,7 @@ $('file').onchange=async e=>{
   if(/\.json$/i.test(file.name)){const j=JSON.parse(await dateiText(file));
    if(istReinesObjekt(j)&&j.format&&j.format!=='filme-lexwood'){
     await meldung('Diese Datei ist keine Filme-Sicherungsdatei und wurde nicht importiert.')}
-   else if(istReinesObjekt(j)&&+j.version>2){
+   else if(istReinesObjekt(j)&&+j.version>3){
     await meldung('Diese Sicherungsdatei stammt von einer neueren Programmversion und wurde nicht importiert.')}
    else if(istReinesObjekt(j)&&Array.isArray(j.films)){
     const sauber=filmeSaeubern(j.films);
@@ -16351,7 +16436,7 @@ let dbxRev=null, dbxBusy=false;
 // Synchronisieren nicht, weil der lokale Stand neuer war). Nur Hashes,
 // keine Filmdaten; zentral fuer Laden, Speichern und Konflikt.
 const DBX_SYNC_KEY='filme-dropbox-syncstand';
-const dbxFilmHash=f=>{let h=2166136261;const t=f.title+'\0'+(f.year||'')+'\0'+f.status;
+const dbxFilmHash=f=>{let h=2166136261;const t=[f.tmdbId||'',f.title,f.localTitle||'',f.originalTitle||'',f.year||'',f.status].join('\0');
  for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 const dbxSyncStandLesen=()=>{try{const o=JSON.parse(localStorage.getItem(DBX_SYNC_KEY));
  return istReinesObjekt(o)&&istReinesObjekt(o.hashes)?o:null}catch(e){return null}};
@@ -16533,7 +16618,7 @@ function dbxAbgleich(remoteFilme,remoteUpdatedAt){
   // Ohne Basis nie wholesale ersetzen: Union, Löschvermerke
   // respektieren, gleicher Film = neuere Seite gewinnt.
   const loeschungen=dbxLoeschungenLesen();
-  const key=f=>f.id||normTitle(f.title).replace(/ /g,'')+'|'+(f.year||'');
+  const key=f=>f.tmdbId?'tmdb:'+f.tmdbId:(normTitle(f.originalTitle||f.title).replace(/ /g,'')+'|'+(f.year||''));
   const map=new Map();
   remote.forEach(f=>{if(!loeschungen[f.id])map.set(key(f),f)});
   lokal.forEach(f=>{
@@ -16544,6 +16629,15 @@ function dbxAbgleich(remoteFilme,remoteUpdatedAt){
  }
  const basis=stand.hashes;
  const loeschungen=dbxLoeschungenLesen();
+ // Alt/neu derselbe Film (interne ID gegen TMDB-Kennung) nicht doppelt:
+ const ident=f=>f.tmdbId?'tmdb:'+f.tmdbId:null;
+ for(const r of remote)for(const l of lokal)
+  if((r.tmdbId&&l.tmdbId&&+r.tmdbId===+l.tmdbId)||
+     (r.year&&l.year&&+r.year===+l.year&&
+      [r.title,r.localTitle,r.originalTitle].some(t=>t&&
+       [l.title,l.localTitle,l.originalTitle].some(u=>u&&titelGleich(t,u))))){
+   const zielId=(r.tmdbId||l.tmdbId)?String(r.tmdbId||l.tmdbId):l.id;
+   r.id=zielId;l.id=zielId;break}
  const lokalMap=new Map(lokal.map(f=>[f.id,f]));
  const remoteMap=new Map(remote.map(f=>[f.id,f]));
  const ergebnis=[],fertig=new Set();
