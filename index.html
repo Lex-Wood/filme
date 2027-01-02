@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:23</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:32</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2778,6 +2778,35 @@ const titelPasst=(a,b)=>titelGleich(a,b)||titelErsteVariante(a,b)||
   titelStilNorm(titelKern(a))===titelStilNorm(titelKern(b))&&
   (titelStilNorm(titelKern(a))===titelStilNorm(a)||
    titelStilNorm(titelKern(b))===titelStilNorm(b)));
+// Nur Zusatz/Untertitel-Unterschied zentral (Lex, 02.01.2027,
+// Blitz gegen Blitz: Cop-Killer vs. Killer-Cop): Beide
+// Titelvarianten sind in der Filmpruefung in Ordnung, wenn
+// sicher derselbe Film gemeint ist und sich die Titel nur
+// durch einen Zusatz nach Doppelpunkt/Bindestrich
+// unterscheiden. Streng: Eine Seite ist exakt der Kerntitel
+// der anderen (Artikel-Anwesenheit zaehlt), Zahlen muessen
+// passen und der Zusatz darf kein Fortsetzungsmarker sein
+// (Teil/Chapter/Roemisch/Zahl). Zwei verschiedene Untertitel
+// (Blitz: A gegen Blitz: B) bleiben verschieden und damit
+// auffällig. Anzeige und neues Speichern verwenden weiter
+// den TMDB-Haupttitel; die gespeicherte Kurzform ist kein
+// Fehler. Aufrufer verlangen zusaetzlich gleiches Jahr und
+// bestandene Details.
+const titelNurZusatzUnterschied=(a,b)=>{
+ if(!a||!b||normTitle(a)===normTitle(b)||!zahlenPasst(a,b))
+  return false;
+ const pruefe=(kurz,lang)=>{
+  const teile=String(lang).split(/\s[-–—]\s|:/);
+  if(teile.length<2)return false;
+  const kern=teile[0].trim(),zusatz=teile.slice(1).join(' ').trim();
+  if(!kern||!zusatz||titelIdentitaet(kern).length<2||
+     titelIdentitaet(kern)!==titelIdentitaet(kurz))return false;
+  const erstes=normTitle(zusatz).split(' ')[0];
+  return !/^(teil|part|kapitel|chapter|episode|ii|iii|iv|v|vi|vii|viii|ix|x|\d+)$/
+   .test(erstes)};
+ return pruefe(a,b)||pruefe(b,a)};
+const titelGleichOderNurZusatz=(a,b)=>!!a&&!!b&&
+ (normTitle(a)===normTitle(b)||titelNurZusatzUnterschied(a,b));
 // Echte Fortsetzungs-/Untertitel-Erweiterung zentral: Rambo ->
 // Rambo II, Avatar -> Avatar - Aufbruch nach Pandora. Blosses
 // Praefix ist ein anderer Film (Locked In / Locked-in Society,
@@ -2980,12 +3009,24 @@ function duplikatPruefung(title,year,ignoreId){
  // pruefen, damit gespeicherter deutscher Titel auch bei
  // englischer Suche als Duplikat/Bestand erkannt wird.
  const titelListe=Array.isArray(title)?title:[title];
- const index=bestandIndexHolen().map,gleich=[],gesehenIds=new Set();
+ const bestandIndex=bestandIndexHolen();
+ const index=bestandIndex.map,gleich=[],gesehenIds=new Set();
  for(const t of titelListe){if(!t)continue;
   for(const k of new Set([titelIdentitaet(t),
       titelErsteIdentitaet(t)].filter(Boolean)))
    for(const x of index.get(k)||[])
     if(x.id!==ignoreId&&!gesehenIds.has(x.id)){
+     gesehenIds.add(x.id);gleich.push(x)}
+  // Nur Zusatz/Untertitel-Unterschied ist derselbe Film
+  // (Blitz / Blitz: Cop-Killer vs. Killer-Cop, Lex
+  // 02.01.2027): Kerntitel-Kandidaten zentral mitpruefen,
+  // damit Import/Speichern kein zweites Exemplar anlegt.
+  // Sicher/moeglich entscheidet unten wie bisher das Jahr.
+  for(const k of new Set([titelKernIdentitaet(t),
+      titelIdentitaet(t)].filter(Boolean)))
+   for(const x of bestandIndex.kernMap.get(k)||[])
+    if(x.id!==ignoreId&&!gesehenIds.has(x.id)&&
+       titelNurZusatzUnterschied(x.title,t)){
      gesehenIds.add(x.id);gleich.push(x)}}
  const sicher=gleich.find(x=>year&&x.year&&+x.year===+year)||null;
  const moeglich=gleich.filter(x=>x!==sicher&&(!year||!x.year||Math.abs(+x.year-+year)===1)
@@ -5101,7 +5142,8 @@ function infoUnzulaessigGrund(f,bestand){
  // vorher gelaufen; steht hier noch der alte Titel, war sie nicht
  // sicher moeglich (z. B. Ziel-Eintrag vorhanden) und der
  // Vergleich entscheidet statt stiller Diskrepanz.
- if(det.title&&normTitle(det.title)!==normTitle(bestand.title))
+ if(det.title&&normTitle(det.title)!==normTitle(bestand.title)&&
+    !titelNurZusatzUnterschied(det.title,bestand.title))
   return 'Der TMDB-Haupttitel lautet jetzt „'+det.title+
    '“, gespeichert ist der Alternativ-/Originaltitel „'+
    bestand.title+'“. Bitte im Vergleich entscheiden, damit kein Duplikat entsteht.';
@@ -14570,7 +14612,13 @@ async function filmPruefungAlle(filme,onProgress){
        f._hinweis='Nicht übernommen: '+gruende.join('; ')+'.'}}}
    // Gefundene Schreibweise zentral uebernehmen wie im Dialog,
    // damit Duplikatpruefung und Bestand denselben Titel nutzen.
-   if(!ok&&!unbekannt&&p.name&&p.definitiv!==false)f.title=p.name;
+   // Bestandene Pruefung speichert immer den TMDB-Haupttitel,
+   // auch wenn die Eingabe nur die Kurzform ohne Zusatz war
+   // (Blitz -> Blitz: Cop-Killer vs. Killer-Cop, Lex
+   // 02.01.2027); die Kurzform ist kein Fehler, aber neuer
+   // Bestand bekommt den Haupttitel.
+   if(ok&&(p.tmdbName||p.name))f.title=p.tmdbName||p.name;
+   else if(!ok&&!unbekannt&&p.name&&p.definitiv!==false)f.title=p.name;
    else if(!ok)f.title=eingabeTitel;
    // Zentrale Duplikat-Regel mit dem gefundenen Jahr (auch bei
    // abweichendem Jahr: American History X 1997 -> gefunden 1998
@@ -14944,7 +14992,8 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
 // (Netz/Blockade/ohne Schlüssel) sperrt nie ein.
 let vergleichStand=null,vergleichVerlaufAktiv=false,
  vergleichVerlaufIgnorieren=false;
-const vergleichGleich=(a,b)=>a&&b&&normTitle(a.title)===normTitle(b.title)&&
+const vergleichGleich=(a,b)=>a&&b&&
+ titelGleichOderNurZusatz(a.title,b.title)&&
  (+a.year||null)===(+b.year||null);
 const vergleichEintrag=f=>f?db.films.find(x=>vergleichGleich(x,f))||null:null;
 function vergleichSeiteEintrag(art){
@@ -14980,7 +15029,7 @@ function vergleichIdentischInOrdnung(st){
  const d=st.neuDetails||st.altDetails;
  if(!d||!d.id||!vergleichIdentisch())return false;
  const det=tmdbDetailDaten(d);
- if(!det||normTitle(st.alt.title)!==normTitle(det.title)||
+ if(!det||!titelGleichOderNurZusatz(st.alt.title,det.title)||
     !st.alt.year||+st.alt.year!==+det.year||
     !tmdbDetailQualifiziert(det,d.id))return false;
  const pruefungen=[st.pruefung.alt,st.pruefung.neu].filter(Boolean);
@@ -15011,7 +15060,8 @@ function vergleichIdentitaet(a,ad,b,bd,ap=null,bp=null){
  if(ida&&idb)return +ida===+idb?'gleich':'verschieden';
  if(!a.year||!b.year||+a.year!==+b.year)return'verschieden';
  const la=vergleichTitelListe(a,ad,ap),lb=vergleichTitelListe(b,bd,bp);
- if(!la.some(x=>lb.some(y=>titelIdentisch(x,y))))return'verschieden';
+ if(!la.some(x=>lb.some(y=>titelIdentisch(x,y)||
+    titelNurZusatzUnterschied(x,y))))return'verschieden';
  if(ma&&mb){
   if(ma.poster&&mb.poster&&ma.poster!==mb.poster)return'verschieden';
   if(ma.genre.length&&mb.genre.length&&!vergleichSchnitt(ma.genre,mb.genre))return'verschieden';
@@ -15132,8 +15182,14 @@ function vergleichBewertung(art){
  const haupttitel=(w.d&&(tmdbHaupttitel(w.d)||w.d.title))||
   (p&&(p.tmdbName||p.name))||null;
  const detailJahr=vergleichDetailJahr(w.d)||(p&&p.year)||null;
- const titelKorrekt=!!(haupttitel&&
+ const titelExakt=!!(haupttitel&&
   normTitle(w.f.title)===normTitle(haupttitel));
+ // Nur Zusatz/Untertitel-Unterschied ist in Ordnung (Blitz,
+ // Lex 02.01.2027): kein Alternativtitel-Fehler, keine
+ // Abwertung; der Haupttitel bleibt Anzeige-/Speicherform.
+ const istNurZusatzVariante=!!(!titelExakt&&haupttitel&&
+  titelNurZusatzUnterschied(w.f.title,haupttitel));
+ const titelKorrekt=titelExakt||istNurZusatzVariante;
  const istAlternativtitel=!!(!titelKorrekt&&haupttitel&&
   vergleichTitelListe(w.f,w.d,p)
    .some(t=>normTitle(t)===normTitle(w.f.title)));
@@ -15141,8 +15197,8 @@ function vergleichBewertung(art){
   +w.f.year===+detailJahr);
  const qualGruende=w.d?tmdbQualifikationGruende(
   tmdbDetailDaten(w.d),w.d.id):[];
- const basis={haupttitel,detailJahr,titelKorrekt,
-  istAlternativtitel,jahrKorrekt,qualGruende,
+ const basis={haupttitel,detailJahr,titelKorrekt,titelExakt,
+  istNurZusatzVariante,istAlternativtitel,jahrKorrekt,qualGruende,
   titel:w.f.title,jahr:w.f.year||null};
  if(!(tmdbSchluessel||'').trim()){
   gruende.push('Ohne TMDB-Schlüssel ist hier kein Speichern möglich');
@@ -15186,7 +15242,10 @@ function vergleichBewertung(art){
  // ausser der Qualifikation selbst.
  if(haupttitel){
   if(titelKorrekt){punkte+=40;
-   gruende.push('Korrekter TMDB-Haupttitel „'+haupttitel+'“')}
+   gruende.push(titelExakt?
+    'Korrekter TMDB-Haupttitel „'+haupttitel+'“':
+    'Titelvariante nur mit Zusatz/Untertitel „'+haupttitel+
+     '“ ist in Ordnung')}
   else{punkte-=40;
    gruende.push(istAlternativtitel?
     'Nur Alternativtitel „'+w.f.title+
@@ -15234,7 +15293,8 @@ function vergleichEntscheidungsGruende(empArt,a,n){
  // Haupttitel-Grund; gleicher Titel ohne Details ist kein
  // Alternativtitel.
  if(emp.titelKorrekt&&emp.haupttitel&&
-    normTitle(andere.titel)!==normTitle(emp.haupttitel))
+    normTitle(andere.titel)!==normTitle(emp.haupttitel)&&
+    !titelNurZusatzUnterschied(andere.titel,emp.haupttitel))
   saetze.push('Haupttitel stimmt: '+empName+
    ' hat den korrekten TMDB-Haupttitel „'+emp.haupttitel+'“; '+
    (andere.istAlternativtitel?
@@ -16007,7 +16067,7 @@ async function konsistenzPruefung(){
      f.title,f.year,0,signal).catch(()=>null);
     if(gen!==sucheGeneration||sucheAbbrechen){
      status.set(f.id,'abbruch');return}
-    if(nach&&normTitle(nach.title)===normTitle(f.title)){
+    if(nach&&titelGleichOderNurZusatz(nach.title,f.title)){
      f._hinweis=null;f._tmdbTitel=nach.title;
      f._pruefJahr=nach.year;status.set(f.id,'gruen');return}
     if(nach){
@@ -16049,7 +16109,8 @@ async function konsistenzPruefung(){
   f._tmdbTitel=p.tmdbName||null;
   if(p.ok){
    if(!f.year||+p.year!==+f.year)await setzen('gelb');
-   else if(f._tmdbTitel&&normTitle(f._tmdbTitel)!==normTitle(f.title)){
+   else if(f._tmdbTitel&&
+       !titelGleichOderNurZusatz(f._tmdbTitel,f.title)){
     f._hinweis='Auffällig: Schreibweise bei TMDB „'+f._tmdbTitel+'“.';
     await setzen('auffaellig')}
    else status.set(f.id,'gruen');
@@ -16088,12 +16149,12 @@ async function konsistenzPruefung(){
    if(det){
     const gruende=tmdbQualifikationGruende(det,ausnahme.tmdbId);
     if(!gruende.length&&det.title&&
-       normTitle(det.title)===normTitle(f.title)&&
+       titelGleichOderNurZusatz(det.title,f.title)&&
        f.year&&det.year&&+det.year===+f.year){
      f._hinweis=null;f._tmdbTitel=det.title;
      f._pruefJahr=det.year;status.set(f.id,'gruen');return}
     if(!gruende.length&&det.title&&
-       normTitle(det.title)!==normTitle(f.title)&&
+       !titelGleichOderNurZusatz(det.title,f.title)&&
        f.year&&det.year&&+det.year===+f.year){
      f._hinweis='Auffällig: Schreibweise bei TMDB „'+det.title+'“.';
      f._tmdbTitel=det.title;f._pruefJahr=det.year;
