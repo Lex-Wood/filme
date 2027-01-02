@@ -1577,13 +1577,12 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <details><summary><span class="einstellungSymbol" aria-hidden="true">⚙</span><span class="einstellungTitel">Sonstiges</span><span class="einstellungZusammenfassung">Filmprüfung</span></summary>
 <div class="ioBar">
 <button id="konsistenzBtn"><span class="ioIcon">✓</span><span class="ioText">Filmprüfung</span></button>
-<button id="migrationBtn"><span class="ioIcon">⇄</span><span class="ioText">Datenbank umstellen (TMDB-Kennung)</span></button>
 <p class="note" style="margin:0 2px">Konsistenzprüfung der gesamten Filmdatenbank: prüft alle gespeicherten Filme über TMDB.</p>
 <button id="anleitungBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Bedienungsanleitung herunterladen (.pdf)</span></button>
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 10:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 15:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1828,7 +1827,7 @@ function bestandTmdbAktualisieren(bestand,p){
  const geaendert=JSON.stringify(alt)!==JSON.stringify(bestand);
  if(geaendert&&bestandTmdbIndex)
   bestandTmdbIndex.map.set(+p.tmdbId,bestand);
- // Massenlaeufe (Migration/Filmpruefung) speichern und zeichnen
+ // Massenlaeufe (Filmpruefung/Import) speichern und zeichnen
  // nur einmal am Ende statt je Film die ganze Datenbank.
  if(geaendert){if(bestandStapelTiefe)bestandStapelGeaendert=true;
   else{bestandIndex=null;save();render()}}
@@ -2089,7 +2088,7 @@ const normTitle=s=>{const roh=String(s||'');
  if(normTitleCache.size>12000)normTitleCache.clear();
  normTitleCache.set(roh,norm);return norm};
 // Hauptthread zentral abgeben (Lex, 02.01.2027, Seite reagiert
-// nicht vor Migration): Grosse Laeufe arbeiten in Paketen und
+// bei grossem Bestand): Grosse Laeufe arbeiten in Paketen und
 // lassen Browser/Fortschritt dazwischen zeichnen, statt tausende
 // Eintraege in einem Zug zu blockieren.
 const hauptthreadAbgeben=()=>new Promise(r=>setTimeout(r,0));
@@ -3140,15 +3139,6 @@ const tmdbSchluesselFormatOk=key=>{
  const k=tmdbSchluesselNormalisieren(key);
  return /^[a-f0-9]{32}$/i.test(k)||
   /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(k)};
-let tmdbLetzterFehler={status:0,art:''};
-const tmdbFehlerText=()=>{
- const f=tmdbLetzterFehler||{};
- if(f.art==='format')return'Der gespeicherte TMDB-Schlüssel hat kein gültiges Format (weder V3-Schlüssel noch V4-Token). Bitte in den Einstellungen vollständig neu einfügen.';
- if(f.status===401||f.status===403)return'TMDB lehnt den gespeicherten Schlüssel ab ('+f.status+'). Bitte in den Einstellungen prüfen oder neu einfügen.';
- if(f.status===429)return'TMDB drosselt die Abrufe gerade (429). Bitte einige Minuten warten und die Umstellung erneut starten.';
- if(f.status>=500)return'TMDB antwortet mit einem Serverfehler ('+f.status+'). Bitte später erneut versuchen.';
- if(f.art==='netz')return'Die Verbindung zu TMDB ist auf diesem Gerät fehlgeschlagen (Netz/CORS/Zeitüberschreitung). Bitte Verbindung prüfen und erneut versuchen.';
- return'TMDB antwortet gerade nicht.'};
 let tmdbSchluessel=tmdbSchluesselNormalisieren(speicherLesen('filme-tmdb-schluessel'));
 try{const roh=localStorage.getItem('filme-tmdb-schluessel');
  if(roh!==null&&roh!==tmdbSchluessel){
@@ -7384,11 +7374,7 @@ function tmdbAnfrage(pfad,key,parameter){
 // laeuft erst ab dem tatsaechlichen Abruf, nicht ab dem
 // Warten in der Schlange.
 let tmdbAktiv=0;const tmdbWarteschlange=[];
-// Migration auf iPhone schonender (Lex, 02.01.2027): Safari
-// vertraegt weniger parallele Abrufe, sonst laufen Fristen ab
-// und Filme gelten als nicht geprueft. Zentral einstellbar,
-// Standard bleibt 12 gleichzeitig / normale Frist.
-let tmdbParallelMax=12,tmdbFristFaktor=1;
+const tmdbParallelMax=12;
 async function tmdbFetch(anfrage,ms=8000){
  if(tmdbAktiv>=tmdbParallelMax)
   await new Promise(r=>tmdbWarteschlange.push(r));
@@ -7400,11 +7386,9 @@ async function tmdbFetch(anfrage,ms=8000){
  // bleiben die einzige Wiederverwendung.
  try{const r=await fetchMitFrist(anfrage.url,
    {...(anfrage.opts||{}),cache:'no-store'},
-   Math.round(ms*tmdbFristFaktor));
-  if(r.ok)tmdbLetzterFehler={status:0,art:''};
-  else tmdbLetzterFehler={status:r.status,art:'http'};
+   ms);
   return r}
- catch(e){tmdbLetzterFehler={status:0,art:'netz'};throw e}
+ catch(e){throw e}
  finally{tmdbAktiv--;
   const naechster=tmdbWarteschlange.shift();
   if(naechster)naechster()}}
@@ -9096,7 +9080,7 @@ const entferntGeloeschtSpeichern=()=>{try{
 // werden ueber alle Titelvarianten (Landestitel, Originaltitel,
 // Alternativtitel, Quellen-Titel) + Jahr weiter erkannt und beim
 // ersten Treffer mit Kennung/Originaltitel angereichert, damit
-// ein entfernter Film nach Migration/Titelwechsel nicht wiederkehrt.
+// ein entfernter Film nach Titelwechsel nicht wiederkehrt.
 const entferntTitelKey=(titel,year)=>titel?
  titelIdentitaet(titel).replace(/ /g,'')+'|'+(year||''):null;
 const entferntFilmKeys=f=>new Set([f&&f.quelleKey,
@@ -9110,7 +9094,7 @@ function entferntGleicherFilm(x,f){
  if(!x||!f)return false;
  const xid=+x.tmdbId||null,fid=+f.tmdbId||null;
  if(xid&&fid&&xid===fid)return true;
- // Abweichende Kennung (Quellen-/Migrationswechsel, z. B.
+ // Abweichende Kennung (Quellenwechsel, z. B.
  // „Agony“ 2026) darf den exakten Titel+Jahr-Schluessel nicht
  // aushebeln, sonst kehrt der entfernte Film bei jedem
  // Identitaetswechsel wieder. Gleicher Titel+Jahr ist die
@@ -9185,8 +9169,8 @@ const istEntfernt=(f,typ)=>{
    entferntSpeichernTimer=null;entferntSpeichern()},600);
  return treffer.length>0};
 let entferntSpeichernTimer=null;
-// Migration/Detail/Import: alte Entfernt- und Loesch-Marker eines
-// eindeutig umgestellten Films mit Kennung/Original-/Landestitel
+// Detail/Import/Filmpruefung: alte Entfernt- und Loesch-Marker eines
+// eindeutig aktualisierten Films mit Kennung/Original-/Landestitel
 // adaptieren; Legacy-Key bleibt fuer alte App-Versionen erhalten.
 function entferntAdaptieren(alt,neu,p){
  const ziel={...neu,tmdbId:+(p&&p.tmdbId)||+neu.tmdbId||null,
@@ -14799,8 +14783,7 @@ let sucheAbbrechen=false,sucheLaeuft=false,sucheGeneration=0;
 // sofort, auch wenn eine Dienst-Abfrage im Hintergrund noch haengt;
 // die Generation verhindert, dass ein alter Lauf danach die Oberflaeche
 // (oder einen neu gestarteten Lauf) wieder ueberschreibt.
-// Fortschritt zentral anzeigen (Import, Konsistenzpruefung,
-// Migration): Die rote Warnung „App nicht schließen!“ steht nur,
+// Fortschritt zentral anzeigen (Import, Konsistenzpruefung): Die rote Warnung „App nicht schließen!“ steht nur,
 // solange der Vorgang wirklich laeuft. Sobald der Endstand
 // erreicht ist oder der Vorgang sonst fertig/abgebrochen ist,
 // wird sie entfernt, damit sie nach der Rueckkehr aus dem
@@ -15187,7 +15170,7 @@ const ergebnisDuplikatRelation=(a,b)=>!!(a&&b&&a!==b&&
 function ergebnisAndererBestand(f,ausser){
  return db.films.find(x=>x!==ausser&&x!==f._dbRef&&
   ergebnisDuplikatRelation(f,x))||null}
-// Ergebniszeilen sind Momentaufnahmen. Detail, Migration und
+// Ergebniszeilen sind Momentaufnahmen. Detail und
 // Filmpruefung stellen den Bestand inzwischen auf die
 // TMDB-Kennung um (id/tmdbId/Landestitel aendern sich), die
 // Zeile traegt aber noch die alte interne ID. Ohne Abgleich
@@ -15312,7 +15295,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  ergebnisAktuell={neu,status,titel:titel||'Import-Ergebnis',modus};
  const konsistenz=modus==='konsistenz';
  // Einmal indizieren statt je Ergebniszeile die ganze Datenbank
- // linear zu durchsuchen (3800 x 3800 vor Migration).
+ // linear zu durchsuchen (3800 x 3800 bei grossem Bestand).
  const dbNachId=new Map(db.films.map(x=>[String(x.id),x]));
  const neuNachId=new Map(neu.map(x=>[String(x.id),x]));
  const zeile=f=>{const info=status.get(f.id)==='duplikat'&&duplikatInfo?duplikatInfo.get(f.id):null;
@@ -16746,213 +16729,6 @@ async function konsistenzPruefung(){
  }
 }
 
-// Entfernt-Migration vollständig nachholen (Lex, 02.01.2027):
-// filme.json kann schon migriert sein, waehrend entfernt.json
-// noch Alt-Eintraege nur mit key/datum/zeit enthaelt (kein
-// Titel, keine Kennung) - nicht korrupt, nur alt lesbar.
-// Solche Eintraege werden aus Bestand/Neu-Listen und sonst per
-// TMDB-Suche angereichert, aber nur bei exakter Identitaet
-// (alter Key oder Titelvariante + Jahr), damit kein falscher
-// Film angereichert wird und kein entfernter Film wiederkehrt.
-// Nicht eindeutig Gefundenes bleibt als Legacy-Key erhalten.
-async function entferntMigrationNachholen(fortschritt){
- await entferntAbgleich();
- const eintraege=[];
- for(const typ of['stream','kino','benutzer'])
-  for(const liste of[entfernt,entferntGeloescht])
-   for(const x of liste[typ])eintraege.push(x);
- const alt=eintraege.filter(x=>!x.tmdbId||!x.originalTitle||!x.localTitle);
- let angereichert=0,bearbeitet=0;
- const quellen=[...db.films,...(typeof sucheListeDaten!=='undefined'?sucheListeDaten:[]),
-  ...['stream','kino','benutzer'].flatMap(t=>
-   sucheCache[t]&&Array.isArray(sucheCache[t].liste)?sucheCache[t].liste:[])];
- const offen=[];
- for(const x of alt){
-  const q=quellen.find(f=>f&&f.tmdbId&&entferntGleicherFilm(x,f));
-  if(q){if(entferntEintragAnreichern(x,q))angereichert++}
-  else offen.push(x)}
- let naechster=0;
- const arbeiter=async()=>{let lokal=0;
-  while(naechster<offen.length&&!sucheAbbrechen){
-   const x=offen[naechster++];
-   try{
-    const keyTitel=String(x.key||'').split('|')[0]
-     .replace(/^artikel/,'');
-    const suchTitel=x.localTitle||x.originalTitle||x.title||keyTitel;
-    if(suchTitel){
-     const signal={};
-     const p=await tmdbSuche(suchTitel,x.year||null,true,signal)
-      .catch(()=>null);
-     if(p&&p.found&&p.tmdbId&&!p.ambiguous&&
-        (!x.year||!p.year||Math.abs(p.year-x.year)<=1)){
-      const varianten=[p.tmdbName,p.name,p.original_title,
-       ...(p.altTitles||[])].filter(Boolean);
-      const exakt=varianten.some(t=>
-       entferntTitelKey(t,x.year)===x.key||
-       entferntTitelKey(t,p.year)===x.key||
-       titelIdentisch(t,suchTitel));
-      if(exakt){
-       const vorher=JSON.stringify(x);
-       x.tmdbId=+p.tmdbId;
-       if(p.original_title)x.originalTitle=p.original_title;
-       if(p.tmdbName||p.name)x.localTitle=p.tmdbName||p.name;
-       if(p.year)x.year=p.year;
-       if(JSON.stringify(x)!==vorher)angereichert++}}}}
-   catch(e){}
-   bearbeitet++;
-   if(fortschritt)fortschritt(bearbeitet,offen.length);
-   if(++lokal%10===0)await hauptthreadAbgeben()}};
- await Promise.all(Array.from(
-  {length:Math.min(10,offen.length)},arbeiter));
- entferntBereinigen();entferntLokalSpeichern();
- await entferntSpeichern();
- const rest=eintraege.filter(x=>!x.tmdbId||!x.originalTitle||!x.localTitle).length;
- return{gesamt:eintraege.length,alt:alt.length,angereichert,offen:rest}}
-
-async function datenbankUmstellen(){
- if(sucheLaeuft)return;
- // Vor Migration Dropbox-Schluessel abgleichen: Auf iPhone kann
- // lokal ein alter/ungueltiger Stand stehen, waehrend Dropbox den
- // gueltigen hat (Lex, 02.01.2027).
- if(typeof dbxStore==='function'&&dbxStore().refreshToken&&
-    typeof tmdbDropboxAbgleich==='function')
-  await tmdbDropboxAbgleich().catch(()=>{});
- if(tmdbSchluesselVorhanden()&&!tmdbSchluesselFormatOk(tmdbSchluessel)){
-  tmdbLetzterFehler={status:0,art:'format'};
-  await meldung(tmdbFehlerText()+'\n\nEs wurde nichts geprüft und nichts geändert.');return}
- if(!tmdbSchluesselVorhanden()){
-  await meldung('Für die Datenbank-Umstellung ist ein TMDB-Schlüssel nötig.\n\nBitte zuerst in den Einstellungen einen TMDB-Schlüssel eingeben. Es wurde nichts geprüft und nichts geändert.');return}
- if(!db.films.length){await meldung('Keine Filme gespeichert.');return}
- const schluesselStand=await tmdbSchluesselPruefen(tmdbSchluessel);
- if(schluesselStand!=='ok'){
-  await meldung(tmdbFehlerText()+'\n\nDie Datenbank-Umstellung wurde nicht ausgeführt. Es wurde nichts geprüft und nichts geändert.');return}
- if(!await frage('Datenbank auf TMDB-Kennung, Originaltitel und Landestitel umstellen?\n\nVorher wird eine Sicherungsdatei heruntergeladen. Danach werden alle Filme geprüft; geändert wird erst nach der Vorschau und deiner Bestätigung. Zweifelhafte Filme bleiben unverändert. Auch entfernt.json wird vollständig migriert.',true,'Fortfahren'))return;
- $('exportBtn').click();
- await entferntAbgleich();
- download('entfernt-sicherung-'+datumIso(new Date())+'.json',entferntDateiInhalt(),'application/json');
- const filme=db.films.map(f=>({...f,_dbRef:f}));
- const status=new Map(),treffer=new Map(),duplikatInfo=new Map();
- sucheAbbrechen=false;sucheLaeuft=true;suchePopupSperre();
- $('konsistenzCancel').hidden=false;$('sucheLeisteCancel').textContent='Umstellung abbrechen';
- let bearbeitet=0,phaseText='Datenbank-Umstellung wird geprüft';
- let fortschrittZuletzt=0;
- const zaehlen=()=>{let gruen=0,unbekannt=0;
-  for(const v of status.values()){
-   if(v==='gruen')gruen++;else if(v==='unbekannt')unbekannt++}
-  return{gruen,unbekannt}};
- const fortschritt=(sofort)=>{const jetzt=Date.now();
-  if(!sofort&&jetzt-fortschrittZuletzt<250&&bearbeitet<filme.length)return;
-  fortschrittZuletzt=jetzt;
-  const z=zaehlen();
-  ioFortschrittAnzeigen(
-   phaseText+' … '+bearbeitet+' von '+filme.length+
-   ' ('+z.gruen+' eindeutig'+(z.unbekannt?', '+z.unbekannt+' nicht geprüft':'')+').',
-   bearbeitet>=filme.length,
-   phaseText+' … '+bearbeitet+' von '+filme.length,false)};
- fortschritt(true);
- const pruefeEinen=async f=>{
-  try{
-   const p=await filmPruefung(f.originalTitle||f.localTitle||f.title,f.year||null,
-    f.tmdbId?{tmdbId:f.tmdbId}:null);
-   const varianten=[p.name,p.tmdbName,p.original_title,...(p.altTitles||[])].filter(Boolean);
-   const eindeutig=p.ok&&p.tmdbId&&(!f.year||Math.abs(p.year-f.year)<=1)&&
-    (f.tmdbId&&+f.tmdbId===+p.tmdbId||varianten.some(t=>
-     titelGleich(t,f.title)||titelPasst(t,f.title)||
-     (f.originalTitle&&(titelGleich(t,f.originalTitle)||titelPasst(t,f.originalTitle)))));
-   if(eindeutig){status.set(f.id,'gruen');treffer.set(f.id,p);f._hinweis=null}
-   else{status.set(f.id,pruefungUnbekannt(p)?'unbekannt':'auffaellig');
-    f._hinweis=pruefungUnbekannt(p)?'Nicht geprüft – Datendienst antwortet nicht':
-     'Zweifelhaft – bleibt unverändert, bitte im Filmvergleich entscheiden.'}
-  }catch(e){status.set(f.id,'unbekannt');
-   f._hinweis='Nicht geprüft – Datendienst antwortet nicht'}};
- const lauf=async(liste,arbeiterZahl)=>{
-  let naechster=0;
-  const arbeiter=async()=>{let lokal=0;
-   while(naechster<liste.length&&!sucheAbbrechen&&
-    tmdbBlockadeStatus!==429&&tmdbBlockadeStatus!==401&&
-    tmdbBlockadeStatus!==403){
-    const f=liste[naechster++];
-    await pruefeEinen(f);
-    bearbeitet++;fortschritt();
-    if(++lokal%25===0)await hauptthreadAbgeben()}};
-  await Promise.all(Array.from(
-   {length:Math.min(arbeiterZahl,liste.length)},arbeiter))};
- const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
- // iPhone/Safari schonender als PC (Lex, 02.01.2027: 691
- // eindeutig, 477 nicht geprüft): weniger parallele TMDB-
- // Abrufe, längere Frist, danach Wiederholungsläufe nur für
- // nicht geprüfte Filme mit Pause und noch weniger Parallelität,
- // statt sie als unverändert stehen zu lassen. PC bleibt schnell.
- const altParallel=tmdbParallelMax,altFaktor=tmdbFristFaktor;
- try{
-  if(ios){tmdbParallelMax=4;tmdbFristFaktor=2}
-  await lauf(filme,ios?2:10);
-  for(let versuch=2;versuch<=3&&!sucheAbbrechen&&
-   tmdbBlockadeStatus!==401&&tmdbBlockadeStatus!==403;versuch++){
-   const offen=filme.filter(f=>status.get(f.id)==='unbekannt'||
-    !status.has(f.id));
-   if(!offen.length)break;
-   const pauseSek=tmdbBlockadeStatus===429?(versuch===2?10:20)
-    :(versuch===2?2:5);
-   for(let rest=pauseSek;rest>0&&!sucheAbbrechen;rest--){
-    phaseText='Wiederholung '+versuch+' für '+offen.length+
-     ' nicht geprüfte Filme in '+rest+' s';
-    fortschritt(true);
-    await new Promise(r=>setTimeout(r,1000))}
-   if(sucheAbbrechen)break;
-   tmdbBlockadeStatus=0;cacheFehlerLoeschen();
-   if(ios){tmdbParallelMax=2;tmdbFristFaktor=2.5}
-   phaseText='Wiederholung '+versuch+': '+offen.length+
-    ' nicht geprüfte Filme werden erneut geprüft';
-   bearbeitet=filme.length-offen.length;fortschritt(true);
-   await lauf(offen,ios?1:3);
-   bearbeitet=filme.length}
- }finally{tmdbParallelMax=altParallel;tmdbFristFaktor=altFaktor;
-  bearbeitet=filme.length;fortschritt(true);
-  sucheUiZuruecksetzen('')}
- const eindeutig=filme.filter(f=>status.get(f.id)==='gruen');
- const nichtGeprueft=filme.filter(f=>status.get(f.id)==='unbekannt').length;
- const zweifel=filme.length-eindeutig.length-nichtGeprueft;
- if(sucheAbbrechen){$('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
- if(!eindeutig.length&&nichtGeprueft){
-  $('ioMsg').textContent='Datenbank-Umstellung nicht ausgeführt – nichts geändert.';
-  await meldung('Kein Film konnte geprüft werden.\n\n'+tmdbFehlerText()+'\n\nDie Filme sind nicht zweifelhaft, sie wurden nur nicht geprüft.');return}
- if(!await frage('Vorschau Datenbank-Umstellung:\n\n'+eindeutig.length+' eindeutige Treffer werden umgestellt.\n'+zweifel+' zweifelhafte Filme bleiben unverändert.'+(nichtGeprueft?'\n'+nichtGeprueft+' Filme konnten nicht geprüft werden und bleiben unverändert.':'')+'\n\nJetzt umstellen?',true,'Fortfahren')){
-  $('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
- let geaendert=0,angewendet=0;
- const bestandNachId=new Map(db.films.map(x=>[String(x.id),x]));
- const bestandNachTmdb=new Map(db.films.filter(x=>x.tmdbId)
-  .map(x=>[+x.tmdbId,x]));
- bestandStapelStart();
- try{
-  for(const f of eindeutig){
-   const bestand=(f._dbRef&&db.films.includes(f._dbRef)?f._dbRef:null)||
-    bestandNachId.get(String(f.id))||
-    (f.tmdbId?bestandNachTmdb.get(+f.tmdbId):null);
-   const upd=bestand?bestandTmdbAktualisieren(bestand,treffer.get(f.id)):null;
-   if(upd&&upd.konflikt){status.set(f.id,'duplikat');
-    duplikatInfo.set(f.id,{verdacht:false,year:upd.duplikat.year,
-     geprueft:true,vorhandenId:upd.duplikat.id,
-     kandidatenIds:[upd.duplikat.id]})}
-   else if(upd&&upd.aktualisiert)geaendert++;
-   if(++angewendet%100===0){
-    ioFortschrittAnzeigen('Datenbank-Umstellung läuft … '+
-     angewendet+' von '+eindeutig.length+'.',true);
-    await hauptthreadAbgeben()}}
- }finally{bestandStapelEnde()}
- const entferntErg=await entferntMigrationNachholen((n,gesamt)=>{
-  ioFortschrittAnzeigen(
-   'Entfernt-Liste wird migriert … '+n+' von '+gesamt+'.',n>=gesamt)});
- const doppelt=filme.filter(f=>status.get(f.id)==='duplikat').length;
- const kopf='Datenbank-Umstellung: '+geaendert+' Filme umgestellt, '+
-  (zweifel+doppelt)+' zweifelhafte oder doppelte Filme unverändert'+(nichtGeprueft?', '+nichtGeprueft+' nicht geprüft':'')+'. '+
-  'Entfernt-Liste: '+entferntErg.angereichert+' von '+entferntErg.alt+
-  ' Alt-Einträgen mit Kennung/Titeln angereichert'+
-  (entferntErg.offen?', '+entferntErg.offen+' bleiben als alter Schlüssel erhalten (nicht eindeutig gefunden)':'')+'.';
- $('ioMsg').textContent=kopf;
- ergebnisSeite(filme,kopf,status,'Datenbank-Umstellung',0,null,null,duplikatInfo,'konsistenz');
-}
-$('migrationBtn').onclick=()=>datenbankUmstellen();
 $('konsistenzBtn').onclick=()=>konsistenzPruefung();
 $('konsistenzCancel').onclick=()=>{sucheAbbrechen=true;
  $('ioMsg').textContent='Filmprüfung wird abgebrochen …';
@@ -17301,7 +17077,7 @@ async function dbxAbgleich(remoteFilme,remoteUpdatedAt){
  const basis=stand.hashes;
  const loeschungen=dbxLoeschungenLesen();
  // Alt/neu derselbe Film ueber Index statt jeder-gegen-jeden:
- // Vor Migration verglich die alte Schleife bei 3797 Gesehen
+ // Die alte Schleife verglich bei 3797 Gesehen
  // Millionen Titelpaare und die Seite reagierte nicht mehr.
  const titelKey=(titel,jahr)=>titel&&jahr?
   titelStilNorm(titelOhneTechnischeZusaetze(titel)).replace(/ /g,'')+'|'+jahr:null;
@@ -17768,16 +17544,16 @@ const dbxNebenDateienAbgleich=()=>Promise.all([
 // gespeichert und der Hinweis sagt es ehrlich.
 async function tmdbSchluesselPruefen(key){
  if(!tmdbSchluesselFormatOk(key)){
-  tmdbLetzterFehler={status:0,art:'format'};return'abgelehnt'}
+  return'abgelehnt'}
  try{
-  // Suche statt nur Konfiguration pruefen: Migration braucht
-  // genau diesen Endpunkt (iPhone, Lex 02.01.2027).
+  // Suche statt nur Konfiguration pruefen: Filmpruefung und
+  // Detail brauchen genau diesen Endpunkt (iPhone, Lex 02.01.2027).
   const a=tmdbAnfrage('/search/movie',key,
    {query:'Avatar',language:'de-DE',page:'1'});
   const r=await tmdbFetch(a,8000);
   if(r.ok){const j=await r.json().catch(()=>null);
    if(j&&Array.isArray(j.results))return'ok';
-   tmdbLetzterFehler={status:0,art:'netz'};return'unpruefbar'}
+   return'unpruefbar'}
   if(r.status===401||r.status===403)return'abgelehnt';
   return'unpruefbar';
  }catch(e){return'unpruefbar'}
