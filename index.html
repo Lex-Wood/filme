@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 10:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -13847,6 +13847,12 @@ $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
  download(name,JSON.stringify({format:'filme-lexwood',version:3,
   films:filmeSpeicherForm(db.films),updatedAt:db.updatedAt||Date.now()},null,2),'application/json');
  $('ioMsg').textContent=name+' heruntergeladen.'};
+// CSV zentral fuer deutsches Excel: BOM fuer Umlaute und
+// sep=; als erste Zeile, damit Excel unabhaengig von der
+// Gebietsschema-Einstellung jedes Feld in eine eigene Spalte
+// legt (Lex, 02.01.2027: alle Felder in einer Spalte).
+function csvText(rows){return '\ufeffsep=;\r\n'+rows.map(r=>r.map(c=>
+ '"'+String(c).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(';')).join('\r\n')}
 // CSV-Export: Fehlende Werte leer lassen (kein Anzeige-Platzhalter),
 // sonst erkennt Excel Text statt leerer Zelle. Liste nach lokalem
 // Titel A-Z (deutsche Sortierung, zentraler titelCollator mit
@@ -13860,8 +13866,8 @@ $('exportCsvBtn').onclick=()=>{
   (a.year||0)-(b.year||0));
  const rows=[['TMDB-Kennung','Originaltitel','Landestitel','Jahr','Kategorie'],
   ...liste.map(f=>[f.tmdbId||'',f.originalTitle||'',f.localTitle||f.title,f.year||'',KAT[f.status]])];
- const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(';')).join('\r\n');
- download('filme.csv',csv,'text/csv');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
+ const csv=csvText(rows);
+ download('filme.csv',csv,'text/csv;charset=utf-8');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
 $('importBtn').onclick=()=>$('file').click();
 // Bedienungsanleitung als PDF im Programm eingebettet (Lex,
 // 22.12.2026), damit sie ohne Internet heruntergeladen werden
@@ -16916,7 +16922,14 @@ async function dateiText(file){
  catch(e){return new TextDecoder('windows-1252').decode(buf)}
 }
 function parseCSV(text){
- const delim=(text.split('\n')[0].match(/;/g)||[]).length>=(text.split('\n')[0].match(/,/g)||[]).length?';':',';
+ // Eigenen Excel-Export wieder einlesen: BOM und sep-Zeile
+ // entfernen, angegebenes Trennzeichen verwenden. Fremde
+ // CSV-Dateien weiter mit Komma oder Semikolon erkennen.
+ text=String(text||'').replace(/^\ufeff/,'');
+ let delim=null;const sep=text.match(/^sep=([;,|\t])\r?\n/i);
+ if(sep){delim=sep[1];text=text.slice(sep[0].length)}
+ if(!delim){const erste=text.split('\n')[0]||'';
+  delim=(erste.match(/;/g)||[]).length>=(erste.match(/,/g)||[]).length?';':','}
  const rows=[];let row=[],cell='',q=false;
  for(let i=0;i<text.length;i++){const c=text[i];
   if(q){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
