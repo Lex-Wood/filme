@@ -1529,10 +1529,10 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <section id="vergleichSeite" hidden aria-label="Filmvergleich"><div class="vergleichInnen"><div class="vergleichKopf"><button type="button" id="vergleichZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Filmvergleich</h2></div><p class="vergleichHinweis" id="vergleichHinweis"></p><div id="vergleichBody"></div></div></section>
 <section id="settings" hidden aria-label="Einstellungen"><div class="settingsInnen"><div class="settingsKopf"><button id="settingsZurueck" class="kopfBtn" title="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button><h2>Einstellungen</h2></div><div id="settingsBody">
 <details open><summary><span class="einstellungSymbol" aria-hidden="true">⇅</span><span class="einstellungTitel">Import / Export / Sicherung</span><span class="einstellungZusammenfassung" id="zusammenfassungImport"></span></summary>
-<details><summary><span class="einstellungSymbol" aria-hidden="true">ⓘ</span><span class="einstellungTitel">Beschreibung</span></summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann die filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Export: Datensicherung (.json) oder Excel (.csv). Import: .json, .csv oder .xlsx mit den Spalten TMDB-Kennung, Originaltitel, Landestitel, Jahr, Kategorie (nur ein Titel ist Pflicht). Jeder importierte Film wird vorher geprüft; nicht gefundene, mehrdeutige oder doppelte Filme stehen im Import-Ergebnis und werden nicht automatisch hinzugefügt.</p><p class="note">Der Import einer gesicherten filme.json ist eine Wiederherstellung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
+<details><summary><span class="einstellungSymbol" aria-hidden="true">ⓘ</span><span class="einstellungTitel">Beschreibung</span></summary><p class="note">Ohne Dropbox-Verbindung werden die Daten nur lokal auf diesem Gerät gespeichert; dann die filme.json exportieren und auf dem anderen Gerät importieren.</p><p class="note">Export: Datensicherung (.json) oder Excel (.xlsx). Import: .json, .csv oder .xlsx mit den Spalten TMDB-Kennung, Originaltitel, Landestitel, Jahr, Kategorie (nur ein Titel ist Pflicht). Jeder importierte Film wird vorher geprüft; nicht gefundene, mehrdeutige oder doppelte Filme stehen im Import-Ergebnis und werden nicht automatisch hinzugefügt.</p><p class="note">Der Import einer gesicherten filme.json ist eine Wiederherstellung und ersetzt den aktuellen Bestand ohne Filmprüfung – vorher kommt eine Rückfrage mit beiden Film-Anzahlen.</p></details>
 <div class="ioBar">
 <button id="exportBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Datensicherung (.json)</span></button>
-<button id="exportCsvBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.csv)</span></button>
+<button id="exportXlsxBtn"><span class="ioIcon ioPfeil ioExport">⬇</span><span class="ioText">Datei exportieren: Excel (.xlsx)</span></button>
 <button id="importBtn"><span class="ioIcon ioPfeil ioImport">⬆</span><span class="ioText">Datei importieren (.json/.csv/.xlsx)</span></button>
 <input type="file" id="file" accept="*/*" hidden>
 <button id="jahrCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Datenimport abbrechen</span></button>
@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 10:30</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 10:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -13847,27 +13847,113 @@ $('exportBtn').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
  download(name,JSON.stringify({format:'filme-lexwood',version:3,
   films:filmeSpeicherForm(db.films),updatedAt:db.updatedAt||Date.now()},null,2),'application/json');
  $('ioMsg').textContent=name+' heruntergeladen.'};
-// CSV zentral fuer deutsches Excel: BOM fuer Umlaute und
-// sep=; als erste Zeile, damit Excel unabhaengig von der
-// Gebietsschema-Einstellung jedes Feld in eine eigene Spalte
-// legt (Lex, 02.01.2027: alle Felder in einer Spalte).
-function csvText(rows){return '\ufeffsep=;\r\n'+rows.map(r=>r.map(c=>
- '"'+String(c).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(';')).join('\r\n')}
-// CSV-Export: Fehlende Werte leer lassen (kein Anzeige-Platzhalter),
-// sonst erkennt Excel Text statt leerer Zelle. Liste nach lokalem
-// Titel A-Z (deutsche Sortierung, zentraler titelCollator mit
-// Zahlen), gleicher Titel nach Jahr (Lex, 02.01.2027). Nur die
-// Excel-Liste wird sortiert, JSON-Export und Bestand bleiben
-// unveraendert (filmeSaeubern liefert eine neue Liste).
-$('exportCsvBtn').onclick=()=>{
+// Excel-Import zentral ueber die bereits genutzte SheetJS-
+// Zusatzdatei. Der XLSX-Export wird dagegen ohne Abhaengigkeit
+// direkt erzeugt (ZIP mit XML), damit Umlaute, Titel wie "2:22"
+// und Spaltenbreiten nicht von Excels CSV-Erkennung veraendert
+// werden und der Export auch offline geht (Lex, 02.01.2027:
+// Umlaute kaputt, 2:22 als Uhrzeit).
+async function xlsxLaden(){
+ if(window.XLSX)return window.XLSX;
+ await new Promise((res,rej)=>{const s=document.createElement('script');
+  s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  s.onload=res;s.onerror=rej;document.head.append(s)});
+ return window.XLSX}
+function xlsxXml(t){return String(t??'')
+ .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'')
+ .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+ .replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+function xlsxCrc32(bytes){let crc=0xffffffff;
+ for(const b of bytes){crc^=b;for(let i=0;i<8;i++)
+  crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ return (crc^0xffffffff)>>>0}
+function xlsxZip(dateien){
+ const enc=new TextEncoder(),teile=[],zentral=[];let offset=0;
+ const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+ for(const [name,text] of dateien){
+  const n=enc.encode(name),d=enc.encode(text),crc=xlsxCrc32(d);
+  const kopf=new Uint8Array([80,75,3,4,...u16(20),...u16(0x800),...u16(0),
+   ...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),
+   ...u16(n.length),...u16(0)]);
+  teile.push(kopf,n,d);
+  zentral.push(new Uint8Array([80,75,1,2,...u16(20),...u16(20),...u16(0x800),
+   ...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),
+   ...u32(d.length),...u16(n.length),...u16(0),...u16(0),...u16(0),
+   ...u16(0),...u32(0),...u32(offset)]),n);
+  offset+=kopf.length+n.length+d.length}
+ const zentralLaenge=zentral.reduce((a,t)=>a+t.length,0);
+ const ende=new Uint8Array([80,75,5,6,...u16(0),...u16(0),
+  ...u16(dateien.length),...u16(dateien.length),...u32(zentralLaenge),
+  ...u32(offset),...u16(0)]);
+ const alle=[...teile,...zentral,ende],out=new Uint8Array(
+  alle.reduce((a,t)=>a+t.length,0));let pos=0;
+ for(const t of alle){out.set(t,pos);pos+=t.length}
+ return out}
+function xlsxErstellen(rows){
+ const spalten=['A','B','C','D','E'],breiten=[16,48,48,10,16];
+ const zeilen=rows.map((row,r)=>'<row r="'+(r+1)+'"'+(r===0?' ht="22" customHeight="1"':'')+'>'+
+  row.map((wert,c)=>{const t=String(wert??'');
+   return '<c r="'+spalten[c]+(r+1)+'" t="inlineStr" s="'+(r===0?1:0)+'">'+
+    '<is><t xml:space="preserve">'+xlsxXml(t)+'</t></is></c>'}).join('')+'</row>').join('');
+ const blatt='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" '+
+  'activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" '+
+  'activeCell="A2" sqref="A2"/></sheetView></sheetViews>'+
+  '<sheetFormatPr defaultRowHeight="15"/><cols>'+
+  breiten.map((b,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+b+
+   '" customWidth="1"/>').join('')+'</cols><sheetData>'+zeilen+'</sheetData>'+
+  '<autoFilter ref="A1:E'+rows.length+'"/></worksheet>';
+ const stile='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  '<numFmts count="0"/><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>'+
+  '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'+
+  '<fills count="3"><fill><patternFill patternType="none"/></fill>'+
+  '<fill><patternFill patternType="gray125"/></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFD9EAF7"/>'+
+  '<bgColor indexed="64"/></patternFill></fill></fills>'+
+  '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+  '<cellXfs count="2"><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+  '<xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" '+
+  'applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs>'+
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ return xlsxZip([
+  ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+   '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+   '<Default Extension="xml" ContentType="application/xml"/>'+
+   '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+   '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+   '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+  ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '+
+   'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+   '<sheets><sheet name="Filme" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+   '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+  ['xl/worksheets/sheet1.xml',blatt],['xl/styles.xml',stile]])}
+// XLSX-Export: Fehlende Werte leer lassen. Alle Zellen Text, auch
+// Kennung und Jahr. Liste nach lokalem Titel A-Z (deutsche
+// Sortierung, zentraler titelCollator mit Zahlen), gleicher
+// Titel nach Jahr. Nur die Excel-Liste wird sortiert, JSON-Export
+// und Bestand bleiben unveraendert.
+$('exportXlsxBtn').onclick=()=>{
  const liste=filmeSaeubern(db.films).sort((a,b)=>
   titelCollator.compare(String(a.localTitle||a.title||a.originalTitle||''),
    String(b.localTitle||b.title||b.originalTitle||''))||
   (a.year||0)-(b.year||0));
  const rows=[['TMDB-Kennung','Originaltitel','Landestitel','Jahr','Kategorie'],
-  ...liste.map(f=>[f.tmdbId||'',f.originalTitle||'',f.localTitle||f.title,f.year||'',KAT[f.status]])];
- const csv=csvText(rows);
- download('filme.csv',csv,'text/csv;charset=utf-8');$('ioMsg').textContent='filme.csv heruntergeladen (öffnet in Excel).'};
+  ...liste.map(f=>[String(f.tmdbId||''),String(f.originalTitle||''),
+   String(f.localTitle||f.title||''),String(f.year||''),String(KAT[f.status]||'')])];
+ download('filme.xlsx',xlsxErstellen(rows),
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+ $('ioMsg').textContent='filme.xlsx heruntergeladen.'};
 $('importBtn').onclick=()=>$('file').click();
 // Bedienungsanleitung als PDF im Programm eingebettet (Lex,
 // 22.12.2026), damit sie ohne Internet heruntergeladen werden
@@ -16967,11 +17053,9 @@ $('file').onchange=async e=>{
   }else if(/\.csv$/i.test(file.name)){await importRows(parseCSV(await dateiText(file)))}
   else if(!/\.xlsx?$/i.test(file.name)){await meldung('Diese Datei kann nicht importiert werden. Bitte eine Excel-Datei (.xlsx), eine CSV-Datei (.csv) oder eine Sicherungsdatei (.json) auswählen.')}
   else{
-   if(!window.XLSX){
-    try{await new Promise((res,rej)=>{const s=document.createElement('script');
-     s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
-    catch(e){$('ioMsg').textContent='Excel-Import gerade nicht möglich: Die dafür nötige Zusatzdatei konnte nicht geladen werden. Die Datei wurde nicht importiert; bitte später erneut versuchen.';
-     e.target.value='';return}}
+   try{await xlsxLaden()}
+   catch(e){$('ioMsg').textContent='Excel-Import gerade nicht möglich: Die dafür nötige Zusatzdatei konnte nicht geladen werden. Die Datei wurde nicht importiert; bitte später erneut versuchen.';
+    e.target.value='';return}
    const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];
    await importRows(XLSX.utils.sheet_to_json(ws,{defval:''}));
   }
