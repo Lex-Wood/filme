@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:28</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2663,6 +2663,19 @@ const titelStilNorm=t=>ohneArtikelWoerter(t).split(' ')
  .map(w=>w.replace(/([aeiouy])z$/,'$1s')).join(' ');
 const titelGleich=(a,b)=>!!a&&!!b&&
  titelStilNorm(a).replace(/ /g,'')===titelStilNorm(b).replace(/ /g,'');
+// Doppelpunkt/Bindestrich zentral gleich (Lex, 02.01.2027,
+// Pirates of the Caribbean: Salazars Rache gegen dieselbe
+// Schreibweise mit Bindestrich): normTitle macht aus beiden
+// Trennern Leerzeichen, titelGleich/titelIdentisch erkennen
+// sie damit schon als denselben Titel. Nur der Trenner darf
+// abweichen; Worte, Zahlen und Jahr bleiben massgeblich,
+// verschiedene Filme bleiben getrennt. Anzeige und Speichern
+// verwenden trotzdem den korrekten TMDB-Haupttitel.
+const titelNurTrennerUnterschied=(a,b)=>!!a&&!!b&&a!==b&&
+ normTitle(a)===normTitle(b)&&
+ String(a).replace(/\s*[:\-–—]\s*/g,'|')!==String(b)&&
+ String(a).replace(/\s*[:\-–—]\s*/g,'|')===
+  String(b).replace(/\s*[:\-–—]\s*/g,'|');
 // Suchvarianten zentral: Kerntitel vor Zusatz/Untertitel und
 // z/s-Stilvariante von Gesamt- und Kerntitel. TMDB findet
 // "All Eyez on Me" nicht unter der gespeicherten Schreibweise
@@ -2681,9 +2694,14 @@ const titelSuchVarianten=(titel,nurStil=false)=>{
  const stil=v=>v.split(/(\s+)/).map(w=>/^\s+$/.test(w)?w:
   wortVariante(w)).join('');
  const varianten=new Set();
- const add=v=>{if(v&&normTitle(v)!==normTitle(roh))varianten.add(v)};
+ const add=v=>{if(v&&v!==roh)varianten.add(v)};
  if(!nurStil)add(kern);
  add(stil(roh));add(stil(kern));
+ // Trenner-Varianten, damit die TMDB-Suche den Eintrag auch
+ // unter der anderen Schreibweise findet (Doppelpunkt gegen
+ // Bindestrich und umgekehrt).
+ add(roh.replace(/\s*:\s*/g,' - '));
+ add(roh.replace(/\s+[-–—]\s+/g,': '));
  return[...varianten]};
 const titelIdentitaet=t=>normTitle(t).replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,'');
 const titelIdentisch=(a,b)=>!!a&&!!b&&titelIdentitaet(a)===titelIdentitaet(b);
@@ -5186,7 +5204,11 @@ function infoBestand(f){
 function bestandTitelAktualisieren(bestand,neuerTitel,details){
  const ziel=tmdbTitelBereinigen(neuerTitel);
  if(!bestand||!ziel||!db.films.includes(bestand))return null;
- if(normTitle(bestand.title)===normTitle(ziel))return null;
+ // Nur Doppelpunkt gegen Bindestrich: kein Fehler und kein
+ // Vergleich, aber auf den korrekten TMDB-Haupttitel
+ // angleichen, damit Hauptbild und Detail gleich lauten.
+ if(normTitle(bestand.title)===normTitle(ziel)&&
+    !titelNurTrennerUnterschied(bestand.title,ziel))return null;
  const jahr=details?+(String(details.release_date||'').slice(0,4))||null:null;
  if(bestand.year&&jahr&&Math.abs(bestand.year-jahr)>1)return null;
  const varianten=details?tmdbTitelVarianten(details):[ziel];
