@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 08:17</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 08:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1715,8 +1715,9 @@ const FILTER_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l
 document.querySelectorAll('.filterIcon').forEach(
  e=>e.innerHTML=FILTER_ICON);
 // Sortier-Vergleich zentral (Hauptbild und Suchliste).
+const titelCollator=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
 const sortVergleich=(sort,aufsteigend)=>(a,b)=>{
- const byTitle=String(a.title||'').localeCompare(String(b.title||''),'de',{numeric:true,sensitivity:'base'}),
+ const byTitle=titelCollator.compare(String(a.title||''),String(b.title||'')),
   byYear=(a.year||0)-(b.year||0);
  return sort==='year'?(byYear*(aufsteigend?1:-1))||byTitle
   :(byTitle*(aufsteigend?1:-1))||byYear};
@@ -1790,9 +1791,31 @@ const filmDatensatz=(p,kat,fallbackTitel)=>filmSaeubern({
  tmdbId:p&&p.tmdbId,title:(p&&(p.tmdbName||p.name))||fallbackTitel,
  localTitle:(p&&(p.tmdbName||p.name))||fallbackTitel,
  originalTitle:p&&p.original_title,year:p&&p.year,status:kat});
+let bestandStapelTiefe=0,bestandStapelGeaendert=false,
+ bestandStapelEntferntGeaendert=false;
+function bestandStapelStart(){bestandStapelTiefe++}
+function bestandStapelEnde(){
+ if(bestandStapelTiefe>0)bestandStapelTiefe--;
+ if(bestandStapelTiefe)return;
+ if(bestandStapelEntferntGeaendert){
+  bestandStapelEntferntGeaendert=false;
+  try{entferntLokalSpeichern();entferntSpeichern()}catch(e){}}
+ if(bestandStapelGeaendert){bestandStapelGeaendert=false;
+  bestandIndex=null;save();render()}}
+let bestandTmdbIndex=null;
+function bestandTmdbFilm(tmdbId,ausser){
+ const filme=db.films;
+ if(!bestandTmdbIndex||bestandTmdbIndex.filme!==filme||
+    bestandTmdbIndex.laenge!==filme.length){
+  const map=new Map();
+  for(const x of filme)if(x.tmdbId&&!map.has(+x.tmdbId))
+   map.set(+x.tmdbId,x);
+  bestandTmdbIndex={filme,laenge:filme.length,map}}
+ const x=bestandTmdbIndex.map.get(+tmdbId);
+ return x&&x!==ausser?x:null}
 function bestandTmdbAktualisieren(bestand,p){
  if(!bestand||!p||!p.tmdbId||!db.films.includes(bestand))return null;
- const dup=db.films.find(x=>x!==bestand&&x.tmdbId&&+x.tmdbId===+p.tmdbId);
+ const dup=bestandTmdbFilm(p.tmdbId,bestand);
  if(dup)return{konflikt:true,duplikat:dup,ziel:p.tmdbName||p.name};
  const alt={...bestand};
  bestand.tmdbId=+p.tmdbId;bestand.id=String(p.tmdbId);
@@ -1801,7 +1824,12 @@ function bestandTmdbAktualisieren(bestand,p){
  if(lokal){bestand.localTitle=lokal;bestand.title=lokal}
  if(p.year)bestand.year=p.year;
  const geaendert=JSON.stringify(alt)!==JSON.stringify(bestand);
- if(geaendert){bestandIndex=null;save();render()}
+ if(geaendert&&bestandTmdbIndex)
+  bestandTmdbIndex.map.set(+p.tmdbId,bestand);
+ // Massenlaeufe (Migration/Filmpruefung) speichern und zeichnen
+ // nur einmal am Ende statt je Film die ganze Datenbank.
+ if(geaendert){if(bestandStapelTiefe)bestandStapelGeaendert=true;
+  else{bestandIndex=null;save();render()}}
  try{entferntAdaptieren(alt,bestand,p)}catch(e){}
  return{aktualisiert:geaendert,alt:alt.title,ziel:bestand.title}}
 const filmeSaeubern=liste=>Array.isArray(liste)?liste.map(filmSaeubern).filter(Boolean):[];
@@ -2040,7 +2068,17 @@ const FILMPLAKAT_ICON='<span class="filmplakatIcon" aria-hidden="true"></span>';
 
 
 const mkSlug=t=>String(t||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const normTitle=s=>String(s||'').toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const normTitleCache=new Map();
+const normTitle=s=>{const roh=String(s||'');
+ const treffer=normTitleCache.get(roh);if(treffer!==undefined)return treffer;
+ const norm=roh.toLowerCase().replace(/['’`´]/g,'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ if(normTitleCache.size>12000)normTitleCache.clear();
+ normTitleCache.set(roh,norm);return norm};
+// Hauptthread zentral abgeben (Lex, 02.01.2027, Seite reagiert
+// nicht vor Migration): Grosse Laeufe arbeiten in Paketen und
+// lassen Browser/Fortschritt dazwischen zeichnen, statt tausende
+// Eintraege in einem Zug zu blockieren.
+const hauptthreadAbgeben=()=>new Promise(r=>setTimeout(r,0));
 // Lokale Titelsuche zentral (Lex, 30.12.2026, "American Animals"):
 // normalisiert und wortweise, damit Mehrwort-Titel unabhaengig von
 // Gross-/Kleinschreibung, Reihenfolge, Umlauten, Satzzeichen und
@@ -9062,7 +9100,9 @@ function entferntAdaptieren(alt,neu,p){
    for(const x of liste[typ])
     if(entferntGleicherFilm(x,alt)||entferntGleicherFilm(x,ziel))
      if(entferntEintragAnreichern(x,ziel))geaendert=true;
- if(geaendert){entferntLokalSpeichern();entferntSpeichern()}
+ if(geaendert){if(bestandStapelTiefe)
+   bestandStapelEntferntGeaendert=true;
+  else{entferntLokalSpeichern();entferntSpeichern()}}
  return geaendert}
 // Sync-Zusammenfuehrung zentral: alter Titel-Key und neuer
 // Kennung-Eintrag desselben Films sind eine Aktion, juengste
@@ -14634,6 +14674,7 @@ async function filmPruefungAlle(filme,onProgress){
  $('importBtn').disabled=true;
  const status=new Map(),duplikate=[],hinzugefuegt=[],duplikatInfo=new Map(),grund=new Map();
  let ergaenzt=0,bearbeitet=0,naechster=0,gesamt=filme.length;
+ const bestandIds=new Set(db.films.map(x=>String(x.id)));
  // Fortschritt hoechstens alle 500 ms rendern (Lex, 24.12.2026),
  // Endstand/Wiederholungslauf sofort.
  let fortschrittZuletzt=0,fortschrittTimer=null;
@@ -14729,7 +14770,7 @@ async function filmPruefungAlle(filme,onProgress){
     duplikate.push(f);return}
    if(ok){
     f.year=okJahr;
-    if(!db.films.some(x=>x.id===f.id)){db.films.push(f);hinzugefuegt.push(f)}
+    if(!bestandIds.has(String(f.id))){bestandIds.add(String(f.id));db.films.push(f);hinzugefuegt.push(f)}
     ergaenzt++;status.set(f.id,'gruen');
    }else if(unbekannt){status.set(f.id,'unbekannt');
     grund.set(f.id,'unbekannt');f._grund='unbekannt';f._definitiv=false}
@@ -14746,7 +14787,7 @@ async function filmPruefungAlle(filme,onProgress){
    const f=filme[naechster++];
    await bearbeite(f);
    bearbeitet++;
-   if(bearbeitet%25===0)save();
+   if(bearbeitet%250===0){save();await hauptthreadAbgeben()}
    fortschritt();
   }};
  try{
@@ -14928,14 +14969,18 @@ function ergebnisInfoAktualisieren(r){
 function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,duplikatInfo,modus){
  ergebnisAktuell={neu,status,titel:titel||'Import-Ergebnis',modus};
  const konsistenz=modus==='konsistenz';
+ // Einmal indizieren statt je Ergebniszeile die ganze Datenbank
+ // linear zu durchsuchen (3800 x 3800 vor Migration).
+ const dbNachId=new Map(db.films.map(x=>[String(x.id),x]));
+ const neuNachId=new Map(neu.map(x=>[String(x.id),x]));
  const zeile=f=>{const info=status.get(f.id)==='duplikat'&&duplikatInfo?duplikatInfo.get(f.id):null;
-  const vor=info?db.films.find(x=>x.id===info.vorhandenId):null;
-  const kand=info&&info.kandidatenIds?info.kandidatenIds.map(id=>db.films.find(x=>x.id===id)).filter(Boolean):[];
+  const vor=info?dbNachId.get(String(info.vorhandenId))||null:null;
+  const kand=info&&info.kandidatenIds?info.kandidatenIds.map(id=>dbNachId.get(String(id))).filter(Boolean):[];
   const kandText=kand.map(x=>'„'+esc(x.title)+'“ in „'+KAT[x.status]+'“'+(x.year?' ('+x.year+')':' (ohne Jahr)')).join(', ');
   // Verdacht (kein Online-Jahr gefunden/uebernommen) ehrlich als
   // Moeglichkeit formulieren, nicht als bewiesenes Duplikat: Es koennte
   // auch ein gleichnamiger Film eines anderen Jahres sein.
-  const inDb=db.films.some(x=>x.id===f.id);
+  const inDb=dbNachId.has(String(f.id));
   const hinweis=!info?'':info.verdacht?
    '<div class="note">Möglicherweise bereits vorhanden: '+kandText+'. Jahr fehlt oder weicht um 1 ab'+(inDb?'.':', deshalb wurde dieser Film nicht hinzugefügt.')+'</div>'
    :'';
@@ -15024,19 +15069,19 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
  ergebnisSeiteOeffnen();suchePopupSperre();
  $('importBody').scrollTop=scroll||0;
  document.querySelectorAll('[data-imp-info]').forEach(b=>b.onclick=e=>{if(e.target.closest('button'))return;
-  const f=db.films.find(x=>String(x.id)===b.dataset.impInfo)||neu.find(x=>String(x.id)===b.dataset.impInfo);
+  const f=dbNachId.get(b.dataset.impInfo)||neuNachId.get(b.dataset.impInfo);
   if(!f)return;
   const jahre=[f.year,f._pruefJahr].filter(Boolean).map(Number);
   const vorhanden=db.films.find(x=>x.id!==f.id&&titelIdentisch(x.title,f.title)&&jahre.includes(+x.year));
   ergebnisInfoRueckkehr={neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,modus,
-   editId:f.id,warInDb:db.films.some(x=>x.id===f.id),vorhandenId:vorhanden?vorhanden.id:null};
+   editId:f.id,warInDb:dbNachId.has(String(f.id)),vorhandenId:vorhanden?vorhanden.id:null};
   infoSeiteOeffnen(f);ergebnisSeiteVerbergen()});
  const kopfAktualisieren=(infoMap,highlight)=>{
   ergebnisKopfAktualisieren(neu,status,importKopf);
   ergebnisSeite(neu,konsistenz?konsistenzKopfText(neu,status):importKopf?importKopfText(importKopf):kopf,status,titel,$('importBody').scrollTop,highlight,importKopf,infoMap,modus);
  };
  document.querySelectorAll('[data-imp-vergleich]').forEach(b=>b.onclick=()=>{
-  const f=neu.find(x=>String(x.id)===b.dataset.impVergleich);
+  const f=neuNachId.get(b.dataset.impVergleich);
   if(!f)return;
   vergleichOeffnen(f,{typ:'ergebnis',neu,kopf,status,titel,scroll:$('importBody').scrollTop,importKopf,duplikatInfo,modus});
  });
@@ -15044,12 +15089,12 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   const i=neu.findIndex(x=>String(x.id)===b.dataset.impLoeschen);
   if(i<0)return;
   const f=neu[i];
-  if(db.films.some(x=>x.id===f.id))return;
+  if(dbNachId.has(String(f.id)))return;
   neu.splice(i,1);status.delete(f.id);
   const infoMap=duplikatInfo||new Map();infoMap.delete(f.id);
   kopfAktualisieren(infoMap,null);
  });
- document.querySelectorAll('[data-imp-pruefen]').forEach(b=>b.onclick=()=>{const f=neu.find(x=>String(x.id)===b.dataset.impPruefen);if(!f||db.films.some(x=>x.id===f.id))return;
+ document.querySelectorAll('[data-imp-pruefen]').forEach(b=>b.onclick=()=>{const f=neuNachId.get(b.dataset.impPruefen);if(!f||dbNachId.has(String(f.id)))return;
   // "Pruefen" oeffnet "Film suchen" mit dem Titel vorausgefuellt
   // (Lex, 27.12.2026).
   // Kategorie des Imports wird Vorschlag in der Detailseite;
@@ -16144,7 +16189,7 @@ async function konsistenzPruefung(){
   else if(!fortschrittTimer)
    fortschrittTimer=setTimeout(fortschrittJetzt,warte)};
  const fortschrittAnzeigen=()=>{
-  const ok=filme.filter(f=>status.get(f.id)==='gruen').length;
+  let ok=0;for(const st of status.values())if(st==='gruen')ok++;
   const rot=document.createElement('span');
   rot.textContent='App nicht schließen!';rot.style.color='#f87171';
   rot.style.fontWeight='700';
@@ -16281,7 +16326,7 @@ async function konsistenzPruefung(){
   else if(!ausnahmeSignal.geprueft)await setzen('unbekannt');
   else await setzen('rot');
  };
- const arbeiter=async()=>{
+ const arbeiter=async()=>{let lokal=0;
   while(naechster<filme.length&&!sucheAbbrechen&&gen===sucheGeneration){
    const f=filme[naechster++];
    if(status.has(f.id))continue;
@@ -16289,7 +16334,9 @@ async function konsistenzPruefung(){
    catch(e){f._hinweis='Ein Datendienst hat nicht geantwortet';
     status.set(f.id,'unbekannt')}
    bearbeitet++;fortschritt();
+   if(++lokal%25===0)await hauptthreadAbgeben();
   }};
+ bestandStapelStart();
  try{
   // Zehn Filme parallel, TMDB-Abrufe zentral auf zwoelf
   // gleichzeitig begrenzt, keine Pause je Film (Lex,
@@ -16298,6 +16345,7 @@ async function konsistenzPruefung(){
   await Promise.all(Array.from(
    {length:Math.min(10,filme.length)},arbeiter));
  }finally{
+  bestandStapelEnde();
   if(fortschrittTimer)clearTimeout(fortschrittTimer);
   filme.forEach(f=>{if(!status.has(f.id))status.set(f.id,'abbruch')});
   if(gen===sucheGeneration){
@@ -16323,10 +16371,15 @@ async function datenbankUmstellen(){
  sucheAbbrechen=false;sucheLaeuft=true;suchePopupSperre();
  $('konsistenzCancel').hidden=false;$('sucheLeisteCancel').textContent='Umstellung abbrechen';
  let bearbeitet=0,naechster=0;
- const fortschritt=()=>{$('ioMsg').textContent='Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length;
+ let fortschrittZuletzt=0;
+ const fortschritt=(sofort)=>{const jetzt=Date.now();
+  if(!sofort&&jetzt-fortschrittZuletzt<250&&bearbeitet<filme.length)return;
+  fortschrittZuletzt=jetzt;
+  $('ioMsg').textContent='Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length;
   $('sucheLeisteText').textContent=$('ioMsg').textContent};
- fortschritt();
- const arbeiter=async()=>{while(naechster<filme.length&&!sucheAbbrechen){
+ fortschritt(true);
+ const arbeiter=async()=>{let lokal=0;
+  while(naechster<filme.length&&!sucheAbbrechen){
   const f=filme[naechster++];
   try{
    const p=await filmPruefung(f.originalTitle||f.title,f.year||null,
@@ -16342,20 +16395,30 @@ async function datenbankUmstellen(){
      'Zweifelhaft – bleibt unverändert, bitte im Filmvergleich entscheiden.'}
   }catch(e){status.set(f.id,'unbekannt');
    f._hinweis='Nicht geprüft – Datendienst antwortet nicht'}
-  bearbeitet++;fortschritt()}};
+  bearbeitet++;fortschritt();
+  if(++lokal%25===0)await hauptthreadAbgeben()}};
  try{await Promise.all(Array.from({length:Math.min(10,filme.length)},arbeiter))}
- finally{sucheUiZuruecksetzen('')}
+ finally{fortschritt(true);sucheUiZuruecksetzen('')}
  const eindeutig=filme.filter(f=>status.get(f.id)==='gruen');
  const zweifel=filme.length-eindeutig.length;
  if(sucheAbbrechen){$('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
  if(!await frage('Vorschau Datenbank-Umstellung:\n\n'+eindeutig.length+' eindeutige Treffer werden umgestellt.\n'+zweifel+' zweifelhafte oder nicht geprüfte Filme bleiben unverändert.\n\nJetzt umstellen?',true,'Fortfahren')){
   $('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
- let geaendert=0;
- for(const f of eindeutig){
-  const bestand=db.films.find(x=>x.id===f.id)||
-   (f.tmdbId?db.films.find(x=>x.tmdbId&&+x.tmdbId===+f.tmdbId):null);
-  if(bestand&&bestandTmdbAktualisieren(bestand,treffer.get(f.id))?.aktualisiert)geaendert++}
- save();render();
+ let geaendert=0,angewendet=0;
+ const bestandNachId=new Map(db.films.map(x=>[String(x.id),x]));
+ const bestandNachTmdb=new Map(db.films.filter(x=>x.tmdbId)
+  .map(x=>[+x.tmdbId,x]));
+ bestandStapelStart();
+ try{
+  for(const f of eindeutig){
+   const bestand=bestandNachId.get(String(f.id))||
+    (f.tmdbId?bestandNachTmdb.get(+f.tmdbId):null);
+   if(bestand&&bestandTmdbAktualisieren(bestand,treffer.get(f.id))?.aktualisiert)geaendert++;
+   if(++angewendet%100===0){
+    $('ioMsg').textContent='Datenbank-Umstellung läuft … '+
+     angewendet+' von '+eindeutig.length;
+    await hauptthreadAbgeben()}}
+ }finally{bestandStapelEnde()}
  const kopf='Datenbank-Umstellung: '+geaendert+' Filme umgestellt, '+
   zweifel+' zweifelhafte oder nicht geprüfte Filme unverändert.';
  $('ioMsg').textContent=kopf;
@@ -16641,7 +16704,7 @@ async function dbxUpload(force){
     if(!dbxRemotePlausibel(remote.data.films))
      await dbxQuarantaeneMelden();
     dbxRev=remote.rev;
-    db={films:dbxAbgleich(remote.data.films,remote.data.updatedAt),updatedAt:Date.now()};
+    db={films:await dbxAbgleich(remote.data.films,remote.data.updatedAt),updatedAt:Date.now()};
     idsNormalisieren();saveLocal();render()}
    else if(remote)await dbxQuarantaeneMelden();
   }
@@ -16662,7 +16725,7 @@ async function dbxUpload(force){
     if(!dbxRemotePlausibel(remote.data.films))
      await dbxQuarantaeneMelden();
     dbxRev=remote.rev;
-    db={films:dbxAbgleich(remote.data.films,remote.data.updatedAt),updatedAt:Date.now()};
+    db={films:await dbxAbgleich(remote.data.films,remote.data.updatedAt),updatedAt:Date.now()};
     idsNormalisieren();saveLocal();render();
     continue;
    }
@@ -16687,13 +16750,11 @@ async function dbxUpload(force){
 // gewinnt bei neuerem Dropbox-Stand die Datei, sonst werden beide
 // Staende vereinigt (lokal gewinnt Konflikte), statt manuelle
 // Ergaenzungen zu ueberschreiben.
-function dbxAbgleich(remoteFilme,remoteUpdatedAt){
+async function dbxAbgleich(remoteFilme,remoteUpdatedAt){
  const remote=idsNormalisierenListe(filmeSaeubern(remoteFilme));
  const lokal=idsNormalisierenListe(filmeSaeubern(db.films));
  const stand=dbxSyncStandLesen();
  if(!stand){
-  // Ohne Basis nie wholesale ersetzen: Union, Löschvermerke
-  // respektieren, gleicher Film = neuere Seite gewinnt.
   const loeschungen=dbxLoeschungenLesen();
   const key=f=>f.tmdbId?'tmdb:'+f.tmdbId:(normTitle(f.originalTitle||f.title).replace(/ /g,'')+'|'+(f.year||''));
   const map=new Map();
@@ -16706,15 +16767,34 @@ function dbxAbgleich(remoteFilme,remoteUpdatedAt){
  }
  const basis=stand.hashes;
  const loeschungen=dbxLoeschungenLesen();
- // Alt/neu derselbe Film (interne ID gegen TMDB-Kennung) nicht doppelt:
- const ident=f=>f.tmdbId?'tmdb:'+f.tmdbId:null;
- for(const r of remote)for(const l of lokal)
-  if((r.tmdbId&&l.tmdbId&&+r.tmdbId===+l.tmdbId)||
-     (r.year&&l.year&&+r.year===+l.year&&
-      [r.title,r.localTitle,r.originalTitle].some(t=>t&&
-       [l.title,l.localTitle,l.originalTitle].some(u=>u&&titelGleich(t,u))))){
+ // Alt/neu derselbe Film ueber Index statt jeder-gegen-jeden:
+ // Vor Migration verglich die alte Schleife bei 3797 Gesehen
+ // Millionen Titelpaare und die Seite reagierte nicht mehr.
+ const titelKey=(titel,jahr)=>titel&&jahr?
+  titelStilNorm(titelOhneTechnischeZusaetze(titel)).replace(/ /g,'')+'|'+jahr:null;
+ const lokalNachTmdb=new Map(),lokalNachTitel=new Map();
+ for(let i=0;i<lokal.length;i++){
+  const l=lokal[i];
+  if(l.tmdbId&&!lokalNachTmdb.has(+l.tmdbId))
+   lokalNachTmdb.set(+l.tmdbId,l);
+  for(const t of[l.title,l.localTitle,l.originalTitle]){
+   const k=titelKey(t,l.year);if(!k)continue;
+   if(!lokalNachTitel.has(k))lokalNachTitel.set(k,[]);
+   const liste=lokalNachTitel.get(k);
+   if(!liste.includes(l))liste.push(l)}
+  if(i%500===499)await hauptthreadAbgeben()}
+ const zugeordnet=new Set();
+ for(let i=0;i<remote.length;i++){
+  const r=remote[i];let l=null;
+  if(r.tmdbId)l=lokalNachTmdb.get(+r.tmdbId)||null;
+  if(!l)for(const t of[r.title,r.localTitle,r.originalTitle]){
+   const kandidaten=lokalNachTitel.get(titelKey(t,r.year))||[];
+   l=kandidaten.find(x=>!zugeordnet.has(x))||kandidaten[0]||null;
+   if(l)break}
+  if(l){zugeordnet.add(l);
    const zielId=(r.tmdbId||l.tmdbId)?String(r.tmdbId||l.tmdbId):l.id;
-   r.id=zielId;l.id=zielId;break}
+   r.id=zielId;l.id=zielId}
+  if(i%500===499)await hauptthreadAbgeben()}
  const lokalMap=new Map(lokal.map(f=>[f.id,f]));
  const remoteMap=new Map(remote.map(f=>[f.id,f]));
  const ergebnis=[],fertig=new Set();
@@ -16762,7 +16842,7 @@ async function dbxSyncNow(){
   await dbxQuarantaeneMelden();
  dbxRev=remote.rev;
  const remoteFilme=idsNormalisierenListe(filmeSaeubern(remote.data.films));
- const abgeglichen=dbxAbgleich(remoteFilme,remote.data.updatedAt);
+ const abgeglichen=await dbxAbgleich(remoteFilme,remote.data.updatedAt);
  const dateiAktuell=dbxFilmeGleich(abgeglichen,remoteFilme);
  db={films:abgeglichen,
   updatedAt:dateiAktuell?(remote.data.updatedAt||0):Date.now()};
