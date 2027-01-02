@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5082,6 +5082,16 @@ function infoUnzulaessigGrund(f,bestand){
      titelPasst(t,bestand.title)))
   return 'Der gespeicherte Eintrag ist vermutlich falsch zugeordnet: TMDB findet „'+
    (det.title||'einen anderen Film')+'“'+(jahr?' ('+jahr+')':'')+'.';
+ // Gespeicherter Titel ist nur Alternativ-/Originaltitel und der
+ // frische de-DE-Haupttitel weicht ab (8 Rue de l'Humanité ->
+ // Stuck Together, Lex 02.01.2027): Die sichere Umbenennung ist
+ // vorher gelaufen; steht hier noch der alte Titel, war sie nicht
+ // sicher moeglich (z. B. Ziel-Eintrag vorhanden) und der
+ // Vergleich entscheidet statt stiller Diskrepanz.
+ if(det.title&&normTitle(det.title)!==normTitle(bestand.title))
+  return 'Der TMDB-Haupttitel lautet jetzt „'+det.title+
+   '“, gespeichert ist der Alternativ-/Originaltitel „'+
+   bestand.title+'“. Bitte im Vergleich entscheiden, damit kein Duplikat entsteht.';
  const gruende=tmdbQualifikationGruende(det,d.id);
  if(gruende.length)
   return 'Der gespeicherte Eintrag besteht die Filmprüfung nicht. Grund: '+
@@ -5216,6 +5226,36 @@ function infoBestand(f){
 // umbenannt, Kategorie/Jahr bleiben. Bei einem bereits
 // vorhandenen Ziel-Eintrag nichts zusammenführen, sondern
 // Konflikt melden, damit der Vergleich entscheidet.
+// Frische TMDB-Detailantwort zentral in die Titel-Caches
+// zurueckschreiben (Lex, 02.01.2027, 8 Rue de l'Humanité ->
+// Stuck Together): Detail holt frisch, aber Such-Pruef-Cache
+// (bis 7 Tage), Sitzungs-Detail-Cache und Sitzungs-Such-Cache
+// konnten danach weiter den alten Haupttitel liefern, sodass
+// Filmpruefung/Vergleich die Titeländerung nicht erkannten.
+// Nur der Titelstand wird angeglichen, keine Qualifikation und
+// keine Cache-Lebensdauer verlaengert.
+function tmdbFrischeDetailsMerken(d){
+ if(!d||!d.id)return null;
+ const haupt=tmdbHaupttitel(d);if(!haupt)return null;
+ const varianten=tmdbTitelVarianten(d);
+ let geaendert=false;
+ try{
+  if(typeof suchPruefCache!=='undefined'&&suchPruefCache[d.id]){
+   const e=suchPruefCache[d.id];
+   if(e.title!==haupt||e.original_title!==(d.original_title||null)||
+      JSON.stringify(e.altTitles||[])!==JSON.stringify(varianten)){
+    e.title=haupt;e.original_title=d.original_title||null;
+    e.altTitles=varianten;geaendert=true;
+    if(typeof suchPruefCacheSpeichern==='function')
+     suchPruefCacheSpeichern()}}}catch(e){}
+ try{
+  if(typeof tmdbDetailCache!=='undefined')
+   tmdbDetailCache.set(String(d.id),
+    Promise.resolve({...d,title:haupt}))}catch(e){}
+ // Alte Suchantworten kennen nur den alten Haupttitel; bei
+ // erkannter Aenderung verwerfen, naechste Suche holt frisch.
+ if(geaendert)try{tmdbCache.clear()}catch(e){}
+ return haupt}
 function bestandTitelAktualisieren(bestand,neuerTitel,details){
  const ziel=tmdbTitelBereinigen(neuerTitel);
  if(!bestand||!ziel||!db.films.includes(bestand))return null;
@@ -5272,7 +5312,10 @@ function bestandTitelAktualisieren(bestand,neuerTitel,details){
  try{
   if(details&&details.id&&suchPruefCache[details.id]){
    suchPruefCache[details.id].title=ziel;
+   suchPruefCache[details.id].altTitles=
+    tmdbTitelVarianten(details);
    suchPruefCacheSpeichern()}}catch(e){}
+ try{tmdbCache.clear()}catch(e){}
  bestand.title=ziel;save();render();
  return{aktualisiert:true,alt,ziel}}
 function infoVorschlag(f,bestand){
@@ -6168,7 +6211,8 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   eintragStatusMerken(f,{tmdbFehlt:false});infoFrischFehlt.tmdb=false;
   // Nur TMDB-Haupttitel zeigen/speichern, Alternativtitel
   // nur zum Finden (Lex, 29.12.2026, Shaun of the Dead).
-  const deutscherTitel=tmdbHaupttitel(d);
+  const deutscherTitel=tmdbFrischeDetailsMerken(d)||
+   tmdbHaupttitel(d);
   if(deutscherTitel)d.title=deutscherTitel;
   // Bestand erst mit deutschem Titel/Alternativtiteln sicher
   // erkennbar (englischer Einstieg, deutscher Bestand).
@@ -7193,7 +7237,13 @@ let tmdbAktiv=0;const tmdbWarteschlange=[];
 async function tmdbFetch(anfrage,ms=8000){
  if(tmdbAktiv>=12)await new Promise(r=>tmdbWarteschlange.push(r));
  tmdbAktiv++;
- try{return await fetchMitFrist(anfrage.url,anfrage.opts,ms)}
+ // TMDB-Antworten nie aus dem Browser-HTTP-Cache: Eine bei TMDB
+ // geaenderte deutsche Titeluebersetzung (8 Rue de l'Humanité
+ // -> Stuck Together, Lex 02.01.2027) muss im Detail sofort als
+ // frischer de-DE-Haupttitel ankommen. Sitzungs-Caches der App
+ // bleiben die einzige Wiederverwendung.
+ try{return await fetchMitFrist(anfrage.url,
+  {...(anfrage.opts||{}),cache:'no-store'},ms)}
  finally{tmdbAktiv--;
   const naechster=tmdbWarteschlange.shift();
   if(naechster)naechster()}}
@@ -7244,7 +7294,7 @@ async function tmdbRohDetails(id){
    const d=await r.json();
    if(!d||+d.id!==+id||!(d.title||d.original_title))
     return{_unbekannt:true};
-   tmdbBlockadeStatus=0;return d;
+   tmdbBlockadeStatus=0;tmdbFrischeDetailsMerken(d);return d;
   }catch(e){return{_unbekannt:true}}},v=>!v||v._unbekannt)}
 async function tmdbKandidatenSpielfilmPruefen(liste,ausnahme=false){
  if(ausnahme)return liste;
@@ -10164,7 +10214,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=31; // 31: technische Zusätze Ultra HD/4K/Blu-ray und Großschreibung bereinigt, alter Titel-Cache verworfen (Lex, 02.01.2027)
+const SUCH_PRUEF_CACHE_VERSION=32; // 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -10274,6 +10324,7 @@ async function filmsucheDirektPruefen(f,laender){
   const platzhalter=istPlatzhalterTitel(f.title);
   if(platzhalter?!d.title||istPlatzhalterTitel(d.title)
      :!tmdbDetailsPasst(f.title,f.year,d))return null;
+  tmdbFrischeDetailsMerken(d);
   const alt=tmdbAltTitel(d,f.title);
   const geprueft={...f,quelleKey:entferntKey(f),
    title:tmdbHaupttitel(d)||d.title||f.title,
@@ -10536,6 +10587,7 @@ async function filmsucheAnreichern(filme,laender,fortschritt){
       if(!r.ok)f._anzeigeUnbekannt=true;
       if(r.ok){const d=await r.json();
        if(tmdbDetailsPasst(f.title,f.year,d)){
+        tmdbFrischeDetailsMerken(d);
         f.tmdbId=treffer.tmdbId;
         filmsucheDetailsUebernehmen(f,d);
         f._detailGeprueft=true;
