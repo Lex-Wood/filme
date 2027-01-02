@@ -255,9 +255,9 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
    hinterlegt: jeder Hauptblock eine eigene, sonst in der App
    nicht verwendete Farbe (kein Standard-Blau, Abbrechen-Rot,
    keine Kategorie- und keine Neu-Suche-Farben); Unterbloecke
-   erben die Farbfamilie und verschieben nur den Farbton
-   leicht, aber nur als dezente, wenig gesaettigte Toenung
-   mit leichter Helligkeit. Alle aeusseren Rahmen und
+   verwenden exakt dieselbe Farbe wie ihre Hauptueberschrift
+   (Lex, 02.01.2027: 1 braun, 2 gruen, 3 blau), ohne
+   Farbtonverschiebung und ohne Hintergrund-Einfaerbung. Alle aeusseren Rahmen und
    Auswahlen bleiben leichtes Standard-Blau der App, nie
    Gruen oder Blockfarbe. Auch
    kuenftige details in #settingsBody erhalten dies zentral.
@@ -272,9 +272,9 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
  border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden}
 #settingsBody>details:nth-of-type(1){--einstellung-farbton:32}/* Kupfer/Braun */
    
-#settingsBody>details:nth-of-type(2){--einstellung-farbton:174}/* Petrol/Tuerkis */
+#settingsBody>details:nth-of-type(2){--einstellung-farbton:174}/* Gruen */
   
-#settingsBody>details:nth-of-type(3){--einstellung-farbton:222}/* Schiefer */
+#settingsBody>details:nth-of-type(3){--einstellung-farbton:222}/* Blau */
   
 #settingsBody>details:nth-of-type(4){--einstellung-farbton:96}/* Oliv */
    
@@ -287,14 +287,6 @@ button.schliessenBtn{background:linear-gradient(180deg,#262626,#000);color:#fff;
 #settingsBody>details:nth-of-type(8){--einstellung-farbton:48}/* Sand */
    
 #settingsBody details details{margin:10px 0;background:var(--card)}
-#settingsBody details details:nth-of-type(1){
- --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) - 16)}
-#settingsBody details details:nth-of-type(2){
- --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) + 18)}
-#settingsBody details details:nth-of-type(3){
- --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) - 30)}
-#settingsBody details details:nth-of-type(4){
- --einstellung-aktiv-farbton:calc(var(--einstellung-farbton) + 32)}
 #settingsBody details>summary{list-style:none;display:flex;align-items:center;
  flex-wrap:wrap;gap:6px 10px;margin:0 -12px;padding:11px 12px;
  background:linear-gradient(180deg,
@@ -1582,7 +1574,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 15:29</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 15:34</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
