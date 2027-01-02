@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:50</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 07:00</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2661,8 +2661,36 @@ const ohneArtikelWoerter=t=>normTitle(t).split(' ')
 // unveraendert streng.
 const titelStilNorm=t=>ohneArtikelWoerter(t).split(' ')
  .map(w=>w.replace(/([aeiouy])z$/,'$1s')).join(' ');
+// Technische eckige Zusaetze nur fuer den Vergleich ignorieren
+// (Lex, 02.01.2027): Anzeige und Speichern verwenden den
+// TMDB-Titel unveraendert inkl. [OV]/[Ultra HD]; Filmpruefung,
+// Filmvergleich, Suche und Duplikatpruefung behandeln einen
+// rein technischen Zusatz wie den Trenner-Unterschied :/-,
+// wenn sonst alle Inhalte exakt gleich sind. Echte
+// Titelbestandteile in eckigen Klammern ([REC],
+// [Director's Cut]) bleiben unterscheidend.
+const titelOhneTechnischeZusaetze=t=>{
+ let roh=String(t||'').trim();if(!roh)return roh;
+ const technisch=new Set(('dt deutsch deutsche deutschen deutscher deutschem '+
+  'ov omu omeu englisch englische englischen english untertitel '+
+  'untertiteln subtitles subtitle synchronfassung synchronisiert '+
+  'originalfassung originalversion original sprachfassung fassung '+
+  'version extended uncut remastered ultra hd fullhd 4k 8k uhd '+
+  '2160p 1080p 720p 480p hdr hdr10 dolby vision atmos dvd blu ray '+
+  'bluray digital stream streaming kino mit und ohne in der die das').split(' '));
+ for(let i=0;i<3;i++){
+  const m=roh.match(/^(.+?)\s*\[([^\]]*)\]\s*$/);if(!m)break;
+  const woerter=m[2].toLowerCase().normalize('NFD')
+   .replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
+  if(!woerter.length||!woerter.every(w=>technisch.has(w)))break;
+  roh=m[1].trim();if(!roh)break}
+ return roh};
+const titelNurTechnischUnterschied=(a,b)=>!!a&&!!b&&a!==b&&
+ normTitle(titelOhneTechnischeZusaetze(a))===
+  normTitle(titelOhneTechnischeZusaetze(b));
 const titelGleich=(a,b)=>!!a&&!!b&&
- titelStilNorm(a).replace(/ /g,'')===titelStilNorm(b).replace(/ /g,'');
+ titelStilNorm(titelOhneTechnischeZusaetze(a)).replace(/ /g,'')===
+  titelStilNorm(titelOhneTechnischeZusaetze(b)).replace(/ /g,'');
 // Doppelpunkt/Bindestrich zentral gleich (Lex, 02.01.2027,
 // Pirates of the Caribbean: Salazars Rache gegen dieselbe
 // Schreibweise mit Bindestrich): normTitle macht aus beiden
@@ -2696,6 +2724,7 @@ const titelSuchVarianten=(titel,nurStil=false)=>{
  const varianten=new Set();
  const add=v=>{if(v&&v!==roh)varianten.add(v)};
  if(!nurStil)add(kern);
+ add(titelOhneTechnischeZusaetze(roh));
  add(stil(roh));add(stil(kern));
  // Trenner-Varianten, damit die TMDB-Suche den Eintrag auch
  // unter der anderen Schreibweise findet (Doppelpunkt gegen
@@ -2703,7 +2732,7 @@ const titelSuchVarianten=(titel,nurStil=false)=>{
  add(roh.replace(/\s*:\s*/g,' - '));
  add(roh.replace(/\s+[-–—]\s+/g,': '));
  return[...varianten]};
-const titelIdentitaet=t=>normTitle(t).replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,'');
+const titelIdentitaet=t=>normTitle(titelOhneTechnischeZusaetze(t)).replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,'');
 const titelIdentisch=(a,b)=>!!a&&!!b&&titelIdentitaet(a)===titelIdentitaet(b);
 const artikelNurUnterschied=(a,b)=>titelGleich(a,b)&&!titelIdentisch(a,b);
 // Nur die Sprache des Artikels verschieden (Der Killer / The Killer):
@@ -2793,6 +2822,7 @@ const titelPasst=(a,b)=>titelGleich(a,b)||titelErsteVariante(a,b)||
 // Fehler. Aufrufer verlangen zusaetzlich gleiches Jahr und
 // bestandene Details.
 const titelNurZusatzUnterschied=(a,b)=>{
+ a=titelOhneTechnischeZusaetze(a);b=titelOhneTechnischeZusaetze(b);
  if(!a||!b||normTitle(a)===normTitle(b)||!zahlenPasst(a,b))
   return false;
  const pruefe=(kurz,lang)=>{
@@ -2806,7 +2836,9 @@ const titelNurZusatzUnterschied=(a,b)=>{
    .test(erstes)};
  return pruefe(a,b)||pruefe(b,a)};
 const titelGleichOderNurZusatz=(a,b)=>!!a&&!!b&&
- (normTitle(a)===normTitle(b)||titelNurZusatzUnterschied(a,b));
+ (normTitle(titelOhneTechnischeZusaetze(a))===
+   normTitle(titelOhneTechnischeZusaetze(b))||
+  titelNurZusatzUnterschied(a,b));
 // Echte Fortsetzungs-/Untertitel-Erweiterung zentral: Rambo ->
 // Rambo II, Avatar -> Avatar - Aufbruch nach Pandora. Blosses
 // Praefix ist ein anderer Film (Locked In / Locked-in Society,
@@ -2873,28 +2905,6 @@ const tmdbAltTitel=(d,suchTitel)=>(((d&&d.alternative_titles&&d.alternative_titl
 // und die Konsistenzpruefung meldet ihn als verdaechtig.
 // Auswahl, Detail, Import, Bestand und Duplikatpruefung
 // verwenden denselben Haupttitel.
-// Nur technische eckige Zusätze entfernen (Lex, 02.01.2027,
-// Cyrano[dt./OV ...] im Detail, Hauptbild korrekt Cyrano):
-// Sprach-/Untertitel-/Fassungsangaben am Titelende sind kein
-// Filmtitel. Echte Titelbestandteile in eckigen Klammern
-// bleiben unverändert, auch [REC] am Anfang. Entfernt wird
-// nur, wenn jedes Wort im Zusatz eindeutig technisch ist.
-const tmdbTitelBereinigen=(t,referenz)=>{
- let roh=String(t||'').trim();if(!roh)return null;
- const technisch=new Set(('dt deutsch deutsche deutschen deutscher deutschem '+
-  'ov omu omeu englisch englische englischen english untertitel '+
-  'untertiteln subtitles subtitle synchronfassung synchronisiert '+
-  'originalfassung originalversion original sprachfassung fassung '+
-  'version extended uncut remastered ultra hd fullhd 4k 8k uhd '+
-  '2160p 1080p 720p 480p hdr hdr10 dolby vision atmos dvd blu ray '+
-  'bluray digital stream streaming kino mit und ohne in der die das').split(' '));
- for(let i=0;i<3;i++){
-  const m=roh.match(/^(.+?)\s*\[([^\]]*)\]\s*$/);if(!m)break;
-  const woerter=m[2].toLowerCase().normalize('NFD')
-   .replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
-  if(!woerter.length||!woerter.every(w=>technisch.has(w)))break;
-  roh=m[1].trim();if(!roh)break}
- return roh||null};
 const tmdbHaupttitel=d=>{
  if(!d)return null;
  const alle=((d.translations&&d.translations.translations)||[])
@@ -2903,8 +2913,9 @@ const tmdbHaupttitel=d=>{
  // deutschsprachige Variante. Der zurueckgelieferte Haupttitel
  // wird unveraendert angezeigt/gespeichert (Lex 02.01.2027):
  // kein vorangestellter Originaltitel entfernt, keine
- // Schreibweise geaendert; nur technische eckige Zusaetze
- // fallen zentral in tmdbTitelBereinigen weg.
+ // Schreibweise geaendert, auch technische eckige Zusaetze
+ // wie [OV]/[Ultra HD] bleiben stehen; sie werden nur im
+ // Vergleich ignoriert (titelOhneTechnischeZusaetze).
  const ue=alle.find(x=>x.iso_3166_1==='DE');
  const original=String(d.original_title||'').trim();
  // Steht in de-DE nur der Originaltitel, kann die geaenderte
@@ -2923,12 +2934,11 @@ const tmdbHaupttitel=d=>{
   (abweichend&&abweichend.data.title)||
   (ue&&ue.data.title)||d.title||
   (alle[0]&&alle[0].data.title)||null;
- return tmdbTitelBereinigen(titel,[d.original_title,d.title,
-  ...alle.map(x=>x.data.title)])};
+ return String(titel||'').trim()||null};
 const tmdbTitelVarianten=d=>[...new Set([tmdbHaupttitel(d),
  d&&d.title,d&&d.original_title,
  ...(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
-  .map(x=>x&&x.title))].map(t=>tmdbTitelBereinigen(t,d&&d.original_title))
+  .map(x=>x&&x.title))].map(t=>String(t||'').trim())
  .filter(t=>t&&!istPlatzhalterTitel(t)))];
 const filmTitelVarianten=f=>[...new Set([f&&f.title,
  f&&(f.original||f.original_title),f&&f._altTitel,
@@ -5121,8 +5131,7 @@ function infoUnzulaessigGrund(f,bestand){
  // vorher gelaufen; steht hier noch der alte Titel, war sie nicht
  // sicher moeglich (z. B. Ziel-Eintrag vorhanden) und der
  // Vergleich entscheidet statt stiller Diskrepanz.
- if(det.title&&normTitle(det.title)!==normTitle(bestand.title)&&
-    !titelNurZusatzUnterschied(det.title,bestand.title))
+ if(det.title&&!titelGleichOderNurZusatz(det.title,bestand.title))
   return 'Der TMDB-Haupttitel lautet jetzt „'+det.title+
    '“, gespeichert ist der Alternativ-/Originaltitel „'+
    bestand.title+'“. Bitte im Vergleich entscheiden, damit kein Duplikat entsteht.';
@@ -5291,11 +5300,12 @@ function tmdbFrischeDetailsMerken(d){
  if(geaendert)try{tmdbCache.clear()}catch(e){}
  return haupt}
 function bestandTitelAktualisieren(bestand,neuerTitel,details){
- const ziel=tmdbTitelBereinigen(neuerTitel);
+ const ziel=String(neuerTitel||'').trim()||null;
  if(!bestand||!ziel||!db.films.includes(bestand))return null;
  // Nur Doppelpunkt gegen Bindestrich: kein Fehler und kein
  // Vergleich, aber auf den korrekten TMDB-Haupttitel
  // angleichen, damit Hauptbild und Detail gleich lauten.
+ if(titelNurTechnischUnterschied(bestand.title,ziel))return null;
  if(normTitle(bestand.title)===normTitle(ziel)&&
     !titelNurTrennerUnterschied(bestand.title,ziel))return null;
  const jahr=details?+(String(details.release_date||'').slice(0,4))||null:null;
@@ -7296,7 +7306,7 @@ async function tmdbSpielfilmDetails(id){
  if(gecacht&&gecacht.vollGeprueft===true&&
     Date.now()-(+gecacht.zeit||0)<7*864e5&&gecacht.altTitles&&
     ('runtime' in gecacht||'keywords' in gecacht))
-  return{title:tmdbTitelBereinigen(gecacht.title,gecacht.original_title),
+  return{title:gecacht.title,
    year:gecacht.year||null,release_date:gecacht.release_date||null,
    imdb_id:gecacht.imdbId||null,
    original_title:gecacht.original_title||null,
@@ -7578,7 +7588,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
    const exaktRoh=treffer.filter(t=>t.exact);
    const exakt=exaktRoh.some(t=>t.identisch)?exaktRoh.filter(t=>t.identisch):exaktRoh;
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title,t.x.original_title):null),name:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title,t.x.original_title):null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?t.x.title:null),name:(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
     genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
     runtime:t.x.runtime||null,keywords:t.x.keywords||[],
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -7623,7 +7633,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
      return{...erg(best),ambiguous:true,
       kandidaten:kandidatenZusammenfassen(pool
        .filter(t=>Math.abs(t.yr-year)<=1)
-       .map(t=>({title:tmdbTitelBereinigen(t.x.title,t.x.original_title)||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
+       .map(t=>({title:t.x.title||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
         genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
         runtime:t.x.runtime||null,keywords:t.x.keywords||[],
         regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -7640,7 +7650,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
     spielfilme.map(t=>t.x),ausnahme)).map(x=>x.id));
    spielfilme=spielfilme.filter(t=>geprueftIds.has(t.x.id));
    if(!spielfilme.length)return keinSpielfilm;
-   const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:tmdbTitelBereinigen(t.x.title,t.x.original_title)||title,
+   const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:t.x.title||title,
     year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
     overview:t.x.overview||'',runtime:t.x.runtime||null,
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -9257,13 +9267,16 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // fehlen lassen, frisch laden.
  // |35: Detail-Cache-Vergiftung behoben (01.01.2027) -
  // leere Neu-Listen vom Jahreswechsel verwerfen.
+ // |42: technische eckige Zusaetze bleiben im TMDB-Titel
+ // (kein Entfernen/Speichern der Kurzform) - alte Neu-Listen
+ // mit gekuerzten Titeln verwerfen.
  // |41: TMDB-Haupttitel unveraendert (kein Original-Praefix
  // entfernt, keine Grossschreibung geaendert) - alte
  // Neu-Listen mit verkuerzten Titeln verwerfen.
  // |37: Anbieter aus Detail in Listeneintraege zurueck-
  // geschrieben (01.01.2027) - Tagesliste ohne Anbieter
  // am Plakat einmal frisch laden.
- const laenderTeil='|41|'+laenderAuswahlSignatur()+
+ const laenderTeil='|42|'+laenderAuswahlSignatur()+
   (typ==='stream'?'|'+streamingAuswahlSignatur():'');
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
@@ -9274,7 +9287,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|41|'+laenderAuswahlSignatur()+
+ return datumIso(d)+'|42|'+laenderAuswahlSignatur()+
   '|'+streamingAuswahlSignatur()};
 // Vorperiode (gestern/Vormonat) als Fallback behalten
 // (Lex, 01.01.2027): Bestehende Eintraege duerfen am
@@ -9293,7 +9306,7 @@ const sucheCacheSchluesselOk=(typ,schluessel)=>{
  if(typ==='benutzer'){
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
   return schluessel===sucheCacheVorperiodePraefix(typ)+
-   'benutzer5|'+ziel+'|41|'+laenderAuswahlSignatur()}
+   'benutzer5|'+ziel+'|42|'+laenderAuswahlSignatur()}
  return schluessel===sucheCacheVorperiodePraefix(typ)+
   '41|'+laenderAuswahlSignatur()+
   (typ==='stream'?'|'+streamingAuswahlSignatur():'')};
@@ -10249,7 +10262,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=34; // 34: TMDB-Haupttitel unveraendert, keine Original-Praefix-/Grossschreibungs-Aenderung, alter Titel-Cache verworfen; 33: de-AT/de-CH-Titel statt Originaltitel (Stuck Together), alter Titel-Cache verworfen; 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
+const SUCH_PRUEF_CACHE_VERSION=35; // 35: technische eckige Zusaetze nicht mehr entfernt/gespeichert, TMDB-Titel unveraendert, alter Titel-Cache verworfen; 34: TMDB-Haupttitel unveraendert, keine Original-Praefix-/Grossschreibungs-Aenderung, alter Titel-Cache verworfen; 33: de-AT/de-CH-Titel statt Originaltitel (Stuck Together), alter Titel-Cache verworfen; 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -10314,7 +10327,7 @@ function suchPruefCacheHolen(f,laender){
    delete suchPruefCache[f.tmdbId];
   return null}
  e.zuletzt=Date.now();
- const geprueft={...f,quelleKey:entferntKey(f),title:tmdbTitelBereinigen(e.title,e.original_title)||e.title,
+ const geprueft={...f,quelleKey:entferntKey(f),title:e.title||e.title,
   year:e.year,release_date:e.release_date||f.release_date||null,
   genres:e.genres||f.genres||[],
   tmdbId:+f.tmdbId||f.tmdbId,
@@ -10333,8 +10346,8 @@ function suchPruefCacheHolen(f,laender){
  // nie aelter; sichtbare Kacheln pruefen sie sonst im
  // Hintergrund nach (sucheDienstPruefen).
  geprueft.anbieterIds=streamDiensteVereinigen(f.anbieterIds,
-  streamCacheAnzeige(tmdbTitelBereinigen(e.title,e.original_title)||e.title,e.year));
- streamCacheMerken(tmdbTitelBereinigen(e.title,e.original_title)||e.title,e.year,null,f.anbieterIds,f.tmdbId);
+  streamCacheAnzeige(e.title||e.title,e.year));
+ streamCacheMerken(e.title||e.title,e.year,null,f.anbieterIds,f.tmdbId);
  return geprueft}
 // TMDB-Kennung von JustWatch direkt nutzen (Lex, 24.12.2026):
 // Filmpruefung und Anreicherung in einem Detail-Abruf je Film
@@ -15163,7 +15176,8 @@ function vergleichBewertung(art){
   (p&&(p.tmdbName||p.name))||null;
  const detailJahr=vergleichDetailJahr(w.d)||(p&&p.year)||null;
  const titelExakt=!!(haupttitel&&
-  normTitle(w.f.title)===normTitle(haupttitel));
+  normTitle(titelOhneTechnischeZusaetze(w.f.title))===
+   normTitle(titelOhneTechnischeZusaetze(haupttitel)));
  // Nur Zusatz/Untertitel-Unterschied ist in Ordnung (Blitz,
  // Lex 02.01.2027): kein Alternativtitel-Fehler, keine
  // Abwertung; der Haupttitel bleibt Anzeige-/Speicherform.
@@ -15273,7 +15287,7 @@ function vergleichEntscheidungsGruende(empArt,a,n){
  // Haupttitel-Grund; gleicher Titel ohne Details ist kein
  // Alternativtitel.
  if(emp.titelKorrekt&&emp.haupttitel&&
-    normTitle(andere.titel)!==normTitle(emp.haupttitel)&&
+    !titelGleichOderNurZusatz(andere.titel,emp.haupttitel)&&
     !titelNurZusatzUnterschied(andere.titel,emp.haupttitel))
   saetze.push('Haupttitel stimmt: '+empName+
    ' hat den korrekten TMDB-Haupttitel „'+emp.haupttitel+'“; '+
@@ -15562,7 +15576,10 @@ function vergleichRendern(){
    '" data-vergleich-karte="'+art+'">'+inhalt+'</div>'};
  const feld=(name,schluessel)=>{
   const x=String(a[schluessel]||'–'),y=String(n[schluessel]||'–');
-  const gleichWert=normTitle(x)===normTitle(y);
+  const gleichWert=schluessel==='titel'
+   ?normTitle(titelOhneTechnischeZusaetze(x))===
+     normTitle(titelOhneTechnischeZusaetze(y))
+   :normTitle(x)===normTitle(y);
   const html=w=>'<div class="vergleichFeld"><b>'+name+':</b>'+
    esc(w[schluessel]||'–')+'</div>';
   if(neuLeer)return zelle('alt','',html(a))+zelle('neu','','<div class="vergleichFeld"><b>'+name+':</b>–</div>');
@@ -15605,8 +15622,8 @@ function vergleichRendern(){
   zelle('neu','',neuLeer?'<div class="vergleichPlakatLeer">Kein Ersatzfilm gewählt.</div>':'<button type="button" class="vergleichDetailKnopf" data-vergleich-detail="neu" title="Detail öffnen" aria-label="Detail öffnen">'+(n.poster?'<img class="vergleichPlakat" src="'+esc(n.poster)+'" alt="Filmplakat">':'<div class="vergleichPlakatLeer">'+(st.neuUnbekannt?'Filmplakat konnte gerade nicht geladen werden.':'Kein Filmplakat vorhanden.')+'</div>')+'</button>',neuLeer?null:a.poster===n.poster)+
   zelle('alt','vergleichHakenZelle',a.gespeichert?'<span class="vergleichHaken">✓ Gespeichert</span>':'<span class="vergleichHakenPlatz"></span>')+
   zelle('neu','vergleichHakenZelle',neuLeer?'<span class="vergleichHakenPlatz"></span>':n.gespeichert?'<span class="vergleichHaken">✓ Gespeichert</span>':'<span class="vergleichHakenPlatz"></span>')+
-  zelle('alt','', '<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="alt" title="Detail öffnen">'+esc(a.f.title)+'</button>',neuLeer?null:normTitle(a.f.title)===normTitle(n.f.title))+
-  zelle('neu','',neuLeer?'':'<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="neu" title="Detail öffnen">'+esc(n.f.title)+'</button>',neuLeer?null:normTitle(a.f.title)===normTitle(n.f.title))+
+  zelle('alt','', '<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="alt" title="Detail öffnen">'+esc(a.f.title)+'</button>',neuLeer?null:titelGleichOderNurZusatz(a.f.title,n.f.title))+
+  zelle('neu','',neuLeer?'':'<button type="button" class="vergleichDetailKnopf vergleichTitel vergleichTitelKnopf" data-vergleich-detail="neu" title="Detail öffnen">'+esc(n.f.title)+'</button>',neuLeer?null:titelGleichOderNurZusatz(a.f.title,n.f.title))+
   zelle('alt','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(a.original||' ')+'</div>',neuLeer?null:(a.original||'')===(n.original||''))+
   zelle('neu','vergleichOriginalZelle','<div class="vergleichOriginal">'+esc(neuLeer?' ':n.original||' ')+'</div>',neuLeer?null:(a.original||'')===(n.original||''))+
   feld('Titel / Jahr','titel')+feld('Kategorie','kategorie')+
