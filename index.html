@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1715,7 +1715,7 @@ document.querySelectorAll('.filterIcon').forEach(
  e=>e.innerHTML=FILTER_ICON);
 // Sortier-Vergleich zentral (Hauptbild und Suchliste).
 const sortVergleich=(sort,aufsteigend)=>(a,b)=>{
- const byTitle=a.title.localeCompare(b.title,'de'),
+ const byTitle=String(a.title||'').localeCompare(String(b.title||''),'de',{numeric:true,sensitivity:'base'}),
   byYear=(a.year||0)-(b.year||0);
  return sort==='year'?(byYear*(aufsteigend?1:-1))||byTitle
   :(byTitle*(aufsteigend?1:-1))||byYear};
@@ -14787,7 +14787,7 @@ function ergebnisSeite(neu,kopf,status,titel,scroll,highlightId,importKopf,dupli
   unbekannt:konsistenz?'Ein Datendienst hat nicht geantwortet. Diese Filme bleiben unverändert gespeichert; Prüfung später erneut ausführen.':'Ein Datendienst hat nicht geantwortet. Diese Filme wurden nicht übernommen und nichts wurde geändert; Import oder „Prüfen“ später erneut ausführen.',
   abbruch:konsistenz?'Diese Filme wurden nicht geprüft, weil die Prüfung abgebrochen wurde.':'Diese Filme wurden nicht geprüft, weil der Import abgebrochen wurde; sie wurden nicht hinzugefügt. „Prüfen“ öffnet „Film suchen“ mit dem jeweiligen Titel.',
   gruen:konsistenz?'Diese Filme sind in Ordnung.':'Diese Filme wurden geprüft und übernommen.'};
- const abschnitt=(key,icon,t,liste)=>liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary>'+(zweigInfo[key]?'<div class="ergInfo">'+zweigInfo[key]+'</div>':'')+'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':'';
+ const abschnitt=(key,icon,t,liste0)=>{const liste=[...liste0].sort(sortVergleich('title',true));return liste.length?'<details class="ergAbschnitt" data-erg="'+key+'"'+(ergebnisOffen[key]===false?'':' open')+'><summary title="Abschnitt auf-/zuklappen"><span class="ergPfeil">▶</span>'+icon+' '+t+' ('+liste.length+')</summary>'+(zweigInfo[key]?'<div class="ergInfo">'+zweigInfo[key]+'</div>':'')+'<div class="ergTabelle"><table class="ergebnis"><thead><tr><th>Filmtitel</th><th>Jahr</th><th></th></tr></thead><tbody>'+liste.map(zeile).join('')+'</tbody></table></div></details>':''};
  const rot=neu.filter(f=>status.get(f.id)==='rot'),gelb=neu.filter(f=>status.get(f.id)==='gelb'),duplikat=neu.filter(f=>status.get(f.id)==='duplikat'),abbruch=neu.filter(f=>status.get(f.id)==='abbruch'),gruen=neu.filter(f=>status.get(f.id)==='gruen'),auffaellig=neu.filter(f=>status.get(f.id)==='auffaellig'),unklar=neu.filter(f=>status.get(f.id)==='unklar'),unbekannt=neu.filter(f=>status.get(f.id)==='unbekannt');
  $('importDlgTitle').textContent=titel||'Import-Ergebnis';
  $('importBody').innerHTML='<p>'+kopf+'</p>'+(konsistenz
