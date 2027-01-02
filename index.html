@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:36</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -3128,9 +3128,27 @@ const appleCache=new Map(),jwSeiteCache=new Map(),jwSucheCache=new Map(),imdbCac
 // Schluessel selbst enthaelt keine Leerzeichen - ohne Bereinigung
 // lehnt TMDB ihn ab und die App faellt still auf andere Quellen
 // zurueck (Filmpruefung bestanden, aber kein TMDB-Plakat).
-const tmdbSchluesselNormalisieren=key=>String(key||'')
- .replace(/[\s\u200B-\u200D\uFEFF]/g,'')
- .replace(/^["'“”‘’]+|["'“”‘’]+$/g,'');
+const tmdbSchluesselNormalisieren=key=>{
+ let k=String(key||'').trim();
+ const url=k.match(/[?&]api_key=([^&\s]+)/i);
+ if(url){try{k=decodeURIComponent(url[1])}catch(e){k=url[1]}}
+ k=k.replace(/^(?:authorization\s*:\s*)?bearer\s+/i,'')
+  .replace(/^(?:api[_-]?key|schluessel|schlüssel|token)\s*[:=]\s*/i,'');
+ return k.replace(/[\s\u200B-\u200D\uFEFF]/g,'')
+  .replace(/^["'“”‘’]+|["'“”‘’]+[,;]?$/g,'')};
+const tmdbSchluesselFormatOk=key=>{
+ const k=tmdbSchluesselNormalisieren(key);
+ return /^[a-f0-9]{32}$/i.test(k)||
+  /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(k)};
+let tmdbLetzterFehler={status:0,art:''};
+const tmdbFehlerText=()=>{
+ const f=tmdbLetzterFehler||{};
+ if(f.art==='format')return'Der gespeicherte TMDB-Schlüssel hat kein gültiges Format (weder V3-Schlüssel noch V4-Token). Bitte in den Einstellungen vollständig neu einfügen.';
+ if(f.status===401||f.status===403)return'TMDB lehnt den gespeicherten Schlüssel ab ('+f.status+'). Bitte in den Einstellungen prüfen oder neu einfügen.';
+ if(f.status===429)return'TMDB drosselt die Abrufe gerade (429). Bitte einige Minuten warten und die Umstellung erneut starten.';
+ if(f.status>=500)return'TMDB antwortet mit einem Serverfehler ('+f.status+'). Bitte später erneut versuchen.';
+ if(f.art==='netz')return'Die Verbindung zu TMDB ist auf diesem Gerät fehlgeschlagen (Netz/CORS/Zeitüberschreitung). Bitte Verbindung prüfen und erneut versuchen.';
+ return'TMDB antwortet gerade nicht.'};
 let tmdbSchluessel=tmdbSchluesselNormalisieren(speicherLesen('filme-tmdb-schluessel'));
 try{const roh=localStorage.getItem('filme-tmdb-schluessel');
  if(roh!==null&&roh!==tmdbSchluessel){
@@ -7346,7 +7364,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')leisteSchliessen()})
 // Schluessel-Pruefung gleich.
 function tmdbAnfrage(pfad,key,parameter){
  key=tmdbSchluesselNormalisieren(key);
- const v4=key.startsWith('eyJ')||key.includes('.');
+ const v4=key.startsWith('eyJ');
  const qs=new URLSearchParams(parameter||{});
  if(!v4)qs.set('api_key',key);
  return{url:'https://api.themoviedb.org/3'+pfad+'?'+qs.toString(),
@@ -7367,8 +7385,12 @@ async function tmdbFetch(anfrage,ms=8000){
  // -> Stuck Together, Lex 02.01.2027) muss im Detail sofort als
  // frischer de-DE-Haupttitel ankommen. Sitzungs-Caches der App
  // bleiben die einzige Wiederverwendung.
- try{return await fetchMitFrist(anfrage.url,
-  {...(anfrage.opts||{}),cache:'no-store'},ms)}
+ try{const r=await fetchMitFrist(anfrage.url,
+   {...(anfrage.opts||{}),cache:'no-store'},ms);
+  if(r.ok)tmdbLetzterFehler={status:0,art:''};
+  else tmdbLetzterFehler={status:r.status,art:'http'};
+  return r}
+ catch(e){tmdbLetzterFehler={status:0,art:'netz'};throw e}
  finally{tmdbAktiv--;
   const naechster=tmdbWarteschlange.shift();
   if(naechster)naechster()}}
@@ -16620,14 +16642,21 @@ async function entferntMigrationNachholen(fortschritt){
 
 async function datenbankUmstellen(){
  if(sucheLaeuft)return;
+ // Vor Migration Dropbox-Schluessel abgleichen: Auf iPhone kann
+ // lokal ein alter/ungueltiger Stand stehen, waehrend Dropbox den
+ // gueltigen hat (Lex, 02.01.2027).
+ if(typeof dbxStore==='function'&&dbxStore().refreshToken&&
+    typeof tmdbDropboxAbgleich==='function')
+  await tmdbDropboxAbgleich().catch(()=>{});
+ if(tmdbSchluesselVorhanden()&&!tmdbSchluesselFormatOk(tmdbSchluessel)){
+  tmdbLetzterFehler={status:0,art:'format'};
+  await meldung(tmdbFehlerText()+'\n\nEs wurde nichts geprüft und nichts geändert.');return}
  if(!tmdbSchluesselVorhanden()){
   await meldung('Für die Datenbank-Umstellung ist ein TMDB-Schlüssel nötig.\n\nBitte zuerst in den Einstellungen einen TMDB-Schlüssel eingeben. Es wurde nichts geprüft und nichts geändert.');return}
  if(!db.films.length){await meldung('Keine Filme gespeichert.');return}
  const schluesselStand=await tmdbSchluesselPruefen(tmdbSchluessel);
  if(schluesselStand!=='ok'){
-  await meldung(schluesselStand==='abgelehnt'
-   ?'Der gespeicherte TMDB-Schlüssel wird von TMDB abgelehnt.\n\nBitte den Schlüssel in den Einstellungen prüfen. Es wurde nichts geprüft und nichts geändert.'
-   :'TMDB antwortet gerade nicht.\n\nDie Datenbank-Umstellung wurde nicht ausgeführt. Es wurde nichts geprüft und nichts geändert.');return}
+  await meldung(tmdbFehlerText()+'\n\nDie Datenbank-Umstellung wurde nicht ausgeführt. Es wurde nichts geprüft und nichts geändert.');return}
  if(!await frage('Datenbank auf TMDB-Kennung, Originaltitel und Landestitel umstellen?\n\nVorher wird eine Sicherungsdatei heruntergeladen. Danach werden alle Filme geprüft; geändert wird erst nach der Vorschau und deiner Bestätigung. Zweifelhafte Filme bleiben unverändert. Auch entfernt.json wird vollständig migriert.',true,'Fortfahren'))return;
  $('exportBtn').click();
  await entferntAbgleich();
@@ -16647,7 +16676,7 @@ async function datenbankUmstellen(){
    'Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length,false)};
  fortschritt(true);
  const arbeiter=async()=>{let lokal=0;
-  while(naechster<filme.length&&!sucheAbbrechen){
+  while(naechster<filme.length&&!sucheAbbrechen&&!tmdbBlockadeStatus){
   const f=filme[naechster++];
   try{
    const p=await filmPruefung(f.originalTitle||f.localTitle||f.title,f.year||null,
@@ -16665,7 +16694,8 @@ async function datenbankUmstellen(){
    f._hinweis='Nicht geprüft – Datendienst antwortet nicht'}
   bearbeitet++;fortschritt();
   if(++lokal%25===0)await hauptthreadAbgeben()}};
- try{await Promise.all(Array.from({length:Math.min(10,filme.length)},arbeiter))}
+ const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+ try{await Promise.all(Array.from({length:Math.min(ios?3:10,filme.length)},arbeiter))}
  finally{fortschritt(true);sucheUiZuruecksetzen('')}
  const eindeutig=filme.filter(f=>status.get(f.id)==='gruen');
  const nichtGeprueft=filme.filter(f=>status.get(f.id)==='unbekannt').length;
@@ -16673,7 +16703,7 @@ async function datenbankUmstellen(){
  if(sucheAbbrechen){$('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
  if(!eindeutig.length&&nichtGeprueft){
   $('ioMsg').textContent='Datenbank-Umstellung nicht ausgeführt – nichts geändert.';
-  await meldung('Kein Film konnte geprüft werden.\n\nBitte TMDB-Schlüssel und Verbindung prüfen und die Umstellung danach erneut starten. Die Filme sind nicht zweifelhaft, sie wurden nur nicht geprüft.');return}
+  await meldung('Kein Film konnte geprüft werden.\n\n'+tmdbFehlerText()+'\n\nDie Filme sind nicht zweifelhaft, sie wurden nur nicht geprüft.');return}
  if(!await frage('Vorschau Datenbank-Umstellung:\n\n'+eindeutig.length+' eindeutige Treffer werden umgestellt.\n'+zweifel+' zweifelhafte Filme bleiben unverändert.'+(nichtGeprueft?'\n'+nichtGeprueft+' Filme konnten nicht geprüft werden und bleiben unverändert.':'')+'\n\nJetzt umstellen?',true,'Fortfahren')){
   $('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
  let geaendert=0,angewendet=0;
@@ -17358,7 +17388,9 @@ async function tmdbDropboxAbgleich(){
    const geloescht=remote.data.geloescht===true;
    if(!geloescht&&!key){/* korrupt: unveraendert lassen */}
    else
-   if(fernZeit>lokalZeit){
+   if(fernZeit>lokalZeit||(!geloescht&&key&&
+      tmdbSchluessel&&!tmdbSchluesselFormatOk(tmdbSchluessel)&&
+      tmdbSchluesselFormatOk(key))){
     if(geloescht){if(tmdbSchluessel)tmdbLokalSetzen('',fernZeit,true,false)}
     else if(key!==tmdbSchluessel){
      // Remote nie ungeprüft über gültigen lokalen Schlüssel.
@@ -17517,10 +17549,17 @@ const dbxNebenDateienAbgleich=()=>Promise.all([
 // 'unpruefbar' = Netzfehler/anderer Fehler, dann wird trotzdem
 // gespeichert und der Hinweis sagt es ehrlich.
 async function tmdbSchluesselPruefen(key){
+ if(!tmdbSchluesselFormatOk(key)){
+  tmdbLetzterFehler={status:0,art:'format'};return'abgelehnt'}
  try{
-  const a=tmdbAnfrage('/configuration',key);
+  // Suche statt nur Konfiguration pruefen: Migration braucht
+  // genau diesen Endpunkt (iPhone, Lex 02.01.2027).
+  const a=tmdbAnfrage('/search/movie',key,
+   {query:'Avatar',language:'de-DE',page:'1'});
   const r=await tmdbFetch(a,8000);
-  if(r.ok)return'ok';
+  if(r.ok){const j=await r.json().catch(()=>null);
+   if(j&&Array.isArray(j.results))return'ok';
+   tmdbLetzterFehler={status:0,art:'netz'};return'unpruefbar'}
   if(r.status===401||r.status===403)return'abgelehnt';
   return'unpruefbar';
  }catch(e){return'unpruefbar'}
