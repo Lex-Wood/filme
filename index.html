@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:54</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -5813,7 +5813,14 @@ const streamCache=(()=>{try{const c=JSON.parse(
   if(!Array.isArray(e.dienste))e.dienste=[];
   if(!Array.isArray(e.neu))e.neu=[]}
  return c}catch(e){return{}}})();
-const streamCacheSpeichern=()=>{try{
+let streamCacheSpeichernTimer=null;
+const streamCacheSpeichernGeplant=()=>{
+ if(streamCacheSpeichernTimer)return;
+ streamCacheSpeichernTimer=setTimeout(()=>{
+  streamCacheSpeichernTimer=null;streamCacheSpeichern()},500)};
+const streamCacheSpeichern=()=>{if(streamCacheSpeichernTimer){
+  clearTimeout(streamCacheSpeichernTimer);
+  streamCacheSpeichernTimer=null}try{
  const keys=Object.keys(streamCache);
  if(keys.length>500)keys.sort((a,b)=>
   ((streamCache[a]&&streamCache[a].zeit)||0)-((streamCache[b]&&streamCache[b].zeit)||0))
@@ -5908,7 +5915,7 @@ function streamCacheMerken(titel,jahr,geprueft,neu,tmdbId){
  if(tmdbId){e.tmdbId=tmdbId;
   eintragStatusMerken({title:titel,year:jahr},{tmdbFehlt:false})}
  e.dienste=streamCacheAnzeigeEintrag(e);e.zeit=Date.now();
- streamCache[schluessel]=e;streamCacheSpeichern();
+ streamCache[schluessel]=e;streamCacheSpeichernGeplant();
  return e.dienste}
 // Kleine Dienst-Bilder wie im Suchkopf, Prime verkuerzt.
 // Testweise Anbieter-Aufrufe im Detail (Lex, 27.12.2026):
@@ -7377,8 +7384,14 @@ function tmdbAnfrage(pfad,key,parameter){
 // laeuft erst ab dem tatsaechlichen Abruf, nicht ab dem
 // Warten in der Schlange.
 let tmdbAktiv=0;const tmdbWarteschlange=[];
+// Migration auf iPhone schonender (Lex, 02.01.2027): Safari
+// vertraegt weniger parallele Abrufe, sonst laufen Fristen ab
+// und Filme gelten als nicht geprueft. Zentral einstellbar,
+// Standard bleibt 12 gleichzeitig / normale Frist.
+let tmdbParallelMax=12,tmdbFristFaktor=1;
 async function tmdbFetch(anfrage,ms=8000){
- if(tmdbAktiv>=12)await new Promise(r=>tmdbWarteschlange.push(r));
+ if(tmdbAktiv>=tmdbParallelMax)
+  await new Promise(r=>tmdbWarteschlange.push(r));
  tmdbAktiv++;
  // TMDB-Antworten nie aus dem Browser-HTTP-Cache: Eine bei TMDB
  // geaenderte deutsche Titeluebersetzung (8 Rue de l'Humanité
@@ -7386,7 +7399,8 @@ async function tmdbFetch(anfrage,ms=8000){
  // frischer de-DE-Haupttitel ankommen. Sitzungs-Caches der App
  // bleiben die einzige Wiederverwendung.
  try{const r=await fetchMitFrist(anfrage.url,
-   {...(anfrage.opts||{}),cache:'no-store'},ms);
+   {...(anfrage.opts||{}),cache:'no-store'},
+   Math.round(ms*tmdbFristFaktor));
   if(r.ok)tmdbLetzterFehler={status:0,art:''};
   else tmdbLetzterFehler={status:r.status,art:'http'};
   return r}
@@ -9128,12 +9142,49 @@ const entferntEintragVonFilm=(f,datum)=>entferntSpeicherForm({
  originalTitle:f.originalTitle||f.original_title||null,
  year:f.year||null,datum:datum||datumIso(new Date()),
  zeit:Date.now()});
+// Entfernt-Index zentral (Lex, 02.01.2027, Neu-Listen extrem
+// langsam): Vorher normalisierte istEntfernt() fuer jeden
+// Listenfilm jeden Entfernt-Eintrag neu (150 Filme x 181
+// Eintraege = Sekunden pro Render, plus Anzahl erneut).
+// Jetzt einmal je Stand indizieren (Kennung + Titel-Schluessel
+// -> Eintraege), Treffer nur noch nachschlagen. Standwechsel
+// (neue Liste, Laenge, Speichern) baut neu; Anreicherung
+// traegt neue Schluessel sofort in den Index ein.
+let entferntStand=0;const entferntIndex={};
+function entferntIndexHolen(typ){
+ const liste=entfernt[typ]||[];
+ const alt=entferntIndex[typ];
+ if(alt&&alt.liste===liste&&alt.laenge===liste.length&&
+    alt.stand===entferntStand)return alt;
+ const ids=new Map(),keys=new Map();
+ const eintragen=x=>{
+  const id=+x.tmdbId||null;
+  if(id){if(!ids.has(id))ids.set(id,[]);ids.get(id).push(x)}
+  for(const k of entferntEintragKeys(x)){
+   if(!keys.has(k))keys.set(k,[]);keys.get(k).push(x)}};
+ liste.forEach(eintragen);
+ return entferntIndex[typ]={liste,laenge:liste.length,
+  stand:entferntStand,ids,keys,eintragen}}
+function entferntTreffer(f,typ){
+ const idx=entferntIndexHolen(typ),treffer=new Set();
+ const id=+f.tmdbId||null;
+ if(id)for(const x of idx.ids.get(id)||[])treffer.add(x);
+ for(const k of entferntFilmKeys(f))
+  for(const x of idx.keys.get(k)||[])treffer.add(x);
+ return[...treffer]}
 const istEntfernt=(f,typ)=>{
- let treffer=false,geaendert=false;
- for(const x of entfernt[typ])if(entferntGleicherFilm(x,f)){
-  treffer=true;if(entferntEintragAnreichern(x,f))geaendert=true}
- if(geaendert){entferntLokalSpeichern();entferntSpeichern()}
- return treffer};
+ const treffer=entferntTreffer(f,typ);
+ let geaendert=false;
+ for(const x of treffer)
+  if(entferntEintragAnreichern(x,f)){geaendert=true;
+   entferntIndexHolen(typ).eintragen(x)}
+ // Anreicherung gebuendelt speichern, nicht je Film (sonst
+ // Bereinigung + Dropbox-Abgleich pro Kachel).
+ if(geaendert&&!entferntSpeichernTimer)
+  entferntSpeichernTimer=setTimeout(()=>{
+   entferntSpeichernTimer=null;entferntSpeichern()},600);
+ return treffer.length>0};
+let entferntSpeichernTimer=null;
 // Migration/Detail/Import: alte Entfernt- und Loesch-Marker eines
 // eindeutig umgestellten Films mit Kennung/Original-/Landestitel
 // adaptieren; Legacy-Key bleibt fuer alte App-Versionen erhalten.
@@ -9219,7 +9270,7 @@ function entferntBereinigen(){
    liste[typ]=zusammen;
    if(zusammen.length!==vorher)geaendert=true}}
  return geaendert}
-const entferntLokalSpeichern=()=>{try{
+const entferntLokalSpeichern=()=>{entferntStand++;try{
  for(const typ of['stream','kino','benutzer']){
   entfernt[typ]=entferntListeSpeicherForm(entfernt[typ]);
   entferntGeloescht[typ]=entferntListeSpeicherForm(entferntGeloescht[typ])}
@@ -9698,9 +9749,19 @@ function sucheSichtbareFilme(){
 function filmsucheLokalFiltern(){
  sucheListeRendern();
  if(!filmsucheLaeuft)sucheAnzahlStatusSetzen()}
-function sucheAnzahlStatusSetzen(zusatz){
+let sucheLetzteAnzahl=null,sucheAnzahlTimer=null;
+function sucheAnzahlStatusSetzen(zusatz,neuBerechnen){
  if(zusatz!==undefined)sucheStatusZusatz=zusatz;
- const n=sucheSichtbareFilme().length;
+ // Provider-Treffer kommen kachelweise: Anzahl gebuendelt
+ // neu berechnen statt je Kachel die ganze Liste zu filtern
+ // (Lex, 02.01.2027, Neu-Listen extrem langsam).
+ if(neuBerechnen){if(sucheAnzahlTimer)clearTimeout(sucheAnzahlTimer);
+  sucheAnzahlTimer=setTimeout(()=>{sucheAnzahlTimer=null;
+   sucheLetzteAnzahl=null;sucheAnzahlStatusSetzen()},400);return}
+ const n=(sucheLetzteAnzahl&&sucheLetzteAnzahl.typ===sucheTyp&&
+  sucheLetzteAnzahl.liste===sucheListeDaten&&
+  sucheLetzteAnzahl.laenge===sucheListeDaten.length)
+  ?sucheLetzteAnzahl.n:sucheSichtbareFilme().length;
  sucheStatusSetzen(n+(n===1?' Film':' Filme')+sucheStatusZusatz)}
 // Dienst-Logos im Such-Plakat (Lex, 23.12.2026): ebenfalls
 // alle vier Dienste, Stream und Kino. Gezeigt wird die
@@ -9740,7 +9801,7 @@ function sucheDienstPruefen(kachel,f,typ,idle=false){
      if(ziel){ziel.innerHTML=suchePlakatLogoHtml(f,dienste,typ);
       plakatDienstePlatzieren(kachel)}
      if(typ==='stream'&&sucheTyp==='stream'&&!$('sucheSeite').hidden)
-      setTimeout(()=>{if(sucheTyp==='stream'&&!$('sucheSeite').hidden&&!filmsucheLaeuft)sucheAnzahlStatusSetzen()},0)}
+      sucheAnzahlStatusSetzen(undefined,true)}
     return dienste}).catch(()=>null)}
  sucheDienstWarteschlange.push([kachel,f]);
  const weiter=()=>{
@@ -9760,7 +9821,7 @@ function sucheDienstPruefen(kachel,f,typ,idle=false){
       if(ziel){ziel.innerHTML=suchePlakatLogoHtml(film,dienste,typ);
        plakatDienstePlatzieren(k)}
       if(typ==='stream'&&sucheTyp==='stream'&&!$('sucheSeite').hidden)
-       setTimeout(()=>{if(sucheTyp==='stream'&&!$('sucheSeite').hidden&&!filmsucheLaeuft)sucheAnzahlStatusSetzen()},0)}})
+       sucheAnzahlStatusSetzen(undefined,true)}})
     .catch(()=>{})
     .finally(()=>{sucheDienstAktiv--;weiter()})}};
  weiter()}
@@ -9770,6 +9831,8 @@ function sucheListeRendern(){
  // Vollstaendige gepruefte Liste bleibt erhalten; Checkbox und
  // Entfernt-Stand blenden nur aus (Umschalten ohne neue Suche).
  const liste=sucheSichtbareFilme();
+ sucheLetzteAnzahl={typ:sucheTyp,liste:sucheListeDaten,
+  laenge:sucheListeDaten.length,n:liste.length};
  // Fehlende Plakate: sichtbar sofort, unsichtbar erst im
  // Leerlauf (Lex, 28.12.2026), Platzhalter steht sofort.
  if(!liste.length){body.innerHTML='<div class="empty">'+
@@ -9797,8 +9860,7 @@ function sucheListeRendern(){
   // rot = entfernt, rot auf weiss = nicht entfernt. Klick auf
   // nicht entfernt schreibt den Eintrag, Klick auf entfernt
   // loescht ihn wieder.
-  const wegEintraege=entfernt[typ]
-   .filter(x=>entferntGleicherFilm(x,f));
+  const wegEintraege=entferntTreffer(f,typ);
   if(wegEintraege.length){
    entfernt[typ]=entfernt[typ].filter(x=>!wegEintraege.includes(x));
    entferntGeloescht[typ]=entferntGeloescht[typ]
@@ -16680,19 +16742,23 @@ async function datenbankUmstellen(){
  const status=new Map(),treffer=new Map(),duplikatInfo=new Map();
  sucheAbbrechen=false;sucheLaeuft=true;suchePopupSperre();
  $('konsistenzCancel').hidden=false;$('sucheLeisteCancel').textContent='Umstellung abbrechen';
- let bearbeitet=0,naechster=0;
+ let bearbeitet=0,phaseText='Datenbank-Umstellung wird geprüft';
  let fortschrittZuletzt=0;
+ const zaehlen=()=>{let gruen=0,unbekannt=0;
+  for(const v of status.values()){
+   if(v==='gruen')gruen++;else if(v==='unbekannt')unbekannt++}
+  return{gruen,unbekannt}};
  const fortschritt=(sofort)=>{const jetzt=Date.now();
   if(!sofort&&jetzt-fortschrittZuletzt<250&&bearbeitet<filme.length)return;
   fortschrittZuletzt=jetzt;
+  const z=zaehlen();
   ioFortschrittAnzeigen(
-   'Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length+'.',
+   phaseText+' … '+bearbeitet+' von '+filme.length+
+   ' ('+z.gruen+' eindeutig'+(z.unbekannt?', '+z.unbekannt+' nicht geprüft':'')+').',
    bearbeitet>=filme.length,
-   'Datenbank-Umstellung wird geprüft … '+bearbeitet+' von '+filme.length,false)};
+   phaseText+' … '+bearbeitet+' von '+filme.length,false)};
  fortschritt(true);
- const arbeiter=async()=>{let lokal=0;
-  while(naechster<filme.length&&!sucheAbbrechen&&!tmdbBlockadeStatus){
-  const f=filme[naechster++];
+ const pruefeEinen=async f=>{
   try{
    const p=await filmPruefung(f.originalTitle||f.localTitle||f.title,f.year||null,
     f.tmdbId?{tmdbId:f.tmdbId}:null);
@@ -16701,17 +16767,57 @@ async function datenbankUmstellen(){
     (f.tmdbId&&+f.tmdbId===+p.tmdbId||varianten.some(t=>
      titelGleich(t,f.title)||titelPasst(t,f.title)||
      (f.originalTitle&&(titelGleich(t,f.originalTitle)||titelPasst(t,f.originalTitle)))));
-   if(eindeutig){status.set(f.id,'gruen');treffer.set(f.id,p)}
+   if(eindeutig){status.set(f.id,'gruen');treffer.set(f.id,p);f._hinweis=null}
    else{status.set(f.id,pruefungUnbekannt(p)?'unbekannt':'auffaellig');
     f._hinweis=pruefungUnbekannt(p)?'Nicht geprüft – Datendienst antwortet nicht':
      'Zweifelhaft – bleibt unverändert, bitte im Filmvergleich entscheiden.'}
   }catch(e){status.set(f.id,'unbekannt');
-   f._hinweis='Nicht geprüft – Datendienst antwortet nicht'}
-  bearbeitet++;fortschritt();
-  if(++lokal%25===0)await hauptthreadAbgeben()}};
+   f._hinweis='Nicht geprüft – Datendienst antwortet nicht'}};
+ const lauf=async(liste,arbeiterZahl)=>{
+  let naechster=0;
+  const arbeiter=async()=>{let lokal=0;
+   while(naechster<liste.length&&!sucheAbbrechen&&
+    tmdbBlockadeStatus!==429&&tmdbBlockadeStatus!==401&&
+    tmdbBlockadeStatus!==403){
+    const f=liste[naechster++];
+    await pruefeEinen(f);
+    bearbeitet++;fortschritt();
+    if(++lokal%25===0)await hauptthreadAbgeben()}};
+  await Promise.all(Array.from(
+   {length:Math.min(arbeiterZahl,liste.length)},arbeiter))};
  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
- try{await Promise.all(Array.from({length:Math.min(ios?3:10,filme.length)},arbeiter))}
- finally{fortschritt(true);sucheUiZuruecksetzen('')}
+ // iPhone/Safari schonender als PC (Lex, 02.01.2027: 691
+ // eindeutig, 477 nicht geprüft): weniger parallele TMDB-
+ // Abrufe, längere Frist, danach Wiederholungsläufe nur für
+ // nicht geprüfte Filme mit Pause und noch weniger Parallelität,
+ // statt sie als unverändert stehen zu lassen. PC bleibt schnell.
+ const altParallel=tmdbParallelMax,altFaktor=tmdbFristFaktor;
+ try{
+  if(ios){tmdbParallelMax=4;tmdbFristFaktor=2}
+  await lauf(filme,ios?2:10);
+  for(let versuch=2;versuch<=3&&!sucheAbbrechen&&
+   tmdbBlockadeStatus!==401&&tmdbBlockadeStatus!==403;versuch++){
+   const offen=filme.filter(f=>status.get(f.id)==='unbekannt'||
+    !status.has(f.id));
+   if(!offen.length)break;
+   const pauseSek=tmdbBlockadeStatus===429?(versuch===2?10:20)
+    :(versuch===2?2:5);
+   for(let rest=pauseSek;rest>0&&!sucheAbbrechen;rest--){
+    phaseText='Wiederholung '+versuch+' für '+offen.length+
+     ' nicht geprüfte Filme in '+rest+' s';
+    fortschritt(true);
+    await new Promise(r=>setTimeout(r,1000))}
+   if(sucheAbbrechen)break;
+   tmdbBlockadeStatus=0;cacheFehlerLoeschen();
+   if(ios){tmdbParallelMax=2;tmdbFristFaktor=2.5}
+   phaseText='Wiederholung '+versuch+': '+offen.length+
+    ' nicht geprüfte Filme werden erneut geprüft';
+   bearbeitet=filme.length-offen.length;fortschritt(true);
+   await lauf(offen,ios?1:3);
+   bearbeitet=filme.length}
+ }finally{tmdbParallelMax=altParallel;tmdbFristFaktor=altFaktor;
+  bearbeitet=filme.length;fortschritt(true);
+  sucheUiZuruecksetzen('')}
  const eindeutig=filme.filter(f=>status.get(f.id)==='gruen');
  const nichtGeprueft=filme.filter(f=>status.get(f.id)==='unbekannt').length;
  const zweifel=filme.length-eindeutig.length-nichtGeprueft;
