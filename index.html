@@ -1583,7 +1583,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:10</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 09:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -1768,6 +1768,7 @@ function filmVerschieben(id,st){
 // weder die App zum Absturz bringen noch ueber ID/Jahr Skript in
 // die Seite einschleusen. Ungueltige Kategorie wird als Verfuegbar
 // erhalten statt unsichtbar zu verschwinden.
+let filmLaufId=0;
 const filmSaeubern=f=>{
  if(!f||typeof f!=='object')return null;
  const text=v=>typeof v==='string'&&v.trim()?v.trim():null;
@@ -1782,7 +1783,7 @@ const filmSaeubern=f=>{
  // title/id sind nur abgeleitete Laufzeitwerte fuer Listen und
  // Buttons; gespeichert werden sie nicht (filmSpeicherForm).
  // Alte title/id-Felder werden hier gelesen und migriert.
- return{id:tmdbId?String(tmdbId):altId,tmdbId,
+ return{id:tmdbId?String(tmdbId):altId||('alt-'+(++filmLaufId)),tmdbId,
   title:localTitle,localTitle,originalTitle,
   year:Number.isInteger(jahr)&&jahr>=1900&&jahr<=new Date().getFullYear()+1?jahr:null,
   status:['wunsch','verfuegbar','gesehen'].includes(f.status)?f.status:'verfuegbar'}};
@@ -1833,7 +1834,10 @@ function bestandTmdbAktualisieren(bestand,p){
   else{bestandIndex=null;save();render()}}
  try{entferntAdaptieren(alt,bestand,p)}catch(e){}
  return{aktualisiert:geaendert,alt:alt.title,ziel:bestand.title}}
-const filmeSaeubern=liste=>Array.isArray(liste)?liste.map(filmSaeubern).filter(Boolean):[];
+const filmeSaeubern=liste=>{if(!Array.isArray(liste))return[];
+ const filme=liste.map(filmSaeubern).filter(Boolean),gesehen=new Set();
+ for(const f of filme){if(gesehen.has(f.id)&&!f.tmdbId)f.id='alt-'+(++filmLaufId);
+  gesehen.add(f.id)}return filme};
 // Gespeicherte Form zentral in fester Feldreihenfolge:
 // TMDB-Kennung, Originaltitel, Landestitel, Jahr, Kategorie.
 // Kein title, kein id = tmdbId doppelt. Gilt lokal, Dropbox,
@@ -16616,8 +16620,14 @@ async function entferntMigrationNachholen(fortschritt){
 
 async function datenbankUmstellen(){
  if(sucheLaeuft)return;
- if(!tmdbSchluesselVorhanden()){await speicherOhneTmdbMelden();return}
+ if(!tmdbSchluesselVorhanden()){
+  await meldung('Für die Datenbank-Umstellung ist ein TMDB-Schlüssel nötig.\n\nBitte zuerst in den Einstellungen einen TMDB-Schlüssel eingeben. Es wurde nichts geprüft und nichts geändert.');return}
  if(!db.films.length){await meldung('Keine Filme gespeichert.');return}
+ const schluesselStand=await tmdbSchluesselPruefen(tmdbSchluessel);
+ if(schluesselStand!=='ok'){
+  await meldung(schluesselStand==='abgelehnt'
+   ?'Der gespeicherte TMDB-Schlüssel wird von TMDB abgelehnt.\n\nBitte den Schlüssel in den Einstellungen prüfen. Es wurde nichts geprüft und nichts geändert.'
+   :'TMDB antwortet gerade nicht.\n\nDie Datenbank-Umstellung wurde nicht ausgeführt. Es wurde nichts geprüft und nichts geändert.');return}
  if(!await frage('Datenbank auf TMDB-Kennung, Originaltitel und Landestitel umstellen?\n\nVorher wird eine Sicherungsdatei heruntergeladen. Danach werden alle Filme geprüft; geändert wird erst nach der Vorschau und deiner Bestätigung. Zweifelhafte Filme bleiben unverändert. Auch entfernt.json wird vollständig migriert.',true,'Fortfahren'))return;
  $('exportBtn').click();
  await entferntAbgleich();
@@ -16640,7 +16650,7 @@ async function datenbankUmstellen(){
   while(naechster<filme.length&&!sucheAbbrechen){
   const f=filme[naechster++];
   try{
-   const p=await filmPruefung(f.originalTitle||f.title,f.year||null,
+   const p=await filmPruefung(f.originalTitle||f.localTitle||f.title,f.year||null,
     f.tmdbId?{tmdbId:f.tmdbId}:null);
    const varianten=[p.name,p.tmdbName,p.original_title,...(p.altTitles||[])].filter(Boolean);
    const eindeutig=p.ok&&p.tmdbId&&(!f.year||Math.abs(p.year-f.year)<=1)&&
@@ -16658,9 +16668,13 @@ async function datenbankUmstellen(){
  try{await Promise.all(Array.from({length:Math.min(10,filme.length)},arbeiter))}
  finally{fortschritt(true);sucheUiZuruecksetzen('')}
  const eindeutig=filme.filter(f=>status.get(f.id)==='gruen');
- const zweifel=filme.length-eindeutig.length;
+ const nichtGeprueft=filme.filter(f=>status.get(f.id)==='unbekannt').length;
+ const zweifel=filme.length-eindeutig.length-nichtGeprueft;
  if(sucheAbbrechen){$('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
- if(!await frage('Vorschau Datenbank-Umstellung:\n\n'+eindeutig.length+' eindeutige Treffer werden umgestellt.\n'+zweifel+' zweifelhafte oder nicht geprüfte Filme bleiben unverändert.\n\nJetzt umstellen?',true,'Fortfahren')){
+ if(!eindeutig.length&&nichtGeprueft){
+  $('ioMsg').textContent='Datenbank-Umstellung nicht ausgeführt – nichts geändert.';
+  await meldung('Kein Film konnte geprüft werden.\n\nBitte TMDB-Schlüssel und Verbindung prüfen und die Umstellung danach erneut starten. Die Filme sind nicht zweifelhaft, sie wurden nur nicht geprüft.');return}
+ if(!await frage('Vorschau Datenbank-Umstellung:\n\n'+eindeutig.length+' eindeutige Treffer werden umgestellt.\n'+zweifel+' zweifelhafte Filme bleiben unverändert.'+(nichtGeprueft?'\n'+nichtGeprueft+' Filme konnten nicht geprüft werden und bleiben unverändert.':'')+'\n\nJetzt umstellen?',true,'Fortfahren')){
   $('ioMsg').textContent='Datenbank-Umstellung abgebrochen – nichts geändert.';return}
  let geaendert=0,angewendet=0;
  const bestandNachId=new Map(db.films.map(x=>[String(x.id),x]));
@@ -16688,7 +16702,7 @@ async function datenbankUmstellen(){
    'Entfernt-Liste wird migriert … '+n+' von '+gesamt+'.',n>=gesamt)});
  const doppelt=filme.filter(f=>status.get(f.id)==='duplikat').length;
  const kopf='Datenbank-Umstellung: '+geaendert+' Filme umgestellt, '+
-  (zweifel+doppelt)+' zweifelhafte, doppelte oder nicht geprüfte Filme unverändert. '+
+  (zweifel+doppelt)+' zweifelhafte oder doppelte Filme unverändert'+(nichtGeprueft?', '+nichtGeprueft+' nicht geprüft':'')+'. '+
   'Entfernt-Liste: '+entferntErg.angereichert+' von '+entferntErg.alt+
   ' Alt-Einträgen mit Kennung/Titeln angereichert'+
   (entferntErg.offen?', '+entferntErg.offen+' bleiben als alter Schlüssel erhalten (nicht eindeutig gefunden)':'')+'.';
