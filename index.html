@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:03</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 06:23</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2888,15 +2888,28 @@ const tmdbHaupttitel=d=>{
  // Was ist schon normal?, Lex 02.01.2027), waehrend TMDB de-DE
  // und die TMDB-Seite nur Was ist schon normal? zeigen.
  const ue=alle.find(x=>x.iso_3166_1==='DE');
- let titel=(ue&&ue.data.title)||d.title||
+ const original=String(d.original_title||'').trim();
+ // Steht in de-DE nur der Originaltitel, kann die geaenderte
+ // deutsche Fassung als de-AT/de-CH eingetragen sein (Lex in
+ // Oesterreich, 8 Rue de l'Humanité -> Stuck Together,
+ // 02.01.2027): Dann gewinnt die abweichende deutsche
+ // Variante statt des franzoesischen Originaltitels aus der
+ // de-DE-Antwort. Ein abweichender de-DE-Titel bleibt Vorrang.
+ const abweichend=['AT','CH'].map(land=>
+   alle.find(x=>x.iso_3166_1===land)).concat(alle)
+  .find(x=>x&&x.data.title&&
+   (!original||!titelGleich(x.data.title,original)));
+ let titel=(ue&&ue.data.title&&
+   (!original||!titelGleich(ue.data.title,original))
+   ?ue.data.title:null)||
+  (abweichend&&abweichend.data.title)||
+  (ue&&ue.data.title)||d.title||
   (alle[0]&&alle[0].data.title)||null;
- const deutscherHaupttitel=!!ue;
  // Falls eine Quelle den exakten Originaltitel mit Trenner vor
  // den deutschen Titel setzt, nur den deutschen Teil als
  // Haupttitel verwenden; normale Bindestrich-Titel ohne exakten
  // Original-Praefix bleiben unveraendert.
- const original=String(d.original_title||'').trim();
- if(!deutscherHaupttitel&&titel&&original&&
+ if(titel&&original&&
     original.split(/\s+/).length>=3&&titel.length>original.length&&
     titelGleich(titel.slice(0,original.length),original)){
   const rest=titel.slice(original.length)
@@ -10214,7 +10227,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=32; // 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
+const SUCH_PRUEF_CACHE_VERSION=33; // 33: de-AT/de-CH-Titel statt Originaltitel (Stuck Together), alter Titel-Cache verworfen; 32: frischer de-DE-Haupttitel statt altem Cache-Titel (8 Rue de l'Humanité -> Stuck Together, Lex 02.01.2027), alter Titel-Cache verworfen
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
