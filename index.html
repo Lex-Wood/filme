@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 04:49</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:24</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2671,7 +2671,7 @@ const titelGleich=(a,b)=>!!a&&!!b&&
 // der Kandidaten werden wie bisher zentral mitgeprueft.
 const titelSuchVarianten=(titel,nurStil=false)=>{
  const roh=String(titel||'').trim();if(!roh)return[];
- const kern=roh.split(/\s[-–—:]\s|:/)[0].trim();
+ const kern=roh.split(/\s[-–—:]\s|:|\s*\[/)[0].trim();
  const wortVariante=w=>{
   if(/^[A-Za-z]+[aeiouyAEIOUY]z$/.test(w))
    return w.slice(0,-1)+(w.endsWith('Z')?'S':'s');
@@ -2748,13 +2748,13 @@ const titelErsteIdentitaet=t=>{
  const m=normTitle(t).match(ersteNummerMuster);
  return m&&!/\d$/.test(m[1])?
   m[1].replace(/^(die|der|das|the) /,'artikel ').replace(/ /g,''):null};
-const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:/)[0]);
+const titelKern=t=>ohneArtikel(String(t||'').split(/\s[-–:]\s|:|\s*\[/)[0]);
 // Kerntitel-Identitaet fuer Bestandsabgleich (Lex, 27.12.2026,
 // Scooby-Doo): Gespeicherter Titel kann Untertitel/Zusatz tragen
 // (z. B. "Scooby-Doo - Der Film"), Personen-/Suchlisten zeigen
 // nur "Scooby-Doo" - ohne Kernabgleich fehlte der Kategorie-
 // Haken trotz Gesehen. Artikel-Anwesenheit bleibt massgeblich.
-const titelKernIdentitaet=t=>titelIdentitaet(String(t||'').split(/\s[-–:]\s|:/)[0]);
+const titelKernIdentitaet=t=>titelIdentitaet(String(t||'').split(/\s[-–:]\s|:|\s*\[/)[0]);
 const titelPasst=(a,b)=>titelGleich(a,b)||titelErsteVariante(a,b)||
  (!!a&&!!b&&zahlenPasst(a,b)&&
   titelStilNorm(titelKern(a))===titelStilNorm(titelKern(b))&&
@@ -2826,6 +2826,16 @@ const tmdbAltTitel=(d,suchTitel)=>(((d&&d.alternative_titles&&d.alternative_titl
 // und die Konsistenzpruefung meldet ihn als verdaechtig.
 // Auswahl, Detail, Import, Bestand und Duplikatpruefung
 // verwenden denselben Haupttitel.
+// Eckige Zusätze sind keine Filmtitel (Lex, 02.01.2027,
+// Cyrano[dt./OV ...] im Detail, Hauptbild korrekt Cyrano):
+// TMDB kann Sprach-/Fassungsangaben noch im deutschen Titel
+// führen, auch nach Korrektur auf der TMDB-Seite. Zentral
+// nur den Titel vor dem eckigen Zusatz anzeigen/speichern;
+// Titel, die mit eckiger Klammer beginnen ([REC]), bleiben.
+const tmdbTitelBereinigen=t=>{
+ const roh=String(t||'').trim();if(!roh)return null;
+ const m=roh.match(/^(.+?)\s*\[[^\]]*\]\s*$/);
+ return m&&m[1].trim()?m[1].trim():roh};
 const tmdbHaupttitel=d=>{
  if(!d)return null;
  const alle=((d.translations&&d.translations.translations)||[])
@@ -2850,7 +2860,7 @@ const tmdbHaupttitel=d=>{
   const rest=titel.slice(original.length)
    .replace(/^\s*[-\u2013\u2014:]\s*/,'').trim();
   if(rest&&!titelGleich(rest,original))titel=rest}
- return titel};
+ return tmdbTitelBereinigen(titel)};
 const tmdbTitelVarianten=d=>[...new Set([tmdbHaupttitel(d),
  d&&d.title,d&&d.original_title,
  ...(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
@@ -5049,6 +5059,17 @@ function infoVergleichAusloesen(f){
     !(tmdbSchluessel||'').trim())return;
  const stand=infoLauf+'|'+f.id;
  if(infoVergleichStand===stand)return;
+ if(f._titelKonflikt){
+  infoVergleichStand=stand;
+  vergleichOeffnen(bestand,
+   {typ:'detail',film:{...f},scroll:$('infoSeite').scrollTop},
+   {grundText:'Der TMDB-Titel lautet jetzt „'+f._titelKonflikt+
+     '“, dieser Eintrag ist aber bereits gespeichert. '+
+     'Bitte im Vergleich entscheiden, damit kein Duplikat entsteht.',
+    neuDetails:infoDaten||null,ersatzDetails:infoDaten||null,
+    neuTitel:f._titelKonflikt,
+    neuJahr:bestand.year||null});
+  return}
  const unzulaessig=(infoDaten&&infoDaten.id)
   ?infoUnzulaessigGrund(f,bestand):null;
  const tmdbFehlt=infoFrischFehlt.tmdb===true;
@@ -5143,6 +5164,69 @@ function infoBestand(f){
  const treffer=t=>{if(!t)return null;const p=duplikatPruefung(t,f.year||null,null);
   return p.sicher||p.moeglich.find(x=>!x.year||!f.year)||null};
  return filmTitelVarianten(f).map(treffer).find(Boolean)||null}
+// Titeländerung bei TMDB zentral angleichen (Lex, 02.01.2027,
+// Cyrano): Hauptbild zeigt den gespeicherten Titel, Detail den
+// frischen TMDB-Haupttitel. Ist der gespeicherte Titel nur eine
+// Variante desselben bestätigten Films (z. B. alter Zusatz in
+// eckigen Klammern) und entsteht kein Duplikat, wird er sicher
+// umbenannt, Kategorie/Jahr bleiben. Bei einem bereits
+// vorhandenen Ziel-Eintrag nichts zusammenführen, sondern
+// Konflikt melden, damit der Vergleich entscheidet.
+function bestandTitelAktualisieren(bestand,neuerTitel,details){
+ const ziel=tmdbTitelBereinigen(neuerTitel);
+ if(!bestand||!ziel||!db.films.includes(bestand))return null;
+ if(normTitle(bestand.title)===normTitle(ziel))return null;
+ const jahr=details?+(String(details.release_date||'').slice(0,4))||null:null;
+ if(bestand.year&&jahr&&Math.abs(bestand.year-jahr)>1)return null;
+ const varianten=details?tmdbTitelVarianten(details):[ziel];
+ if(!varianten.some(t=>titelGleich(t,bestand.title)||
+     titelPasst(t,bestand.title)))return null;
+ const duplikat=db.films.find(x=>x!==bestand&&
+  titelIdentisch(x.title,ziel)&&
+  (!x.year||!bestand.year||+x.year===+bestand.year));
+ if(duplikat)return{konflikt:true,duplikat,ziel};
+ const alt=bestand.title,jahrAlt=bestand.year||jahr||null;
+ try{
+  const altStream=streamCache[streamCacheSchluessel(alt,jahrAlt)];
+  const neuStream=streamCache[streamCacheSchluessel(ziel,jahrAlt)];
+  if(altStream&&!neuStream)
+   streamCache[streamCacheSchluessel(ziel,jahrAlt)]=altStream;
+  if(altStream)delete streamCache[streamCacheSchluessel(alt,jahrAlt)];
+  streamCacheSpeichern()}catch(e){}
+ try{
+  const altPlakat=alt.toLowerCase()+'|'+(jahrAlt||'');
+  const neuPlakat=ziel.toLowerCase()+'|'+(jahrAlt||'');
+  if(plakatCache[altPlakat]&&!plakatCache[neuPlakat])
+   plakatCache[neuPlakat]=plakatCache[altPlakat];
+  delete plakatCache[altPlakat];plakatCacheSpeichern()}catch(e){}
+ try{
+  const altStatus=eintragStatusCache[
+   eintragStatusSchluessel(alt,jahrAlt)];
+  if(altStatus&&!eintragStatusCache[
+      eintragStatusSchluessel(ziel,jahrAlt)])
+   eintragStatusCache[eintragStatusSchluessel(ziel,jahrAlt)]=
+    altStatus;
+  delete eintragStatusCache[eintragStatusSchluessel(alt,jahrAlt)];
+  eintragStatusSpeichern()}catch(e){}
+ try{
+  for(const t of[alt,ziel]){
+   const k=benutzerVorhandenSchluessel(t,jahrAlt);
+   benutzerVorhandenErgebnisse.delete(k);
+   if(typeof benutzerVorhandenCache!=='undefined')
+    benutzerVorhandenCache.delete(k)}
+  const roh=JSON.parse(localStorage.getItem(
+   BENUTZER_VORHANDEN_KEY)||'{}');
+  if(istReinesObjekt(roh)){
+   delete roh[benutzerVorhandenSchluessel(alt,jahrAlt)];
+   delete roh[benutzerVorhandenSchluessel(ziel,jahrAlt)];
+   localStorage.setItem(BENUTZER_VORHANDEN_KEY,
+    JSON.stringify(roh))}}catch(e){}
+ try{
+  if(details&&details.id&&suchPruefCache[details.id]){
+   suchPruefCache[details.id].title=ziel;
+   suchPruefCacheSpeichern()}}catch(e){}
+ bestand.title=ziel;save();render();
+ return{aktualisiert:true,alt,ziel}}
 function infoVorschlag(f,bestand){
  if(bestand)return null;
  let v=null;
@@ -6047,6 +6131,11 @@ async function infoSeiteOeffnen(f,ausStapel=false,scrollZiel=null){
   // merken, sonst zeigt die Meldung unten einen alten Cache-
   // Stand zum neuen Titel (analog IMDb-Logo/Meldung).
   eintragStatusMerken(f,{tmdbFehlt:false});infoFrischFehlt.tmdb=false;
+  const bestandTitel=infoBestand(f);
+  const titelStand=bestandTitel?
+   bestandTitelAktualisieren(bestandTitel,d.title,d):null;
+  if(titelStand&&titelStand.konflikt)
+   f={...f,_titelKonflikt:titelStand.ziel};
   infoFilm=f;
   // Inhalt ohne Zusatzabruf: Uebersetzungen kommen im selben
   // Detail-Abruf mit (deutsch, sonst englisch), statt danach noch
@@ -7075,7 +7164,7 @@ async function tmdbSpielfilmDetails(id){
  if(gecacht&&gecacht.vollGeprueft===true&&
     Date.now()-(+gecacht.zeit||0)<7*864e5&&gecacht.altTitles&&
     ('runtime' in gecacht||'keywords' in gecacht))
-  return{title:gecacht.title||null,
+  return{title:tmdbTitelBereinigen(gecacht.title),
    year:gecacht.year||null,release_date:gecacht.release_date||null,
    imdb_id:gecacht.imdbId||null,
    original_title:gecacht.original_title||null,
@@ -7357,7 +7446,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
    const exaktRoh=treffer.filter(t=>t.exact);
    const exakt=exaktRoh.some(t=>t.identisch)?exaktRoh.filter(t=>t.identisch):exaktRoh;
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?t.x.title:null),name:(!istPlatzhalterTitel(t.x.title)?t.x.title:null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title):null),name:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title):null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
     genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
     runtime:t.x.runtime||null,keywords:t.x.keywords||[],
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -7402,7 +7491,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
      return{...erg(best),ambiguous:true,
       kandidaten:kandidatenZusammenfassen(pool
        .filter(t=>Math.abs(t.yr-year)<=1)
-       .map(t=>({title:t.x.title||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
+       .map(t=>({title:tmdbTitelBereinigen(t.x.title)||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
         genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
         runtime:t.x.runtime||null,keywords:t.x.keywords||[],
         regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -7419,7 +7508,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
     spielfilme.map(t=>t.x),ausnahme)).map(x=>x.id));
    spielfilme=spielfilme.filter(t=>geprueftIds.has(t.x.id));
    if(!spielfilme.length)return keinSpielfilm;
-   const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:t.x.title||title,
+   const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:tmdbTitelBereinigen(t.x.title)||title,
     year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
     overview:t.x.overview||'',runtime:t.x.runtime||null,
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -10090,7 +10179,7 @@ function suchPruefCacheHolen(f,laender){
    delete suchPruefCache[f.tmdbId];
   return null}
  e.zuletzt=Date.now();
- const geprueft={...f,quelleKey:entferntKey(f),title:e.title,
+ const geprueft={...f,quelleKey:entferntKey(f),title:tmdbTitelBereinigen(e.title)||e.title,
   year:e.year,release_date:e.release_date||f.release_date||null,
   genres:e.genres||f.genres||[],
   tmdbId:+f.tmdbId||f.tmdbId,
@@ -10109,8 +10198,8 @@ function suchPruefCacheHolen(f,laender){
  // nie aelter; sichtbare Kacheln pruefen sie sonst im
  // Hintergrund nach (sucheDienstPruefen).
  geprueft.anbieterIds=streamDiensteVereinigen(f.anbieterIds,
-  streamCacheAnzeige(e.title,e.year));
- streamCacheMerken(e.title,e.year,null,f.anbieterIds,f.tmdbId);
+  streamCacheAnzeige(tmdbTitelBereinigen(e.title)||e.title,e.year));
+ streamCacheMerken(tmdbTitelBereinigen(e.title)||e.title,e.year,null,f.anbieterIds,f.tmdbId);
  return geprueft}
 // TMDB-Kennung von JustWatch direkt nutzen (Lex, 24.12.2026):
 // Filmpruefung und Anreicherung in einem Detail-Abruf je Film
