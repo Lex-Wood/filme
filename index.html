@@ -1582,7 +1582,7 @@ dialog.lang .dialogMitte::-webkit-scrollbar{display:none}
 <button id="konsistenzCancel" class="abbrechen" hidden><span class="ioIcon"></span><span class="ioText">Filmprüfung abbrechen</span></button>
 </div></details>
 <div class="note" id="ioMsg" style="margin:4px 2px"></div><div class="settingsBild"><button type="button" id="settingsBildBtn" title="Filme (Klick: QR-Code, Doppelklick: Teilen)" aria-label="Filme"><img src="icon.svg" alt="Filme"></button></div></div>
-<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:33</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
+<div class="bar dialogFuss"><button id="tmdbBtn" class="tmdbBtn" title="TMDB-Schlüssel" aria-label="TMDB-Schlüssel">TMDB</button><button type="button" id="versionBtn" class="note versionText" title="Version" aria-label="Version">Version 02.01.2027 – 05:44</button><button id="dbxBtn" class="dbxBtn" title="Dropbox" aria-label="Dropbox"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dbxVerlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#0057e7"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#dbxVerlauf)"/><g fill="#fff"><path d="M16 8l8 5-8 5-8-5z"/><path d="M32 8l8 5-8 5-8-5z"/><path d="M16 20l8 5-8 5-8-5z"/><path d="M32 20l8 5-8 5-8-5z"/><path d="M24 31l7 4.5-7 4.5-7-4.5z"/></g></svg></button></div>
 </div></section>
 
 <dialog id="dbxDlg" style="max-width:min(440px,94vw)"><div class="dialogAbschnitt" style="margin-top:0">SYNCHRONISATION</div>
@@ -2850,20 +2850,33 @@ const tmdbAltTitel=(d,suchTitel)=>(((d&&d.alternative_titles&&d.alternative_titl
 // Filmtitel. Echte Titelbestandteile in eckigen Klammern
 // bleiben unverändert, auch [REC] am Anfang. Entfernt wird
 // nur, wenn jedes Wort im Zusatz eindeutig technisch ist.
-const tmdbTitelBereinigen=t=>{
+const tmdbTitelBereinigen=(t,referenz)=>{
  let roh=String(t||'').trim();if(!roh)return null;
  const technisch=new Set(('dt deutsch deutsche deutschen deutscher deutschem '+
   'ov omu omeu englisch englische englischen english untertitel '+
   'untertiteln subtitles subtitle synchronfassung synchronisiert '+
   'originalfassung originalversion original sprachfassung fassung '+
-  'version extended uncut remastered hd 4k uhd dvd blu ray stream '+
-  'kino mit und ohne in der die das').split(' '));
+  'version extended uncut remastered ultra hd fullhd 4k 8k uhd '+
+  '2160p 1080p 720p 480p hdr hdr10 dolby vision atmos dvd blu ray '+
+  'bluray digital stream streaming kino mit und ohne in der die das').split(' '));
  for(let i=0;i<3;i++){
   const m=roh.match(/^(.+?)\s*\[([^\]]*)\]\s*$/);if(!m)break;
   const woerter=m[2].toLowerCase().normalize('NFD')
    .replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
   if(!woerter.length||!woerter.every(w=>technisch.has(w)))break;
   roh=m[1].trim();if(!roh)break}
+ // Durchgehend gross geschriebene Variante (THE ONLY LIVING BOY
+ // IN NEW YORK [Ultra HD], Lex 02.01.2027): Schreibweise des
+ // gleichlautenden Original-/Referenztitels uebernehmen, statt
+ // zu raten. Echte Grossschreibung ohne Referenz bleibt.
+ const buchstaben=roh.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,'');
+ if(buchstaben.length>=4&&buchstaben===buchstaben.toUpperCase()&&
+    buchstaben!==buchstaben.toLowerCase()){
+  const refs=(Array.isArray(referenz)?referenz:[referenz])
+   .filter(Boolean).map(x=>String(x).trim());
+  const gleich=refs.find(x=>x&&x!==roh&&
+   x.toLowerCase()===roh.toLowerCase());
+  if(gleich)roh=gleich}
  return roh||null};
 const tmdbHaupttitel=d=>{
  if(!d)return null;
@@ -2889,11 +2902,13 @@ const tmdbHaupttitel=d=>{
   const rest=titel.slice(original.length)
    .replace(/^\s*[-\u2013\u2014:]\s*/,'').trim();
   if(rest&&!titelGleich(rest,original))titel=rest}
- return tmdbTitelBereinigen(titel)};
+ return tmdbTitelBereinigen(titel,[d.original_title,d.title,
+  ...alle.map(x=>x.data.title)])};
 const tmdbTitelVarianten=d=>[...new Set([tmdbHaupttitel(d),
  d&&d.title,d&&d.original_title,
  ...(((d&&d.alternative_titles&&d.alternative_titles.titles)||[])
-  .map(x=>x&&x.title))].filter(t=>t&&!istPlatzhalterTitel(t)))];
+  .map(x=>x&&x.title))].map(t=>tmdbTitelBereinigen(t,d&&d.original_title))
+ .filter(t=>t&&!istPlatzhalterTitel(t)))];
 const filmTitelVarianten=f=>[...new Set([f&&f.title,
  f&&(f.original||f.original_title),f&&f._altTitel,
  ...((f&&f.altTitles)||[])].filter(t=>t&&!istPlatzhalterTitel(t)))];
@@ -7197,7 +7212,7 @@ async function tmdbSpielfilmDetails(id){
  if(gecacht&&gecacht.vollGeprueft===true&&
     Date.now()-(+gecacht.zeit||0)<7*864e5&&gecacht.altTitles&&
     ('runtime' in gecacht||'keywords' in gecacht))
-  return{title:tmdbTitelBereinigen(gecacht.title),
+  return{title:tmdbTitelBereinigen(gecacht.title,gecacht.original_title),
    year:gecacht.year||null,release_date:gecacht.release_date||null,
    imdb_id:gecacht.imdbId||null,
    original_title:gecacht.original_title||null,
@@ -7479,7 +7494,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
    const exaktRoh=treffer.filter(t=>t.exact);
    const exakt=exaktRoh.some(t=>t.identisch)?exaktRoh.filter(t=>t.identisch):exaktRoh;
    const liste=exakt.length?exakt:treffer;
-   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title):null),name:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title):null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
+   const erg=t=>({found:true,tmdbId:t.x.id,tmdbName:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title,t.x.original_title):null),name:(!istPlatzhalterTitel(t.x.title)?tmdbTitelBereinigen(t.x.title,t.x.original_title):null)||title,original_title:t.x.original_title||null,altTitles:t.x.altTitles||[],year:t.yr,ambiguous:false,
     genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
     runtime:t.x.runtime||null,keywords:t.x.keywords||[],
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -7524,7 +7539,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
      return{...erg(best),ambiguous:true,
       kandidaten:kandidatenZusammenfassen(pool
        .filter(t=>Math.abs(t.yr-year)<=1)
-       .map(t=>({title:tmdbTitelBereinigen(t.x.title)||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
+       .map(t=>({title:tmdbTitelBereinigen(t.x.title,t.x.original_title)||title,year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,
         genre_ids:t.x.genre_ids||[],overview:t.x.overview||'',altTitles:t.x.altTitles||[],original:t.x.original_title||null,imdbId:t.x.imdbId||null,imdbId:t.x.imdbId||null,
         runtime:t.x.runtime||null,keywords:t.x.keywords||[],
         regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -7541,7 +7556,7 @@ async function tmdbSuche(title,year,ausnahme=false,signal=null){
     spielfilme.map(t=>t.x),ausnahme)).map(x=>x.id));
    spielfilme=spielfilme.filter(t=>geprueftIds.has(t.x.id));
    if(!spielfilme.length)return keinSpielfilm;
-   const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:tmdbTitelBereinigen(t.x.title)||title,
+   const kandidaten=kandidatenZusammenfassen(spielfilme.map(t=>({title:tmdbTitelBereinigen(t.x.title,t.x.original_title)||title,
     year:t.yr,release_date:t.x.release_date||null,tmdbId:t.x.id,genre_ids:t.x.genre_ids||[],
     overview:t.x.overview||'',runtime:t.x.runtime||null,
     regie:t.x.regie||[],cast:t.x.cast||[],laender:t.x.laender||[],
@@ -9158,10 +9173,12 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  // fehlen lassen, frisch laden.
  // |35: Detail-Cache-Vergiftung behoben (01.01.2027) -
  // leere Neu-Listen vom Jahreswechsel verwerfen.
+ // |40: technische Titelzusätze (Ultra HD/4K/Blu-ray) und
+ // Großschreibung bereinigt - alte Neu-Listen verwerfen.
  // |37: Anbieter aus Detail in Listeneintraege zurueck-
  // geschrieben (01.01.2027) - Tagesliste ohne Anbieter
  // am Plakat einmal frisch laden.
- const laenderTeil='|39|'+laenderAuswahlSignatur()+
+ const laenderTeil='|40|'+laenderAuswahlSignatur()+
   (typ==='stream'?'|'+streamingAuswahlSignatur():'');
  if(typ==='kino')return d.getFullYear()+'-'+(d.getMonth()+1)+laenderTeil;
  if(typ==='benutzer'){
@@ -9172,7 +9189,7 @@ const sucheCacheSchluessel=typ=>{const d=new Date();
  return datumIso(d)+laenderTeil};
 const sucheStreamVortagSchluessel=()=>{
  const d=new Date();d.setDate(d.getDate()-1);
- return datumIso(d)+'|39|'+laenderAuswahlSignatur()+
+ return datumIso(d)+'|40|'+laenderAuswahlSignatur()+
   '|'+streamingAuswahlSignatur()};
 // Vorperiode (gestern/Vormonat) als Fallback behalten
 // (Lex, 01.01.2027): Bestehende Eintraege duerfen am
@@ -9191,9 +9208,9 @@ const sucheCacheSchluesselOk=(typ,schluessel)=>{
  if(typ==='benutzer'){
   let ziel='';try{ziel=benutzerWebseite().url.href}catch(e){}
   return schluessel===sucheCacheVorperiodePraefix(typ)+
-   'benutzer5|'+ziel+'|39|'+laenderAuswahlSignatur()}
+   'benutzer5|'+ziel+'|40|'+laenderAuswahlSignatur()}
  return schluessel===sucheCacheVorperiodePraefix(typ)+
-  '39|'+laenderAuswahlSignatur()+
+  '40|'+laenderAuswahlSignatur()+
   (typ==='stream'?'|'+streamingAuswahlSignatur():'')};
 const sucheCacheGueltig=(typ,eintrag)=>{
  if(!eintrag||eintrag.schluessel!==sucheCacheSchluessel(typ))return false;
@@ -10147,7 +10164,7 @@ function filmsucheDetailsUebernehmen(f,d){
 // Cache fuer die Detailseite. Version 11 (28.12.2026):
 // Mindestlaufzeit 60 statt 45 Minuten, alte bestandene
 // 45-59-Minuten-Eintraege verwerfen.
-const SUCH_PRUEF_CACHE_VERSION=30; // 30: Kern-/z-s-Titelvarianten finden All Eyez on Me (Lex, 31.12.2026)
+const SUCH_PRUEF_CACHE_VERSION=31; // 31: technische Zusätze Ultra HD/4K/Blu-ray und Großschreibung bereinigt, alter Titel-Cache verworfen (Lex, 02.01.2027)
 const suchPruefCache=(()=>{try{
  const roh=JSON.parse(localStorage.getItem('filme-such-pruef-cache')||'null');
  if(roh&&roh.version===SUCH_PRUEF_CACHE_VERSION&&
@@ -10212,7 +10229,7 @@ function suchPruefCacheHolen(f,laender){
    delete suchPruefCache[f.tmdbId];
   return null}
  e.zuletzt=Date.now();
- const geprueft={...f,quelleKey:entferntKey(f),title:tmdbTitelBereinigen(e.title)||e.title,
+ const geprueft={...f,quelleKey:entferntKey(f),title:tmdbTitelBereinigen(e.title,e.original_title)||e.title,
   year:e.year,release_date:e.release_date||f.release_date||null,
   genres:e.genres||f.genres||[],
   tmdbId:+f.tmdbId||f.tmdbId,
@@ -10231,8 +10248,8 @@ function suchPruefCacheHolen(f,laender){
  // nie aelter; sichtbare Kacheln pruefen sie sonst im
  // Hintergrund nach (sucheDienstPruefen).
  geprueft.anbieterIds=streamDiensteVereinigen(f.anbieterIds,
-  streamCacheAnzeige(tmdbTitelBereinigen(e.title)||e.title,e.year));
- streamCacheMerken(tmdbTitelBereinigen(e.title)||e.title,e.year,null,f.anbieterIds,f.tmdbId);
+  streamCacheAnzeige(tmdbTitelBereinigen(e.title,e.original_title)||e.title,e.year));
+ streamCacheMerken(tmdbTitelBereinigen(e.title,e.original_title)||e.title,e.year,null,f.anbieterIds,f.tmdbId);
  return geprueft}
 // TMDB-Kennung von JustWatch direkt nutzen (Lex, 24.12.2026):
 // Filmpruefung und Anreicherung in einem Detail-Abruf je Film
